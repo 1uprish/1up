@@ -1,0 +1,83 @@
+/* Table Tennis · 1UP */
+.g-table-tennis {
+  --stage-max: 600px;
+  --tt-bg: #e7e2d5;
+  --tt-floor: #d3ccba;
+  --tt-table: #3f6e8c;
+  --tt-top: #6b97b2;
+  --tt-leg: #33383b;
+  --tt-line: #4c4a41;
+  --tt-net: #f4f0e4;
+  --tt-ball: #fbf7ec;
+  --tt-ink: #1b1a15;
+  --tt-ai: #3c6a8a;
+  --tt-ai-rim: #13212b;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-table-tennis {
+  --tt-bg: #17191c;
+  --tt-floor: #202428;
+  --tt-table: #2c5a78;
+  --tt-top: #4e82a2;
+  --tt-leg: #0f1113;
+  --tt-line: #8f8b7e;
+  --tt-net: #e9e5d8;
+  --tt-ball: #f7f3e8;
+  --tt-ink: #0c0d0e;
+  --tt-ai: #6c9cc0;
+  --tt-ai-rim: #0c151b;
+}
+.tt-stage { position: relative; }
+.tt-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 360;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-xl);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tt-canvas:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.tt-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: var(--radius-xl);
+}
+.tt-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 82%, transparent);
+  cursor: default;
+}
+.tt-overlay .result__panel { padding: 16px 16px 14px; }
+.tt-overlay .result__kicker { margin-bottom: 6px; }
+.tt-overlay .result__text { margin-top: 5px; font-size: 0.8125rem; }
+.tt-overlay .result__stats { margin: 10px 0 12px; }
+.tt-overlay .result__stat { padding: 6px 2px; }
+.g-table-tennis .status { margin-top: 8px; min-height: 2.9em; font-size: 0.75rem; line-height: 1.45; color: var(--ui-text-3); text-align: center; }
+.tt-seg { display: flex; gap: 4px; }
+.tt-seg .btn[aria-pressed="true"] { color: var(--ui-accent-text); border-color: color-mix(in srgb, var(--ui-accent) 50%, transparent); background: color-mix(in srgb, var(--ui-accent) 9%, var(--ui-surface)); }
+.g-table-tennis .stat__v { min-width: 1.2em; }
+@media (max-width: 560px) {
+  .g-table-tennis .hud { gap: 8px; }
+  .g-table-tennis .stat { padding-inline: 10px; }
+  .g-table-tennis .stat__v { font-size: 1.125rem; }
+  .g-table-tennis .hud__act { width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: wrap; }
+  .tt-seg { flex: 1 1 auto; }
+  .tt-seg .btn { flex: 1 1 0; min-height: 40px; padding-inline: 6px; }
+  .g-table-tennis .hud__act > .btn { min-height: 40px; }
+}
+@media (hover: none), (pointer: coarse) {
+  .tt-canvas { cursor: default; }
+}

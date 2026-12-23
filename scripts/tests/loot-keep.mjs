@@ -1,0 +1,55 @@
+import { fit } from './_lib.mjs';
+export default async function ({ page, ok, shot }) {
+  const ROOT = '[data-game="loot-keep"]', KEY = '1up:v1:loot-keep:';
+  const txt = (s) => page.locator(s).textContent();
+  const S = () => page.evaluate(() => window.__lk.state);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate((k) => Object.keys(localStorage).filter((x) => x.startsWith(k)).forEach((x) => localStorage.removeItem(x)), KEY);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector(`${ROOT} .lk-door`);
+  ok((await page.locator('.lk-door').count()) === 3, 'three doors render on floor 1');
+  let s = await S();
+  ok(s && s.floor === 1 && s.lives === 3 && s.gold === 0 && s.doors.length === 3 && s.doors.filter((d) => d.type === 'trap').length === 1, 'fresh run has three lives and one trap among three doors');
+  let f = await fit(page, ROOT);
+  ok(f.bottom <= 800 && f.sw <= f.iw, `1280x800: fits above the fold (bottom ${f.bottom})`);
+  await shot('initial');
+  const goldIdx = s.doors.findIndex((d) => d.type === 'gold');
+  await page.click(`.lk-door[data-door="${goldIdx}"]`);
+  s = await S();
+  ok(s.phase === 'decide' && s.gold > 0 && s.doors[goldIdx].open && !(await page.locator('[data-lk-bank]').isDisabled()), 'picking a gold door adds gold and enables Bank');
+  const goldVal = s.gold;
+  await page.click('[data-lk-bank]');
+  await page.waitForSelector(`${ROOT} .result`);
+  s = await S();
+  ok((await txt('.result__title')) === 'Loot banked.' && (await txt('[data-lk-best]')) === String(goldVal), 'Bank opens the result overlay and saves the best banked score');
+  await page.locator('.result__actions button', { hasText: 'New run' }).click();
+  await page.waitForTimeout(60);
+  ok((await S()).floor === 1 && (await S()).gold === 0, 'New run starts fresh');
+  // force a trap on floor 1 and lose all lives
+  await page.evaluate(() => { const st = window.__lk.state; st.seed = 12345; st.doors = window.__lk.doorSet(1, 12345); st.lives = 1; st.gold = 20; st.phase = 'choose'; st.over = false; localStorage.setItem('1up:v1:loot-keep:state', JSON.stringify(st)); });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector(`${ROOT} .lk-door`);
+  s = await S();
+  const trapIdx = s.doors.findIndex((d) => d.type === 'trap');
+  await page.keyboard.press(String(trapIdx + 1));
+  await page.waitForSelector(`${ROOT} .result`);
+  s = await S();
+  ok(s.over && s.lives === 0 && s.gold === 0 && (await txt('.result__title')) === 'The keep keeps it.', 'a trap on the last life ends the run and loses unbanked gold');
+  await page.locator('.result__actions button', { hasText: 'New run' }).click();
+  await page.waitForTimeout(60);
+  // gold door then continue to floor 2
+  s = await S();
+  const g2 = s.doors.findIndex((d) => d.type === 'gold');
+  await page.click(`.lk-door[data-door="${g2}"]`);
+  await page.keyboard.press('c');
+  await page.waitForTimeout(40);
+  s = await S();
+  ok(s.floor === 2 && s.phase === 'choose' && s.doors.every((d) => !d.open), 'Continue opens floor 2 with fresh closed doors');
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(180);
+  f = await fit(page, ROOT);
+  ok(f.sw <= f.iw && f.bottom <= 844, `390x844: no overflow and fits the first screen (bottom ${f.bottom})`);
+  await page.click('[data-theme-toggle]'); await page.waitForTimeout(160);
+  ok(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme toggles');
+  await shot('mobile-dark');
+}

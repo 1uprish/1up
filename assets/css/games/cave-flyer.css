@@ -1,0 +1,90 @@
+/* Cave Flyer — game-scoped styles. Chrome uses tokens; cave colours live in the content palette. */
+.g-cave-flyer {
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max, 600px);
+  margin-inline: auto;
+  --cf-bg: #e9e2d3;
+  --cf-far: #d6ccb7;
+  --cf-mid: #c6b9a0;
+  --cf-rock: #8a7760;
+  --cf-rim: #56483a;
+  --cf-gem: #1f8a86;
+  --cf-gem-2: #0f5b59;
+  --cf-hero: #dd4a1d;
+  --cf-pack: #4a3b30;
+  --cf-visor: #fbe6d8;
+  --cf-flame: #d9941f;
+}
+.dark .g-cave-flyer {
+  --cf-bg: #0f1214;
+  --cf-far: #171c20;
+  --cf-mid: #1f262c;
+  --cf-rock: #3c434c;
+  --cf-rim: #929dab;
+  --cf-gem: #4fd1c5;
+  --cf-gem-2: #2b8f88;
+  --cf-hero: #ff6a3d;
+  --cf-pack: #2a1c14;
+  --cf-visor: #ffe3d3;
+  --cf-flame: #ffc857;
+}
+.cf-stage {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--cf-rock);
+}
+.cf-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 720 / 400;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cf-hint {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ui-text-3);
+  text-align: center;
+}
+.cf-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cf-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: var(--radius-xl);
+  pointer-events: none;
+}
+.cf-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 95%, transparent);
+}
+.cf-overlay .result { padding: 6px; }
+.cf-overlay .result__panel { padding: 12px 14px; }
+.cf-overlay .result__best { margin-bottom: 4px; }
+.cf-overlay .result__kicker { margin-bottom: 4px; }
+.cf-overlay .result__text { margin-top: 4px; }
+.cf-overlay .result__stats { margin: 8px 0 10px; }
+.cf-overlay .result__stat { padding: 4px 2px; }
+.cf-overlay .result__actions { grid-template-columns: 1fr 1fr; }
+@media (max-width: 700px) {
+  .cf-hint { display: none; }
+}

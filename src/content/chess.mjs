@@ -14,7 +14,7 @@ export default {
     'Castle by moving your king two squares towards a rook. You cannot castle out of, through or into check, and every square between king and rook must be empty.',
     'A pawn that reaches the last rank must promote. Pick queen, rook, bishop or knight in the dialog; queen is preselected.',
     'En passant is offered for one move only, straight after an enemy pawn advances two squares beside yours.',
-    'The game ends on checkmate, stalemate, threefold repetition, 50 moves each without a pawn move or capture, or insufficient material. Undo takes back your last move and the computer reply.',
+    'The game ends on checkmate, stalemate, threefold repetition, 50 moves each without a pawn move or capture, or insufficient material. Undo takes back your last move and the computer reply, up to 3 times per game.',
     'Example: moving a pawn from e2 to e4 on the first move is legal. Moving it to e5 is not, because a pawn moves one square, or two on its first move.',
   ],
   tips: [
@@ -26,7 +26,7 @@ export default {
   faq: [
     {
       q: 'Can I undo a move?',
-      a: 'Yes. Undo takes back your last move together with the computer reply, or just the last move in 2 Players mode. Undoing after a finished game also removes it from your record.',
+      a: 'Yes, up to 3 times per game. Undo takes back your last move together with the computer reply, or just the last move in 2 Players mode. Undoing after a finished game also removes it from your record. The 3 undos reset on a new game.',
     },
     {
       q: 'How strong is the computer?',
@@ -44,7 +44,7 @@ export default {
   controls: [
     ['Select and move', ['Click', 'Enter'], 'click a piece, then a highlighted square; or use the keyboard'],
     ['Move around the board', ['←', '↑', '→', '↓'], 'arrows move the square focus, Enter selects and moves'],
-    ['Undo last move', ['U'], 'takes back your move and the computer reply'],
+    ['Undo last move', ['U'], 'takes back your move and the computer reply, 3 per game'],
     ['Flip the board', ['F'], 'or use the flip button above the board'],
   ],
   meta: { players: '1–2 players', time: '10–30 min', offline: true },

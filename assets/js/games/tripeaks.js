@@ -61,6 +61,7 @@
   /* state */
   var tab = [], stock = [], waste = [], redeals = REDEALS, streak = 0, bs = 0, score = 0, ms = 0;
   var started = false, won = false, over = false, hist = [];
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var hintIdx = -1, hintStock = 0, hintTimer = 0;
   var arriveFrom = null, wasteCard = -2, resultToken = 0, noAnim = true;
   var stats = normStats(store.get('stats', null));
@@ -231,7 +232,7 @@
   function save() {
     store.set('state', {
       v: 1, t: tab, s: stock, w: waste, r: redeals, k: streak, sc: score, ms: Math.round(elapsed()),
-      bs: bs, started: started, won: won, over: over, hist: hist
+      bs: bs, started: started, won: won, over: over, hist: hist, u: undosLeft
     });
   }
   function validPile(t, s, w) {
@@ -326,7 +327,7 @@
     el.redeals.textContent = String(redeals);
     streakEl.textContent = '×' + streak;
     midEl.classList.toggle('is-hot', streak >= 2);
-    el.undo.disabled = !hist.length;
+    UP.undoUi(el.undo, undosLeft, hist.length > 0, false);
     paintStats();
     if (noA) { void el.board.offsetWidth; el.board.classList.remove('no-anim'); }
   }
@@ -435,6 +436,8 @@
   }
   function undo() {
     if (!hist.length) return;
+    if (undosLeft <= 0) { announce('No undos left for this deal (max 3).'); return; }
+    undosLeft--;
     pause();
     clearResult();
     clearHint();
@@ -511,10 +514,7 @@
         ['Cards left', String(remaining())],
         ['Time', UP.fmt.time(secs())]
       ],
-      actions: [
-        { id: 'new', label: 'New deal', kind: 'primary' },
-        { id: 'undo', label: 'Undo last move', kind: 'secondary' }
-      ]
+      actions: [{ id: 'new', label: 'New deal', kind: 'primary' }].concat(hist.length && undosLeft > 0 ? [{ id: 'undo', label: 'Undo last move', kind: 'secondary' }] : [])
     }).then(function (id) {
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
@@ -533,7 +533,7 @@
     stock = deck.slice(28);
     waste = [];
     redeals = REDEALS; streak = 0; bs = 0; score = 0; ms = 0;
-    started = false; won = false; over = false; hist = [];
+    started = false; won = false; over = false; hist = []; undosLeft = UNDO_MAX;
     arriveFrom = null; wasteCard = -2;
     stats.played++; store.set('stats', stats);
     noAnim = true;
@@ -550,6 +550,7 @@
       bs = Math.max(0, Math.floor(Number(saved.bs) || 0));
       started = !!saved.started; won = !!saved.won; over = !!saved.over;
       hist = Array.isArray(saved.hist) ? saved.hist.filter(function (x) { return x && validPile(x.t, x.s, x.w); }).slice(-MAX_HIST) : [];
+      undosLeft = typeof saved.u === 'number' && saved.u >= 0 && saved.u <= UNDO_MAX ? Math.floor(saved.u) : UNDO_MAX;
       noAnim = true; arriveFrom = null; wasteCard = -2;
       render(); paintTime();
       if (won) { resultWin(); return; }

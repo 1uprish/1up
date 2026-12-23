@@ -14,7 +14,7 @@ export default {
     'When two tiles with the same number meet, they merge into one tile worth double.',
     'Each move adds a new 2 or 4 to an empty square. If nothing moves, the move does not count.',
     'Reach the 2048 tile to win, then keep going for higher tiles. If the board fills with no merges left, the game is over.',
-    'Press U or Undo to take back a move. Undo history resets when you start a new game.',
+    'Press U or Undo to take back a move. You get 3 undos per game; the count resets when you start a new game.',
     'Example: swipe left with 2 and 2 in a row and they become one 4. Two 4s then make an 8.',
   ],
   tips: [
@@ -29,7 +29,7 @@ export default {
     },
     {
       q: 'Can I undo a move in 2048?',
-      a: 'Yes. Press Undo or hit U on your keyboard to take back your last moves. Undo history resets when you start a new game.',
+      a: 'Yes, up to 3 times per game. Press Undo or hit U on your keyboard to take back a move. The 3 undos reset when you start a new game, and reloading clears the undo history.',
     },
     {
       q: 'What happens after I reach 2048?',
@@ -38,7 +38,7 @@ export default {
   ],
   controls: [
     ['Slide tiles', ['←', '↑', '→', '↓'], 'or W A S D, or swipe on the board'],
-    ['Undo a move', ['U'], 'up to twelve moves back'],
+    ['Undo a move', ['U'], 'up to 3 per game'],
     ['New game', ['New game'], 'button above the board'],
   ],
   meta: { players: '1 player', time: '5–20 min', offline: true },

@@ -380,7 +380,7 @@ export default async function ({ page, ok, shot }) {
   ok(ovOut.stats.some((r) => r[0] === 'Swaps used' && r[1] === '15') && ovOut.stats.some((r) => r[0] === 'Tiles in place' && r[1] === refMarks(swapStr(rev1, 0, 1), S1).filter((x) => x === 2).length + ' / 21'), `out-of-swaps stats (${JSON.stringify(ovOut.stats)})`);
   ok(ovOut.actions.join('|') === 'Keep trying|Show solution', 'out-of-swaps actions: Keep trying then Show solution');
   const stats2 = await getStore('stats');
-  ok(stats2.played === 2 && stats2.wins === 1 && stats2.streak === 0 && stats2.max === 1 && stats2.stars.join('') === '000001' && stats2.best === 10, `loss recorded: played 2, streak reset, star counts kept (${JSON.stringify(stats2)})`);
+  ok(stats2.played === 2 && stats2.wins === 1 && stats2.streak === 0 && stats2.max === 1 && stats2.stars.join('') === '100001' && stats2.best === 10, `loss recorded: played 2, streak reset, 0-star bucket counted (${JSON.stringify(stats2)})`);
   const stOut = await getStore('daily');
   ok(stOut.status === 'out' && stOut.left === 0 && stOut.used === 15 && /^[0-2]{21}$/.test(stOut.share), 'out state persisted with a share snapshot');
   ok((await hud()).shareHidden === true && (await hud()).revealHidden === false && (await allTiles()).every((t) => t.disabled === false), 'out of swaps: tiles stay playable, HUD Share stays hidden and the Solution button is ready');
@@ -411,7 +411,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForSelector('.waffle-overlay .result__title', { timeout: 2500 });
   const ovRev = await overlay();
   ok(ovRev.title === 'The finished waffle.' && ovRev.text.includes('Across: EXTRA · GREAT · THEIR.') && ovRev.text.includes('Down: EIGHT · THERE · AFTER.'), 'reveal overlay lists all six words');
-  ok(ovRev.stats.some((r) => r[0] === 'Stars' && r[1] === '☆☆☆☆☆') && ovRev.stats.some((r) => r[0] === 'In place at 0 swaps'), `reveal overlay stats (${JSON.stringify(ovRev.stats)})`);
+  ok(ovRev.stats.some((r) => r[0] === 'Stars' && r[1] === '☆☆☆☆☆') && ovRev.stats.some((r) => r[0] === 'In place when revealed'), `reveal overlay stats (${JSON.stringify(ovRev.stats)})`);
   ok(ovRev.actions.join('|') === 'Play practice|Share result', 'reveal overlay actions: Play practice then Share result');
   const stRev = await getStore('daily');
   ok(stRev.status === 'revealed' && stRev.board === S1, 'revealed state stores the solved board');
@@ -484,7 +484,7 @@ export default async function ({ page, ok, shot }) {
   /* ======================= H. daily result is recorded once per day ======================= */
   await setStore('mode', 'daily');
   await setStore('daily', dailyState(0, near0, 6, 9));
-  // statsDay is still today from the earlier loss, so this win must not touch stats.
+  // A same-day win after an out-of-swaps loss upgrades the record to a win.
   const playedBefore = (await getStore('stats')).played;
   await reload();
   await clickTile(a);
@@ -492,7 +492,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForSelector('.waffle-overlay .result__title', { timeout: 2500 });
   ok((await overlay()).title === 'Five stars.', 'crafted near-solved daily wins again');
   const stats4 = await getStore('stats');
-  ok(stats4.played === playedBefore && stats4.streak === 0 && stats4.best === 10, 'second daily result on the same date is not recorded again');
+  ok(stats4.played === playedBefore && stats4.wins === 2 && stats4.streak === 2 && stats4.max === 2 && stats4.stars.join('') === '000002' && stats4.best === 10, `same-day loss upgrades to a win with five stars (${JSON.stringify(stats4)})`);
   await page.click('.waffle-overlay .btn--primary');   // Share result
   await page.waitForFunction(() => document.querySelectorAll('.result').length === 0);
   ok((await hud()).resetDisabled === false, 'Reset enabled on a finished board');

@@ -1,0 +1,40 @@
+export default {
+  slug: 'hill-racer',
+  status: 'live',
+  category: 'racing',
+  order: 4,
+  name: 'Hill Racer',
+  tagline: 'Gas, gravity and one more ridge.',
+  blurb: 'Drive three vehicles across endless hills, grab fuel and coins, and keep the wheels down.',
+  intro:
+    'Hill Racer is a side-on physics climber across rolling hills that never end. Hold the gas to climb, watch the fuel gauge and steer through cans and coins. In the air the pedals spin the car, so you have to land level. Run out of fuel or land on the roof and the run is over, with your best distance and best coin total saved in this browser.',
+  howTo: [
+    'Pick a vehicle, then hold Gas (ArrowRight, D or the right pedal) to drive up the first slope. Hold Brake (ArrowLeft, A or the left pedal) to slow down or reverse.',
+    'Fuel drains while the engine runs. Drive through red fuel cans to top up, and collect coins along the ridges.',
+    'In the air, Gas rotates the nose up and Brake rotates the nose down. Land on the wheels: touching down on the roof ends the run.',
+    'The run ends when the tank is empty or the car flips. Your best distance and best coin count are saved in this browser.',
+    'Example: before a jump, ease off the gas. In the air tap Brake to bring the nose down, then press Gas as the wheels touch so you carry speed into the next hill.',
+  ],
+  tips: [
+    'Release the gas in the air. Holding it keeps rotating the nose up, and a roof landing ends the run at once.',
+    'A full rotation in the air pays a bonus of 5 coins on landing, but only if the car comes down on its wheels.',
+    'The red cans matter more than the coins. A run with no fuel left is over, however many coins you are carrying.',
+    'The Buggy is the easiest to handle, the Truck is heavier and thirstier, and the Bike is fastest but flips quickest.',
+  ],
+  faq: [
+    { q: 'How do I stop flipping?', a: 'Release Gas in the air. Holding Gas keeps rotating the nose up, so tap Brake to level out before you land.' },
+    { q: 'Is the terrain the same every run?', a: 'Yes. The hills come from a fixed formula, so you can learn each jump and improve on your best distance.' },
+    { q: 'Do coins carry over between runs?', a: 'No. Coins are counted per run, and only your best single-run coin total is saved.' },
+    { q: 'What happens if I run out of fuel?', a: 'The run ends on the spot and the result card shows your distance and coins. Start again or swap vehicles.' },
+  ],
+  controls: [
+    ['Gas, rotate nose up in the air', ['→', 'D'], 'hold the right pedal on touch'],
+    ['Brake, reverse, rotate nose down in the air', ['←', 'A'], 'hold the left pedal on touch'],
+    ['Pause', ['P', 'Esc'], 'also pauses when the tab is hidden'],
+    ['New run', ['N'], 'or use the New run button'],
+  ],
+  meta: { players: '1 player', time: '1–3 min', offline: true },
+  stageMax: '460px',
+  js: 'games/hill-racer.js',
+  css: 'games/hill-racer.css',
+};

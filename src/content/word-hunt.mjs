@@ -20,7 +20,7 @@ export default {
   tips: [
     'Hunt for common endings first: -S, -ED, -ER and -ING turn one root into several words that all pay.',
     'Do not stop at three letters when a chain can keep going. A seven-letter word pays five times what a three-letter word does, and an eight-letter word pays eleven.',
-    'The Qu cube is one square holding two letters. It only pays off if you can reach a U next to it for words like QUIT, QUIZ or QUART.',
+    'The Qu cube is one square holding two letters, so it counts as Q and U together: build words like QUIT, QUIZ or QUART from it.',
   ],
   faq: [
     {

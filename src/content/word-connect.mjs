@@ -8,11 +8,11 @@ export default {
   tagline: 'Link letters on the wheel and fill the crossword.',
   blurb: 'Tap the wheel to spell words and fill every slot in the grid. 24 levels, bonus words and hints.',
   intro:
-    'Word Connect gives you a ring of letters around a centre letter and an empty crossword of blanks. Every word you spell has to use the centre letter and letters from the wheel, with no letter used more than it appears. Find them all to fill the board and move on. Real words that are not on the board count as bonus words, and three hints per level reveal letters you have missed.',
+    'Word Connect gives you a ring of letters around a centre letter and an empty crossword of blanks. Every word you spell has to use the centre letter and letters from the wheel, with no letter used more than it appears. Find them all to fill the board and move on. Any other valid word from the wheel counts as a bonus word, and three hints per level reveal letters you have missed.',
   howTo: [
     'Tap letters on the wheel, or type them on a keyboard, to build a word above it. Every word must include the centre letter and use each wheel letter no more than it appears.',
     'Press Enter or the submit button. If the word belongs on the board it slides into the crossword and scores 10 points per letter.',
-    'Some levels also accept extra words from a bonus list. Each bonus word scores 2 points per letter. Other attempts are rejected and nothing is lost.',
+    'Any other valid word from the wheel counts as a bonus word. Each bonus word scores 2 points per letter. Words outside the word list are rejected and nothing is lost.',
     'Stuck? Hint reveals one letter of a word you have not found yet. There are three hints per level, and they cost nothing.',
     'Fill every slot to complete the level, then choose Next level or Replay. Your level, score and best are kept in this browser.',
     'Example: TRAIN uses five letters and scores 50 points. A five-letter bonus word scores 10.',
@@ -33,7 +33,7 @@ export default {
     },
     {
       q: 'Why was my word rejected when it is a real word?',
-      a: 'Each level accepts a fixed list: its crossword answers plus a hand-picked bonus list, all of which must include the centre letter. Valid English words outside those lists are turned down, the same way many word-wheel games keep obscure words out.',
+      a: 'Each level’s crossword answers are fixed. Any other word from the cleaned ENABLE1 word-game dictionary that uses only the wheel letters, within their counts, and includes the centre letter counts as a bonus word. Words that use other letters or are outside the dictionary are turned down.',
     },
     {
       q: 'Does the game remember where I am?',

@@ -337,28 +337,41 @@ export default async function ({ page, ok, shot }) {
   ok((await ids('t', 5)) === String(cd(DI, 13)) && (await ids('f', 2)) === seq(DI, 1, 12).join(','), 'King moves from foundation to an empty column');
   ok((await hud()).moves === '4', 'moves reaches 4');
 
+  await settle();
   await clickCard(cd(DI, 12), 0.5);
+  await settle();
   await clickSlot('t', 6);
+  await settle();
   ok((await ids('t', 6)) === '' && (await ids('f', 2)) === seq(DI, 1, 12).join(','), 'Queen cannot move from foundation to an empty column');
   await page.keyboard.press('Escape');
+  await settle();
 
   await page.keyboard.press('Enter');
+  await settle();
   ok((await ids('f', 1)) === [cd(HR, 1), cd(HR, 2)].join(',') && (await ids('w')) === String(cd(HR, 4)), 'Enter does nothing when the waste card does not fit a foundation yet');
   await clickCard(cd(HR, 3), 0.5);
+  await settle();
+  ok((await selCount()) === 1, '3♥ on the tableau is selected for Enter');
   await page.keyboard.press('Enter');
+  await settle();
   ok((await ids('f', 1)) === [cd(HR, 1), cd(HR, 2), cd(HR, 3)].join(',') && (await ids('t', 3)) === String(cd(CL, 4)), 'Enter sends the selected tableau card (3♥) home');
   await settle();
   await page.keyboard.press('Enter');
   ok((await ids('f', 1)) === [cd(HR, 1), cd(HR, 2), cd(HR, 3), cd(HR, 4)].join(',') && (await count('.sol-card[data-pile="w"]')) === 0, 'Enter sends the top waste card (4♥) home');
   await settle();
   await clickCard(cd(HR, 4), 0.5);
+  await settle();
   await clickCard(cd(SP, 5), 0.5);
+  await settle();
   ok((await ids('t', 4)) === [dn(cd(CL, 9)), cd(SP, 5), cd(HR, 4)].join(',') && (await ids('f', 1)) === [cd(HR, 1), cd(HR, 2), cd(HR, 3)].join(','), '4♥ comes off the foundation onto black 5♠');
   await settle();
   await clickCard(cd(HR, 4), 0.5);
+  await settle();
   await page.keyboard.press('Enter');
+  await settle();
   ok((await ids('f', 1)) === [cd(HR, 1), cd(HR, 2), cd(HR, 3), cd(HR, 4)].join(','), 'Enter sends the selected tableau card (4♥) home');
   await page.keyboard.press('u');
+  await settle();
   ok((await ids('f', 1)) === [cd(HR, 1), cd(HR, 2), cd(HR, 3)].join(',') && (await ids('t', 4)) === [dn(cd(CL, 9)), cd(SP, 5), cd(HR, 4)].join(','), 'U undoes the Enter move');
 
   // An Ace starts an empty foundation.

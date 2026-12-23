@@ -596,9 +596,14 @@
     maybeShowResult();
     UP.sfx('tap');
   }
+  function refreshDaily() {
+    if (!ready || state.mode !== 'daily') return;
+    if (!state.daily || state.daily.d !== todayKey()) { ensureDaily(); saveState(); renderAll(); maybeShowResult(); }
+  }
   function onModeClick(m) {
     if (!ready) return;
     if (m === state.mode) {
+      if (m === 'daily') refreshDaily();
       if (overlayOpen()) {
         closeOverlays();
         if (m === 'practice' && state.practice.done !== 'play') newPractice();
@@ -739,5 +744,7 @@
     }
   });
 
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDaily(); });
+  window.addEventListener('focus', refreshDaily);
   loadData();
 })();

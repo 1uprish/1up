@@ -1,0 +1,40 @@
+export default {
+  slug: 'drift-circuit',
+  status: 'live',
+  category: 'racing',
+  order: 3,
+  name: 'Drift Circuit',
+  tagline: 'Three laps, three tracks, one clean line.',
+  blurb: 'Slide through three circuits against the clock. Hold a drift, stay on the tarmac and save your best lap.',
+  intro:
+    'Drift Circuit is a top-down time trial on three built-in tracks. Each session is three laps from a standing start: ease off the gas to grip through a corner, or hold Drift to swing the tail wide and turn tighter. Grass and kerbs cost speed, so quick laps come from braking late and sliding early. Your best lap on each track is saved in this browser.',
+  howTo: [
+    'Pick a track, then hold Gas (ArrowUp, W or the Gas button) to start the timer. The first lap begins from rest.',
+    'Steer with ArrowLeft and ArrowRight or A and D. Ease off the gas to grip through a corner, or brake with ArrowDown, S or the Brake button.',
+    'Hold Space or the Drift button while steering to slide the tail wide and turn tighter. Release it to let the tyres grip again.',
+    'Stay on the tarmac: grass and kerbs slow the car sharply. Finish three laps and your best lap on that track is saved.',
+    'Example: for the tight right-hander on Dockyard, brake before the corner, hold Right and Drift through the apex, then release Drift and squeeze the gas as the car straightens.',
+  ],
+  tips: [
+    'Drift is for turning, not for stopping. Brake first, then slide through the corner.',
+    'The timer starts on your first touch of the gas, so a tidy opening corner matters even on lap one.',
+    'The cones sit on the outside of each tight corner. They mark where the tarmac runs out.',
+    'Records are saved per track. Each circuit keeps its own best lap.',
+  ],
+  faq: [
+    { q: 'Why is my first lap slower?', a: 'Lap one starts from a standstill. Laps two and three carry speed across the line, so they are usually quicker.' },
+    { q: 'What happens if I go onto the grass?', a: 'The car is held to a much lower speed until you get back on the tarmac. There are no hard walls.' },
+    { q: 'Can I race the computer?', a: 'No. Drift Circuit is a solo time trial, so the only lap you are racing is your own record.' },
+    { q: 'Is there a handbrake?', a: 'Drift works like one: it cuts rear grip and lets the tail swing. Brake is the pedal that slows you down.' },
+  ],
+  controls: [
+    ['Accelerate', ['↑', 'W'], 'or hold the Gas button'],
+    ['Brake, reverse', ['↓', 'S'], 'or hold the Brake button'],
+    ['Steer', ['←', '→', 'A', 'D'], 'or hold the Left and Right buttons'],
+    ['Drift', ['Space'], 'hold while steering, or hold the Drift button'],
+  ],
+  meta: { players: '1 player', time: '1–3 min', offline: true },
+  stageMax: '420px',
+  js: 'games/drift-circuit.js',
+  css: 'games/drift-circuit.css',
+};

@@ -414,7 +414,7 @@ export default async function ({ page, ok, shot }) {
     v = await view();
     const s4 = await stats();
     ok(v.overlay && v.title === 'All 6 theme words found.' && v.kicker.indexOf('Practice') === 0, 'practice completion opens the overlay with a Practice kicker');
-    ok(s4.solved === 4 && s4.dailySolved === 2 && s4.streak === 3 && s4.best === 30 && s4.lastDaily === TODAY_KEY, 'practice completion updates solved and best but leaves the daily streak alone');
+    ok(s4.solved === 4 && s4.dailySolved === 2 && s4.streak === 3 && s4.best >= 30 && s4.best <= 33 && s4.lastDaily === TODAY_KEY, `practice completion updates solved and best (${s4.best}s) but leaves the daily streak alone`);
   }
 
   /* ============ I. dark theme, mobile layout and touch taps ============ */

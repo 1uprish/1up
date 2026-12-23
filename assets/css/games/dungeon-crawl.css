@@ -1,0 +1,81 @@
+/* Dungeon Crawl · scoped styles. Content palette lives on the root. */
+.g-dungeon-crawl {
+  --dc-bg: #dcd9d0;
+  --dc-wall: #2a2530;
+  --dc-wall-edge: #4c4458;
+  --dc-floor: #f5f3ee;
+  --dc-dot: #dedad0;
+  --dc-player: #121211;
+  --dc-player-bg: #ff4d1a;
+  --dc-enemy: #9c3523;
+  --dc-potion: #256b42;
+  --dc-stairs: #815a12;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max, 460px);
+  margin-inline: auto;
+}
+.dark .g-dungeon-crawl {
+  --dc-bg: #0d0c0b;
+  --dc-wall: #2c2734;
+  --dc-wall-edge: #463e52;
+  --dc-floor: #1b1a18;
+  --dc-dot: #272521;
+  --dc-player: #121211;
+  --dc-player-bg: #ff5a26;
+  --dc-enemy: #ef9179;
+  --dc-potion: #85cb9e;
+  --dc-stairs: #e4b45c;
+}
+.g-dungeon-crawl .dc-hp.is-low { color: var(--ui-danger); }
+.g-dungeon-crawl .stat { padding: 0 12px; }
+.g-dungeon-crawl .stat > .t-label { font-size: 0.5625rem; }
+.g-dungeon-crawl .hud__act .btn { height: 34px; }
+.dc-wrap {
+  overflow: hidden;
+  background: var(--dc-bg);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-xl);
+}
+.dc-canvas { display: block; width: 100%; aspect-ratio: 3 / 2; touch-action: manipulation; }
+.dc-overlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 8px; pointer-events: none; border-radius: var(--radius-2xl); }
+.dc-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 92%, transparent); }
+.dc-pad { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+.dc-dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
+.dc-key {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--dur-1), scale var(--dur-1);
+}
+.dc-key:active:not(:disabled) { background: var(--ui-active); scale: 0.94; }
+.dc-key:disabled, .dc-potion:disabled { opacity: 0.38; cursor: default; }
+.dc-dpad [data-dc-move="up"] { grid-column: 2; grid-row: 1; }
+.dc-dpad [data-dc-move="left"] { grid-column: 1; grid-row: 2; }
+.dc-dpad [data-dc-move="down"] { grid-column: 2; grid-row: 2; }
+.dc-dpad [data-dc-move="right"] { grid-column: 3; grid-row: 2; }
+.dc-side { min-width: 58px; height: 44px; padding: 0 8px; font-size: 0.8125rem; }
+.dc-potion { gap: 5px; }
+.dc-hint { margin-top: 8px; color: var(--ui-text-3); text-align: center; font-size: 0.75rem; }
+@media (hover: hover) and (pointer: fine) {
+  .dc-key:hover:not(:disabled) { border-color: var(--ui-text); background: var(--ui-hover); }
+}
+@media (max-width: 400px) {
+  .g-dungeon-crawl .stat { padding: 0 8px; }
+  .g-dungeon-crawl .stat__v { font-size: 1.125rem; }
+  .dc-side { min-width: 52px; }
+  .dc-pad { gap: 6px; }
+}
+
+@media (pointer: coarse) {
+  .g-dungeon-crawl .hud__act .btn { height: 44px; }
+}

@@ -1,0 +1,239 @@
+/* World Conquest - game styles (tokens from site.css) */
+.g-world-conquest {
+  --stage-max: 460px;
+  --wc-paper: #f6f3ea;
+  --wc-p-fill: #b6d0e1;
+  --wc-a-fill: #eccabc;
+  --wc-hatch: rgba(154, 70, 49, 0.5);
+  --wc-p: #2f6383;
+  --wc-a: #9a4631;
+  --wc-p-ink: #fbfaf6;
+  --wc-a-ink: #fbfaf6;
+  --wc-frame: #c8bca2;
+  --wc-die-edge: rgba(18, 18, 17, 0.45);
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-world-conquest {
+  --wc-paper: #111110;
+  --wc-p-fill: #2c4a5e;
+  --wc-a-fill: #5b362b;
+  --wc-hatch: rgba(240, 184, 162, 0.45);
+  --wc-p: #7fb0d6;
+  --wc-a: #e08c6f;
+  --wc-p-ink: #0e0e0d;
+  --wc-a-ink: #1a100c;
+  --wc-frame: #3d392f;
+  --wc-die-edge: rgba(15, 15, 14, 0.6);
+}
+
+.g-world-conquest .hud {
+  margin-bottom: 8px;
+  gap: 8px;
+}
+.g-world-conquest .stat {
+  padding-inline: 11px;
+}
+.g-world-conquest .stat:first-child {
+  padding-left: 2px;
+}
+.g-world-conquest .stat__v {
+  font-size: 1.15rem;
+}
+@media (max-width: 420px) {
+  .g-world-conquest .stat {
+    padding-inline: 8px;
+  }
+  .g-world-conquest .hud__act .btn {
+    padding-inline: 9px;
+  }
+}
+
+/* map */
+.wc-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 420 / 300;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wc-paper {
+  fill: var(--wc-paper);
+}
+.wc-frame {
+  fill: none;
+  stroke: var(--wc-frame);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.wc-ter {
+  fill: var(--wc-p-fill);
+  stroke: var(--wc-paper);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: fill var(--dur-1) linear;
+}
+.wc-ter.is-ai {
+  fill: var(--wc-a-fill);
+}
+.wc-ter.is-src {
+  stroke: var(--ui-text-2);
+  stroke-width: 1.8;
+}
+.wc-ter.is-sel {
+  stroke: var(--ui-focus);
+  stroke-width: 3.4;
+}
+.wc-ter.is-target {
+  stroke: var(--ui-focus);
+  stroke-width: 2.6;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+.wc-ter:focus-visible {
+  stroke: var(--ui-focus);
+  stroke-width: 3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wc-ter:hover {
+    stroke: var(--ui-line-strong);
+    stroke-width: 2.4;
+  }
+}
+.wc-hatch {
+  fill: url(#wc-hatch);
+  opacity: 0;
+  pointer-events: none;
+}
+.wc-hatch.is-on {
+  opacity: 1;
+}
+.wc-hatch-line {
+  stroke: var(--wc-hatch);
+  stroke-width: 2.4;
+}
+.wc-badges {
+  pointer-events: none;
+}
+.wc-badge circle {
+  fill: var(--wc-p);
+  stroke: var(--wc-paper);
+  stroke-width: 1.5;
+}
+.wc-badge.is-a circle {
+  fill: var(--wc-a);
+}
+.wc-badge.is-sel circle {
+  stroke: var(--ui-focus);
+  stroke-width: 2.4;
+}
+.wc-badge text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  fill: var(--wc-p-ink);
+}
+.wc-badge.is-a text {
+  fill: var(--wc-a-ink);
+}
+
+/* battle dice strip */
+.wc-dice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.wc-dice__idle {
+  font-size: 0.6875rem;
+  color: var(--ui-text-4);
+}
+.wc-dice__vs {
+  margin: 0 3px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ui-text-4);
+}
+.wc-dice__who {
+  margin-right: 2px;
+  font-size: 0.6875rem;
+  color: var(--ui-text-3);
+}
+.wc-die {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 5px;
+  border: 1px solid var(--wc-die-edge);
+  background: var(--wc-p);
+  color: var(--wc-p-ink);
+}
+.wc-die--d {
+  background: var(--wc-a);
+  color: var(--wc-a-ink);
+}
+.wc-die.is-lost {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.wc-dice__loses {
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 560;
+  white-space: nowrap;
+  color: var(--ui-text);
+}
+
+/* message and phase action */
+.wc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  margin-top: 6px;
+}
+.wc-msg {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ui-text-2);
+}
+.wc-bar .btn {
+  flex: none;
+  padding-inline: 11px;
+}
+
+/* result overlay */
+.wc-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: var(--radius-2xl);
+}
+.wc-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
+}

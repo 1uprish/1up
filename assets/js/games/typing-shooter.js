@@ -79,7 +79,7 @@
   /* ---------- colours from CSS tokens ---------- */
   var TOKENS = {
     surface: '--ui-surface', inset: '--ui-inset', text: '--ui-text', text2: '--ui-text-2', text3: '--ui-text-3',
-    text4: '--ui-text-4', lineStrong: '--ui-line-strong', grid: '--ui-grid-line', accent: '--ui-accent',
+    text4: '--ui-text-4', lineStrong: '--ui-line-strong', grid: '--ui-line', accent: '--ui-accent',
     accentText: '--ui-accent-text', danger: '--ui-danger'
   };
   var COLORS = {};
@@ -278,8 +278,8 @@
     if (idx >= 0) enemies.splice(idx, 1);
     target = null;
     prefix = 0;
-    combo++;
     var m = mult();
+    combo++;
     var pts = e.word.length * 10 * m;
     score += pts;
     killed++;

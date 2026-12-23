@@ -1,0 +1,105 @@
+/* Tangram · 1UP. Scoped to .g-tangram. */
+.g-tangram {
+  --stage-max: 360px;
+  --tg-sil: color-mix(in srgb, var(--ui-text) 24%, var(--ui-surface));
+  --tg-p0: #7f9dca;
+  --tg-p1: #6fb8ae;
+  --tg-p2: #e3b64a;
+  --tg-p3: #e0855a;
+  --tg-p4: #a988c0;
+  --tg-p5: #8fae5f;
+  --tg-p6: #d98fa3;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-tangram {
+  --tg-p0: #5d7aa8;
+  --tg-p1: #4f948b;
+  --tg-p2: #b8923a;
+  --tg-p3: #b5653f;
+  --tg-p4: #8467a0;
+  --tg-p5: #6b8a45;
+  --tg-p6: #a8627a;
+}
+.g-tangram .stat { padding: 0 8px; }
+.g-tangram .btn--sm { padding-inline: 9px; }
+.tg-sel {
+  height: 22px;
+  max-width: 98px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ui-text);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tg-sel:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+.tg-stage { position: relative; padding-bottom: 2px; }
+.tg-board {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-xl);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tg-sil polygon { fill: var(--tg-sil); stroke: none; }
+.tg-piece {
+  cursor: grab;
+  stroke: var(--ui-surface);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+  touch-action: none;
+  transition: stroke var(--dur-1) linear;
+}
+.tg-piece:active { cursor: grabbing; }
+.tg-piece.is-locked { cursor: default; }
+.tg-piece.is-sel { stroke: var(--ui-accent); stroke-width: 1.2; }
+.tg-piece:focus { outline: none; }
+.tg-piece:focus-visible { stroke: var(--ui-focus); stroke-width: 1.4; }
+.tg-pc0 { fill: var(--tg-p0); }
+.tg-pc1 { fill: var(--tg-p1); }
+.tg-pc2 { fill: var(--tg-p2); }
+.tg-pc3 { fill: var(--tg-p3); }
+.tg-pc4 { fill: var(--tg-p4); }
+.tg-pc5 { fill: var(--tg-p5); }
+.tg-pc6 { fill: var(--tg-p6); }
+
+.tg-tools { display: flex; gap: 6px; max-width: 340px; margin: 8px auto 0; }
+.tg-tools .btn { flex: 1 1 0; height: 40px; padding: 0; }
+
+.tg-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: var(--radius-xl);
+}
+.tg-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 93%, transparent);
+}
+
+@media (max-width: 420px) {
+  .g-tangram .stat { padding: 0 10px; }
+  .tg-board, .tg-tools { max-width: none; }
+  .tg-tools .btn { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-piece { transition: none; }
+}
+.game__panel:fullscreen .g-tangram { max-width: min(100%, 600px); }

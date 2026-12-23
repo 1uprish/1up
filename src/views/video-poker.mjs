@@ -53,7 +53,7 @@ export default function view() {
       </div>
     </div>
     <div class="vp-ptbox">
-      <p class="vp-pt__cap"><span>9/6 Jacks or Better</span><span>Pays per credit</span></p>
+      <p class="vp-pt__cap"><span>9/6 Jacks or Better</span><span>Total payout for your bet</span></p>
       <table class="vp-pt" data-paytable aria-label="Jacks or Better paytable, 9/6 full pay. Columns show total credits paid for bets of 1 to 5 credits.">
         <thead><tr><th scope="col">Bet</th>${COLUMNS.map((b) => `<th scope="col" data-col="${b}">${b}</th>`).join('')}</tr></thead>
         <tbody>

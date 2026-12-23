@@ -10,6 +10,8 @@ export default async function ({ page, ok, shot }) {
   await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('1up:v1:rummy:')).forEach((k) => localStorage.removeItem(k)));
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.rm-table');
+  const unsortedDw = await page.evaluate(() => window.__rm.analyse(['7H', '5H', '6H', 'AS', 'AS', 'KD', 'KD', '2C', '2S', '2D']).deadwood);
+  ok(unsortedDw === 22, `meld solver is order-independent (deadwood ${unsortedDw})`);
   ok((await page.locator(ROOT).count()) === 1 && (await page.locator('.rm-row--you .rm-card').count()) === 10 && (await page.locator('.rm-row--ai .rm-card.is-back').count()) === 10, 'Rummy deals 10 cards to you and 10 face-down to the AI');
   ok((await txt('[data-rm-you]')) === '0' && (await txt('[data-rm-ai]')) === '0' && (await txt('[data-rm-hand]')) === '1', 'HUD starts 0–0, hand 1');
   let s = await S();

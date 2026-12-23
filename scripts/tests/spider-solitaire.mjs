@@ -298,6 +298,8 @@ export default async function ({ page, ok, shot }) {
   c3 = await colNames();
   ok(c3.slice(0, 5).join('|') === '9♠ 8♥ 7♠|10♠|10♥|8♠|9♥ 8♥ 7♥' && (await hud()).moves === '0' && (await hud()).score === '500' && (await page.locator('[data-undo]').isDisabled()), 'three undos step back through all three moves to the crafted position');
   ok((await getLocal('hist')).length === 0, 'undo history is empty after stepping all the way back');
+  ok(await page.locator('[data-undo]').isDisabled() && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '0', '3 undos exhaust the budget');
+  await apply(mixState());
   // drag and drop
   await top();
   await dragCard(4, 0, 1);

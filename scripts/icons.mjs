@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { LIVE_GAMES, CATEGORY_BY_SLUG } from '../src/site.config.mjs';
+import { SITE, LIVE_GAMES, CATEGORY_BY_SLUG, CATEGORIES } from '../src/site.config.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'assets/img');
@@ -95,8 +95,8 @@ const ogHtml = `<!doctype html><html><head><style>${fontFaces()}
   .tag{position:absolute;right:64px;top:96px;font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#55534c}
 </style></head><body>
   <div class="top">
-    <div class="brand"><span class="mark">1UP</span><span class="domain">1uprish.space</span></div>
-    <div class="meta">70 games · no install · offline</div>
+    <div class="brand"><span class="mark">1UP</span><span class="domain">${SITE.domain}</span></div>
+    <div class="meta">${LIVE_GAMES.length} games · no install · offline</div>
   </div>
   <div class="tag">Shelf N · Live</div>
   <h1>Play anything.<br>Install nothing<span>.</span></h1>
@@ -107,13 +107,13 @@ const ogHtml = `<!doctype html><html><head><style>${fontFaces()}
 </body></html>`;
 
 /* 3. Per-game OG cards 1200×630 --------------------------------------------------- */
-const PIG = { number: '#55702a', word: '#2f5c88', board: '#8a5f10', card: '#a13a26', typing: '#256a63', arcade: '#8a3a6a' };
+const PIG_HEX = { number: '#55702a', word: '#2f5c88', board: '#8a5f10', card: '#a13a26', typing: '#256a63', arcade: '#8a3a6a', puzzle: '#5d4b8c', racing: '#8a3a4a', action: '#8a3a2a', escape: '#3a5a4a', dungeon: '#5a3a6a', music: '#4a3a7a', tycoon: '#7a5a3a', strategy: '#3f5a6e', sports: '#566b1f', idle: '#6e4a52', trivia: '#2f6070' };
 function escHtml(v) {
   return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function ogGameHtml(g) {
   const cat = CATEGORY_BY_SLUG[g.category];
-  const pig = PIG[g.category] || '#121211';
+  const pig = PIG_HEX[g.category] || '#121211';
   const len = g.name.length;
   const size = len <= 9 ? 132 : len <= 14 ? 108 : len <= 20 ? 88 : 72;
   return `<!doctype html><html><head><style>${fontFaces()}
@@ -136,7 +136,7 @@ function ogGameHtml(g) {
     .strip{position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--accent)}
   </style></head><body>
     <div class="top">
-      <div class="brand"><span class="mark">1UP</span><span class="domain">1uprish.space</span></div>
+      <div class="brand"><span class="mark">1UP</span><span class="domain">${SITE.domain}</span></div>
       <div class="meta"><i></i>${escHtml(cat.name)} · ${escHtml(g.code)}</div>
     </div>
     <div class="body"><h1>${escHtml(g.name)}</h1><p>${escHtml(g.tagline)}</p></div>

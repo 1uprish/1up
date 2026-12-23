@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const slug = (process.argv[2] || '').trim();
 const checkOnly = process.argv.includes('--check');
-const CATS = ['number', 'word', 'board', 'card', 'typing', 'arcade'];
+const CATS = ['number', 'word', 'board', 'card', 'typing', 'arcade', 'puzzle', 'racing', 'action', 'escape', 'dungeon', 'music', 'tycoon', 'strategy', 'sports', 'idle', 'trivia'];
 const LIMIT = { raw: 56 * 1024, gz: 15 * 1024 };
 
 if (!slug) {
@@ -132,7 +132,7 @@ if (g) {
 </section>
 <section class="sec sec--rule"><div class="container about-game"><div><p class="kicker">WIP preview</p><h2 class="t-h2">${esc(g.tagline)}</h2></div><div class="about-game__copy"><p class="t-body">${esc(g.intro)}</p></div></div></section>
 </main>
-<footer class="ftr"><div class="container"><div class="ftr__base"><span>© 2026 1uprish.space</span><span class="t-label">wip harness · ${slug}</span></div></div></footer>
+<footer class="ftr"><div class="container"><div class="ftr__base"><span>© 2026 1upgames.xyz</span><span class="t-label">wip harness · ${slug}</span></div></div></footer>
 <div class="toasts" data-toasts role="status" aria-live="polite"></div>
 <script defer src="/assets/js/site.js"></script>
 <script defer src="/assets/js/${g.js}"></script>

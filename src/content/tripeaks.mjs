@@ -29,7 +29,7 @@ export default {
     },
     {
       q: 'How many times can I redeal?',
-      a: 'Two redeals per deal, so you can go through the stock up to three times. When the stock is empty, click the stock or the waste: the whole waste turns back into a 24-card stock in the same order and the waste is empty again, so any face-up card can start it. The deal starts with 24 stock cards and an empty waste.',
+      a: 'Two redeals per deal, so you can go through the stock up to three times. When the stock is empty, click the stock or the waste: the whole waste becomes the new stock in the same order and the waste is empty again, so any face-up card can start it. The deal starts with 24 stock cards and an empty waste.',
     },
     {
       q: 'How is the score worked out?',
@@ -37,13 +37,13 @@ export default {
     },
     {
       q: 'Can I undo? Is my deal saved?',
-      a: 'Yes. Undo steps back through your moves, even after a lost deal, and the current deal, timer, best score and games won are saved in this browser. A reload picks up where you left off.',
+      a: 'Yes. Undo steps back up to 3 moves per deal, even after a lost deal, and the current deal, timer, best score, undo count and games won are saved in this browser. A reload picks up where you left off.',
     },
   ],
   controls: [
     ['Play a peak card', ['Click'], 'tap a face-up card that fits the waste, or Tab to it and press Enter'],
     ['Turn or recycle the stock', ['Space'], 'also works by clicking the stock (or the waste when it can be recycled)'],
-    ['Hint, undo, new deal', ['H', 'U', 'N'], 'or use the buttons above the table'],
+    ['Hint, undo, new deal', ['H', 'U', 'N'], 'undo is limited to 3 per deal; or use the buttons above the table'],
   ],
   meta: { players: '1 player', time: '3–8 min', offline: true },
   stageMax: '640px',

@@ -39,6 +39,7 @@
     if (!st.daily) st.daily = freshSub('daily', dailyIdx(), todayDay());
     S = st;
     stats = store.get('stats', { solved: 0, streak: 0, last: 0, best: null }); if (!stats || typeof stats !== 'object') stats = { solved: 0, streak: 0, last: 0, best: null };
+    if (stats.streak > 0 && stats.last && stats.last < todayDay() - 1) { stats.streak = 0; store.set('stats', stats); }
     statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     save();
   }
@@ -75,16 +76,10 @@
     gs.forEach(function (c, i) {
       var p = proj(c), last = i === gs.length - 1;
       if (!s.done) {
-        var dx = t.lng - c.lng; if (dx > 180) dx -= 360; if (dx < -180) dx += 360;
-        var dy = c.lat - t.lat, len = Math.sqrt(dx * dx + dy * dy);
-        if (len > 0.01) {
-          var ux = dx / len, uy = dy / len, L = 18, ex = p[0] + ux * L, ey = p[1] + uy * L;
-          if (ex >= 2 && ex <= 358 && ey >= 2 && ey <= 142) {
-            el.marks.appendChild(svg('line', { x1: p[0], y1: p[1], x2: ex, y2: ey, class: 'gg-map__arrow' + (last ? ' gg-map__arrow--last' : '') }));
-            var hx = ex - ux * 4.6, hy = ey - uy * 4.6;
-            el.marks.appendChild(svg('polygon', { points: ex.toFixed(1) + ',' + ey.toFixed(1) + ' ' + (hx - uy * 2.6).toFixed(1) + ',' + (hy + ux * 2.6).toFixed(1) + ' ' + (hx + uy * 2.6).toFixed(1) + ',' + (hy - ux * 2.6).toFixed(1), class: 'gg-map__head' + (last ? ' gg-map__head--last' : '') }));
-          }
-        }
+        var brg = dirOf(c, t).brg * Math.PI / 180, ux = Math.sin(brg), uy = -Math.cos(brg), L = 18, ex = p[0] + ux * L, ey = p[1] + uy * L;
+        el.marks.appendChild(svg('line', { x1: p[0], y1: p[1], x2: ex.toFixed(1), y2: ey.toFixed(1), class: 'gg-map__arrow' + (last ? ' gg-map__arrow--last' : '') }));
+        var hx = ex - ux * 4.6, hy = ey - uy * 4.6;
+        el.marks.appendChild(svg('polygon', { points: ex.toFixed(1) + ',' + ey.toFixed(1) + ' ' + (hx - uy * 2.6).toFixed(1) + ',' + (hy + ux * 2.6).toFixed(1) + ' ' + (hx + uy * 2.6).toFixed(1) + ',' + (hy - ux * 2.6).toFixed(1), class: 'gg-map__head' + (last ? ' gg-map__head--last' : '') }));
       }
       var g = svg('g', {});
       var title = svg('title', {}); title.textContent = c.n; g.appendChild(title);
@@ -115,7 +110,7 @@
   function finish(won) {
     var s = cur(), t = target(); s.done = true; s.won = won; save(); paint();
     if (won) { recordWin(s); UP.sfx('win'); setMsg('You found ' + t.n + ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.'); }
-    else { UP.sfx('lose'); setMsg('Out of guesses. It was ' + t.n + '.'); }
+    else { if (S.mode === 'daily') { var dd = todayDay(); if (statsDay !== dd) { statsDay = dd; store.set('statsDay', dd); stats.streak = 0; stats.last = 0; store.set('stats', stats); } } UP.sfx('lose'); setMsg('Out of guesses. It was ' + t.n + '.'); }
     paintHud();
     UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: won ? 'Found it!' : 'Out of guesses', text: (won ? 'You found ' : 'The country was ') + t.n + (won ? ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.' : '.'), stats: [['Country', t.n], ['Guesses', s.guesses.length + ' / ' + MAX], ['Solved', String(stats.solved)], ['Streak', String(stats.streak)]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New target', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
   }

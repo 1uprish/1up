@@ -43,7 +43,7 @@ node scripts/wip.mjs <slug> --check    # fast validation + size budget check
 export default {
   slug: 'tic-tac-toe',          // must match filename
   status: 'live',
-  category: 'board',            // number | word | board | card | typing
+  category: 'board',            // number | word | board | card | typing | arcade | puzzle | racing | action | escape | dungeon | music | tycoon | strategy | sports | idle | trivia
   order: 10,                    // sort order among live games on the same shelf (lower first)
   name: 'Tic-Tac-Toe',          // display name (use the name given in your assignment — trademark-safe)
   tagline: 'X, O, three in a row.',          // one short line shown under the title
@@ -61,8 +61,10 @@ export default {
 ```
 
 Copy rules: match 1UP's voice (plain, confident, specific; no hype, no "unleash", no exclamation
-marks, no emoji). British spelling where natural ("colour", "centre" is fine either way — stay
-consistent). Be accurate to the rules you implement. No placeholder text.
+marks, no emoji). British spelling where natural ("colour", "centre" is fine either way, stay
+consistent). No em dashes: use commas, colons or full stops. Sentence case in UI copy. Be accurate
+to the rules you implement. Every how-to list must include an explicit `Example:` step. No
+placeholder text.
 
 ## Page markup you get for free
 
@@ -122,6 +124,9 @@ padding 12–16px). The harness replicates this closely.
   moves, forced captures, reshuffles, extra turns, ties, etc.). No "half" mechanics: if a special
   rule is part of the standard game, include it or clearly document why it is out of scope (in the
   final report; content FAQ must not lie).
+- **Undo limit**: where a game has undo, cap it at 3 per game, round, deal or puzzle, reset on a new
+game, and use `UP.undoUi(btn, left, hasHistory, blocked)` so the button shows the remaining count and
+disables at 0. Undo history that persists across reloads must persist the remaining count too.
 - **Start / restart**: clear start state; a New/Restart button always available (no dead ends).
   Persist best score / stats and, where useful, game in progress; reload restores sanely. For daily
   puzzles, derive the day's seed from the local date so everyone gets the same puzzle; offer practice

@@ -32,6 +32,10 @@ export default {
       a: 'Green matches are counted first, then amber marks are handed out from whatever copies of the letter the answer has left. Guess BABES against ABBEY and the first B turns amber while the second B is green: the answer has no third B to spare.',
     },
     {
+      q: 'Which words can I guess?',
+      a: 'Any five-letter word from the cleaned ENABLE1 word-game dictionary, about 12,000 accepted guesses, including common inflections such as ACTED and ACRES. Daily and Practice answers come from a smaller common-word list of about 1,250 answers.',
+    },
+    {
       q: 'Do Daily and Practice share stats?',
       a: 'No. Each mode keeps its own played, win, streak and guess-distribution records in this browser, and the Stats panel has a tab for each.',
     },

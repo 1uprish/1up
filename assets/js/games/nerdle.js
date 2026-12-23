@@ -167,17 +167,30 @@
     }
     return res;
   }
-  /* Same numbers, same operators, same answer as the hidden equation (order may differ). */
+  /* Canonical form under the real commutativity rules: additive terms may reorder,
+     and factors joined by multiplication / division may reorder inside a term. */
   function signature(eq) {
     var eqPos = eq.indexOf('=');
-    var parts = eq.slice(0, eqPos).split(/([+\-*/])/);
-    var nums = [], ops = [];
-    for (var i = 0; i < parts.length; i++) {
-      if (i % 2 === 0) nums.push(Number(parts[i])); else ops.push(parts[i]);
+    var lhs = eq.slice(0, eqPos), rhs = eq.slice(eqPos + 1);
+    var parts = [], signs = [], cur = '', sgn = 1, i, ch;
+    for (i = 0; i < lhs.length; i++) {
+      ch = lhs[i];
+      if ((ch === '+' || ch === '-') && cur.length) { parts.push(cur); signs.push(sgn); cur = ''; sgn = ch === '+' ? 1 : -1; }
+      else if ((ch === '+' || ch === '-') && !cur.length) { sgn = ch === '+' ? 1 : -1; }
+      else cur += ch;
     }
-    nums.sort(function (a, b) { return a - b; });
-    ops.sort();
-    return eq.slice(eqPos + 1) + '|' + nums.join(',') + '|' + ops.join('');
+    if (cur.length) { parts.push(cur); signs.push(sgn); }
+    var terms = parts.map(function (part, idx) {
+      var toks = part.split(/([*/])/), nums = [], dens = [], mode = 1, j;
+      for (j = 0; j < toks.length; j++) {
+        if (j % 2 === 0) { if (toks[j] !== '') (mode > 0 ? nums : dens).push(toks[j]); }
+        else if (toks[j] === '/') mode = -mode;
+      }
+      nums.sort(); dens.sort();
+      return (signs[idx] < 0 ? '-' : '+') + nums.join('*') + '/' + dens.join('*');
+    });
+    terms.sort();
+    return rhs + '|' + terms.join('|');
   }
   function commutes(guess, answer) {
     if (guess === answer) return true;
@@ -537,9 +550,13 @@
     else if (k === 'back') backspace();
     else addChar(k);
   }
+  function refreshDaily() {
+    if (!ready || mode !== 'daily' || !cur || cur.day === today()) return;
+    cur = loadDaily(); clearResult(); clearShake(); clearMsg(); updateHud(); render(false); announceState(); if (isOverNow()) showEnd();
+  }
   function setMode(m) {
     if (!ready || (m !== 'daily' && m !== 'practice')) return;
-    if (m === mode && cur) return;
+    if (m === mode && cur) { if (m === 'daily') refreshDaily(); return; }
     clearResult();
     clearShake();
     input = '';

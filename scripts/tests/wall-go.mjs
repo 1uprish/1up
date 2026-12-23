@@ -259,7 +259,7 @@ export default async function ({ page, ok, shot }) {
   await clickSlot(E('D4', 'E4'));
   v = await view();
   ok(!v.walls.includes(E('D4', 'E4')) && v.slots.find((s) => s.e === E('D4', 'E4')).on, 'choosing a break opens the gap on the board and marks the slot');
-  ok(sorted(v.moves).join(',') === sorted(['D4', 'E3', 'E4', 'E5'].map(cell)).join(','), `after breaking, the piece can only land at the gap, one step beyond it, or back through it (${v.moves.map(cname).join(' ')})`);
+  ok(sorted(v.moves).join(',') === sorted(['E3', 'E4', 'E5'].map(cell)).join(','), `after breaking, the piece must step through the gap, one or two steps (${v.moves.map(cname).join(' ')})`);
   ok(v.state.walls.includes(E('D4', 'E4')) && v.state.brk[0] === 1, 'the wall is not removed until the move is committed');
   await clickCell(cell('E5'));
   v = await view();
@@ -303,16 +303,16 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('Enter'); // select D4
   await page.keyboard.press('b'); // first breakable wall in up/right/down/left order: D3-D4
   v = await view();
-  ok(v.slots.filter((s) => s.on).map((s) => s.e).join() === String(E('D3', 'D4')) && sorted(v.moves).join(',') === sorted(['D2', 'C3', 'D3', 'E3', 'D4'].map(cell)).join(','), `B marks the wall above D4 and the cursor jumps through the gap (${v.moves.map(cname).join(' ')})`);
+  ok(v.slots.filter((s) => s.on).map((s) => s.e).join() === String(E('D3', 'D4')) && sorted(v.moves).join(',') === sorted(['D2', 'C3', 'D3', 'E3'].map(cell)).join(','), `B marks the wall above D4 and the cursor jumps through the gap (${v.moves.map(cname).join(' ')})`);
   await page.keyboard.press('b'); // B again cycles to the next breakable wall (east of D4)
   v = await view();
-  ok(v.slots.filter((s) => s.on).map((s) => s.e).join() === String(E('D4', 'E4')) && sorted(v.moves).join(',') === sorted(['D4', 'E3', 'E4', 'E5'].map(cell)).join(','), `pressing B again cycles to the wall east of D4 and moves the cursor to E4 (${v.moves.map(cname).join(' ')})`);
+  ok(v.slots.filter((s) => s.on).map((s) => s.e).join() === String(E('D4', 'E4')) && sorted(v.moves).join(',') === sorted(['E3', 'E4', 'E5'].map(cell)).join(','), `pressing B again cycles to the wall east of D4 and moves the cursor to E4 (${v.moves.map(cname).join(' ')})`);
   await page.keyboard.press('b'); // and back to the wall above D4
   v = await view();
-  ok(v.slots.filter((s) => s.on).map((s) => s.e).join() === String(E('D3', 'D4')) && sorted(v.moves).join(',') === sorted(['D2', 'C3', 'D3', 'E3', 'D4'].map(cell)).join(','), 'B cycles back round to the first breakable wall');
+  ok(v.slots.filter((s) => s.on).map((s) => s.e).join() === String(E('D3', 'D4')) && sorted(v.moves).join(',') === sorted(['D2', 'C3', 'D3', 'E3'].map(cell)).join(','), 'B cycles back round to the first breakable wall');
   await page.keyboard.press('Enter'); // pick the gap cell D3
   v = await view();
-  ok(v.dests.join() === String(cell('D3')) && v.slots.filter((s) => s.b).length === 4, 'Enter on the gap cell enters build mode on D3');
+  ok(v.dests.join() === String(cell('D3')) && v.slots.filter((s) => s.b).length === 3, 'Enter on the gap cell enters build mode on D3 with the broken side excluded');
   await page.keyboard.press('Enter'); // build on the first offered side (north of D3)
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.turn === 0 && s.phase === 'move'; }, [KEY], { timeout: 2500 });
   {

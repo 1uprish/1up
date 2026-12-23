@@ -69,9 +69,14 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('u');
   ok((await board()).join('') === before.join('') && (await moves()) === 2, 'U key undoes the second press');
   await page.click('[data-undo]');
-  await page.click('[data-undo]');
-  ok((await moves()) === 0 && (await board()).join('') === orig.join(''), 'undo walks all the way back to the original board');
-  ok(await page.locator('[data-undo]').isDisabled(), 'undo disabled again after history is exhausted');
+  ok((await moves()) === 1 && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '0', 'third undo uses the last of 3 undos');
+  ok(await page.locator('[data-undo]').isDisabled(), 'undo disabled after 3 undos');
+  await page.keyboard.press('u');
+  ok((await moves()) === 1, 'a fourth undo is refused');
+  ok((await txt('[data-status]')).includes('No undos left'), 'status explains the 3-undo limit');
+  await page.keyboard.press('n');
+  await page.waitForTimeout(60);
+  ok((await moves()) === 0 && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '3', 'new puzzle resets the undo count');
 
   /* ---------- D. reload persistence ---------- */
   await page.click('.lo-cell[data-cell="12"]');

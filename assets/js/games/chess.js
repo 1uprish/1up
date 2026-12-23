@@ -469,6 +469,7 @@
   var scores = { cpu: { w: 0, d: 0, l: 0 }, pvp: { w: 0, d: 0, l: 0 } };
   var mode = 'cpu', level = 'medium', flip = 0, rec = 0, gen = 0, pending = 0, lock = false, resultToken = 0, resultShown = false;
   var pos = null, hist = [], curMoves = [], curKey = '', sel = -1, lastFrom = -1, lastTo = -1, over = null, tabSq = 52;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var promoOpen = false, promoMoves = null;
 
   function pause(ms) { return UP.reducedMotion() ? 0 : ms; }
@@ -510,6 +511,7 @@
     return (pos.turn > 0 ? 'White' : 'Black') + ' to move.' + (chk ? ' Check.' : '');
   }
   function canUndo() {
+    if (undosLeft <= 0) return false;
     if (mode === 'cpu') { for (var i = 0; i < hist.length; i++) if (hist[i].t === 1) return true; return false; }
     return hist.length > 0;
   }
@@ -523,7 +525,7 @@
     store.set('stats', scores);
   }
   function save() {
-    store.set('state', { fen: toFen(pos), hist: hist, mode: mode, level: level, flip: flip, rec: rec });
+    store.set('state', { fen: toFen(pos), hist: hist, mode: mode, level: level, flip: flip, rec: rec, u: undosLeft });
   }
 
   /* ---------- rendering ---------- */
@@ -567,13 +569,14 @@
     }
     ol.scrollTop = ol.scrollHeight; ol.scrollLeft = ol.scrollWidth;
 
-    var wc = INIT.slice(), bc = INIT.slice(), sq, p, t, takenB = [0, 0, 0, 0, 0, 0, 0], takenW = [0, 0, 0, 0, 0, 0, 0], adv = 0;
-    for (sq = 0; sq < 128; sq++) {
-      if (sq & 0x88) { sq += 7; continue; }
-      p = pos.b[sq]; if (!p) continue;
-      t = p > 0 ? p : -p; if (p > 0) wc[t]--; else bc[t]--;
+    var takenB = [0, 0, 0, 0, 0, 0, 0], takenW = [0, 0, 0, 0, 0, 0, 0], adv = 0, hi, hb, hf, ht, hv, hvt, hep, t;
+    for (hi = 0; hi < hist.length; hi++) {
+      hb = fromFen(hist[hi].f).b; hf = sqAt(hist[hi].u.slice(0, 2)); ht = sqAt(hist[hi].u.slice(2, 4));
+      hv = hb[ht];
+      if (!hv && hb[hf] && Math.abs(hb[hf]) === 1 && (hf & 7) !== (ht & 7)) { hep = ((hf >> 4) << 4) | (ht & 7); hv = hb[hep]; }
+      if (hv) { hvt = Math.abs(hv); if (hvt >= 1 && hvt <= 5) { if (hv > 0) takenW[hvt]++; else takenB[hvt]++; } }
     }
-    for (t = 1; t <= 5; t++) { takenB[t] = bc[t]; takenW[t] = wc[t]; adv += (takenB[t] - takenW[t]) * PVAL[t]; }
+    for (t = 1; t <= 5; t++) adv += (takenB[t] - takenW[t]) * PVAL[t];
     var top = flip ? 1 : -1;
     fillTray(el.capTop, top, top > 0 ? takenB : takenW, top, top > 0 ? adv : -adv);
     fillTray(el.capBot, -top, -top > 0 ? takenB : takenW, -top, -top > 0 ? adv : -adv);
@@ -586,7 +589,7 @@
     el.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
     el.levels.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-level') === level)); b.disabled = mode !== 'cpu'; });
     el.levelsWrap.classList.toggle('is-off', mode !== 'cpu');
-    el.undo.disabled = !canUndo();
+    UP.undoUi(el.undo, undosLeft, canUndo(), false);
     el.flip.setAttribute('aria-pressed', String(!!flip));
   }
   function paint() {
@@ -755,6 +758,7 @@
   }
   function undo() {
     if (!canUndo()) return;
+    undosLeft--;
     clearResult(); gen++;
     if (pending) { clearTimeout(pending); pending = 0; }
     lock = false; closePromo();
@@ -777,7 +781,7 @@
     gen++;
     if (pending) { clearTimeout(pending); pending = 0; }
     clearResult(); closePromo();
-    pos = fromFen(START); hist = []; curMoves = genLegal(pos, false); curKey = keyOf(pos, curMoves);
+    pos = fromFen(START); hist = []; curMoves = genLegal(pos, false); curKey = keyOf(pos, curMoves); undosLeft = UNDO_MAX;
     sel = -1; lastFrom = lastTo = -1; over = null; rec = 0; lock = false; tabSq = 52;
     save(); paint(); setStatus(turnText());
     if (focus) { UP.sfx('tap'); focusSq(tabSq); }
@@ -810,6 +814,7 @@
       try {
         pos = fromFen(st.fen);
         hist = st.hist.slice(-600); mode = st.mode; level = st.level; flip = st.flip ? 1 : 0; rec = st.rec ? 1 : 0;
+        undosLeft = typeof st.u === 'number' && st.u >= 0 && st.u <= UNDO_MAX ? Math.floor(st.u) : UNDO_MAX;
         layoutBoard();
         curMoves = genLegal(pos, false); curKey = keyOf(pos, curMoves);
         sel = -1; lastFromHist(); over = endCheck();

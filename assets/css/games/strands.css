@@ -244,6 +244,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
+  vector-effect: non-scaling-stroke;
 }
 .st-line--theme { stroke: var(--st-theme); stroke-width: 7px; opacity: 0.5; }
 .st-line--span { stroke: var(--st-span); stroke-width: 10px; opacity: 0.62; }

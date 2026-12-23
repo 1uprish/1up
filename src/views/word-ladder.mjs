@@ -27,6 +27,7 @@ export default function view() {
       <button class="btn btn--ghost btn--sm" type="button" data-wl-undo>Undo</button>
       <button class="btn btn--ghost btn--sm" type="button" data-wl-hint>Hint</button>
       <button class="btn btn--ghost btn--sm" type="button" data-wl-restart>Restart</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-wl-new hidden>New ladder</button>
     </div>
     <div class="wl-overlay" data-wl-overlay></div>
   </div>

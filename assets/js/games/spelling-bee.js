@@ -1,7 +1,7 @@
 /* Spelling Bee · 1UP word game (category: word). An original honeycomb word game in the
    Spelling Bee style; not affiliated with any newspaper puzzle.
    Rules implemented: every puzzle is a hive of seven distinct letters with one centre letter
-   and a hidden curated word list. A word is accepted when it has 4–10 letters, uses only the
+   and a hidden ENABLE1-derived word list. A word is accepted when it has 4–10 letters, uses only the
    seven hive letters (letters may be repeated freely, centre included), contains the centre
    letter and is on the puzzle's list. Rejections explain why: too short, letter outside the
    hive, missing centre letter, already found, or not in the word list. Scoring: 4 letters = 1
@@ -15,9 +15,9 @@
    Shuffle permutes the six outer letters. Input: tap the hex buttons, or type A–Z; Enter
    submits, Backspace deletes, Esc clears. Progress in both modes and stats (puzzles started,
    Genius+ reached, Queen Bee completions, best single-puzzle score) persist in UP.store.
-   Data: assets/data/spelling-bee.json: 43 puzzles built from ENABLE1 (4–10 letters, only the
-   hive's letters, centre included, filtered to common words via a subtitle frequency list,
-   blocklist applied, at least one pangram each), sorted by maximum score.
+   Data: assets/data/spelling-bee.json: 43 puzzles built from the cleaned ENABLE1 dictionary
+   (4–10 letters, only the hive's letters, centre included, profanity and slurs removed, at least
+   one pangram each), sorted by maximum score. Regenerate with npm run wordbank.
    References: https://www.nytimes.com/2021/07/26/crosswords/spelling-bee-forum-introduction.html ;
    https://help.nytimes.com/en_US/360011158491-New-York-Times-Games/23675493312404-Spelling-Bee ;
    ENABLE1 https://github.com/dolph/dictionary */

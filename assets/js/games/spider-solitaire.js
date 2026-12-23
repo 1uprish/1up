@@ -48,6 +48,7 @@
   var stock = [];          // remaining stock; the next deal takes the first ten
   var done = 0, runs = [];  // completed runs and the suit of each
   var mode = 1, moves = 0, hist = [], sel = null, won = false, started = false, counted = false;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var stats = normStats(store.get('stats', null));
   var ms = 0, t0 = 0, running = false, timerId = 0;
   var resultToken = 0;
@@ -225,7 +226,7 @@
     el.time.textContent = UP.fmt.time(Math.floor(elapsed() / 1000));
     el.movesV.textContent = UP.fmt.num(moves);
     el.stockV.textContent = UP.fmt.num(stock.length);
-    el.undo.disabled = !hist.length || won;
+    UP.undoUi(el.undo, undosLeft, hist.length > 0, won);
     for (i = 0; i < el.modes.length; i++) {
       var b = el.modes[i], onM = Number(b.dataset.mode) === mode;
       b.classList.toggle('is-on', onM);
@@ -344,7 +345,7 @@
     store.set('state', {
       v: 1, mode: mode, cols: cols.map(function (a) { return a.slice(); }), stock: stock.slice(),
       done: done, runs: runs.slice(), moves: moves, ms: Math.round(elapsed()),
-      started: started, won: won, counted: counted, at: started && !won ? Date.now() : 0
+      started: started, won: won, counted: counted, at: started && !won ? Date.now() : 0, u: undosLeft
     });
   }
   function markPlayed() {
@@ -404,6 +405,8 @@
   }
   function undo() {
     if (!hist.length || won) return;
+    if (undosLeft <= 0) { announce('No undos left for this deal (max 3).'); return; }
+    undosLeft--;
     clearResult();
     var snap = hist.pop();
     cols = snap.cols; stock = snap.stock; done = snap.done; runs = snap.runs; moves = snap.moves;
@@ -479,7 +482,7 @@
     }
     stock = deck;
     done = 0; runs = []; moves = 0; ms = 0; started = false; running = false; won = false; counted = false;
-    hist = []; store.set('hist', hist);
+    hist = []; store.set('hist', hist); undosLeft = UNDO_MAX;
     sel = null; drag = null; ptr = null;
     el.msg.textContent = '';
     render(); save();
@@ -502,6 +505,7 @@
       while (runs.length < done) runs.push(MS[runs.length % MS.length]);
       var h = store.get('hist', []);
       hist = Array.isArray(h) ? h.filter(function (snap) { return validSnap(snap, mode); }).slice(-MAX_HIST) : [];
+      undosLeft = typeof saved.u === 'number' && saved.u >= 0 && saved.u <= UNDO_MAX ? Math.floor(saved.u) : UNDO_MAX;
       sel = null;
       if (won && !wonNow()) won = false;
       render();

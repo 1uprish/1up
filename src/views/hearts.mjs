@@ -23,8 +23,8 @@ export default function view() {
   </div>
   <div class="hrt-table" data-table tabindex="-1" role="group" aria-label="Hearts table">
     ${seat('n', 'North', 2, 'AI')}
-    ${seat('w', 'West', 1, '')}
-    ${seat('e', 'East', 3, '')}
+    ${seat('w', 'West', 1, 'AI')}
+    ${seat('e', 'East', 3, 'AI')}
     <div class="hrt-trick" data-trick role="group" aria-label="Current trick"></div>
     <div class="hrt-flags">
       <span class="hrt-flag" data-broken><i class="hrt-flag__pip" aria-hidden="true">♥</i><span data-broken-text>Hearts intact</span></span>

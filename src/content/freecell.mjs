@@ -33,7 +33,7 @@ export default {
     },
     {
       q: 'Can I undo, and are foundation cards stuck?',
-      a: 'Undo steps back up to 200 moves, counts a whole sequence as one move, and survives a reload. A card on a foundation can return to the tableau when the move is legal, but not to a free cell. Wins, games played, best time and fewest moves are saved in this browser.',
+      a: 'Undo steps back up to 3 moves per deal, counts a whole sequence as one move, and the count survives a reload. A card on a foundation can return to the tableau when the move is legal, but not to a free cell. Wins, games played, best time and fewest moves are saved in this browser.',
     },
     {
       q: 'Is FreeCell free to play offline?',
@@ -43,7 +43,7 @@ export default {
   controls: [
     ['Select a card or run, then its destination', ['Click'], 'or drag and drop'],
     ['Send the selected card to its foundation', ['Enter'], 'or double-click the card'],
-    ['Undo · New deal · Auto-play toggle', ['U', 'N', 'A'], 'or use the buttons above the board'],
+    ['Undo · New deal · Auto-play toggle', ['U', 'N', 'A'], 'undo is limited to 3 per deal; or use the buttons above the board'],
     ['Cancel selection', ['Esc'], ''],
   ],
   meta: { players: '1 player', time: '5–15 min', offline: true },

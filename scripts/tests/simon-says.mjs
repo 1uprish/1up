@@ -27,7 +27,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForFunction(() => window.__ss.state.phase === 'input' && window.__ss.state.level === 2, null, { timeout: 6000 });
   s = await S();
   ok(s.level === 2 && s.seq.length === 2 && s.seq[0] === first, 'repeating the pad correctly advances to level 2 with the sequence extended');
-  ok((await txt('[data-ss-level]')) === '2' && (await txt('[data-ss-best]')) === '2', 'level and best update after a correct round');
+  ok((await txt('[data-ss-level]')) === '2' && (await txt('[data-ss-best]')) === '1' && s.completed === 1, 'level advances to 2 and best counts 1 remembered round');
   // repeat level 2 with keyboard 1-4
   const keys = ['1', '2', '3', '4'];
   await page.keyboard.press(keys[s.seq[0]]);
@@ -40,7 +40,7 @@ export default async function ({ page, ok, shot }) {
   await page.click(`.ss-pad[data-ss-pad="${wrong}"]`);
   await page.waitForSelector(`${ROOT} .result`);
   ok((await txt('.result__kicker')) === 'Game over' && (await txt('.result__title')) === 'Level 3', 'a wrong pad opens the Game over overlay with the level reached');
-  ok((await txt('.result__text')).includes('Best 3') && (await page.evaluate((k) => localStorage.getItem(k), KEY + 'best')) === '3', 'best level is saved and shown in the overlay');
+  ok((await txt('.result__text')).includes('Best 2') && (await page.evaluate((k) => localStorage.getItem(k), KEY + 'best')) === '2', 'best remembered rounds (2) is saved and shown in the overlay');
   ok((await page.locator('.result__stat').count()) === 3, 'overlay lists level, best and sequence length');
   await shot('gameover');
   await page.locator('.result__actions button', { hasText: 'Play again' }).click();

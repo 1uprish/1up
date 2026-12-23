@@ -44,7 +44,7 @@ export default {
     ['Move and drop', ['←', '→', '↓', 'Space'], '↓ soft-drops, Space hard-drops'],
     ['Rotate the piece', ['↑', 'X', 'Z'], '↑ or X clockwise, Z counter-clockwise'],
     ['Hold a piece', ['C', 'Shift'], 'once per piece until it locks'],
-    ['Pause or restart', ['P', 'Esc'], 'or use the on-screen buttons'],
+    ['Pause or resume', ['P', 'Esc'], 'or use the on-screen button'],
   ],
   meta: { players: '1 player', time: '3–15 min', offline: true },
   stageMax: '500px',

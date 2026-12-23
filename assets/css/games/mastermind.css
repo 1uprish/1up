@@ -1,7 +1,7 @@
 .g-mastermind { position: relative; width: 100%; max-width: var(--stage-max, 400px); margin-inline: auto; }
 .ms-stage { position: relative; }
 .ms-board { padding: 8px; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-xl); }
-.ms-history { display: flex; flex-direction: column-reverse; gap: 4px; max-height: 250px; overflow: auto; margin-bottom: 6px; }
+.ms-history { display: flex; flex-direction: column; gap: 4px; max-height: 250px; overflow: auto; margin-bottom: 6px; }
 .ms-row { display: grid; grid-template-columns: 20px repeat(4, 26px) 1fr; align-items: center; gap: 4px; padding: 3px 4px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-md); }
 .ms-row__n { font-family: var(--font-mono); font-size: 0.5625rem; color: var(--ui-text-3); text-align: right; }
 .ms-peg { display: inline-grid; place-items: center; width: 24px; height: 24px; font-size: 0.7rem; font-weight: 700; color: #1b1406; border: 1px solid rgba(20, 14, 6, 0.3); border-radius: 50%; }

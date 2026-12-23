@@ -1,6 +1,6 @@
 # 1UP UI Contract
 
-Version 1.0 · December 2026 · Applies to every page and game on 1uprish.space.
+Version 1.1 · December 2026 · Applies to every page and game on 1upgames.xyz.
 
 The vibe: **a machine panel, not a toy box.** Bone paper and ink in light, charcoal and bone in dark,
 hairlines instead of shadows, mono labels, tight radii, and one signal colour for anything that means
@@ -40,6 +40,18 @@ Three layers:
 | `--pig-board` | `#8a5f10` | `#d9a642` |
 | `--pig-card` | `#a13a26` | `#e07b63` |
 | `--pig-typing` | `#256a63` | `#63b3a8` |
+| `--pig-arcade` | `#8a3a6a` | `#d58bb8` |
+| `--pig-puzzle` | `#5d4b8c` | `#b0a1e6` |
+| `--pig-racing` | `#8a3a4a` | `#e08a9a` |
+| `--pig-action` | `#8a3a2a` | `#e08c6f` |
+| `--pig-escape` | `#3a5a4a` | `#8fbfa8` |
+| `--pig-dungeon` | `#5a3a6a` | `#b79ad0` |
+| `--pig-music` | `#4a3a7a` | `#a89ae0` |
+| `--pig-tycoon` | `#7a5a3a` | `#d8b28a` |
+| `--pig-strategy` | `#3f5a6e` | `#86aec9` |
+| `--pig-sports` | `#566b1f` | `#a8c95a` |
+| `--pig-idle` | `#6e4a52` | `#d09aa6` |
+| `--pig-trivia` | `#2f6070` | `#7dbecf` |
 
 ### Surfaces, lines, text, state
 
@@ -144,8 +156,10 @@ glyphs use mono with `tabular-nums`. Sentence case everywhere except mono labels
 
 ## 7. Components
 
-- **Header:** boxed mono `1UP` wordmark + domain, category nav, search trigger (`⌘K`), theme toggle,
-  sound toggle, Random button, mobile menu toggle.
+- **Header:** boxed mono `1UP` wordmark + domain, primary shelf nav (Number, Word, Board, Card, Arcade)
+  plus a `More` menu for the remaining shelves (Typing, Puzzle, Racing, Action, Escape, Dungeon,
+  Music, Tycoon, Strategy, Sports, Idle, Trivia and any later shelf), search trigger (`⌘K`), theme toggle, sound toggle, Random button, mobile menu toggle.
+  Every shelf also appears in the mobile menu, the footer, the home shelf grid and the catalog chips.
 - **Buttons:** `.btn` with `--primary` (orange/ink), `--secondary` (hairline strong), `--ghost`, sizes
   `--sm` (34px) / default (40px). `.icon-btn` 36px square.
 - **Tags/chips:** mono uppercase 10–11px, radius 3px. Category tags use pigment text + dot + 8% tint.
@@ -176,6 +190,8 @@ Shared in `assets/js/site.js` (~4 KB gzip):
 | `UP.fmt.num(n)` / `UP.fmt.time(sec)` | number and `m:ss` formatting |
 | `UP.reducedMotion()` | live `prefers-reduced-motion` check |
 | `UP.toast(msg)` | bottom toast, `aria-live` polite |
+| `UP.UNDO_MAX` | the shared undo limit, `3` |
+| `UP.undoUi(btn, left, hasHistory, blocked)` | sets the disabled state, data count and accessible label on an undo button; call it from the game's render function |
 
 Rules for every game:
 
@@ -196,12 +212,13 @@ Rules for every game:
 | Fonts | 2 woff2 ≤ 60 KB total |
 | Shared CSS (minified in dist) | ≤ 64 KB raw / ≤ 12 KB gzip |
 | Shared JS | ≤ 34 KB raw / ≤ 10 KB gzip |
+| Search index (`games-data.js`) | ≤ 40 KB raw |
 | Per-game JS + CSS (CSS minified in dist) | ≤ 56 KB raw / ≤ 15 KB gzip (most stay under 44 / 12) |
-| Game page HTML | ≤ 48 KB raw (includes 4 related-game thumbnails) |
+| Game page HTML | ≤ 56 KB raw (includes 4 related-game thumbnails) |
 | Lazy data (word / puzzle lists) | per page only, ≤ 240 KB raw |
 | Third-party requests / raster images / icon fonts | 0 (social card, PWA icons excluded) |
-| First-visit core precache (shell + 2048) | ≤ 900 KB raw / 280 KB gzip |
-| Full offline shelf (Save all games) | ≤ 8.5 MB raw |
+| First-visit core precache (shell, all shelf pages + 2048) | ≤ 1600 KB raw / 340 KB gzip |
+| Full offline shelf (Save all games) | ≤ 12 MB raw |
 | Lighthouse mobile | Performance ≥ 95, A11y/BP/SEO 100 |
 | Vitals | LCP < 1.5s 4G, CLS < 0.02, INP < 100ms |
 

@@ -14,7 +14,7 @@ export default {
     'If any of your pieces can jump an enemy, you must jump. When several jumps are offered, pick any one. Men here may jump forwards or backwards.',
     'If the jumping piece can capture again, it must keep going with the same piece until no jumps remain. Reach the back row and it is crowned a king, and the turn ends there.',
     'Win by capturing every enemy piece or leaving your opponent with no legal move. The game is drawn on threefold repetition or after 40 moves each with no capture and no man move.',
-    'Pick vs Computer (Easy, Medium or Hard) or 2 Players. Undo takes back the last full turn; New game resets the board and keeps the scoreboard.',
+    'Pick vs Computer (Easy, Medium or Hard) or 2 Players. Undo takes back the last full turn, up to 3 times per game; New game resets the board and the undo count and keeps the scoreboard.',
     'Example: if an enemy piece sits diagonally in front of your piece with an empty square behind it, jump over the enemy piece to that empty square and remove it from the board.',
   ],
   tips: [
@@ -43,7 +43,7 @@ export default {
   controls: [
     ['Move a piece', ['Click', 'Enter'], 'select a piece, then a highlighted square'],
     ['Move around the board', ['←', '↑', '→', '↓'], 'between dark squares; Enter selects and moves'],
-    ['Undo last turn', ['U'], 'takes back your last move, and the computer reply'],
+    ['Undo last turn', ['U'], 'takes back your last move and the computer reply, 3 per game'],
     ['New game', ['New game'], 'button above the board'],
   ],
   meta: { players: '1–2 players', time: '5–15 min', offline: true },

@@ -203,6 +203,7 @@
   var scores = { cpu: { w: 0, d: 0, l: 0 }, pvp: { w: 0, d: 0, l: 0 } };
   var board = startBoard();
   var turn = 1, quiet = 0, reps = {}, hist = [], over = false, winner = 0, reason = '', recorded = false, moveNo = 0;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var cont = null, tx = null, tc = false;
   var sel = -1, destMap = {}, victimMap = {}, liveMap = {};
   var last = -1, tabSq = id(5, 0);
@@ -229,14 +230,14 @@
     if (mode === 'cpu') { for (var k = 0; k < hist.length; k++) if (hist[k].turn === 1) return true; return false; }
     return hist.length > 0;
   }
-  function updateUndo() { el.undo.disabled = !canUndo(); }
+  function updateUndo() { UP.undoUi(el.undo, undosLeft, canUndo(), false); }
 
   function saveScores() { store.set('scores', scores); }
   function save() {
     store.set('state', {
       mode: mode, level: level, board: board.slice(), turn: turn, quiet: quiet, reps: reps, hist: hist,
       over: over, winner: winner, reason: reason, recorded: recorded, cont: cont,
-      tx: tx, tc: tc ? 1 : 0, mc: moveNo
+      tx: tx, tc: tc ? 1 : 0, mc: moveNo, undos: undosLeft
     });
   }
   function pushSnap() {
@@ -501,6 +502,8 @@
   }
   function undo() {
     if (!canUndo()) return;
+    if (undosLeft <= 0) { setStatus('No undos left this game (max 3).'); return; }
+    undosLeft--;
     var snap = null, s;
     clearResult();
     gen++;
@@ -528,7 +531,7 @@
     gen++;
     if (pending) { clearTimeout(pending); pending = 0; }
     clearResult();
-    board = startBoard(); turn = 1; quiet = 0; reps = {}; hist = [];
+    board = startBoard(); turn = 1; quiet = 0; reps = {}; hist = []; undosLeft = UNDO_MAX;
     over = false; winner = 0; reason = ''; recorded = false; moveNo = 0;
     cont = null; tx = null; tc = false; sel = -1; last = -1; lock = false;
     reps[posKey()] = 1;
@@ -576,6 +579,7 @@
     if (!validState(st)) { newGame(false); return; }
     mode = st.mode; level = st.level; board = st.board.slice(); turn = st.turn; quiet = Math.floor(st.quiet);
     reps = cloneReps(st.reps); hist = st.hist.slice(-36);
+    undosLeft = typeof st.undos === 'number' && st.undos >= 0 && st.undos <= UNDO_MAX ? Math.floor(st.undos) : UNDO_MAX;
     over = !!st.over; winner = st.winner === 1 || st.winner === 2 ? st.winner : 0;
     reason = typeof st.reason === 'string' ? st.reason : '';
     recorded = !!st.recorded; moveNo = Math.max(0, Math.floor(Number(st.mc) || 0));

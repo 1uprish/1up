@@ -6,7 +6,7 @@ export default {
   howTo: [
     'Press Space, click or tap the board to flap upward. Release and the bird falls.',
     'Fly through the gap between the top and bottom tower to score one point.',
-    'Touching a tower, the ground or the ceiling ends the run.',
+    'Touching a tower or the ground ends the run. The ceiling stops the bird from flying higher.',
     'Press New game or Play again to start a fresh run. Your best score is saved.',
     'Example: tap once to lift the bird, then let it drop into the gap between two towers. Passing the gap scores 1 point.',
   ],

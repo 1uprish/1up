@@ -65,6 +65,20 @@ export default async function ({ page, ok, shot }) {
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.th-table');
   s = await S();
   ok(s.chips === 960 && s.board.join() === 'AH,KD,7S' && s.player.join() === 'AS,KS' && s.handNo === 3, 'chips, board and hole cards survive a reload');
+  // calling passes the turn to the AI and the hand advances
+  await setSt(base({ handNo: 5 }));
+  await page.click('[data-th-call]');
+  await page.waitForFunction(() => { const st = window.__th.state; return st.result || st.street >= 1 || st.turn === 0; }, null, { timeout: 3000 });
+  s = await S();
+  ok(s.result || s.street >= 1 || s.turn === 0, 'calling passes the turn to the AI and advances the hand');
+  // short all-in call runs out the board to showdown instead of deadlocking
+  const allIn = base({ chips: 5, aiChips: 980, pot: 35, pBet: 15, aBet: 20, bet: 20, acted: [false, true], turn: 0, handNo: 6 });
+  await setSt(allIn);
+  ok((await txt('[data-th-call]')) === 'Call all-in', 'short stack shows Call all-in');
+  await page.click('[data-th-call]');
+  await page.waitForFunction(() => { const st = window.__th.state; return st.phase === 'handover' || st.phase === 'over'; }, null, { timeout: 3000 });
+  s = await S();
+  ok(!!s.result && s.pBet === s.aBet && s.pot === 0, 'all-in call matches the bet, refunds excess and reaches a result');
   // mobile + dark
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(180);
   f = await fit(page, ROOT);

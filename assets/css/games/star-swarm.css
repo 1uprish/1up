@@ -1,0 +1,98 @@
+/* Star Swarm - game styles (tokens from site.css) */
+.g-star-swarm {
+  --stage-max: 420px;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+  /* canvas content palette */
+  --ss-bg: #e8e6df;
+  --ss-text: #121211;
+  --ss-sub: #5b5850;
+  --ss-line: #c9c6bb;
+  --ss-hero: #c98a16;
+  --ss-a0: #c25a3a;
+  --ss-a1: #a87a1c;
+  --ss-a2: #2f857c;
+  --ss-a3: #6f63ac;
+  --ss-shield: #4f8a5c;
+  --ss-bullet: #121211;
+  --ss-pill: #fbfaf6;
+  --ss-pilline: #b9b5a9;
+}
+:root.dark .g-star-swarm {
+  --ss-bg: #1b1b19;
+  --ss-text: #f0eee7;
+  --ss-sub: #b8b5aa;
+  --ss-line: #34342f;
+  --ss-hero: #f2b233;
+  --ss-a0: #e0855a;
+  --ss-a1: #e0b04f;
+  --ss-a2: #63b3a8;
+  --ss-a3: #a89ae0;
+  --ss-shield: #6fa87a;
+  --ss-bullet: #f0eee7;
+  --ss-pill: #171715;
+  --ss-pilline: #4a4840;
+}
+
+.ss-hud { margin-bottom: 8px; }
+.ss-hud .stat { padding: 0 10px; }
+.ss-hud .stat:first-child { padding-left: 2px; }
+.ss-hud .stat__v { font-size: 1.1rem; }
+
+.ss-stage {
+  position: relative;
+  width: min(100%, 316px);
+  margin-inline: auto;
+}
+.ss-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 356;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-xl);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ss-canvas:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.ss-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-xl);
+  pointer-events: none;
+}
+.ss-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 82%, transparent);
+}
+.ss-pad {
+  display: flex;
+  gap: 8px;
+  width: min(100%, 316px);
+  margin: 8px auto 0;
+}
+.ss-pad__btn {
+  flex: 1 1 0;
+  height: 42px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ss-status { min-height: 1.15em; margin-top: 8px; }
+
+@media (max-width: 560px) {
+  .ss-hud { gap: 8px; }
+  .ss-hud .stat { padding: 0 7px; }
+  .ss-hud .stat__v { font-size: 1.05rem; }
+  .ss-hud .btn { height: 40px; padding-inline: 10px; }
+  .ss-pad__btn { height: 46px; }
+  .ss-status { margin-top: 6px; }
+}

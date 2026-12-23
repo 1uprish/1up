@@ -1,0 +1,129 @@
+/* Jump Quest — game-scoped styles. Chrome uses tokens; level colours live in the content palette. */
+.g-jump-quest {
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max, 580px);
+  margin-inline: auto;
+  --jq-bg: #e9e4d8;
+  --jq-sun: #dcd4c0;
+  --jq-far: #d7d0c1;
+  --jq-rock: #565b66;
+  --jq-rock-line: #3d424b;
+  --jq-rock-top: #7f8694;
+  --jq-gird: #8a7a5f;
+  --jq-gird-line: #5f5340;
+  --jq-gird-top: #b3a17f;
+  --jq-bolt: #ece7db;
+  --jq-spike: #70767f;
+  --jq-spike-2: #4c5159;
+  --jq-coin: #d19a1f;
+  --jq-coin-2: #8b6410;
+  --jq-hero: #dd4a1d;
+  --jq-visor: #fbe6d8;
+  --jq-foe: #b0452f;
+  --jq-flag: #1f8a86;
+  --jq-pole: #3a3a3e;
+  --jq-plat: #6d7480;
+  --jq-plat-top: #a7b0bd;
+}
+.dark .g-jump-quest {
+  --jq-bg: #101318;
+  --jq-sun: #1a2029;
+  --jq-far: #181d24;
+  --jq-rock: #3b424d;
+  --jq-rock-line: #2a3038;
+  --jq-rock-top: #6b7788;
+  --jq-gird: #6b6252;
+  --jq-gird-line: #474035;
+  --jq-gird-top: #9b8e75;
+  --jq-bolt: #14171b;
+  --jq-spike: #aeb7c4;
+  --jq-spike-2: #6f7884;
+  --jq-coin: #f0bd45;
+  --jq-coin-2: #a17618;
+  --jq-hero: #ff6a3d;
+  --jq-visor: #2a1408;
+  --jq-foe: #e2705a;
+  --jq-flag: #5fd0c0;
+  --jq-pole: #c9d0da;
+  --jq-plat: #a9b3c1;
+  --jq-plat-top: #dde3ea;
+}
+.jq-stage {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--jq-bg);
+}
+.jq-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 384;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jq-pad {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.jq-pad .btn {
+  height: 44px;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  padding-inline: 8px;
+}
+.jq-btn {
+  flex: 0 1 88px;
+}
+.jq-btn--jump {
+  flex: 1 1 auto;
+  margin-left: auto;
+}
+.jq-hint {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ui-text-3);
+  text-align: center;
+}
+.jq-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.jq-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: var(--radius-xl);
+  pointer-events: none;
+}
+.jq-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 95%, transparent);
+}
+.jq-overlay .result { padding: 6px; }
+.jq-overlay .result__panel { padding: 12px 14px; }
+.jq-overlay .result__best { margin-bottom: 4px; }
+.jq-overlay .result__kicker { margin-bottom: 4px; }
+.jq-overlay .result__text { margin-top: 4px; }
+.jq-overlay .result__stats { margin: 8px 0 10px; }
+.jq-overlay .result__stat { padding: 4px 2px; }
+.jq-overlay .result__actions { grid-template-columns: 1fr 1fr; }
+@media (max-width: 720px) {
+  .jq-hint { display: none; }
+}

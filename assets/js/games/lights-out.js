@@ -28,6 +28,7 @@
   };
 
   var size = 5, cells = [], moves = 0, history = [], solved = false, newBest = false;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var cellEls = [], focusIdx = 0, resultToken = 0;
   var bests = loadBests();
 
@@ -118,7 +119,7 @@
     el.moves.textContent = UP.fmt.num(moves);
     el.par.textContent = String(PAR[size]);
     el.best.textContent = b ? UP.fmt.num(b) : '–';
-    el.undo.disabled = history.length === 0;
+    UP.undoUi(el.undo, undosLeft, history.length > 0, false);
     for (var k = 0; k < SIZES.length; k++) {
       var btn = el.modes.querySelector('[data-size="' + SIZES[k] + '"]');
       if (btn) btn.setAttribute('aria-pressed', SIZES[k] === size ? 'true' : 'false');
@@ -132,7 +133,7 @@
   function save() {
     store.set('size', size);
     store.set('best', bests);
-    store.set('state', { size: size, cells: cells.slice(), moves: moves, hist: history.slice(-MAX_HIST), solved: solved, nb: newBest });
+    store.set('state', { size: size, cells: cells.slice(), moves: moves, hist: history.slice(-MAX_HIST), solved: solved, nb: newBest, undos: undosLeft });
   }
   function focusCell(i, doFocus) {
     i = Math.max(0, Math.min(cellEls.length - 1, i));
@@ -153,16 +154,15 @@
     var parText = moves < par ? 'Under par' : moves === par ? 'On par' : 'Par ' + par;
     var text = parText + '. ' + (newBest ? 'New best for ' + d + '.' : 'Best for ' + d + ' is ' + best + '.');
     if (!silent) UP.sfx('win');
+    var acts = [{ id: 'new', label: 'New puzzle', kind: 'primary' }];
+    if (history.length && undosLeft > 0) acts.push({ id: 'undo', label: 'Undo last press', kind: 'secondary' });
     UP.result({
       mount: el.overlay,
       kicker: d + ' cleared',
       title: 'All lamps off.',
       text: text,
       stats: [['Moves', String(moves)], ['Par', String(par)], ['Best', String(best)]],
-      actions: [
-        { id: 'new', label: 'New puzzle', kind: 'primary' },
-        { id: 'undo', label: 'Undo last press', kind: 'secondary' }
-      ]
+      actions: acts
     }).then(function (id) {
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
@@ -199,6 +199,8 @@
 
   function undo() {
     if (!history.length) return;
+    if (undosLeft <= 0) { el.status.textContent = 'No undos left for this puzzle (max 3).'; return; }
+    undosLeft--;
     clearResult();
     solved = false;
     var i = history.pop();
@@ -224,6 +226,7 @@
     newBest = false;
     moves = 0;
     history = [];
+    undosLeft = UNDO_MAX;
     cells = makePuzzle(n);
     removeCells();
     buildBoard();
@@ -259,6 +262,7 @@
       cells = saved.cells.slice();
       moves = saved.moves;
       history = saved.hist.slice();
+      undosLeft = typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX ? Math.floor(saved.undos) : UNDO_MAX;
       solved = !!saved.solved && moves > 0 && allOff(cells);
       newBest = solved && !!saved.nb;
       removeCells();

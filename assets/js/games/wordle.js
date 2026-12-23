@@ -1,7 +1,7 @@
 /* Daily Word (wordle): five-letter deduction game in the Wordle format.
    Rules implemented: one five-letter secret, six guesses; exact two-pass scoring
    (greens first, then amber from the answer's leftover letter counts); only
-   listed five-letter words are accepted and a rejected guess never uses a row;
+   five-letter words from the cleaned ENABLE1 dictionary are accepted and a rejected guess never uses a row;
    Daily is deterministic from the local calendar date against a fixed epoch and
    indexes the answers list; Practice draws random answers without repeating
    until the whole list has been used. Keyboard states keep the best result
@@ -489,6 +489,7 @@
   function onModeClick(m) {
     if (!ready) return;
     if (m === state.mode) {
+      if (m === 'daily') refreshDaily();
       if (statsOpen) { closeStats(); return; }
       if (overlayOpen()) {
         closeOverlays();
@@ -503,7 +504,7 @@
 
   /* ---------- statistics panel ---------- */
   function openStats() {
-    if (!ready || statsOpen || overlayOpen()) return;
+    if (!ready || statsOpen || overlayOpen() || busy) return;
     statsOpen = true;
     statsTab = state.mode;
     paintStats('[data-stats-close]');
@@ -514,6 +515,11 @@
     statsOpen = false;
     el.overlay.replaceChildren();
     focusEl(el.statsBtn);
+    maybeShowResult();
+  }
+  function refreshDaily() {
+    if (!ready || state.mode !== 'daily') return;
+    if (!state.daily || state.daily.d !== todayKey()) { ensureDaily(); saveState(); renderAll(); maybeShowResult(); }
   }
   function paintStats(focusSel) {
     var m = statsTab, s = stats[m];
@@ -521,7 +527,6 @@
     var wrap = mk('div', 'wdl__modal');
     var panel = mk('div', 'wdl__statspanel');
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Statistics');
 
     var head = mk('div', 'wdl__statshead');
@@ -724,5 +729,7 @@
     }
   });
 
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDaily(); });
+  window.addEventListener('focus', refreshDaily);
   loadData();
 })();

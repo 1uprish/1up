@@ -7,7 +7,7 @@ export default {
     'Type a word using the seven letters on the rack and press Enter. Each letter can be used once, no more often than it appears.',
     'Words must be at least four letters long and be in the built-in English word list.',
     'The clock starts on your first word and runs for 90 seconds. Four-letter words score 1 point, five letters 2, six letters 3 and seven letters 5.',
-    'When time runs out, see your score and the words you missed, then try another rack.',
+    'When time runs out, see your score and how many words slipped past, then try another rack.',
     'Example: with the rack A E R S T, STAR (four letters) scores 1 point, STARE (five letters) scores 2, and a word with two A’s is rejected because the rack has only one.',
   ],
   tips: ['Look for common endings first: -ED, -ER, -ING and -S often give you several words at once.', 'Seven-letter words are worth five points each, so hunt for one big word before working down to the short ones.', 'Plurals and past tenses count, so if you find one word try adding S, D or ED to it.'],

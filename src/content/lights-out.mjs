@@ -13,7 +13,7 @@ export default {
     'Pick a board: Easy 3×3, Medium 4×4 or Hard 5×5. Some lamps start switched on.',
     'Press a lamp to flip it and the lamps directly above, below, left and right. Diagonal neighbours do not change.',
     'Pressing the same lamp twice cancels out, so the order of presses does not matter.',
-    'Switch every lamp off to win in as few presses as you can. Undo steps back one press.',
+    'Switch every lamp off to win in as few presses as you can. Undo steps back one press, up to 3 times per puzzle.',
     'Par is the number of presses used to scramble the board, so a solution in par moves or fewer always exists. Your best score is saved for each board size.',
     'Example: on a 3×3 board, pressing the centre lamp flips the centre and the four lamps beside it, and leaves the four corners alone.',
   ],
@@ -43,7 +43,7 @@ export default {
   controls: [
     ['Press a lamp', ['Enter', 'Space'], 'or click / tap it'],
     ['Move between lamps', ['←', '↑', '→', '↓'], 'when a lamp has focus'],
-    ['Undo a press', ['U'], 'or use the Undo button'],
+    ['Undo a press', ['U'], 'up to 3 per puzzle, or use the Undo button'],
     ['New puzzle', ['N'], 'same board size'],
   ],
   meta: { players: '1 player', time: '2–10 min', offline: true },

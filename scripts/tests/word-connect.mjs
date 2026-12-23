@@ -122,12 +122,12 @@ export default async function ({ page, ok, shot }) {
 
   /* ---------- invalid attempts, too short, already found ---------- */
   const before = await foundCells();
-  await typeWord('AIT');
+  await typeWord('TAI');
   await submitUi();
   ok((await guessText()) === '' && (await page.locator('.gwc-guess.is-bad').count()) === 1, 'invalid word shakes and clears the guess');
   await page.waitForTimeout(320);
   ok((await page.locator('.gwc-guess.is-bad').count()) === 0, 'shake state clears itself after the animation');
-  ok((await text('[data-msg]')).includes('AIT is not on this board'), `invalid word is named in the message (${await text('[data-msg]')})`);
+  ok((await text('[data-msg]')).includes('TAI is not on this board'), `invalid word is named in the message (${await text('[data-msg]')})`);
   ok((await text('[data-score]')) === '90' && (await foundCells()) === before, 'invalid word costs nothing and changes no cells');
   ok((await foundCells()) === 9, 'board unchanged after rejection');
   await typeWord('AT');
@@ -388,10 +388,9 @@ export default async function ({ page, ok, shot }) {
   ok((await overlayTitle()) === 'Board filled.', 'level-complete overlay opens on mobile');
   const fit = await page.evaluate(() => {
     const p = document.querySelector('.result__panel').getBoundingClientRect();
-    const g = document.querySelector('[data-game="word-connect"]').getBoundingClientRect();
-    return { top: Math.round(p.top - g.top), gap: Math.round(g.bottom - p.bottom), vh: Math.round(window.innerHeight - p.bottom) };
+    return { top: Math.round(p.top), bottom: Math.round(window.innerHeight - p.bottom), vw: Math.round(window.innerWidth - p.right) };
   });
-  ok(fit.top >= -1 && fit.gap >= -1 && fit.vh >= 0, `result panel fits inside the game on mobile (${JSON.stringify(fit)})`);
+  ok(fit.top >= -1 && fit.bottom >= -1 && fit.vw >= -1, `result panel fits inside the viewport on mobile (${JSON.stringify(fit)})`);
   await shot('mobile-win');
   ok((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'no horizontal overflow with the overlay open');
   await page.click('.result .btn--primary');

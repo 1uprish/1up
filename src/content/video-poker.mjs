@@ -41,7 +41,7 @@ export default {
   ],
   controls: [
     ['Hold or release a card', ['1', '2', '3', '4', '5'], 'or click a card or its Hold label'],
-    ['Deal or draw', ['Enter'], 'when a button is not focused'],
+    ['Deal or draw', ['Enter'], 'always deals or draws, even when a card is focused'],
     ['Bet One, Bet Max, Deal and Reset', ['click'], 'Bet Max bets the maximum and deals at once'],
   ],
   meta: { players: '1 player', time: '2–10 min', offline: true },

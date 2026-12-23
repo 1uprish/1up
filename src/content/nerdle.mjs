@@ -15,7 +15,7 @@ export default {
     'Green means the symbol is in the right spot, purple means it appears elsewhere in the equation, grey means the equation does not use it. Each tile also shows ✓, ↔ or ✕.',
     'Solve in six guesses or fewer. A guess that is not a valid equation shakes and does not cost a try.',
     'Return after local midnight for a new daily equation, or switch to Practice for unlimited equations.',
-    'Example: if the answer is 12+35=47 and you guess 12+34=46, the 1, 2, +, 3 and = turn green, one 4 turns purple, and the 6 and the other 4 turn grey.',
+    'Example: if the answer is 12+35=47 and you guess 21+35=56, the +, 3, 5 and = turn green, the 2 and 1 turn purple, and the last 5 and 6 turn grey.',
   ],
   tips: [
     'Open with an equation that tests common digits and two different operators, such as 12+35=47 or 3+6*8=51.',
@@ -29,7 +29,7 @@ export default {
     },
     {
       q: 'What does accepting commutative answers mean?',
-      a: 'If your guess uses the same numbers, the same operators and the same answer as the hidden equation, just written in a different order, it wins. For example, 20+10=30 solves an answer of 10+20=30, and the row is rewritten in the hidden order.',
+      a: 'If your guess uses the same numbers, the same operators and the same answer as the hidden equation, and only reorders terms joined by +, −, × or ÷, it wins. For example, 20+10=30 solves an answer of 10+20=30, and the row is rewritten in the hidden order. A different arrangement such as 6-30/5=0 versus 5-30/6=0 does not count.',
     },
     {
       q: 'Do Practice games count towards my stats?',

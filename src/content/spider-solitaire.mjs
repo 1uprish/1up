@@ -6,7 +6,7 @@ export default {
   order: 14,
   name: 'Spider Solitaire',
   tagline: 'Two decks, ten columns, eight runs to clear.',
-  blurb: 'Build eight King-to-Ace runs in one suit. Play 1, 2 or 4 suits with classic scoring and deep undo.',
+  blurb: 'Build eight King-to-Ace runs in one suit. Play 1, 2 or 4 suits with classic scoring and 3 undos per deal.',
   intro:
     'Spider Solitaire deals two decks into ten columns and asks for eight complete runs, each from King down to Ace in a single suit. Any card may sit on a card one rank higher, but only same-suit runs travel as a group. Pick one, two or four suits, deal from the stock when the table stalls, and watch completed runs leave automatically.',
   howTo: [
@@ -37,13 +37,13 @@ export default {
     },
     {
       q: 'Does my game survive a reload, and can I undo?',
-      a: 'Yes. Your current game, suit mode, score, move count, timer and up to 200 undo steps are saved in this browser, and the page works offline once loaded. Games won, games played and the best score for each suit mode are saved too.',
+      a: 'Yes. Your current game, suit mode, score, move count, timer and up to 3 undos per deal are saved in this browser, and the page works offline once loaded. Games won, games played and the best score for each suit mode are saved too.',
     },
   ],
   controls: [
     ['Select a card or run, then its destination', ['Click'], 'or drag and drop'],
     ['Deal ten cards from the stock', ['Space'], 'or click the stock; needs every column non-empty'],
-    ['Undo · New game', ['U', 'N'], 'or use the buttons above the board'],
+    ['Undo · New game', ['U', 'N'], 'undo is limited to 3 per deal; or use the buttons above the board'],
     ['Cancel selection', ['Esc'], ''],
   ],
   meta: { players: '1 player', time: '10–25 min', offline: true },

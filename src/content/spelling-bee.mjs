@@ -8,7 +8,7 @@ export default {
   tagline: 'Seven letters, one centre letter. Find every word you can.',
   blurb: 'Build words of four letters or more from a hive of seven. Every word must use the centre letter.',
   intro:
-    'Spelling Bee hands you a hive of seven letters with one centre letter and asks how many words you can build. Every word needs at least four letters, may use any of the seven letters as often as you like, and must include the centre letter. Each round has a hidden word list and at least one pangram that uses all seven letters for a bonus. Climb the ranks from Beginner to Queen Bee in today’s daily hive or in practice.',
+    'Spelling Bee hands you a hive of seven letters with one centre letter and asks how many words you can build. Every word needs at least four letters, may use any of the seven letters as often as you like, and must include the centre letter. Each round uses the full cleaned ENABLE1 word list for its hive and has at least one pangram that uses all seven letters for a bonus. Climb the ranks from Beginner to Queen Bee in today’s daily hive or in practice.',
   howTo: [
     'Tap the honeycomb letters or type on a keyboard to build a word of four letters or more.',
     'Every word must contain the centre letter and use only the seven letters on the comb. Letters can be repeated as often as you like.',
@@ -34,11 +34,11 @@ export default {
     },
     {
       q: 'Why was my word rejected?',
-      a: 'The game tells you which rule stopped it: words need at least four letters, may only use hive letters, and must contain the centre letter. If a real word that fits all three is turned down, it is not on this puzzle’s curated list, which keeps out proper nouns, slang and very obscure words.',
+      a: 'The game tells you which rule stopped it: words need at least four letters, may only use hive letters, and must contain the centre letter. If a real word that fits all three is turned down, it is not in the cleaned ENABLE1 word-game dictionary used for every puzzle, or it is filtered as profanity or a slur.',
     },
     {
       q: 'Which words count for each puzzle?',
-      a: 'Each of the 43 puzzles was built from the public-domain ENABLE1 word list: four to ten letters, only that hive’s letters, the centre letter included, filtered to reasonably common English words, with profanity and slurs removed, plus at least one seven-letter pangram. The list stays hidden while you play.',
+      a: 'Each of the 43 puzzles uses the public-domain ENABLE1 word-game dictionary: every four to ten letter word that uses only that hive’s letters and includes the centre letter counts, with profanity and slurs removed and at least one pangram per hive. The full list stays hidden while you play.',
     },
     {
       q: 'How does the daily puzzle work?',

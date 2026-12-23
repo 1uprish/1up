@@ -4,7 +4,7 @@
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('rummy');
   var RANKS = 'A23456789TJQKA', SUITS = 'CDHS', SYM = { C: '♣', D: '♦', H: '♥', S: '♠' }, RN = { T: '10' };
-  var el = { you: root.querySelector('[data-rm-you]'), ai: root.querySelector('[data-rm-ai]'), dw: root.querySelector('[data-rm-dw]'), hand: root.querySelector('[data-rm-hand]'), aihand: root.querySelector('[data-rm-aihand]'), aidw: root.querySelector('[data-rm-aidw]'), discard: root.querySelector('[data-rm-pile]'), deckn: root.querySelector('[data-rm-deckn]'), youhand: root.querySelector('[data-rm-youhand]'), draw: root.querySelector('[data-rm-draw]'), take: root.querySelector('[data-rm-take]'), discardBtn: root.querySelector('[data-rm-discard]'), knock: root.querySelector('[data-rm-knock]'), status: root.querySelector('[data-rm-status]'), overlay: root.querySelector('[data-rm-overlay]') };
+  var el = { you: root.querySelector('[data-rm-you]'), ai: root.querySelector('[data-rm-ai]'), dw: root.querySelector('[data-rm-dw]'), hand: root.querySelector('[data-rm-hand]'), aihand: root.querySelector('[data-rm-aihand]'), aidw: root.querySelector('[data-rm-aidw]'), discard: root.querySelector('[data-rm-pile]'), deckn: root.querySelector('[data-rm-deckn]'), youhand: root.querySelector('[data-rm-youhand]'), draw: root.querySelector('[data-rm-draw]'), take: root.querySelector('[data-rm-take]'), discardBtn: root.querySelector('[data-rm-discard]'), knock: root.querySelector('[data-rm-knock]'), next: root.querySelector('[data-rm-next]'), status: root.querySelector('[data-rm-status]'), overlay: root.querySelector('[data-rm-overlay]') };
   var S = null, timer = 0, TARGET = 100;
   function pts(c) { var r = c[0]; return r === 'A' ? 1 : r === 'T' || r === 'J' || r === 'Q' || r === 'K' ? 10 : Number(r); }
   function val(c) { return RANKS.indexOf(c[0]) + 1; }
@@ -14,7 +14,8 @@
   var dwCache = {};
   /* best meld partition: returns { deadwood, melds: [[cards]] } */
   function analyse(cards) {
-    var key = cards.slice().sort().join(',');
+    cards = cards.slice().sort(function (a, b) { return val(a) - val(b) || suit(a).localeCompare(suit(b)); });
+    var key = cards.join(',');
     if (dwCache[key]) return dwCache[key];
     if (!cards.length) return { deadwood: 0, melds: [] };
     var first = cards[0], rest = cards.slice(1), best = null, cand = null;
@@ -82,6 +83,7 @@
     el.draw.disabled = !myTurnDraw || S.deck.length === 0; el.take.disabled = !myTurnDraw || S.discard.length === 0;
     el.discardBtn.disabled = !myTurnDiscard || S.sel === null; el.knock.disabled = !myTurnDiscard || S.sel === null || dwAfterDiscard() > 10;
     el.knock.textContent = myTurnDiscard && S.sel !== null && dwAfterDiscard() === 0 ? 'Knock (gin)' : 'Knock';
+    if (el.next) { el.next.hidden = S.phase !== 'roundover'; el.next.disabled = S.phase !== 'roundover'; }
     el.status.textContent = S.message || '';
   }
   function selectCard(i) { if (S.phase !== 'player-discard') return; S.sel = S.sel === i ? null : i; UP.sfx('tap'); paint(); }
@@ -156,11 +158,12 @@
   el.take.addEventListener('click', function () { draw('discard'); });
   el.discardBtn.addEventListener('click', discardSelected);
   el.knock.addEventListener('click', knock);
+  if (el.next) el.next.addEventListener('click', function () { UP.sfx('tap'); nextHand(); });
   root.querySelector('[data-rm-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return; var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
     if (document.querySelector('dialog[open]') || !S) return;
-    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); newGame(); }
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); if (S.phase === 'roundover') nextHand(); else newGame(); }
     else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); if (S.phase === 'player-draw') draw('deck'); else discardSelected(); }
     else if (e.key === 'k' || e.key === 'K') { e.preventDefault(); knock(); }
   });

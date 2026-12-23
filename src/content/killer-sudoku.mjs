@@ -44,7 +44,7 @@ export default {
     ['Move the cursor', ['←', '↑', '→', '↓'], 'or click / tap a cell; its cage lights up too'],
     ['Enter a digit', ['1', '–', '9'], 'toggles a pencil mark when Notes is on'],
     ['Erase a cell', ['Backspace', 'Delete'], 'or the Erase key on the pad'],
-    ['Notes, undo', ['N', 'U'], 'or the buttons under the pad'],
+    ['Notes, undo', ['N', 'U'], 'undo is limited to 3 per puzzle; or use the buttons under the pad'],
   ],
   meta: { players: '1 player', time: '10–30 min', offline: true },
   stageMax: '760px',

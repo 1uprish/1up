@@ -1,0 +1,122 @@
+.g-hill-racer {
+  --hc-sky: #d5e2e6;
+  --hc-far: #b4c4c8;
+  --hc-far2: #99adb2;
+  --hc-dirt: #6c5a45;
+  --hc-dirt2: #574736;
+  --hc-turf: #5d7f42;
+  --hc-coin: #f0b02e;
+  --hc-can: #d8483a;
+  --hc-on: #f6f2e8;
+  --hc-ink: #15171a;
+  --hc-buggy: #e2562b;
+  --hc-truck: #4f7ea8;
+  --hc-bike: #d9a52f;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max, 460px);
+  margin-inline: auto;
+}
+.dark .g-hill-racer {
+  --hc-sky: #13181b;
+  --hc-far: #1c2429;
+  --hc-far2: #242e34;
+  --hc-dirt: #3d3328;
+  --hc-dirt2: #2e271f;
+  --hc-turf: #56783f;
+  --hc-buggy: #f0663a;
+  --hc-truck: #6b9cc9;
+  --hc-bike: #e6b23f;
+}
+.g-hill-racer .stat__v { min-width: 3.1em; }
+.hc-garage { display: flex; gap: 6px; margin-bottom: 10px; }
+.hc-chip {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ui-text-2);
+  background: transparent;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.hc-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hc-swatch, var(--ui-text-3)); }
+.hc-chip[aria-pressed="true"] { color: var(--ui-bg); background: var(--ui-text); border-color: var(--ui-text); }
+.hc-chip[aria-pressed="true"] .hc-chip__dot { box-shadow: 0 0 0 1.5px var(--ui-bg); }
+@media (hover: hover) and (pointer: fine) {
+  .hc-chip:hover { border-color: var(--ui-text-2); color: var(--ui-text); }
+  .hc-chip[aria-pressed="true"]:hover { color: var(--ui-bg); }
+}
+.hc-chip:active { scale: 0.97; }
+.hc-chip:disabled { opacity: 0.5; cursor: default; }
+.hc-stage { position: relative; }
+.hc-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 440 / 300;
+  background: var(--hc-sky);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-xl);
+  touch-action: none;
+}
+.hc-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 5;
+  border-radius: var(--radius-xl);
+}
+.hc-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 78%, transparent); }
+.hc-overlay .result__panel { padding: 14px 16px 12px; }
+.hc-overlay .result__kicker { margin-bottom: 6px; }
+.hc-overlay .result__text { margin-top: 5px; font-size: 0.75rem; }
+.hc-overlay .result__stats { margin: 10px 0 12px; }
+.hc-overlay .result__stat { padding: 6px 2px; }
+.hc-overlay .result__actions { gap: 6px; }
+.hc-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.hc-pedal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-text);
+  background: transparent;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), scale var(--dur-1) var(--ease-out);
+}
+.hc-pedal--gas { background: var(--ui-accent); color: var(--ui-on-accent); border-color: var(--ui-accent); }
+.hc-pedal[data-held="true"] { scale: 0.97; background: var(--ui-active); border-color: var(--ui-text-2); }
+.hc-pedal--gas[data-held="true"] { background: color-mix(in srgb, var(--ui-accent) 82%, var(--ui-text)); border-color: var(--ui-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .hc-pedal--brake:hover { background: var(--ui-hover); border-color: var(--ui-text-2); }
+  .hc-pedal--gas:hover { background: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-text)); }
+}
+.hc-pedal:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 420px) {
+  .hc-chip { min-height: 38px; font-size: 0.625rem; letter-spacing: 0.04em; padding-inline: 4px; }
+}

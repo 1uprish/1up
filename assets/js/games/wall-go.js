@@ -27,7 +27,7 @@ function cn(i) { return 'ABCDEFG'.charAt(i % 7) + (((i / 7) | 0) + 1); }
 function one(m) { return (m & (m - 1)) === 0; }
 function cl(S) { return { mode: S.mode, phase: S.phase, turn: S.turn, diff: S.diff, pc: S.pc.slice(), walls: S.walls.slice(), brk: S.brk.slice(), seq: S.seq, seed: S.seed }; }
 function addD(o, pi, dst, b, w) {
-for (var d = 0; d < 4; d++) { var f = eg(dst, d); if (f >= 0 && (!w[f] || f === b)) o.push([pi, dst, f, b]); }
+for (var d = 0; d < 4; d++) { var f = eg(dst, d); if (f >= 0 && !w[f]) o.push([pi, dst, f, b]); }
 }
 function genActions(m, w, pc, bk, p, o) {
 o.length = 0;
@@ -50,7 +50,6 @@ e = eg(c0, d); if (e < 0 || !w[e]) continue;
 j = nb(c0, d); if (occ[j]) continue;
 seen.fill(0); seen[j] = 1; addD(o, pi, j, e, w);
 for (i = 0; i < 4; i++) { q = eg(j, i); if (q >= 0 && !w[q]) { q = nb(j, i); if (!occ[q] && !seen[q]) { seen[q] = 1; addD(o, pi, q, e, w); } } }
-addD(o, pi, c0, e, w);
 }
 }
 return o;
@@ -468,7 +467,7 @@ ch.n.textContent = sc.sc[p]; ch.root.classList.toggle('is-turn', !over && S.turn
 if (m === 3) { ch.tag.hidden = false; ch.tag.textContent = 'Break \u00d7' + S.brk[p]; ch.tag.className = 'go-chip__tag' + (S.brk[p] ? ' is-on' : ''); } else ch.tag.hidden = true;
 }
 rec = stats[m === 2 ? 'duel' : 'three']; n = NAMES[S.turn];
-rc.textContent = 'vs CPU \u00b7 ' + (m === 2 ? 'Duel' : '3P') + ' ' + rec.w + 'W ' + rec.d + 'D ' + rec.l + 'L';
+rc.textContent = m === 2 && S.rival === 'local' ? 'Pass & play \u00b7 Duel' : 'vs CPU \u00b7 ' + (m === 2 ? 'Duel' : '3P') + ' ' + rec.w + 'W ' + rec.d + 'D ' + rec.l + 'L';
 for (k in dests) nd++;
 if (over) { hk = 'Done'; ht = 'Game over.'; }
 else if (S.phase === 'place') { hk = 'Place'; ht = isAI(S.turn) ? n + ' places\u2026' : 'Pick an empty square.'; }

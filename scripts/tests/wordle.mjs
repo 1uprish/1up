@@ -170,8 +170,8 @@ export default async function ({ page, ok, shot }) {
   await reload();
   s = await state();
   ok(s.daily.a === dailyAnswer && s.daily.d === today && (await caption()) === `Daily #${dayNo}`, 'reload on the same date gives the same daily puzzle');
-  ok(answers.length >= 500 && answers.length <= 900, `answers list holds ${answers.length} words (500–900)`);
-  ok(validSet.has('babes') && answers.includes('abbey'), 'ABBEY is an answer and BABES is a valid guess');
+  ok(answers.length >= 500 && answers.length <= 2500, `answers list holds ${answers.length} words (500–2500)`);
+  ok(validSet.has('babes') && validSet.has('acted') && validSet.has('acres') && answers.includes('abbey'), 'ABBEY is an answer and BABES, ACTED and ACRES are valid guesses');
 
   /* fold at 1280 × 800 */
   await page.setViewportSize({ width: 1280, height: 800 });

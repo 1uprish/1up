@@ -270,6 +270,8 @@ el.solved.textContent = b.solved.length + '/4';
 paintLives(MAX_MISTAKES - b.mistakes);
 el.streak.textContent = String(stats[state.mode].streak);
 el.puzzle.textContent = state.mode === 'daily' ? 'Daily #' + puzzleNo(b.d) : 'Practice #' + (b.p + 1);
+el.statsBtn.disabled = overlayOpen() || !!modal;
+el.archiveBtn.disabled = overlayOpen() || !!modal;
 }
 function paint() {
 var b = active();
@@ -421,6 +423,8 @@ var next = { id: 'next', label: isDaily ? 'Play a practice puzzle' : 'New practi
 var share = { id: 'share', label: 'Share result', kind: won ? 'primary' : 'secondary' };
 var look = { id: 'close', label: won ? 'View board' : 'View revealed board', kind: won ? 'ghost' : 'primary' };
 modal = null;
+el.statsBtn.disabled = true;
+el.archiveBtn.disabled = true;
 UP.result({
 mount: el.overlay,
 kicker: label + ' \u00B7 ' + (won ? 'solved' : 'out of lives'),

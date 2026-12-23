@@ -1,0 +1,152 @@
+/* Laser Vault */
+.g-laser-vault {
+  --stage-max: 520px;
+  --lv-floor: #edeae0;
+  --lv-line: #d3ccbc;
+  --lv-plate: #c9c2b2;
+  --lv-plate-2: #b4ad9c;
+  --lv-glass: #35352f;
+  --lv-beam: #ff4d1a;
+  --lv-spark: #fff3e6;
+  --lv-crystal: #4f8794;
+  --lv-crystal-2: #b3d3d9;
+  --lv-block: #55524b;
+  --lv-block-2: #edeae0;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-laser-vault {
+  --lv-floor: #181816;
+  --lv-line: #2c2b27;
+  --lv-plate: #3b3a34;
+  --lv-plate-2: #4d4c44;
+  --lv-glass: #ebe8df;
+  --lv-beam: #ff5a26;
+  --lv-spark: #ffe4d6;
+  --lv-crystal: #6aa3b0;
+  --lv-crystal-2: #2d4d56;
+  --lv-block: #8b887f;
+  --lv-block-2: #181816;
+}
+
+.lv-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.lv-sel {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 30px 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lv-sel:hover { border-color: var(--ui-line-strong); }
+}
+.lv-count { flex: none; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.04em; color: var(--ui-text-3); font-variant-numeric: tabular-nums; }
+
+.lv-board {
+  position: relative;
+  width: 100%;
+  max-width: 384px;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1;
+  background: var(--lv-floor);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lv-lines, .lv-beam { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.lv-lines { z-index: 0; }
+.lv-lines path { fill: none; stroke: var(--lv-line); stroke-width: 0.02; }
+.lv-beam { z-index: 1; overflow: visible; }
+.lv-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--lv-n, 5), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--lv-n, 5), minmax(0, 1fr));
+}
+.lv-cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; background: transparent; border: 0; }
+.lv-cell > svg { width: 76%; height: 76%; display: block; overflow: visible; }
+.lv-mirror {
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-2) var(--ease-out), scale var(--dur-1) var(--ease-out);
+}
+.lv-mirror > svg { transition: rotate var(--dur-2) var(--ease-out); }
+.lv-mirror[data-o="1"] > svg { rotate: 90deg; }
+.lv-mirror:active { scale: 0.93; }
+.lv-mirror:focus-visible { outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) {
+  .lv-mirror:hover { background: color-mix(in srgb, var(--ui-text) 7%, transparent); }
+  .lv-mirror:hover .lv-plate { fill: var(--lv-plate-2); }
+}
+
+.lv-plate { fill: var(--lv-plate); transition: fill var(--dur-2) var(--ease-out); }
+.lv-glass { fill: none; stroke: var(--lv-glass); stroke-width: 4; stroke-linecap: round; }
+.lv-emitter { fill: var(--lv-plate-2); }
+.lv-emitter-dot { fill: var(--lv-beam); }
+.lv-crystal { fill: var(--lv-crystal); transition: fill var(--dur-3) var(--ease-out); }
+.lv-crystal__facet { fill: none; stroke: var(--lv-crystal-2); stroke-width: 1.8; stroke-linejoin: round; }
+.lv-board.is-hit .lv-crystal { fill: var(--lv-beam); }
+.lv-board.is-hit .lv-crystal__facet { stroke: var(--lv-floor); opacity: 0.75; }
+.lv-split { fill: color-mix(in srgb, var(--lv-crystal) 16%, transparent); stroke: var(--lv-crystal); stroke-width: 2; stroke-dasharray: 3.2 2.6; }
+.lv-split-glass { fill: none; stroke: var(--lv-crystal); stroke-width: 3.2; stroke-linecap: round; }
+.lv-split-dot { fill: var(--lv-floor); stroke: var(--lv-crystal); stroke-width: 1.8; }
+.lv-block { fill: var(--lv-block); }
+.lv-block-line { fill: none; stroke: var(--lv-block-2); stroke-width: 3; stroke-linecap: round; }
+
+.lv-beam__glow { fill: none; stroke: var(--lv-beam); stroke-width: 0.32; stroke-linecap: round; stroke-linejoin: round; opacity: 0.22; }
+.lv-beam__core { fill: none; stroke: var(--lv-beam); stroke-width: 0.085; stroke-linecap: round; stroke-linejoin: round; }
+.lv-beam__pulse { fill: none; stroke: var(--lv-spark); stroke-width: 0.07; stroke-linecap: round; stroke-dasharray: 0.2 0.5; opacity: 0.9; animation: lv-flow 1100ms linear infinite; }
+.lv-beam__burst { fill: none; stroke: var(--lv-beam); stroke-width: 0.06; transform-box: fill-box; transform-origin: center; animation: lv-burst 1300ms var(--ease-out) infinite; }
+@keyframes lv-flow { to { stroke-dashoffset: -1.4; } }
+@keyframes lv-burst {
+  0% { scale: 0.55; opacity: 0.9; }
+  100% { scale: 1.4; opacity: 0; }
+}
+.g-laser-vault.is-paused .lv-beam__pulse, .g-laser-vault.is-paused .lv-beam__burst { animation-play-state: paused; }
+
+.lv-msg { min-height: 1.45em; margin-top: 8px; font-size: 0.75rem; line-height: 1.45; color: var(--ui-text-2); }
+
+.lv-overlay { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: var(--radius-2xl); }
+.lv-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); }
+.lv-overlay .result__panel { width: min(100% - 16px, 264px); padding: 14px; }
+.lv-overlay .result__title { font-size: 1.2rem; }
+.lv-overlay .result__stats { margin: 10px 0; }
+.lv-overlay .result__stat { padding: 5px 2px; }
+.lv-overlay .result__kicker { margin-bottom: 5px; }
+
+@media (max-width: 520px) {
+  .lv-sel { height: 40px; background-position: calc(100% - 15px) 17px, calc(100% - 10px) 17px; }
+  .lv-board { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-mirror, .lv-mirror > svg, .lv-plate, .lv-crystal { transition-duration: 0.01ms; }
+  .lv-mirror:active { scale: 1; }
+  .lv-beam__pulse { animation: none; opacity: 0.55; stroke-dasharray: none; }
+  .lv-beam__burst { animation: none; opacity: 0.7; }
+}
+
+.game__panel:fullscreen .g-laser-vault { width: min(100%, 720px); max-width: none; }
+.game__panel:fullscreen .lv-board { max-width: 560px; }

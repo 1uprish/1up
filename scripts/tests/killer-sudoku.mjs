@@ -293,11 +293,11 @@ export default async function ({ page, ok, shot }) {
   ok((await domCells())[Q].v === String(dP) && (await domCells())[P].cls.includes('is-bad'), 'U restores the erased entry and its conflict');
   await page.keyboard.press('u'); await page.keyboard.press('u');
   dc = await domCells();
-  ok(dc[P].v === '' && dc[Q].v === '' && !dc[P].cls.includes('is-bad') && (await page.locator('[data-undo]').isDisabled()), 'two more undos empty the grid and disable Undo');
+  ok(dc[Q].v === '' && dc[P].v === String(dP) && !dc[P].cls.includes('is-bad') && (await page.locator('[data-undo]').isDisabled()) && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '0', 'third undo removes the duplicate and hits the 3-undo limit');
   await page.keyboard.down('Control');
   await page.keyboard.press('5');
   await page.keyboard.up('Control');
-  ok((await text('[data-filled]')) === '0/81', 'a digit pressed with Ctrl held is ignored');
+  ok((await text('[data-filled]')) === '1/81', 'a digit pressed with Ctrl held is ignored');
 
   // No-repeat-inside-a-cage rule on a cage with two non-peer cells (crafted from a generated layout).
   let pairState = null, pair = null;
@@ -360,6 +360,8 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-undo]');
   ok((await text('[data-cages]')).startsWith('0/') && (await text('[data-filled]')) === '0/81', 'undo un-completes the single-cell cage');
 
+  // Fresh undo budget for the notes checks.
+  await reload();
   // Notes: pencil marks, cage-mate auto-clear, undo restores notes, notes cannot overwrite digits.
   let nA = K[0], nB = K[1], nonPeer = false;
   for (const cg of st.cg) for (const x of cg.c) for (const y of cg.c) if (x !== y && !peer(x, y) && !nonPeer) { nA = x; nB = y; nonPeer = true; }

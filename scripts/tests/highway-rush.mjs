@@ -1,0 +1,57 @@
+import { fit } from './_lib.mjs';
+export default async function ({ page, ok, shot }) {
+  const ROOT = '[data-game="highway-rush"]', KEY = '1up:v1:highway-rush:';
+  const txt = (s) => page.locator(s).textContent();
+  const S = () => page.evaluate(() => window.__hr.state);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate((k) => Object.keys(localStorage).filter((x) => x.startsWith(k)).forEach((x) => localStorage.removeItem(x)), KEY);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector(`${ROOT} .hr-canvas`);
+  ok((await page.locator(ROOT).count()) === 1 && (await page.locator('.hr-canvas').count()) === 1, 'Highway Rush renders a road canvas');
+  let s = await S();
+  ok(s && s.lane === 1 && s.alive && !s.paused && s.score === 0, 'fresh run starts in the middle lane with score 0');
+  let f = await fit(page, ROOT);
+  ok(f.bottom <= 800 && f.sw <= f.iw, `1280x800: fits above the fold (bottom ${f.bottom})`);
+  await shot('initial');
+  await page.keyboard.press('ArrowLeft');
+  s = await S();
+  ok(s.lane === 0 && s.targetLane === 0, 'ArrowLeft moves to the left lane');
+  await page.click('[data-hr-dir="1"]');
+  s = await S();
+  ok(s.lane === 1 && s.targetLane === 1, 'right button moves back to the middle lane');
+  await page.keyboard.press('d');
+  s = await S();
+  ok(s.lane === 2, 'D moves to the right lane');
+  await page.keyboard.press('ArrowRight');
+  s = await S();
+  ok(s.lane === 2, 'the car stays inside the three lanes');
+  await page.keyboard.press('p');
+  s = await S();
+  ok(s.paused === true && (await txt('[data-hr-pause]')) === 'Resume', 'P pauses the run');
+  await page.keyboard.press('p');
+  ok((await S()).paused === false, 'P resumes the run');
+  // deterministic crash
+  s = await S();
+  ok(s.lane === 2 && s.started === true, 'steering starts the run');
+  await page.evaluate(() => { const st = window.__hr.state; st.started = true; st.lane = 1; st.targetLane = 1; st.x = 180; st.obstacles = [{ lane: 1, y: st.y - 10, c: 0, passed: false }]; window.__hr.step(0.016); });
+  await page.waitForSelector(`${ROOT} .result`);
+  s = await S();
+  ok(s.over && s.alive === false && (await txt('.result__title')) === 'Crashed.', 'hitting a car ends the run and opens the result overlay');
+  const storedBest = await page.evaluate((k) => JSON.parse(localStorage.getItem(k + 'best') || '0'), KEY);
+  ok(storedBest === s.score && (await txt('[data-hr-best]')) === String(s.score), 'best score is saved to localStorage and shown in the HUD');
+  await page.locator('.result__actions button', { hasText: 'New run' }).click();
+  await page.waitForTimeout(80);
+  s = await S();
+  ok(!s.over && s.alive && s.score === 0 && s.lane === 1 && !s.started && (await page.locator(`${ROOT} .result`).count()) === 0, 'New run starts a fresh game');
+  // near miss
+  await page.evaluate(() => { const st = window.__hr.state; st.started = true; st.obstacles = [{ lane: 0, y: st.y + 50, c: 1, passed: false }]; st.near = 0; st.distance = 0; st.score = 0; window.__hr.step(0.016); });
+  s = await S();
+  ok(s.near === 1 && s.score >= 15, 'passing in an adjacent lane scores a near miss bonus');
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(180);
+  f = await fit(page, ROOT);
+  ok(f.sw <= f.iw && f.bottom <= 844, `390x844: no overflow and fits the first screen (bottom ${f.bottom})`);
+  await page.click('[data-theme-toggle]'); await page.waitForTimeout(160);
+  ok(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme toggles');
+  await shot('mobile-dark');
+}

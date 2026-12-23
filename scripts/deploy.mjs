@@ -35,7 +35,7 @@ for (const name of readdirSync(WORK)) {
 }
 for (const name of readdirSync(DIST)) cpSync(join(DIST, name), join(WORK, name), { recursive: true });
 writeFileSync(join(WORK, '.nojekyll'), '');
-writeFileSync(join(WORK, 'CNAME'), '1uprish.space\n');
+writeFileSync(join(WORK, 'CNAME'), '1upgames.xyz\n');
 
 run('git', ['add', '-A'], { cwd: WORK });
 const status = execFileSync('git', ['status', '--porcelain'], { cwd: WORK, encoding: 'utf8' });
@@ -43,7 +43,7 @@ if (!status.trim()) {
   console.log('✓ GitHub mirror already matches dist');
 } else {
   const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  run('git', ['-c', 'user.name=1UP deploy', '-c', 'user.email=deploy@1uprish.space', 'commit', '-m', 'Deploy ' + stamp], { cwd: WORK });
+  run('git', ['-c', 'user.name=1UP deploy', '-c', 'user.email=deploy@1upgames.xyz', 'commit', '-m', 'Deploy ' + stamp], { cwd: WORK });
   run('git', ['push', 'origin', 'main'], { cwd: WORK });
 }
-console.log('✓ live at https://1uprish.space (Cloudflare Pages) and mirrored to GitHub Pages');
+console.log('✓ live at https://1upgames.xyz (Cloudflare Pages) and mirrored to GitHub Pages');

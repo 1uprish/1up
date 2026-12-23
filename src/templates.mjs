@@ -52,9 +52,15 @@ const brandMark = `<span class="brand__mark" aria-hidden="true">1UP</span>`;
 
 function header(active) {
   const cur = (key) => (active === key ? ' aria-current="page"' : '');
+  const primary = ['number', 'word', 'board', 'card', 'arcade'];
+  const mainCats = CATEGORIES.filter((c) => primary.includes(c.slug));
+  const moreCats = CATEGORIES.filter((c) => !primary.includes(c.slug));
   const nav = [
     `<a href="/games/"${cur('games')}>All games</a>`,
-    ...CATEGORIES.map((c) => `<a href="/${c.slug}/"${cur(c.slug)}>${c.name}</a>`),
+    ...mainCats.map((c) => `<a href="/${c.slug}/"${cur(c.slug)}>${c.name}</a>`),
+    moreCats.length
+      ? `<details class="navmore"><summary>More</summary><div class="navmore__menu">${moreCats.map((c) => `<a href="/${c.slug}/"${cur(c.slug)}>${c.name}</a>`).join('')}</div></details>`
+      : '',
   ].join('');
   const mnav = [
     `<a href="/games/"${cur('games')}><span class="mnav__l">${icon('grid', 16)}All games</span><span class="t-label">${N_TOTAL}</span></a>`,
@@ -68,7 +74,7 @@ function header(active) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
   <div class="container hdr__in">
-    <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">1uprish.space</span></a>
+    <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">${SITE.domain}</span></a>
     <nav class="nav" aria-label="Primary">${nav}</nav>
     <div class="hdr__act">
       <button class="srch" type="button" data-search-open aria-label="Search games">
@@ -105,7 +111,7 @@ function footer() {
   <div class="container">
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">1uprish.space</span></a>
+        <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">${SITE.domain}</span></a>
         <p class="t-small ftr__tag">${SITE.tagline} A shelf of small, fast browser games that stay out of your way.</p>
         <p class="ftr__pills"><span class="tag">${icon('off', 12)} Offline <span data-offline hidden>ready</span><span data-offline-wait>caching…</span></span><span class="tag">No accounts</span><button class="tag ftr__save" type="button" data-save-all hidden>Save all games for offline</button></p>
         <p class="ftr__time"><span class="t-label">Time on 1UP</span><span class="t-num" data-time-here>0:00</span><span class="ftr__time-total" data-time-total></span></p>
@@ -316,7 +322,7 @@ ${overlays()}
 const HOME_FAQ = [
   {
     q: 'What is 1UP?',
-    a: '1UP is a shelf of free browser games on 1uprish.space: 2048, a daily word game, Wall Go, Solitaire, Sudoku and more. Every game opens in your browser with no install and no sign-up, and keeps working offline once loaded.',
+    a: `1UP is a shelf of free browser games on ${SITE.domain}: 2048, a daily word game, Wall Go, Solitaire, Sudoku and more. Every game opens in your browser with no install and no sign-up, and keeps working offline once loaded.`,
   },
   {
     q: 'Are the games really free?',

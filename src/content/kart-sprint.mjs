@@ -1,0 +1,40 @@
+export default {
+  slug: 'kart-sprint',
+  status: 'live',
+  category: 'racing',
+  order: 5,
+  name: 'Kart Sprint',
+  tagline: 'Four karts, three laps, no shortcuts.',
+  blurb: 'Grid up against three computer karts for a three-lap dash. Hold the racing line and save your best lap.',
+  intro:
+    'Kart Sprint is a top-down circuit race for you and three computer karts. You start at the back of a four-kart grid and have three laps to work through the field on one of three built-in tracks. Handling is arcade-simple: gas, brake and steering, with light contact between karts. Your best lap on each track is saved in this browser.',
+  howTo: [
+    'Pick a track, then hold Gas (ArrowUp, W or the Gas button) or press Space to start the countdown.',
+    'Steer with ArrowLeft and ArrowRight or A and D. Hold the gas on the straights and brake with ArrowDown or S for tight corners.',
+    'You start fourth on the grid. Pass the three computer karts cleanly: contact slows both of you, and grass slows you far more.',
+    'Cross the line after three laps to finish. Your finishing position is shown on the result card and your best lap on that track is saved.',
+    'Example: at Harbour Bend, brake for the tight right-hander, steer right along the inside kerb, then get back on the gas as the track opens out.',
+  ],
+  tips: [
+    'Brake before the corner, not in it. The kart turns tighter at lower speed.',
+    'The kerbs are the limit. Put the kart over the edge and the grass pulls you down to a crawl.',
+    'The computer karts brake for corners, so stay close and pass them on the way out.',
+    'Your best lap is saved per track, and it does not have to come from a winning race.',
+  ],
+  faq: [
+    { q: 'Can two people play?', a: 'No. You race three computer karts on one keyboard or touchscreen.' },
+    { q: 'Do the other karts follow the same rules?', a: 'Yes. They are held to the same tarmac and can be bumped. Each one follows a simple racing line and brakes for corners at its own pace.' },
+    { q: 'Why has the countdown not started?', a: 'It waits for you. Press Gas, hold the Gas button or press Space, and the lights count down from three.' },
+    { q: 'Are the tracks the same every race?', a: 'Yes. All three circuits are fixed, so you can learn the braking points and chase a quicker lap.' },
+  ],
+  controls: [
+    ['Accelerate, start the countdown', ['↑', 'W', 'Space'], 'or hold the Gas button'],
+    ['Brake, reverse', ['↓', 'S'], 'or hold the Brake button'],
+    ['Steer', ['←', '→', 'A', 'D'], 'or hold the Left and Right buttons'],
+    ['Pause / restart the race', ['P', 'Esc', 'N'], 'pause also triggers when the tab is hidden'],
+  ],
+  meta: { players: '1 player vs 3 computer karts', time: '1–2 min', offline: true },
+  stageMax: '420px',
+  js: 'games/kart-sprint.js',
+  css: 'games/kart-sprint.css',
+};

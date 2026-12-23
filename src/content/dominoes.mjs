@@ -14,7 +14,7 @@ export default {
     'Tap one of your tiles to add it to either open end of the line, matching one half to the number showing there. Doubles lie crosswise. If a tile fits both ends, choose Left or Right.',
     'If nothing in your hand fits, draw from the boneyard until a tile fits, then play it. When the boneyard is empty and nothing fits, you pass.',
     'Play your last tile to win the round and score the pips left in your opponent’s hand. If nobody can move with the boneyard empty, the lower pip total wins; level pips make it a draw.',
-    'New round deals again and keeps the rounds-won tally. Undo takes back your last turn, including any tiles drawn and the computer reply.',
+    'New round deals again and keeps the rounds-won tally. Undo takes back your last turn, including any tiles drawn and the computer reply, up to 3 times per round.',
     'Example: if the open end shows 4 and you hold 4-6, tap 4-6 to extend the line to 6. A 6-6 is played crosswise and keeps the open end at 6.',
   ],
   tips: [
@@ -43,7 +43,7 @@ export default {
   controls: [
     ['Play a tile', ['Click', 'Enter'], 'tap a lit tile in hand; choose Left or Right when it fits both ends'],
     ['Draw or pass', ['Draw tile', 'Pass'], 'buttons beside the status line when nothing fits'],
-    ['Undo last turn', ['U'], 'takes back your turn, draws and the computer reply'],
+    ['Undo last turn', ['U'], 'takes back your turn, draws and the computer reply, 3 per round'],
     ['New round', ['New round'], 'button above the table; keeps the rounds-won tally'],
   ],
   meta: { players: '1–2 players', time: '5–10 min', offline: true },

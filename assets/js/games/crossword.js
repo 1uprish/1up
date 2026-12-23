@@ -505,9 +505,10 @@
   function setMode(next, silent) {
     if (!ready || !cur) return;
     if (next === mode && !silent) { return; }
-    if (next === 'daily') { persist(); mode = 'daily'; store.set('mode', 'daily'); cur = loadDaily(); }
+    pauseTimer();
+    if (next === 'daily') { mode = 'daily'; store.set('mode', 'daily'); cur = loadDaily(); }
     else {
-      persist(); mode = 'archive'; store.set('mode', 'archive');
+      mode = 'archive'; store.set('mode', 'archive');
       var idx = store.get('archiveIdx', -1); if (typeof idx !== 'number' || idx < 0 || idx >= puzzles.length || Math.floor(idx) !== idx) idx = dailyIdx(todayDay());
       cur = loadArchive(idx);
     }
@@ -515,18 +516,18 @@
     buildBoard(); buildClues(); paintAll();
     var s = cur;
     if (s.status !== 'playing') { paintAll(); scheduleEnd(); }
-    else { paintAll(); focusInput(); }
+    else { paintAll(); if (s.started) resumeTimer(); focusInput(); }
     if (!silent) UP.sfx('tap');
   }
   function pickArchive(idx) {
     if (!ready || typeof idx !== 'number' || idx < 0 || idx >= puzzles.length) return;
-    if (mode !== 'archive' || !cur) persist();
+    if (mode !== 'archive' || !cur) pauseTimer(); else pauseTimer();
     mode = 'archive'; store.set('mode', 'archive');
     archiveOpen = false;
     cur = loadArchive(idx); store.set('archiveIdx', idx);
     clearResult(); closeReveal(false); revealOpen = false; el.revealMenu.hidden = true; el.revealBtn.setAttribute('aria-expanded', 'false');
     buildBoard(); buildClues(); paintAll();
-    if (cur.status !== 'playing') scheduleEnd(); else focusInput();
+    if (cur.status !== 'playing') scheduleEnd(); else { if (cur.started) resumeTimer(); focusInput(); }
     UP.sfx('tap');
   }
   function toggleArchive(force) {

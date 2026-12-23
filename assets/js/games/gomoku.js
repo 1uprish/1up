@@ -7,7 +7,7 @@
   var el = { turn: root.querySelector('[data-gk-turn]'), wins: root.querySelector('[data-gk-wins]'), losses: root.querySelector('[data-gk-losses]'), draws: root.querySelector('[data-gk-draws]'), modes: Array.prototype.slice.call(root.querySelectorAll('[data-gk-mode]')), levels: Array.prototype.slice.call(root.querySelectorAll('[data-gk-level]')), overlay: root.querySelector('[data-gk-overlay]'), status: root.querySelector('[data-gk-status]'), undo: root.querySelector('[data-gk-undo]') };
   var DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
   var S = null, timer = 0, stats = { w: 0, l: 0, d: 0 };
-  function fresh(mode, level) { return { board: new Array(CELLS).fill(0), turn: 1, mode: mode || 'cpu', level: level || 'medium', winner: 0, over: false, last: -1, history: [] }; }
+  function fresh(mode, level) { return { board: new Array(CELLS).fill(0), turn: 1, mode: mode || 'cpu', level: level || 'medium', winner: 0, over: false, last: -1, history: [], undos: UP.UNDO_MAX || 3, recorded: false }; }
   function save() { if (S) store.set('state', S); }
   function valid(s) {
     if (!s || !Array.isArray(s.board) || s.board.length !== CELLS || !s.board.every(function (v) { return v === 0 || v === 1 || v === 2; })) return false;
@@ -15,6 +15,8 @@
   }
   function load() {
     var s = store.get('state', null); S = valid(s) ? s : fresh();
+    if (typeof S.undos !== 'number' || S.undos < 0 || S.undos > 3) S.undos = UP.UNDO_MAX || 3;
+    if (typeof S.recorded !== 'boolean') S.recorded = !!S.over;
     var st = store.get('stats', null); if (st && typeof st === 'object') { stats.w = Math.max(0, Math.floor(Number(st.w) || 0)); stats.l = Math.max(0, Math.floor(Number(st.l) || 0)); stats.d = Math.max(0, Math.floor(Number(st.d) || 0)); }
   }
   function setStatus(t) { el.status.textContent = t || ''; }
@@ -43,16 +45,23 @@
     el.wins.textContent = String(stats.w); el.losses.textContent = String(stats.l); el.draws.textContent = String(stats.d);
     el.modes.forEach(function (b) { var on = b.getAttribute('data-gk-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     el.levels.forEach(function (b) { var on = b.getAttribute('data-gk-level') === S.level; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = S.mode !== 'cpu'; });
-    el.undo.disabled = !S.history.length;
+    UP.undoUi(el.undo, S.undos, S.history.length > 0, false);
     drawBoard();
   }
   function record(winner) {
     if (S.mode === 'cpu') { if (winner === 1) stats.w++; else if (winner === 2) stats.l++; else stats.d++; store.set('stats', stats); }
   }
+  function unrecord(winner) {
+    if (S.mode !== 'cpu') return;
+    if (winner === 1) stats.w = Math.max(0, stats.w - 1); else if (winner === 2) stats.l = Math.max(0, stats.l - 1); else stats.d = Math.max(0, stats.d - 1);
+    store.set('stats', stats);
+  }
   function endGame(winner) {
-    S.over = true; S.winner = winner; save(); paint();
-    if (winner === 0) { setStatus('Board full. It is a draw.'); record(0); }
-    else { setStatus((winner === 1 ? 'Black' : 'White') + ' wins with five in a row.'); record(winner); }
+    S.over = true; S.winner = winner;
+    if (!S.recorded) { record(winner); S.recorded = true; }
+    if (winner === 0) setStatus('Board full. It is a draw.');
+    else setStatus((winner === 1 ? 'Black' : 'White') + ' wins with five in a row.');
+    save(); paint();
     var title = S.mode === 'cpu' ? (winner === 1 ? 'You win.' : winner === 2 ? 'Computer wins.' : 'Draw.') : (winner === 1 ? 'Black wins.' : winner === 2 ? 'White wins.' : 'Draw.');
     UP.sfx(winner === 2 && S.mode === 'cpu' ? 'lose' : winner === 0 ? 'tap' : 'win');
     UP.result({ mount: el.overlay, kicker: S.mode === 'cpu' ? 'Vs Computer · ' + S.level : '2 Players', title: title, text: winner === 0 ? 'All 225 intersections are filled.' : (winner === 1 ? 'Black' : 'White') + ' lined up five in a row after ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(stats.w)], ['Losses', String(stats.l)], ['Draws', String(stats.d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.mode, S.level); else el.overlay.replaceChildren(); });
@@ -113,9 +122,11 @@
   });
   function undo() {
     if (!S || !S.history.length) return;
+    if (S.undos <= 0) { setStatus('No undos left this game (max 3).'); return; }
+    S.undos--;
     clearTimeout(timer); el.overlay.replaceChildren();
     var n = S.mode === 'cpu' ? 2 : 1;
-    if (S.over) { S.over = false; S.winner = 0; n = S.mode === 'cpu' ? 2 : 1; }
+    if (S.over) { if (S.recorded) { unrecord(S.winner); S.recorded = false; } S.over = false; S.winner = 0; n = S.mode === 'cpu' ? 2 : 1; }
     for (var k = 0; k < n && S.history.length; k++) { var h = S.history.pop(); S.board[h.i] = 0; }
     S.last = S.history.length ? S.history[S.history.length - 1].i : -1;
     if (S.mode === 'cpu' && S.history.length && S.history[S.history.length - 1].p === 2) { var h2 = S.history.pop(); S.board[h2.i] = 0; S.last = S.history.length ? S.history[S.history.length - 1].i : -1; }

@@ -33,6 +33,7 @@
 .g-falling-blocks .hud__stats { min-width: 0; }
 
 .fblk-wrap {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 92px;
   gap: 8px;
@@ -93,10 +94,11 @@
 .fblk-overlay {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   display: grid;
   place-items: center;
-  border-radius: inherit;
+  padding: 8px;
+  border-radius: var(--radius-xl, 10px);
   pointer-events: none;
 }
 .fblk-overlay:not(:empty) {
@@ -209,12 +211,13 @@
 }
 
 @media (max-width: 559px) {
-  .g-falling-blocks .hud { gap: 6px; margin-bottom: 10px; }
-  .g-falling-blocks .stat { padding: 0 7px; }
+  .g-falling-blocks .hud { gap: 4px; margin-bottom: 10px; flex-wrap: nowrap; }
+  .g-falling-blocks .hud__stats { flex: 1 1 auto; min-width: 0; gap: 0; }
+  .g-falling-blocks .stat { padding: 0 5px; }
   .g-falling-blocks .stat:first-child { padding-left: 2px; }
   .g-falling-blocks .stat > .t-label { font-size: 0.5625rem; }
   .g-falling-blocks .stat__v { font-size: 1rem; }
-  .g-falling-blocks .hud__act .btn { padding: 0 10px; }
+  .g-falling-blocks .hud__act .btn { padding: 0 8px; font-size: 0.75rem; }
   .fblk-hint { display: none; }
 }
 

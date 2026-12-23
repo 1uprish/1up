@@ -268,6 +268,7 @@ export default async function ({ page, ok, shot }) {
   ok(bs.t[18] === cd(DI, 13) && bs.t[24] === cd(CL, 2) && bs.t[25] === cd(DI, 11) && bs.sc === 0 && bs.mv === 0 && (await page.locator('[data-undo]').isDisabled()), 'two undos restore K♦, J♦ and 2♣ and empty the history');
   ok(await page.locator('.py-tab[data-i="18"]').isDisabled() && (await page.locator('.py-tab[data-i="18"].is-covered').count()) === 1, 'K♦ is covered again after undo');
   await checkModel(bs, 'after undoing back to the start');
+  await load(basics);
 
   // Waste selection, switching to a pyramid card, waste-first? (pyramid-first tested below), stock draw, waste top paired with Q♣, reveal under waste.
   await clickWaste();
@@ -326,10 +327,11 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('u');
   const u3 = await getState();
   ok(u3.mv === 3 && u3.sc === 3 && u3.w[u3.w.length - 1] === cd(CL, 5) && u3.w.length === 2 && u3.s.length === 21 && u3.t[16] === -1, 'a third undo reverses the K♣ draw: 5♣ is back on top of the waste, Q♣ is still removed and K♣ is back on the stock');
+  ok(await page.locator('[data-undo]').isDisabled() && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '0', 'undo disabled after 3 undos in one deal');
   await page.keyboard.press('u');
   const u4 = await getState();
-  ok(u4.mv === 2 && u4.sc === 2 && u4.w[u4.w.length - 1] === cd(HR, 1) && u4.w.length === 3 && u4.t[16] === cd(CL, 12), 'a fourth undo restores the Q♣ + A♥ pair: Q♣ returns to the pyramid and A♥ to the waste');
-  await checkModel(u4, 'after four undos');
+  ok(u4.mv === 3 && u4.sc === 3 && u4.w[u4.w.length - 1] === cd(CL, 5), 'a fourth undo is refused');
+  await checkModel(u3, 'after three undos');
 
   /* ============================================================
      3. Exposure ladder: every row, apex exposed only when both covering cards are gone, full win on pass 1
@@ -621,9 +623,11 @@ export default async function ({ page, ok, shot }) {
   wfs = await getState();
   ok(wfs.mv === 3 && wfs.sc === 3 && wfs.w.length === 2 && wfs.w[1] === cd(CL, 13) && wfs.t[23] === -1 && wfs.t[24] === -1 && wfs.over === false && (await page.locator('.py-waste.is-ok').count()) === 1,
     'two undos reverse the K♥ draw and the waste King: K♣ is back on top of the waste and highlighted as removable (moves 3)');
-  await page.keyboard.press('u'); await page.keyboard.press('u'); await page.keyboard.press('u');
+  await page.keyboard.press('u');
   wfs = await getState();
-  ok(wfs.mv === 0 && wfs.sc === 0 && wfs.w.length === 2 && wfs.w[1] === cd(CL, 1) && wfs.t[21] === cd(SP, 12) && wfs.t[23] === cd(HR, 9) && (await page.locator('[data-undo]').isDisabled()), 'three more undos restore the waste-first deal to its crafted start');
+  ok(wfs.mv === 2 && wfs.sc === 3 && wfs.w.length === 1 && wfs.w[0] === cd(HR, 1) && wfs.t[21] === -1 && wfs.t[23] === -1 && wfs.t[24] === -1 && (await page.locator('[data-undo]').isDisabled()) && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '0', 'third undo reverses the K♣ draw and hits the 3-undo limit');
+  await page.keyboard.press('u');
+  ok((await getState()).mv === 2, 'a fourth undo in the same deal is refused');
 
   /* ============================================================
      5. Hints + keyboard parity

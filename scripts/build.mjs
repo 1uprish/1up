@@ -28,10 +28,11 @@ const BUDGET = {
   sharedCss: { raw: 64 * KB, gz: 12 * KB },
   sharedJs: { raw: 34 * KB, gz: 10 * KB },
   gameAsset: { raw: 56 * KB, gz: 15 * KB },
-  gameHtml: 48 * KB,
+  gameHtml: 56 * KB,
   dataFile: 240 * KB,
-  precache: 8.5 * 1024 * KB,
-  corePrecache: { raw: 900 * KB, gz: 280 * KB },
+  searchData: 40 * KB,
+  precache: 12 * 1024 * KB,
+  corePrecache: { raw: 1600 * KB, gz: 340 * KB },
 };
 
 const gz = (buf) => gzipSync(buf, { level: 9 }).length;
@@ -330,7 +331,7 @@ check('Shared CSS raw', sizeOf('assets/css/site.css'), BUDGET.sharedCss.raw, `gz
 check('Shared CSS gzip', gzOf('assets/css/site.css'), BUDGET.sharedCss.gz);
 check('Shared JS raw', sizeOf('assets/js/site.js'), BUDGET.sharedJs.raw, `gz ${fmtKB(gzOf('assets/js/site.js'))}`);
 check('Shared JS gzip', gzOf('assets/js/site.js'), BUDGET.sharedJs.gz);
-check('Search data raw', sizeOf('assets/js/games-data.js'), 24 * KB, `gz ${fmtKB(gzOf('assets/js/games-data.js'))}`);
+check('Search data raw', sizeOf('assets/js/games-data.js'), BUDGET.searchData, `gz ${fmtKB(gzOf('assets/js/games-data.js'))}`);
 
 for (const g of LIVE_GAMES) {
   const js = `assets/js/${g.js}`, css = `assets/css/${g.css}`;

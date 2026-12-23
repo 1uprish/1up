@@ -42,7 +42,7 @@ export default {
   controls: [
     ['Pick a checker / move', ['←', '→', '↑', '↓'], 'arrows move around the board, Enter picks and moves'],
     ['Roll dice', ['R'], 'or press the Roll dice button'],
-    ['Undo this turn', ['U'], 'restores the board to the start of your turn'],
+    ['Undo this turn', ['U'], 'restores the board to the start of your turn, 3 per game'],
   ],
   meta: { players: '1 player vs computer', time: '5–15 min', offline: true },
   stageMax: '700px',

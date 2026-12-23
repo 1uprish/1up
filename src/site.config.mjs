@@ -6,8 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const SITE = {
   name: '1UP',
-  domain: '1uprish.space',
-  url: 'https://1uprish.space',
+  domain: '1upgames.xyz',
+  url: 'https://1upgames.xyz',
   tagline: 'Play anything. Install nothing.',
   description:
     'Free browser games that open in a blink and work offline. 2048, Daily Word, Wall Go, Solitaire and more. No install, no sign-up, no tracking.',
@@ -129,6 +129,149 @@ export const CATEGORIES = [
         q: 'Are the high scores saved?',
         a: 'Best scores and progress are kept in this browser only, so they survive a reload and work offline. There are no accounts and nothing is sent anywhere.',
       },
+    ],
+  },
+  {
+    slug: 'puzzle',
+    prefix: 'P',
+    name: 'Puzzle',
+    title: 'Puzzle games',
+    short: 'Sorting, sliding and logic puzzles. Short rounds, no reading, one more go.',
+    intro:
+      'Puzzle games on 1UP are built for quick breaks and long sessions alike. Sort colours, slide blocks, arrange shapes or untangle logic grids. Every game saves your best time or score locally, plays with mouse, touch or keyboard, and keeps working offline.',
+    faq: [
+      { q: 'Do I need to make an account?', a: 'No. Progress, best times and settings stay in this browser, and every game works offline once loaded.' },
+      { q: 'Which puzzle should I start with?', a: 'Start with Water Sort for quick rounds, or Peg Solitaire for a slower classic.' },
+    ],
+  },
+  {
+    slug: 'racing',
+    prefix: 'R',
+    name: 'Racing',
+    title: 'Racing games',
+    short: 'Endless traffic, drag strips and hill climbs. Quick runs and clean restarts.',
+    intro:
+      'Racing games on 1UP are arcade first: simple controls, short runs and a score worth beating. Swerve through traffic, launch cleanly off the line or climb a hill without flipping. Keyboard and touch controls, local best scores and no installs.',
+    faq: [
+      { q: 'Can I play on a phone?', a: 'Yes. Swipe or tap the on-screen controls, and every game fits the screen without scrolling.' },
+      { q: 'Are the races against other people?', a: 'No online play. You race the computer or your own best distance and time.' },
+    ],
+  },
+  {
+    slug: 'action',
+    prefix: 'X',
+    name: 'Action',
+    title: 'Action games',
+    short: 'Runners, flyers, platformers and timing duels. Quick reflexes, clean restarts.',
+    intro:
+      'Action games on 1UP are built for short bursts: one more run, one more jump, one more perfect parry. Every game plays with keyboard or touch, saves your best locally and keeps working offline once loaded.',
+    faq: [
+      { q: 'Do the action games work on a phone?', a: 'Yes. Every game has touch controls or on-screen buttons, and the play area fits without scrolling.' },
+      { q: 'Are there checkpoints?', a: 'Where a game has levels it saves your progress; endless games restart instantly and keep your best score.' },
+    ],
+  },
+  {
+    slug: 'escape',
+    prefix: 'E',
+    name: 'Escape',
+    title: 'Escape and logic puzzles',
+    short: 'Locked rooms, hidden clues, lasers and deduction grids. Think, then click.',
+    intro:
+      'Escape games are quiet puzzles with a single question: what opens the next door? Search scenes, route a laser, trace a maze or cross off clues in a logic grid. No timer unless you want one, and progress saves in this browser.',
+    faq: [
+      { q: 'Can I get stuck?', a: 'Every puzzle has a hint or a reset, and nothing is timed unless the game says so.' },
+      { q: 'Does my progress save?', a: 'Yes. Solved rooms, found objects and deduction grids are stored locally and survive a reload.' },
+    ],
+  },
+  {
+    slug: 'dungeon',
+    prefix: 'D',
+    name: 'Dungeon',
+    title: 'Dungeon and roguelike games',
+    short: 'Push your luck, delve deeper and bank the loot before the dungeon takes it back.',
+    intro:
+      'Dungeon games are about risk. Open one more door, take one more fight or bank what you have and walk away. These runs are short, repeatable and saved locally, with no accounts and no paywalls.',
+    faq: [
+      { q: 'Are runs the same every time?', a: 'No. Runs are generated from a local seed, so each attempt plays differently.' },
+      { q: 'What happens when I die?', a: 'The run ends and you start again. Meta progress and best results stay in this browser.' },
+    ],
+  },
+  {
+    slug: 'music',
+    prefix: 'M',
+    name: 'Music',
+    title: 'Music and rhythm games',
+    short: 'Drum pads, step sequencers and rhythm taps. Make noise, keep the beat.',
+    intro:
+      'Music games on 1UP use the browser WebAudio synth only, so they load instantly and work offline. Tap drums, program a loop or hit notes on the beat. No audio files to download and no accounts.',
+    faq: [
+      { q: 'Do I need headphones?', a: 'No, but headphones help. Use the sound toggle in the header to mute any game.' },
+      { q: 'Are the songs original?', a: 'Yes. Every beat, melody and pattern is generated in the browser.' },
+    ],
+  },
+  {
+    slug: 'tycoon',
+    prefix: 'Y',
+    name: 'Tycoon',
+    title: 'Tycoon and management games',
+    short: 'Run a farm, shop or business. Upgrade, expand and check back tomorrow.',
+    intro:
+      'Tycoon games give you a small system to run and a reason to come back. Plant and harvest, set prices, buy upgrades and grow from one field to a full operation. Progress saves in this browser, including time spent away.',
+    faq: [
+      { q: 'Does progress continue while I am away?', a: 'Yes, where the game uses timers, offline progress is capped and calculated from your local clock.' },
+      { q: 'Is there any real money?', a: 'No. Everything is play money and local to this browser.' },
+    ],
+  },
+  {
+    slug: 'strategy',
+    prefix: 'G',
+    name: 'Strategy',
+    title: 'Strategy and tabletop games',
+    short: 'Towers, territories, races and classic boards. Plan two moves ahead.',
+    intro:
+      'Strategy games on 1UP are turn-based or pause-friendly: defend a lane, claim territory, race tokens home or outlast a rival on a classic board. Play against a local computer opponent or pass the device between friends, with no timer pushing you.',
+    faq: [
+      { q: 'Can I play against a friend on the same device?', a: 'Yes. Pass-and-play modes swap turns on one screen, and solo modes face a local computer opponent.' },
+      { q: 'Does the computer cheat?', a: 'No. The computer uses the same moves and resources you do.' },
+    ],
+  },
+  {
+    slug: 'sports',
+    prefix: 'S',
+    name: 'Sports',
+    title: 'Sports and table games',
+    short: 'Pool, golf, hoops, darts, air hockey and table tennis. Aim, time, score.',
+    intro:
+      'Sports games strip each one down to its best shot: line up the cue, read the break, time the release or return a fast ball. Every game plays with a mouse, keyboard or touch, and your best score or fastest clear saves in this browser.',
+    faq: [
+      { q: 'Can I play on a phone?', a: 'Yes. Drag or tap to aim, or use the on-screen buttons and keys, whichever the game uses.' },
+      { q: 'Are the controls hard to learn?', a: 'Each game has a short aim-then-release or timing mechanic explained in the How to play panel.' },
+    ],
+  },
+  {
+    slug: 'idle',
+    prefix: 'I',
+    name: 'Idle',
+    title: 'Idle and incremental games',
+    short: 'Set up a line, buy upgrades and watch profits tick up. Progress saves locally.',
+    intro:
+      'Idle games keep running while you think about something else. Build a machine, hire help, buy upgrades and come back to more coins. Offline time is capped and calculated from your local clock, so progress saves even with no connection.',
+    faq: [
+      { q: 'Does it keep earning while I am away?', a: 'Yes, up to a capped amount calculated from local time when you return.' },
+      { q: 'Do I need to leave the tab open?', a: 'No. Close it and come back later; your progress is stored in this browser.' },
+    ],
+  },
+  {
+    slug: 'trivia',
+    prefix: 'Q',
+    name: 'Trivia',
+    title: 'Trivia quizzes',
+    short: 'Flags, capitals and quick quizzes. Pick an answer, learn the rest.',
+    intro:
+      'Trivia games on 1UP are quick multiple-choice quizzes with a clear score, an honest answer review and a best score saved in this browser. No accounts, no ads and no waiting for a new round.',
+    faq: [
+      { q: 'Can I replay a quiz after finishing?', a: 'Yes. Quizzes reshuffle their order or deal a fresh set, and the answer review shows what you missed.' },
+      { q: 'Are the facts checked?', a: 'Quizzes use a small fixed list of countries and capitals maintained with the game.' },
     ],
   },
 ];

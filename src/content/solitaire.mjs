@@ -6,7 +6,7 @@ export default {
   order: 10,
   name: 'Solitaire',
   tagline: 'Klondike, the way it was always dealt.',
-  blurb: 'Build all four suits from Ace to King. Draw one card or three, undo any move and chase your best time.',
+  blurb: 'Build all four suits from Ace to King. Draw one card or three, undo up to 3 moves per deal and chase your best time.',
   intro:
     'Straight Klondike: 28 cards dealt into seven columns, four foundations waiting for their Aces, and a stock you turn one card or three at a time. Drag a card or a whole run onto a card one rank higher in the opposite colour, send Aces home, and let Kings claim empty columns. Every deal is random, undo goes deep, and your stats stay in this browser.',
   howTo: [
@@ -32,7 +32,7 @@ export default {
     },
     {
       q: 'Can I undo moves, and are the deals always winnable?',
-      a: 'Undo takes back up to 200 moves, including draws and recycles, and survives a reload. Deals are shuffled at random, so some are unwinnable; undo lets you explore a deal again but does not change the cards.',
+      a: 'Undo takes back up to 3 moves per deal, including draws and recycles, and the count survives a reload. Deals are shuffled at random, so some are unwinnable; undo lets you explore a deal again but does not change the cards.',
     },
     {
       q: 'How is a win recorded?',
@@ -42,7 +42,7 @@ export default {
   controls: [
     ['Draw or recycle the stock', ['Space'], 'or click the stock pile'],
     ['Send a card to its foundation', ['Enter'], 'or double-click it, or click it and then its foundation'],
-    ['New deal · Undo', ['N', 'U'], 'or use the buttons above the board'],
+    ['New deal · Undo', ['N', 'U'], 'undo is limited to 3 per deal; or use the buttons above the board'],
     ['Auto-finish · Cancel selection', ['A', 'Esc'], 'Auto-finish appears when the deal is ready'],
   ],
   meta: { players: '1 player', time: '5–15 min', offline: true },

@@ -20,7 +20,7 @@ export default {
   tips: [
     'Start with the longest run in a line. If ten cells hold a run of seven, the four middle cells must be filled whichever end it starts from.',
     'Work from both ends of a line to find cells that are filled or empty in every arrangement, then use X marks to record what is ruled out.',
-    'The timer is a score, not a threat. A whole drag counts as one stroke, so Undo takes back a run of cells in one go.',
+    'The timer is a score, not a threat. A whole drag counts as one stroke, so Undo takes back a run of cells in one go. Undo is limited to 3 per puzzle.',
   ],
   faq: [
     {
@@ -44,7 +44,7 @@ export default {
     ['Move the cursor', ['←', '→', '↑', '↓'], 'when the grid is focused'],
     ['Fill or clear a cell', ['Space'], 'or Enter; X marks a cell with X'],
     ['Mark a cell', ['X'], 'or right-click / Shift-click'],
-    ['Undo the last stroke', ['U'], 'one drag counts as one stroke'],
+    ['Undo the last stroke', ['U'], 'one drag counts as one stroke, 3 per puzzle'],
   ],
   meta: { players: '1 player', time: '2–10 min', offline: true },
   stageMax: '600px',

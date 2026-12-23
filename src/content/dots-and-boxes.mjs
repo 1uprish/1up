@@ -13,7 +13,7 @@ export default {
     'Pick a grid from 3×3 up to 7×7 boxes (4×4 is included so a level draw is possible). Red (X) draws first; players then alternate.',
     'On your turn draw one line between two neighbouring dots, horizontal or vertical. A drawn line stays for the rest of the game.',
     'If your line closes the fourth side of a box, that box becomes yours, marked with your X or O, and you take another turn straight away.',
-    'The game ends when every line is drawn. More boxes wins; level scores are a draw. Undo takes back the whole last turn, extra turns and the computer reply included.',
+    'The game ends when every line is drawn. More boxes wins; level scores are a draw. Undo takes back the whole last turn, extra turns and the computer reply included, up to 3 times per game.',
     'Example: if a box already has three lines, drawing its fourth side wins you the box, marks it X or O, and you draw again.',
   ],
   tips: [
@@ -42,7 +42,7 @@ export default {
   controls: [
     ['Draw a line', ['Click', 'Enter'], 'tap or click any undrawn edge between two dots'],
     ['Move between lines', ['←', '↑', '→', '↓'], 'while a line has focus, then Enter to draw it'],
-    ['Undo last turn', ['U'], 'takes back a whole turn, extra moves included'],
+    ['Undo last turn', ['U'], 'takes back a whole turn, extra moves included, 3 per game'],
     ['New game', ['New game'], 'button above the board; changing grid starts a new game'],
   ],
   meta: { players: '1–2 players', time: '2–10 min', offline: true },

@@ -50,11 +50,12 @@
   function setStatus(t) { el.status.textContent = t || ''; }
   function colorAt(cell) { for (var i = 0; i < S.paths.length; i++) if (S.paths[i].indexOf(cell) !== -1) return i; return -1; }
   function pathComplete(c) { var p = S.paths[c], e = S.ends[c]; if (p.length < 2) return false; var a = p[0], b = p[p.length - 1]; return (a === e[0] && b === e[1]) || (a === e[1] && b === e[0]); }
-  function filledCount() { var c = 0; S.paths.forEach(function (p) { c += p.length; }); return c; }
+  function filledCount() { var seen = {}, c = 0; S.paths.forEach(function (p) { p.forEach(function (x) { if (!seen[x]) { seen[x] = 1; c++; } }); }); return c; }
   function completeCount() { var c = 0; for (var i = 0; i < S.paths.length; i++) if (pathComplete(i)) c++; return c; }
   function paintHud() {
     el.filled.textContent = filledCount() + '/' + (S.n * S.n); el.pairs.textContent = completeCount() + '/' + S.paths.length; el.time.textContent = fmt(elapsed());
     var b = getBest(S.n); el.best.textContent = b === null ? '\u2013' : fmt(b);
+    el.restart.disabled = !!S.done;
     el.segs.forEach(function (btn) { var on = Number(btn.getAttribute('data-ff-size')) === S.n; btn.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', String(on)); });
   }
   function paintBoard() {
@@ -73,6 +74,7 @@
         b.setAttribute('aria-label', 'Row ' + (Math.floor(k / S.n) + 1) + ', column ' + (k % S.n + 1) + (isEnd !== -1 ? ', ' + ['gold', 'green', 'blue', 'purple', 'orange', 'teal', 'pink', 'stone'][isEnd % 8] + ' dot' : ci !== -1 ? ', ' + ['gold', 'green', 'blue', 'purple', 'orange', 'teal', 'pink', 'stone'][ci % 8] + ' path' : ', empty'));
         b.addEventListener('pointerdown', function (e) { e.preventDefault(); cellDown(k); });
         b.addEventListener('pointerenter', function () { if (drawing) cellEnter(k); });
+        b.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); cellDown(k); drawing = false; });
         el.board.appendChild(b);
       })(i);
     }
@@ -83,7 +85,12 @@
   function cellDown(k) {
     if (!S || S.done) return;
     var endColor = -1; S.ends.forEach(function (e, ci) { if (e[0] === k || e[1] === k) endColor = ci; });
-    if (endColor !== -1 && endColor === selColor && S.paths[selColor].length >= 2 && k !== S.paths[selColor][S.paths[selColor].length - 1]) { extendTo(k); return; }
+    if (endColor !== -1 && endColor === selColor) {
+      var cp = S.paths[selColor];
+      var closing = cp.length >= 2 && k !== cp[0] && k !== cp[cp.length - 1];
+      if (closing) { extendTo(k); return; }
+      if (cp.length) { startTimer(); S.paths[selColor] = [k]; selColor = endColor; drawing = true; UP.sfx('tap'); save(); paint(); setStatus('Drawing colour ' + (endColor + 1) + '. Old path cleared.'); return; }
+    }
     if (endColor !== -1) {
       startTimer(); S.paths[endColor] = [k]; selColor = endColor; drawing = true; S.moves++; UP.sfx('tap'); save(); paint(); setStatus('Drawing colour ' + (endColor + 1) + '.');
       return;
@@ -107,6 +114,9 @@
     if (p.indexOf(k) !== -1) return;
     var own = colorAt(k);
     if (own !== -1) return;
+    var otherEnd = false;
+    S.ends.forEach(function (en, ci) { if (ci !== c && (en[0] === k || en[1] === k)) otherEnd = true; });
+    if (otherEnd) return;
     var e = S.ends[c];
     if (k === e[0] || k === e[1]) {
       if (p[0] === e[0] || p[0] === e[1]) { /* closing back onto start dot: only allow if it is the other dot */ }
@@ -121,11 +131,11 @@
     setStatus(filledCount() + ' of ' + (S.n * S.n) + ' squares filled · ' + completeCount() + ' of ' + S.paths.length + ' pairs connected.');
   }
   function win() {
-    stopTimer(); S.done = true; save(); paintHud();
+    stopTimer(); S.done = true; S.closed = false; save(); paintHud();
     var prev = getBest(S.n), isBest = prev === null || S.elapsed < prev; if (isBest) store.set(bestKey(S.n), Math.max(1, Math.round(S.elapsed)));
     UP.sfx('win'); setStatus('Solved! All pairs connected and every square filled.');
     var secs = fmt(S.elapsed);
-    UP.result({ mount: el.overlay, kicker: S.n + '×' + S.n + ' puzzle', title: 'Flow complete.', text: (isBest ? 'New best time! ' : 'Best: ' + fmt(prev) + '. ') + 'Every pair connected and all ' + (S.n * S.n) + ' squares filled.', stats: [['Time', secs], ['Best time', isBest ? secs : fmt(prev)], ['Pairs', String(S.paths.length)], ['Grid', S.n + '×' + S.n]], actions: [{ id: 'again', label: 'New puzzle', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newPuzzle(S.n); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: S.n + '×' + S.n + ' puzzle', title: 'Flow complete.', text: (isBest ? 'New best time! ' : 'Best: ' + fmt(prev) + '. ') + 'Every pair connected and all ' + (S.n * S.n) + ' squares filled.', stats: [['Time', secs], ['Best time', isBest ? secs : fmt(prev)], ['Pairs', String(S.paths.length)], ['Grid', S.n + '×' + S.n]], actions: [{ id: 'again', label: 'New puzzle', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newPuzzle(S.n); else { S.closed = true; save(); el.overlay.replaceChildren(); paintHud(); } });
   }
   function newPuzzle(n) { S = fresh(n); selColor = -1; drawing = false; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setStatus('Tap a dot and trace a path to its twin.'); }
   function restart() { if (!S || S.done) return; S.paths = S.ends.map(function () { return []; }); S.moves = 0; selColor = -1; drawing = false; save(); paint(); setStatus('Board cleared. Tap a dot to start.'); }
@@ -137,6 +147,6 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && runSince) { S.elapsed = elapsed(); runSince = 0; save(); } else if (!document.hidden && S && S.started && !S.done && !runSince) runSince = now(); });
   setInterval(function () { if (S && runSince) el.time.textContent = fmt(elapsed()); }, 500);
   window.__ff = { get state() { return S; }, down: cellDown, enter: cellEnter, extend: extendTo, newPuzzle: newPuzzle, restart: restart, solution: function () { return S.segs; } };
-  load(); paint(); setStatus('Tap a dot and trace a path to its twin.');
-  if (S.done) setTimeout(win, 0);
+  load(); if (S.started && !S.done) runSince = now(); paint(); setStatus('Tap a dot and trace a path to its twin.');
+  if (S.done && !S.closed) setTimeout(win, 0);
 })();

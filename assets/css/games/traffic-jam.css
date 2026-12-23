@@ -1,0 +1,151 @@
+/* Traffic Jam · 1UP. Scoped to .g-traffic-jam. */
+.g-traffic-jam {
+  --stage-max: 360px;
+  --tj-a: #8aa6cf;
+  --tj-b: #9bb86c;
+  --tj-c: #e0b654;
+  --tj-d: #b294c9;
+  --tj-e: #7cc0b6;
+  --tj-f: #e3916a;
+  --tj-g: #c9c4b6;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-traffic-jam {
+  --tj-a: #6d8ab8;
+  --tj-b: #7d9a52;
+  --tj-c: #c49c3f;
+  --tj-d: #9276ad;
+  --tj-e: #5fa398;
+  --tj-f: #c4764f;
+  --tj-g: #9a9588;
+}
+.g-traffic-jam .stat { padding: 0 8px; }
+.g-traffic-jam .btn--sm { padding-inline: 9px; }
+.tj-sel {
+  height: 22px;
+  max-width: 74px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ui-text);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tj-sel:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+.tj-stage { position: relative; padding-bottom: 2px; }
+.tj-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tj-cells {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ui-line-strong);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.tj-cell {
+  min-width: 0;
+  padding: 0;
+  background: var(--ui-inset);
+  border: 0;
+  border-radius: 0;
+  cursor: default;
+}
+.tj-cell.is-cur { background: color-mix(in srgb, var(--ui-text) 6%, var(--ui-inset)); }
+.tj-cell:focus-visible { position: relative; z-index: 4; outline: 2px solid var(--ui-focus); outline-offset: -3px; }
+.tj-lane {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 41.667%;
+  z-index: 1;
+  border-top: 1px dashed var(--ui-line-strong);
+  pointer-events: none;
+}
+.tj-cars { position: absolute; inset: 3px; z-index: 2; pointer-events: none; }
+.tj-car {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #121211;
+  border: 1px solid rgb(18 18 17 / 0.35);
+  border-radius: 9px;
+  transition: left 100ms var(--ease-out), top 100ms var(--ease-out), scale 100ms var(--ease-out), box-shadow 100ms linear;
+  will-change: left, top;
+}
+.tj-car--red { z-index: 3; font-size: 0.625rem; letter-spacing: 0.09em; color: #121211; background: var(--ui-accent); }
+.tj-car--c0 { background: var(--tj-a); }
+.tj-car--c1 { background: var(--tj-b); }
+.tj-car--c2 { background: var(--tj-c); }
+.tj-car--c3 { background: var(--tj-d); }
+.tj-car--c4 { background: var(--tj-e); }
+.tj-car--c5 { background: var(--tj-f); }
+.tj-car--c6 { background: var(--tj-g); }
+.tj-car.is-sel { z-index: 4; box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-accent); }
+.tj-car--red.is-sel { box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-text); }
+.tj-car.is-drag { z-index: 5; transition: none; scale: 1.03; }
+.tj-exit {
+  position: absolute;
+  right: -11px;
+  top: calc(41.667% - 9px);
+  z-index: 3;
+  width: 10px;
+  height: 18px;
+  color: var(--ui-accent-text);
+  pointer-events: none;
+}
+
+.tj-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: var(--radius-lg);
+}
+.tj-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 93%, transparent);
+}
+
+.tj-hint {
+  margin-top: 8px;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--ui-text-3);
+}
+
+@media (max-width: 420px) {
+  .g-traffic-jam .stat { padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tj-car { transition: none; }
+  .tj-car.is-drag { scale: 1; }
+}
+.game__panel:fullscreen .g-traffic-jam { max-width: min(100%, 560px); }

@@ -5,7 +5,7 @@
   var UP = window.UP, store = UP.store('memory-match');
   var GLYPHS = ['★', '◆', '●', '▲', '■', '✦', '☾', '☀', '♠', '♣', '♥', '♦', '⚑', '✿', '⬟', '⬢', '❄', '♪', '⚓', '✈', '⚙', '☂', '✚', '☘'];
   var el = { moves: root.querySelector('[data-mm-moves]'), pairs: root.querySelector('[data-mm-pairs]'), time: root.querySelector('[data-mm-time]'), best: root.querySelector('[data-mm-best]'), board: root.querySelector('[data-mm-board]'), overlay: root.querySelector('[data-mm-overlay]'), status: root.querySelector('[data-mm-status]'), segs: Array.prototype.slice.call(root.querySelectorAll('[data-mm-size]')) };
-  var S = null, busy = false, timer = 0, runSince = 0, endTimer = 0, btns = [];
+  var S = null, busy = false, timer = 0, runSince = 0, endTimer = 0, btns = [], gen = 0;
   function bestKey(size) { return 'best' + size; }
   function getBest(size) { var v = Number(store.get(bestKey(size), 0)); return v > 0 ? v : null; }
   function pairsFor(size) { return size === 4 ? 8 : 18; }
@@ -81,8 +81,8 @@
     busy = true; paint(); paintHud();
     btns[a].classList.add('is-bad'); btns[b].classList.add('is-bad');
     setStatus('Not a match. Remember those two.');
-    var wait = UP.reducedMotion() ? 30 : 760;
-    setTimeout(function () { busy = false; S.open = []; save(); paint(); setStatus('Pick a card.'); }, wait);
+    var wait = UP.reducedMotion() ? 30 : 760, myGen = gen;
+    endTimer = setTimeout(function () { endTimer = 0; if (myGen !== gen || !S || S.done) return; busy = false; S.open = []; save(); paint(); setStatus('Pick a card.'); }, wait);
   }
   function win() {
     stopTimer(); S.done = true; save(); paintHud();
@@ -93,7 +93,7 @@
     UP.result({ mount: el.overlay, kicker: 'Board cleared', title: 'All matched.', text: (isBest ? 'New best for ' + S.size + '×' + S.size + '! ' : 'Best for ' + S.size + '×' + S.size + ': ' + prev + ' moves. ') + 'You needed ' + S.moves + ' moves.', stats: [['Moves', String(S.moves)], ['Time', secs], ['Best moves', String(isBest ? S.moves : prev)], ['Board', S.size + '×' + S.size]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.size); else el.overlay.replaceChildren(); });
   }
   function newGame(size) {
-    S = fresh(size || S.size); busy = false; runSince = 0; el.overlay.replaceChildren();
+    gen++; S = fresh(size || S.size); busy = false; runSince = 0; el.overlay.replaceChildren();
     if (endTimer) { clearTimeout(endTimer); endTimer = 0; }
     save(); build(); paint(); paintHud(); setStatus('Flip two cards to find a pair.');
   }

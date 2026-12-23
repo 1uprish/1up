@@ -1,0 +1,19 @@
+.g-loot-keep { position: relative; width: 100%; max-width: var(--stage-max, 460px); margin-inline: auto; }
+.lk-stage { position: relative; padding: 12px; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-xl); }
+.lk-prompt { margin-bottom: 10px; color: var(--ui-text-3); }
+.lk-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lk-door { display: grid; justify-items: center; gap: 6px; min-height: 132px; padding: 10px 6px; background: var(--ui-surface); border: 1px solid var(--ui-line-strong); border-radius: 10px 10px 4px 4px; cursor: pointer; transition: border-color var(--dur-1), translate var(--dur-1); }
+.lk-door:not(:disabled):hover { border-color: var(--ui-text); translate: 0 -2px; }
+.lk-door:disabled { cursor: default; }
+.lk-door.is-gold { border-color: var(--ui-ok); box-shadow: inset 0 0 0 1px var(--ui-ok); }
+.lk-door.is-trap { border-color: var(--ui-danger); box-shadow: inset 0 0 0 1px var(--ui-danger); }
+.lk-door.is-locked:not(.is-gold):not(.is-trap) { opacity: 0.55; }
+.lk-door__n { font-size: 0.625rem; color: var(--ui-text-4); }
+.lk-door__face { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.25rem; font-weight: 700; color: var(--ui-text); background: var(--ui-bg); border: 1px solid var(--ui-line); border-radius: 50%; }
+.lk-door.is-gold .lk-door__face { color: var(--ui-ok); }
+.lk-door.is-trap .lk-door__face { color: var(--ui-danger); }
+.lk-door__label { font-size: 0.75rem; font-weight: 600; color: var(--ui-text-2); text-align: center; }
+.lk-lives { letter-spacing: 0.08em; color: var(--ui-danger); }
+.lk-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; border-radius: var(--radius-xl); }
+.lk-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 88%, transparent); }
+@media (max-width: 560px) { .lk-door { min-height: 116px; } .g-loot-keep .stat { padding: 0 6px; } }

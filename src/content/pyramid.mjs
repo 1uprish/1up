@@ -37,14 +37,14 @@ export default {
     },
     {
       q: 'Is this Draw 1 or Draw 3? Can I undo?',
-      a: 'Draw 1: the stock turns one card at a time, which is the standard game. Undo steps back through your moves, even after a lost deal, and the current deal, timer, undo history and stats survive a reload.',
+      a: 'Draw 1: the stock turns one card at a time, which is the standard game. Undo steps back up to 3 moves per deal, even after a lost deal, and the current deal, timer, undo count and stats survive a reload.',
     },
   ],
   controls: [
     ['Select or remove a card', ['Click'], 'click an exposed pyramid card or the waste top; Kings go on their own'],
     ['Turn or recycle the stock', ['Space'], 'also works by clicking the stock'],
     ['Clear the selection', ['Esc'], 'or click the selected card again'],
-    ['Hint, undo, new deal', ['H', 'U', 'N'], 'or use the buttons above the table'],
+    ['Hint, undo, new deal', ['H', 'U', 'N'], 'undo is limited to 3 per deal; or use the buttons above the table'],
   ],
   meta: { players: '1 player', time: '3–8 min', offline: true },
   stageMax: '540px',

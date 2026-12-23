@@ -1,0 +1,160 @@
+/* Loop Logic · 1UP. Scoped to .g-loop-logic. */
+.g-loop-logic {
+  --stage-max: 400px;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.g-loop-logic .stat { padding: 0 6px; }
+.g-loop-logic .btn--sm { padding-inline: 9px; }
+.ll-sel {
+  height: 22px;
+  max-width: 72px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ui-text);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ll-sel:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+.ll-stage { position: relative; padding-bottom: 2px; }
+.ll-board {
+  display: grid;
+  width: 100%;
+  max-width: 380px;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  padding: 10px;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-xl);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ll-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ui-text);
+  justify-self: center;
+  align-self: center;
+  z-index: 3;
+  pointer-events: none;
+  transition: background-color var(--dur-1) linear, scale var(--dur-1) var(--ease-out);
+}
+.ll-dot.is-bad { background: var(--ui-danger); scale: 1.5; }
+.ll-clue {
+  position: relative;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-weight: 650;
+  font-size: clamp(0.875rem, 3.6vw, 1.125rem);
+  line-height: 1;
+  color: var(--ui-text);
+  pointer-events: none;
+}
+.ll-clue.is-bad { color: var(--ui-danger); }
+.ll-clue.is-bad::after {
+  content: '!';
+  position: absolute;
+  top: -0.55em;
+  right: -0.6em;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ui-danger);
+}
+
+.ll-edge {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ll-h { align-self: center; justify-self: stretch; height: 22px; margin-inline: 6px; }
+.ll-v { justify-self: center; align-self: stretch; width: 22px; margin-block: 6px; }
+.ll-edge::before {
+  content: '';
+  position: absolute;
+  background: var(--ui-text);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity var(--dur-1) linear, background-color var(--dur-1) linear;
+}
+.ll-h::before { left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; }
+.ll-v::before { top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; }
+.ll-edge::after {
+  content: '×';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ui-text-3);
+  opacity: 0;
+  transition: opacity var(--dur-1) linear;
+}
+.ll-edge.is-line::before { opacity: 1; }
+.ll-edge.is-cross::after { opacity: 1; }
+.ll-edge.is-early::before { background: var(--ui-warn); }
+.ll-edge.is-cur { background: color-mix(in srgb, var(--ui-text) 6%, transparent); }
+.ll-edge:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ll-edge:hover::before { opacity: 0.3; }
+  .ll-edge.is-line:hover::before { opacity: 1; }
+  .ll-edge.is-cross:hover::before { opacity: 0; }
+}
+
+.ll-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: var(--radius-xl);
+}
+.ll-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 93%, transparent);
+}
+
+.ll-hint {
+  margin-top: 8px;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--ui-text-3);
+}
+
+@media (max-width: 420px) {
+  .g-loop-logic .stat { padding: 0 10px; }
+  .ll-board { max-width: none; padding: 8px; }
+  .ll-h { margin-inline: 5px; }
+  .ll-v { margin-block: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-dot.is-bad { scale: 1.5; }
+}
+.game__panel:fullscreen .g-loop-logic { max-width: min(100%, 600px); }

@@ -33,7 +33,7 @@ export default {
     },
     {
       q: 'What happens if I make a mistake?',
-      a: 'The cell gets a “!” marker and the mistake counter goes up. There is no game over: replace the digit, erase it or undo. Undo takes back your last entry, but mistakes and hints already counted stay on the record.',
+      a: 'The cell gets a “!” marker and the mistake counter goes up. There is no game over: replace the digit, erase it or undo. Undo takes back your last entry (up to 3 per puzzle), but mistakes and hints already counted stay on the record.',
     },
     {
       q: 'Will I lose my puzzle if I refresh the page?',
@@ -44,7 +44,7 @@ export default {
     ['Move the cursor', ['←', '↑', '→', '↓'], 'or click / tap a cell'],
     ['Enter a digit', ['1', '–', '9'], 'toggles a pencil mark when Notes is on'],
     ['Erase a cell', ['Backspace', 'Delete'], 'or the Erase key on the pad'],
-    ['Notes, undo', ['N', 'U'], 'or the buttons under the pad'],
+    ['Notes, undo', ['N', 'U'], 'undo is limited to 3 per puzzle; or use the buttons under the pad'],
   ],
   meta: { players: '1 player', time: '5–20 min', offline: true },
   stageMax: '760px',

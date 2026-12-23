@@ -1,0 +1,40 @@
+export default {
+  slug: 'drag-race',
+  status: 'live',
+  category: 'racing',
+  order: 2,
+  name: 'Drag Race',
+  tagline: 'Lights, launch, shift, repeat.',
+  blurb: 'Stage against four rivals, nail the launch on green and shift at the right moment over a quarter mile.',
+  intro:
+    'Drag Race is a quarter-mile sprint against a computer rival. Start the lights, launch when the tree turns green while the rev needle sits in the orange band, then shift up through four gears as the engine reaches the shift zone. Four rivals set the pace, from a slow starter to a track record holder, and your best time against each one is saved in this browser.',
+  howTo: [
+    'Pick a rival, then press Start lights or Space to begin the countdown.',
+    'When the light turns green, press Launch or Space. Leaving before green is a false start.',
+    'Press Launch while the rev needle is in the orange band for a perfect launch. Outside the band the launch is good, or bogged if the needle is low.',
+    'While the car is rolling, press Shift up, ArrowUp, W or Shift as the needle reaches the orange shift zone. Shifting early bogs the engine, and holding past the red line cuts power.',
+    'Example: the needle is sweeping near 80 as the green light comes on, so press Launch straight away for a perfect start. Hold first gear until the needle passes 80, shift up, and repeat through third and fourth.',
+  ],
+  tips: [
+    'The needle sweeps at a steady rhythm, so watch it during the countdown and time your launch for the top of the sweep.',
+    'The orange band on the meter is the whole shift window, from 80 to 97. Anywhere inside it is quick.',
+    'Red line is a warning, not a target. Waiting past 98 lets the limiter kill your acceleration.',
+    'Beating a rival saves your best time against that rival. Try Track King once your shifts are clean.',
+  ],
+  faq: [
+    { q: 'Why did I lose before my car moved?', a: 'You launched before the green light, which is a false start. Wait for green, then press Launch.' },
+    { q: 'Can I race all four rivals at once?', a: 'No. Each run is one quarter mile against one rival, and you pick the rival before the lights start.' },
+    { q: 'Is there an automatic gearbox?', a: 'No. You shift up through four gears yourself, on the keyboard or with the on-screen button.' },
+    { q: 'Where are my times stored?', a: 'Best times are saved in this browser only. Nothing is uploaded.' },
+  ],
+  controls: [
+    ['Start lights, then launch', ['Space'], 'or the big button under the strip'],
+    ['Shift up a gear', ['↑', 'W', 'Shift'], 'while the needle is in the orange band'],
+    ['Pause', ['P', 'Esc'], 'also pauses when the tab is hidden'],
+    ['Reset to staging', ['N'], 'or use the Reset button'],
+  ],
+  meta: { players: '1 player vs computer', time: '1–2 min', offline: true },
+  stageMax: '440px',
+  js: 'games/drag-race.js',
+  css: 'games/drag-race.css',
+};

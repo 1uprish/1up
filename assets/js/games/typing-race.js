@@ -297,7 +297,10 @@
 
   function finishRace(win) {
     if (state !== 'run') return;
-    if (!win) { var tb = elapsed(); advanceBot(tb); }
+    var tb = elapsed();
+    advanceBot(tb);
+    if (win && bot.done && bot.finishT <= tb) win = false;
+    if (!win) advanceBot(elapsed());
     state = 'done';
     if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
     if (pauseStart) { pausedTotal += now() - pauseStart; pauseStart = 0; }

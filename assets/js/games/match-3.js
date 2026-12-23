@@ -57,10 +57,10 @@
       })(i);
     }
   }
-  function paint() {
+  function paint(pops) {
     for (var i = 0; i < N * N; i++) {
       var b = btns[i], v = S.board[i];
-      b.className = 'm3-cell m3-c' + v + (i === sel ? ' is-sel' : '') + (i === cursor ? ' is-cur' : '');
+      b.className = 'm3-cell m3-c' + v + (i === sel ? ' is-sel' : '') + (i === cursor ? ' is-cur' : '') + (pops && pops[i] ? ' is-pop' : '');
       b.textContent = GLYPHS[v];
       b.setAttribute('aria-label', 'Row ' + (Math.floor(i / N) + 1) + ', column ' + (i % N + 1) + ', ' + ['diamond', 'circle', 'triangle', 'square', 'star', 'spark'][v] + (i === sel ? ', selected' : ''));
     }
@@ -68,11 +68,11 @@
   function saveBest() { if (S.score > best) { best = S.score; store.set('best', best); } }
   function pop(ids) { ids.forEach(function (i) { btns[i].classList.add('is-pop'); }); }
   function resolve(swapIds) {
-    var cascade = 0, total = 0, guard = 0, lastCleared = [];
+    var cascade = 0, total = 0, guard = 0, lastCleared = [], popIds = {};
     while (guard++ < 40) {
       var m = findMatches(S.board); if (!m.length) break;
       cascade++; total += m.length * 10 * cascade; lastCleared = m;
-      pop(m);
+      m.forEach(function (i) { popIds[i] = 1; });
       var set = {}; m.forEach(function (i) { set[i] = 1; S.board[i] = -1; });
       for (var c = 0; c < N; c++) {
         var col = [];
@@ -81,7 +81,7 @@
       }
     }
     if (!hasMove(S.board)) S.board = makeBoard();
-    return { total: total, cascade: cascade, cleared: lastCleared.length };
+    return { total: total, cascade: cascade, cleared: lastCleared.length, popIds: popIds };
   }
   function swap(i, j) {
     var t = S.board[i]; S.board[i] = S.board[j]; S.board[j] = t;
@@ -98,7 +98,7 @@
     S.score += res.total;
     saveBest();
     if (S.moves <= 0) { S.over = true; save(); paintHud(); paint(); setStatus('Out of moves. Score ' + S.score + '.'); showEnd(); return true; }
-    save(); paintHud(); paint(); UP.sfx('ok');
+    save(); paintHud(); paint(res.popIds); UP.sfx('ok');
     setStatus((res.cascade > 1 ? 'Cascade ×' + res.cascade + '! ' : 'Match! ') + '+' + res.total + ' points. ' + S.moves + ' moves left.');
     return true;
   }
@@ -127,5 +127,5 @@
   });
   root.querySelector('[data-m3-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
   window.__m3 = { get state() { return S; }, set: function (s) { Object.assign(S, s); paintHud(); paint(); }, trySwap: trySwap, resolve: resolve, findMatches: findMatches };
-  load(); build(); paintHud(); paint(); setStatus(S.over ? 'Out of moves.' : 'Swap two neighbouring gems to make a line of three.');
+  load(); build(); paintHud(); paint(); if (S.over) showEnd(); else setStatus('Swap two neighbouring gems to make a line of three.');
 })();

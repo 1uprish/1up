@@ -83,10 +83,12 @@ export default async function ({ page, ok, shot }) {
   }
   ok(bad.length === 0, `all ${PUZZLES.length} puzzles valid: 7 distinct letters, centre in every word, only hive letters, 4–10 letters, unique words, pangram each${bad.length ? ' — ' + bad.slice(0, 4).join('; ') : ''}`);
   ok(tots.every((t, i) => i === 0 || tots[i] >= tots[i - 1]) && tots[0] >= 25 && tots[PUZZLES.length - 1] >= 300, `puzzles ramp in difficulty by maximum score (${tots[0]} → ${tots[PUZZLES.length - 1]} points, ${pangTotal} pangrams overall)`);
-  const JOURNEY = PUZZLES[0];
-  ok(JSON.stringify(JOURNEY.w) === JSON.stringify(['enjoy', 'error', 'euro', 'journey', 'juror', 'neon', 'none', 'noon', 'your']) && JOURNEY.c === 'o', 'puzzle 1 is the JOURNEY hive (centre O) with 9 words');
+  const JOURNEY = PUZZLES.find((p) => p.c === 'o' && p.w.includes('journey'));
+  JOURNEY.idx = PUZZLES.indexOf(JOURNEY);
+  ok(!!JOURNEY && JOURNEY.l === 'oejnruy' && ['enjoy', 'error', 'euro', 'journey', 'juror', 'neon', 'none', 'noon', 'your'].every((w) => JOURNEY.w.includes(w)), 'the JOURNEY hive (centre O) includes its original nine words');
   const { max: jMax, th: jTh } = thFor(JOURNEY);
-  ok(jMax === 34 && jTh.join(',') === '0,1,2,4,6,9,14,17,21,34', `puzzle 1 rank thresholds follow the percentage ladder (${jTh.join(', ')} of ${jMax})`);
+  ok(jMax >= 34 && jTh[0] === 0 && jTh[TOP] === jMax && jTh.every((v, i) => i === 0 || v >= jTh[i - 1]), `JOURNEY rank thresholds follow the percentage ladder (${jTh.join(', ')} of ${jMax})`);
+  ok(PUZZLES.some((p) => p.w.includes('gist')), 'ENABLE1 words such as GIST are included where the hive allows them');
   ok(points('error') === 5 && points('euro') === 1 && points('journey') === 14 && points('enjoy') === 5 && points('juror') === 5, 'scoring: 5-letter = 5, 4-letter = 1, 7-letter pangram = 14, 5-letter non-pangram = 5');
 
   /* ================= fresh boot: daily mode ================= */
@@ -269,45 +271,50 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(240);
 
   /* ================= crafted: Genius crossed, counters, persist ================= */
-  const gWords = ['error', 'juror', 'euro']; // 5 + 5 + 1 = 11 → Amazing (9..13)
-  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(0, gWords), stats: mkStats({ started: 2, genius: 0, queen: 0, best: 11 }) });
-  ok((await text('[data-puzzle]')) === 'Practice #1' && (await centreLetter()) === 'O' && (await scoreNum()) === 11 && (await text('[data-words]')) === '3', 'crafted practice state on the JOURNEY hive loads with score 11 and 3 words');
-  await checkRank(JOURNEY, 11, 'crafted 11 points');
-  ok((await text('[data-rank]')) === 'Amazing' && (await text('[data-next]')) === 'Next: Genius', 'score 11 sits at Amazing, one rank below Genius');
+  const gWords = ['journey', 'enjoyer', 'neurone', 'nonjuror', 'reenjoy']; // 14 + 7 + 7 + 8 + 7 = 43
+  const gScore = gWords.reduce((a, w) => a + points(w), 0);
+  const rBefore = rankAt(JOURNEY, gScore), rAfter = rankAt(JOURNEY, gScore + 5);
+  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(JOURNEY.idx, gWords), stats: mkStats({ started: 2, genius: 0, queen: 0, best: gScore }) });
+  ok((await text('[data-puzzle]')) === `Practice #${JOURNEY.idx + 1}`, 'crafted practice state on the JOURNEY hive loads');
+  ok((await centreLetter()) === 'O' && (await scoreNum()) === gScore && (await text('[data-words]')) === String(gWords.length), `crafted practice state on the JOURNEY hive loads with score ${gScore} and ${gWords.length} words`);
+  await checkRank(JOURNEY, gScore, `crafted ${gScore} points`);
+  ok((await text('[data-rank]')) === RANKS[rBefore][0] && (await text('[data-next]')) === 'Next: ' + RANKS[rBefore + 1][0], `score ${gScore} sits at ${RANKS[rBefore][0]}`);
   for (const ch of 'enjoy') await tapHex(ch.toUpperCase());
   await page.click('[data-enter]');
   await page.waitForTimeout(120);
-  ok((await scoreNum()) === 16 && (await text('[data-words]')) === '4' && (await chips()).includes('ENJOY +5'), 'tapping ENJOY on the hive adds 5 points → 16');
-  await checkRank(JOURNEY, 16, 'crafted 16 points');
-  ok((await text('[data-rank]')) === 'Genius' && (await text('[data-next]')) === 'Next: Brilliant', 'reaching 14 points promotes to Genius');
-  ok((await page.locator('.toast').last().textContent()) === 'Rank up: Genius', 'rank-up toast announces Genius');
+  ok((await scoreNum()) === gScore + 5 && (await text('[data-words]')) === String(gWords.length + 1) && (await chips()).includes('ENJOY +5'), `tapping ENJOY on the hive adds 5 points → ${gScore + 5}`);
+  await checkRank(JOURNEY, gScore + 5, `crafted ${gScore + 5} points`);
+  ok((await text('[data-rank]')) === RANKS[rAfter][0] && (await text('[data-next]')) === 'Next: ' + RANKS[rAfter + 1][0], `reaching ${gScore + 5} points promotes to ${RANKS[rAfter][0]}`);
+  ok((await page.locator('.toast').last().textContent()) === 'Rank up: ' + RANKS[rAfter][0], `rank-up toast announces ${RANKS[rAfter][0]}`);
   const gState = await get('practice');
-  ok(gState.g === true && (await get('stats')).genius === 1 && (await get('stats')).best === 16 && (await statsLine()) === 'Stats Played 2 · Genius+ 1 · Queen Bee 0 · Best 16', `Genius+ counter rises to 1 and best to 16 (${await statsLine()})`);
+  ok(gState.g === true && (await get('stats')).genius === 1 && (await get('stats')).best === gScore + 5 && (await statsLine()) === `Stats Played 2 · Genius+ 1 · Queen Bee 0 · Best ${gScore + 5}`, `Genius+ counter rises to 1 and best to ${gScore + 5} (${await statsLine()})`);
   await page.waitForTimeout(2400);
 
   /* ================= Queen Bee via crafted near-complete state ================= */
   const rest = JOURNEY.w.filter((w) => w !== 'your');
   const restScore = rest.reduce((a, w) => a + points(w), 0);
-  ok(rest.length === 8 && restScore === 33, 'JOURNEY minus YOUR scores 33');
-  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(0, rest, { g: true }), stats: mkStats({ started: 2, genius: 1, queen: 0, best: 33 }) });
+  const nJourney = JOURNEY.w.length;
+  ok(rest.length === nJourney - 1 && restScore === jMax - points('your'), `JOURNEY minus YOUR scores ${restScore}`);
+  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(JOURNEY.idx, rest, { g: true }), stats: mkStats({ started: 2, genius: 1, queen: 0, best: restScore }) });
   let pr = await get('practice');
-  ok(pr.seen === false && pr.q === false && (await scoreNum()) === 33 && (await text('[data-words]')) === '8' && (await overlayTitle()) === '', 'near-complete JOURNEY state loads at 33 points with 8 words and no overlay yet');
-  ok((await page.locator('.gbb-found .gbb-word').count()) === 8 && (await chipPangrams()).join() === 'JOURNEY', 'restored list marks the single pangram JOURNEY');
+  ok(pr.seen === false && pr.q === false && (await scoreNum()) === restScore && (await text('[data-words]')) === String(rest.length) && (await overlayTitle()) === '', `near-complete JOURNEY state loads at ${restScore} points with ${rest.length} words and no overlay yet`);
+  ok((await page.locator('.gbb-found .gbb-word').count()) === rest.length && (await chipPangrams()).join() === 'JOURNEY', 'restored list marks the single pangram JOURNEY');
   const beforeRank = await text('[data-rank]');
-  ok(beforeRank === 'Prodigy' && (await text('[data-next]')) === 'Next: Queen Bee', `33 of 34 points sits at Prodigy, one word from Queen Bee (${beforeRank})`);
+  ok(beforeRank === RANKS[rankAt(JOURNEY, restScore)][0] && (await text('[data-next]')) === 'Next: Queen Bee', `${restScore} of ${jMax} points sits at ${beforeRank}, one word from Queen Bee`);
   await typeWord('your');
   await enterKey();
   await page.waitForTimeout(650);
-  ok((await scoreNum()) === 34 && (await text('[data-words]')) === '9', 'typing YOUR completes the puzzle at 34 points');
+  ok((await scoreNum()) === jMax && (await text('[data-words]')) === String(nJourney), `typing YOUR completes the puzzle at ${jMax} points`);
   ok((await overlayTitle()) === 'Every word found.' && (await text('.result__kicker')) === 'Queen Bee', `Queen Bee overlay opens (${await overlayTitle()} / ${await text('.result__kicker')})`);
   const qText = await text('.result__text');
-  ok(qText.startsWith('You found all 9 words for 34 points, a new best score.'), `overlay text reports 9 words, 34 points and the new best (${qText})`);
+  ok(qText.startsWith(`You found all ${nJourney} words for ${jMax} points, a new best score.`), `overlay text reports ${nJourney} words, ${jMax} points and the new best (${qText})`);
   const qStats = (await page.locator('.result__stat').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
-  ok(qStats.join(' / ') === 'Score34 / Words9 / 9 / Pangrams1 / RankQueen Bee', `overlay stats: score, words, pangrams, rank (${qStats.join(' / ')})`);
+  const pangsJ = JOURNEY.w.filter(isPangram).length;
+  ok(qStats.join(' / ') === `Score${jMax} / Words${nJourney} / ${nJourney} / Pangrams${pangsJ} / RankQueen Bee`, `overlay stats: score, words, pangrams, rank (${qStats.join(' / ')})`);
   ok((await text('.result .btn--primary')) === 'Practice puzzle' && (await text('.result .btn--secondary')) === 'Admire the hive', 'overlay offers Practice puzzle and Admire the hive');
   ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('btn--primary')), 'overlay focuses its primary action');
   pr = await get('practice');
-  ok(pr.q === true && (await get('stats')).queen === 1 && (await get('stats')).genius === 1 && (await statsLine()) === 'Stats Played 2 · Genius+ 1 · Queen Bee 1 · Best 34', `Queen Bee counter rises to 1, Genius+ stays 1 (${await statsLine()})`);
+  ok(pr.q === true && (await get('stats')).queen === 1 && (await get('stats')).genius === 1 && (await statsLine()) === `Stats Played 2 · Genius+ 1 · Queen Bee 1 · Best ${jMax}`, `Queen Bee counter rises to 1, Genius+ stays 1 (${await statsLine()})`);
   await shot('queen');
 
   /* Admire the hive: overlay closes, completion acknowledged */
@@ -315,21 +322,21 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(160);
   pr = await get('practice');
   ok((await page.locator('.result').count()) === 0 && pr.seen === true && (await text('[data-rank]')) === 'Queen Bee' && (await text('[data-next]')) === 'All words found', 'Admire the hive closes the overlay and marks it seen');
-  ok((await page.locator('.gbb-rank__bar').getAttribute('aria-valuenow')) === '100' && (await page.locator('.gbb-found .gbb-word').count()) === 9, 'completed board shows 9 chips and a full rank bar');
+  ok((await page.locator('.gbb-rank__bar').getAttribute('aria-valuenow')) === '100' && (await page.locator('.gbb-found .gbb-word').count()) === nJourney, `completed board shows ${nJourney} chips and a full rank bar`);
   await page.reload({ waitUntil: 'networkidle' });
   await ready();
-  ok((await overlayTitle()) === '' && (await scoreNum()) === 34 && (await page.locator('.gbb-found .gbb-word').count()) === 9 && (await text('[data-rank]')) === 'Queen Bee', 'reload after Queen Bee shows the completed board without reopening the overlay');
-  ok((await statsLine()) === 'Stats Played 2 · Genius+ 1 · Queen Bee 1 · Best 34', 'completed puzzle is not counted twice on reload');
+  ok((await overlayTitle()) === '' && (await scoreNum()) === jMax && (await page.locator('.gbb-found .gbb-word').count()) === nJourney && (await text('[data-rank]')) === 'Queen Bee', 'reload after Queen Bee shows the completed board without reopening the overlay');
+  ok((await statsLine()) === `Stats Played 2 · Genius+ 1 · Queen Bee 1 · Best ${jMax}`, 'completed puzzle is not counted twice on reload');
 
   /* defeating the overlay with Practice puzzle also works from a fresh completed state */
-  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(0, JOURNEY.w, { g: true, q: true, seen: false }), stats: mkStats({ started: 2, genius: 1, queen: 1, best: 34 }) });
+  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(JOURNEY.idx, JOURNEY.w, { g: true, q: true, seen: false }), stats: mkStats({ started: 2, genius: 1, queen: 1, best: jMax }) });
   await page.waitForSelector('.result__title', { timeout: 4000 });
   await page.waitForTimeout(100);
   ok((await overlayTitle()) === 'Every word found.', 'a completed but unseen puzzle reopens the Queen Bee overlay on load');
   await page.click('.result .btn--primary');
   await page.waitForTimeout(200);
   const afterQ = await get('practice');
-  ok((await page.locator('.result').count()) === 0 && (await get('mode')) === 'practice' && afterQ.idx !== 0 && afterQ.found.length === 0 && (await scoreNum()) === 0, `Practice puzzle button on the overlay opens a fresh practice hive (#${afterQ.idx + 1})`);
+  ok((await page.locator('.result').count()) === 0 && (await get('mode')) === 'practice' && afterQ.idx !== JOURNEY.idx && afterQ.found.length === 0 && (await scoreNum()) === 0, `Practice puzzle button on the overlay opens a fresh practice hive (#${afterQ.idx + 1})`);
   ok((await get('stats')).started === 3 && (await get('stats')).queen === 1 && (await get('stats')).genius === 1, 'starting from the overlay increments played puzzles but not Genius+/Queen Bee');
   ok(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 0), 'no overflow after leaving the overlay');
 
@@ -339,10 +346,10 @@ export default async function ({ page, ok, shot }) {
   await ready();
   ok((await get('mode')) === 'daily' && (await get('practice')) === null && (await text('[data-puzzle]')).startsWith('Daily · '), 'practice state with a bad index is discarded and play returns to the daily puzzle');
   for (const [badP, label] of [
-    [mkW(0, ['zzzz']), 'word not on the puzzle list'],
-    [mkW(0, ['error', 'error']), 'duplicate found word'],
+    [mkW(JOURNEY.idx, ['zzzz']), 'word not on the puzzle list'],
+    [mkW(JOURNEY.idx, ['error', 'error']), 'duplicate found word'],
     [mkW(-1, []), 'negative index'],
-    [mkW(0, ['journey', 'error', 'euro', 'juror', 'neon', 'none', 'noon', 'your', 'enjoy', 'error']), 'too many words'],
+    [mkW(JOURNEY.idx, ['journey', 'error', 'euro', 'juror', 'neon', 'none', 'noon', 'your', 'enjoy', 'error']), 'too many words'],
   ]) {
     await set('practice', badP); await set('mode', 'practice');
     await page.reload({ waitUntil: 'networkidle' });
@@ -359,7 +366,7 @@ export default async function ({ page, ok, shot }) {
   await craft({
     mode: 'practice',
     daily: { date: today, idx: dIdx, found: [w1], g: false, q: false, seen: false, c: true },
-    practice: mkW(0, ['error', 'juror', 'euro', 'enjoy', 'journey'], { g: true }),
+    practice: mkW(JOURNEY.idx, ['error', 'juror', 'euro', 'enjoy', 'journey'], { g: true }),
     stats: mkStats({ started: 2, genius: 1, queen: 0, best: 33 })
   });
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -396,7 +403,7 @@ export default async function ({ page, ok, shot }) {
   /* ================= 390×844 mobile ================= */
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(250);
-  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(0, ['error', 'juror'], { g: false }), stats: mkStats({ started: 2, genius: 0, queen: 0, best: 11 }) });
+  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(JOURNEY.idx, ['error', 'juror'], { g: false }), stats: mkStats({ started: 2, genius: 0, queen: 0, best: 11 }) });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(120);
   const mob = await page.evaluate(() => {
@@ -439,15 +446,17 @@ export default async function ({ page, ok, shot }) {
   ok((await charWord()) === 'ENJOY', 'tapping the honeycomb builds ENJOY on mobile');
   await page.click('[data-enter]');
   await page.waitForTimeout(120);
-  ok((await scoreNum()) === 15 && (await text('[data-rank]')) === 'Genius' && (await chips()).length === 3 && (await text('[data-next]')) === 'Next: Brilliant', 'Enter button accepts ENJOY → 15 points and Genius rank');
+  const r15m = rankAt(JOURNEY, 15);
+  ok((await scoreNum()) === 15 && (await text('[data-rank]')) === RANKS[r15m][0] && (await chips()).length === 3 && (await text('[data-next]')) === 'Next: ' + RANKS[r15m + 1][0], `Enter button accepts ENJOY → 15 points and ${RANKS[r15m][0]} rank`);
   await shot('mobile-play');
-  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(0, JOURNEY.w.filter((w) => w !== 'journey'), { g: false }), stats: mkStats({ started: 2, genius: 1, queen: 0, best: 20 }) });
+  const nearMobile = jMax - points('journey');
+  await craft({ mode: 'practice', daily: { date: today, idx: dIdx, found: [], g: false, q: false, seen: false, c: true }, practice: mkW(JOURNEY.idx, JOURNEY.w.filter((w) => w !== 'journey'), { g: false }), stats: mkStats({ started: 2, genius: 1, queen: 0, best: nearMobile }) });
   await page.waitForTimeout(100);
-  ok((await overlayTitle()) === '' && (await scoreNum()) === 20, 'mobile near-complete JOURNEY hive loads at 20 points (one word left)');
+  ok((await overlayTitle()) === '' && (await scoreNum()) === nearMobile, `mobile near-complete JOURNEY hive loads at ${nearMobile} points (one word left)`);
   for (const ch of 'journey') await tapHex(ch.toUpperCase());
   await page.click('[data-enter]');
   await page.waitForTimeout(650);
-  ok((await overlayTitle()) === 'Every word found.' && (await scoreNum()) === 34, 'tapping JOURNEY completes the puzzle on mobile and opens the Queen Bee overlay');
+  ok((await overlayTitle()) === 'Every word found.' && (await scoreNum()) === jMax, 'tapping JOURNEY completes the puzzle on mobile and opens the Queen Bee overlay');
   const fit = await page.evaluate(() => {
     const p = document.querySelector('.result__panel').getBoundingClientRect();
     const g = document.querySelector('[data-game="spelling-bee"]').getBoundingClientRect();
@@ -458,5 +467,5 @@ export default async function ({ page, ok, shot }) {
   await page.click('.result .btn--primary');
   await page.waitForTimeout(200);
   ok((await page.locator('.result').count()) === 0 && (await scoreNum()) === 0 && (await get('practice')).found.length === 0 && (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'Practice puzzle from the overlay starts a fresh hive on mobile without overflow');
-  ok((await get('stats')).queen === 1 && (await get('stats')).genius === 2 && (await get('stats')).best === 34, 'stats on mobile: one Queen Bee, two Genius+, best 34');
+  ok((await get('stats')).queen === 1 && (await get('stats')).genius === 2 && (await get('stats')).best === jMax, `stats on mobile: one Queen Bee, two Genius+, best ${jMax}`);
 }

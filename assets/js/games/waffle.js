@@ -210,7 +210,9 @@
       streak: Math.max(0, Math.floor(Number(s.streak) || 0)),
       max: Math.max(0, Math.floor(Number(s.max) || 0)),
       stars: stars, best: best,
-      practice: Math.max(0, Math.floor(Number(s.practice) || 0))
+      practice: Math.max(0, Math.floor(Number(s.practice) || 0)),
+      dayWon: s.dayWon === true ? true : s.dayWon === false ? false : null,
+      prevStreak: Math.max(0, Math.floor(Number(s.prevStreak) || 0))
     };
   }
   function clone(s) {
@@ -270,8 +272,20 @@
     return freshPractice();
   }
   function recordDaily(won, stars, used) {
-    if (statsDay === today()) return;      // one recorded result per daily waffle
-    statsDay = today();
+    var day = today();
+    if (statsDay === day) {
+      if (!won || stats.dayWon !== false) return;
+      // Upgrade an out-of-swaps loss to a zero-star win if the player keeps trying and solves.
+      stats.wins++;
+      stats.streak = (stats.prevStreak || 0) + 1;
+      if (stats.streak > stats.max) stats.max = stats.streak;
+      if (stats.stars[0] > 0) stats.stars[0]--;
+      stats.stars[stars]++;
+      stats.dayWon = true;
+      store.set('stats', stats);
+      return;
+    }
+    statsDay = day;
     store.set('statsDay', statsDay);
     stats.played++;
     if (won) {
@@ -280,7 +294,13 @@
       if (stats.streak > stats.max) stats.max = stats.streak;
       stats.stars[stars]++;
       if (stars > 0 && (stats.best === null || used < stats.best)) stats.best = used;
-    } else stats.streak = 0;
+      stats.dayWon = true;
+    } else {
+      stats.prevStreak = stats.streak;
+      stats.streak = 0;
+      stats.stars[0]++;
+      stats.dayWon = false;
+    }
     store.set('stats', stats);
   }
 
@@ -426,7 +446,7 @@
       opts = {
         kicker: kicker, title: 'The finished waffle.',
         text: wordsText(),
-        stats: [['Swaps used', String(cur.used)], ['In place at 0 swaps', done + ' / 21'], ['Stars', starsText(0)]],
+        stats: [['Swaps used', String(cur.used)], ['In place when revealed', done + ' / 21'], ['Stars', starsText(0)]],
         actions: daily
           ? [{ id: 'practice', label: 'Play practice', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
           : [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
@@ -527,9 +547,13 @@
       el.status.textContent = 'Selection cleared.';
     } else swap(sel, k);
   }
+  function refreshDaily() {
+    if (!ready || mode !== 'daily' || !cur || cur.day === today()) return;
+    clearResult(); sel = -1; cur = loadDaily(); updateHud(); render(null); announce(); if (cur.status !== 'playing') showEnd();
+  }
   function setMode(m) {
     if (!ready || (m !== 'daily' && m !== 'practice')) return;
-    if (m === mode && cur) return;
+    if (m === mode && cur) { if (m === 'daily') refreshDaily(); return; }
     clearResult();
     sel = -1;
     mode = m;
@@ -662,6 +686,8 @@
   el.modes.forEach(function (b) {
     bindPress(b, function () { setMode(b.getAttribute('data-mode')); });
   });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDaily(); });
+  window.addEventListener('focus', refreshDaily);
   bindPress(el.reset, function () { resetPuzzle(); });
   bindPress(el.fresh, function () { newPractice(); });
   bindPress(el.share, function () { if (cur && (cur.status === 'won' || cur.status === 'revealed') && !overlayOpen()) showEnd(); });

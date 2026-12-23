@@ -238,8 +238,13 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(540);
   await page.mouse.up();
   ok((await stateOf())[21] === '2', 'holding still in Fill mode switches to Mark for that cell');
-  for (let k = 0; k < 12 && !(await page.locator('[data-undo]').isDisabled()); k++) await page.click('[data-undo]');
-  ok((await stateOf()).split('').every((v) => v === '0'), 'undo clears the remaining test strokes');
+  await page.click('[data-undo]'); await page.click('[data-undo]');
+  ok(await page.locator('[data-undo]').isDisabled() && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '0', 'undo limit of 3 disables Undo');
+  const beforeExtra = await stateOf();
+  await page.keyboard.press('u');
+  ok((await stateOf()) === beforeExtra, 'extra U past the limit does nothing');
+  await page.click('[data-reset]');
+  ok((await stateOf()).split('').every((v) => v === '0'), 'Reset clears the remaining test strokes');
 
   /* ----- reset ----- */
   await cell(0).click(); await cell(1).click(); await cell(2).click();

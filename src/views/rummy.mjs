@@ -19,6 +19,7 @@ export default function view() {
     <button class="btn btn--secondary btn--sm" type="button" data-rm-take>Take discard</button>
     <button class="btn btn--primary btn--sm" type="button" data-rm-discard>Discard</button>
     <button class="btn btn--primary btn--sm" type="button" data-rm-knock>Knock</button>
+    <button class="btn btn--secondary btn--sm" type="button" data-rm-next hidden>Next hand</button>
   </div>
   <p class="rm-status" data-rm-status aria-live="polite"></p>
   <p class="rm-hint"><span class="t-label">Tip</span> Select a card, then Discard or Knock. Knock is enabled when deadwood is 10 or less.</p>

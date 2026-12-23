@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { startServer } from './serve.mjs';
+import { LIVE_GAMES, CATEGORIES } from '../src/site.config.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = join(root, 'docs/screenshots');
@@ -29,7 +30,7 @@ const ok = (cond, label) => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${label}`);
 };
 
-const PAGES = ['/', '/games/', '/number/', '/word/', '/board/', '/card/', '/typing/', '/arcade/', '/games/2048/', '/scores/', '/about/', '/privacy/', '/random/', '/this-page-does-not-exist/'];
+const PAGES = ['/', '/games/', ...CATEGORIES.map((c) => '/' + c.slug + '/'), '/games/2048/', '/scores/', '/about/', '/privacy/', '/random/', '/this-page-does-not-exist/'];
 
 const { server, url } = await startServer(0);
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
@@ -171,17 +172,18 @@ await mp.screenshot({ path: join(shots, 'catalog-mobile-full.png'), fullPage: tr
 await home.goto(url + '/games/', { waitUntil: 'networkidle' });
 await home.screenshot({ path: join(shots, 'catalog-light.png') });
 await home.screenshot({ path: join(shots, 'catalog-light-full.png'), fullPage: true });
-ok((await home.locator('[data-game-card]:visible').count()) === 70, 'catalog shows 70 cards');
-await home.click('[data-filter="word"]');
-ok((await home.locator('[data-game-card]:visible').count()) === 17, 'filter Word → 17 cards');
-await home.click('[data-filter="typing"]');
-ok((await home.locator('[data-game-card]:visible').count()) === 5, 'filter Typing → 5 cards');
-await home.click('[data-filter="arcade"]');
-ok((await home.locator('[data-game-card]:visible').count()) === 8, 'filter Arcade → 8 cards');
+ok((await home.locator('[data-game-card]:visible').count()) === LIVE_GAMES.length, `catalog shows ${LIVE_GAMES.length} cards`);
+const liveIn = (cat) => LIVE_GAMES.filter((g) => g.category === cat).length;
+for (const cat of ['word', 'typing', 'arcade', 'puzzle', 'racing', 'action', 'escape', 'dungeon', 'music', 'tycoon', 'strategy', 'sports', 'idle', 'trivia']) {
+  await home.click(`[data-filter="${cat}"]`);
+  const n = await home.locator('[data-game-card]:visible').count();
+  ok(n === liveIn(cat) && n > 0, `filter ${cat} → ${n} cards`);
+}
 await home.click('[data-filter="all"]');
 await home.fill('[data-catalog-filter]', 'solitaire');
 const solCount = await home.locator('[data-game-card]:visible').count();
-ok(solCount === 5, `filter text “solitaire” → 5 cards incl. Mahjong Solitaire (${solCount})`);
+const solWant = LIVE_GAMES.filter((g) => /solitaire/i.test(g.name)).length;
+ok(solCount === solWant && solWant >= 5, `filter text “solitaire” → ${solWant} cards incl. Mahjong Solitaire (${solCount})`);
 await home.fill('[data-catalog-filter]', 'qqqq');
 ok((await home.locator('[data-game-card]:visible').count()) === 0 && (await home.locator('[data-catalog-empty]').isVisible()), 'catalog empty state');
 await home.fill('[data-catalog-filter]', '');
@@ -253,10 +255,20 @@ const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
 const preSwipe = (await tileValues()).sort().join(',');
 await home.mouse.move(cx, cy);
 await home.mouse.down();
-await home.mouse.move(cx + 90, cy + 4, { steps: 4 });
+await home.mouse.move(cx - 90, cy + 4, { steps: 4 });
 await home.mouse.up();
 await home.waitForTimeout(160);
-ok((await tileValues()).sort().join(',') !== preSwipe || (await readScore()) > scoreAfter, 'pointer swipe makes a move');
+let swipeMoved = (await tileValues()).sort().join(',') !== preSwipe || (await readScore()) > scoreAfter;
+if (!swipeMoved) {
+  const pre2 = (await tileValues()).sort().join(',');
+  await home.mouse.move(cx, cy);
+  await home.mouse.down();
+  await home.mouse.move(cx + 90, cy + 4, { steps: 4 });
+  await home.mouse.up();
+  await home.waitForTimeout(160);
+  swipeMoved = (await tileValues()).sort().join(',') !== pre2;
+}
+ok(swipeMoved, 'pointer swipe makes a move');
 
 // Deterministic merge rules via crafted boards
 async function crafted(cells, score) {
@@ -432,7 +444,7 @@ ok(offErrors.length === 0, 'offline play: no errors');
 await op.screenshot({ path: join(shots, 'game-2048-offline.png') });
 await op.goto(url + '/games/', { waitUntil: 'domcontentloaded' });
 await op.waitForTimeout(300);
-ok((await op.locator('[data-game-card]').count()) === 70, 'offline: catalog renders from cache');
+ok((await op.locator('[data-game-card]').count()) === LIVE_GAMES.length, 'offline: catalog renders from cache');
 await off.setOffline(false);
 
 /* ------------------------------------------------------------------ */

@@ -237,6 +237,7 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press(String(solA));
   await page.keyboard.up('Control');
   ok((await domCells())[A].v === '', 'digit pressed with Ctrl is ignored');
+  await reload();
 
   /* ================= C. notes, auto-clear, hint, persistence ================= */
   await page.click(`.gsu__c[data-i="${A}"]`);
@@ -288,6 +289,8 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('n');
   ok((await page.locator('[data-notes]').getAttribute('aria-pressed')) === 'false', 'notes toggled off again with N');
 
+  // Fresh undo budget for the hint checks.
+  await reload();
   // Hint on a given cell: nothing revealed, nothing counted, explained visibly.
   await page.click(`.gsu__c[data-i="${G}"]`);
   await page.click('[data-hint]');

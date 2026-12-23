@@ -180,6 +180,7 @@
   var S = { d: 'easy', puz: '', sol: '', val: new Uint8Array(81), notes: new Uint16Array(81), notesOn: false, sel: 0, mi: 0, hi: 0, hinted: false, solved: false };
   var bests = {};
   var history = [];
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var resultToken = 0;
   var timeBase = 0, runSince = 0, shownSecs = -1;
 
@@ -274,7 +275,10 @@
       }
     }
     el.notes.setAttribute('aria-pressed', String(S.notesOn));
-    el.undo.disabled = history.length === 0 || S.solved;
+    var lock = S.solved, pbs = el.pad.querySelectorAll('button');
+    for (var pi = 0; pi < pbs.length; pi++) pbs[pi].disabled = lock;
+    el.notes.disabled = lock; el.hint.disabled = lock;
+    UP.undoUi(el.undo, undosLeft, history.length > 0, S.solved);
     el.mistakes.textContent = String(S.mi);
     el.hints.textContent = String(S.hi);
     el.best.textContent = bests[S.d] == null ? '–' : UP.fmt.time(bests[S.d]);
@@ -320,7 +324,7 @@
   function pushUndo() {
     history.push({ v: new Uint8Array(S.val), n: new Uint16Array(S.notes) });
     if (history.length > 400) history.shift();
-    el.undo.disabled = false;
+    UP.undoUi(el.undo, undosLeft, history.length > 0, S.solved);
   }
   function clearPeerNotes(idx, d) {
     var mask = ~(1 << d), peers = PEERS[idx];
@@ -369,6 +373,8 @@
 
   function undo() {
     if (!history.length || S.solved || overlayOpen()) return;
+    if (undosLeft <= 0) { status('No undos left for this puzzle (max 3).'); return; }
+    undosLeft--;
     var snap = history.pop();
     S.val = new Uint8Array(snap.v);
     S.notes = new Uint16Array(snap.n);
@@ -475,6 +481,7 @@
     S.notesOn = false; S.mi = 0; S.hi = 0; S.hinted = false; S.solved = false;
     S.sel = firstEmpty();
     history = [];
+    undosLeft = UNDO_MAX;
     timeBase = 0; runSince = 0; shownSecs = -1;
     syncChrome();
     syncTimer();
@@ -504,6 +511,7 @@
       timeBase = Math.max(0, Math.floor(Number(saved.t) || 0));
       runSince = 0; shownSecs = -1;
       history = [];
+      undosLeft = UNDO_MAX;
       syncChrome();
       if (S.solved) {
         el.time.textContent = UP.fmt.time(timeBase);

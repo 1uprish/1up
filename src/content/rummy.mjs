@@ -7,7 +7,7 @@ export default {
     'Press Draw deck or Take discard to start your turn. You now hold eleven cards.',
     'Select a card and press Discard to end your turn, or press Knock when your remaining deadwood is 10 points or less.',
     'Runs are three or more consecutive cards of one suit; sets are three or four cards of the same rank. Aces are low, so A-2-3 is a run.',
-    'The knocker scores the difference in deadwood, or 25 points for a gin hand with zero deadwood. First to 100 wins the game.',
+    'The knocker scores the difference in deadwood, or 25 points plus the opponent’s deadwood for a gin hand with zero deadwood. First to 100 wins the game.',
     'Example: 5-6-7 of hearts is a run. Three Kings is a set. A lone 9 is deadwood worth 9 points.',
   ],
   tips: ['Keep an eye on the discard pile. A card that completes a run in your hand is usually worth taking.', 'High cards like kings and queens are heavy deadwood. Discard them early unless they are part of a meld.', 'Do not hold two unrelated pairs for too long. Pick one to chase and throw the other away.'],
