@@ -12,6 +12,8 @@
   var filtersEl = document.querySelector('[data-sc-filters]'), shareBtn = document.querySelector('[data-sc-share]'), resetBtn = document.querySelector('[data-sc-reset]');
   var sumEl = { played: document.querySelector('[data-sc-played]'), shelves: document.querySelector('[data-sc-shelves]'), wins: document.querySelector('[data-sc-wins]'), streak: document.querySelector('[data-sc-streak]'), rank: document.querySelector('[data-sc-rank]'), next: document.querySelector('[data-sc-next]'), prog: document.querySelector('[data-sc-prog]'), progFill: document.querySelector('[data-sc-prog-fill]') };
   var filter = 'all', resetArmed = 0, toastTimer = 0, lastRankIdx = -1;
+  var nshareBtn = document.querySelector('[data-sc-nshare]');
+  var timeEl = { today: document.querySelector('[data-sc-today]'), total: document.querySelector('[data-sc-total]'), streak: document.querySelector('[data-sc-vstreak]'), shelf: document.querySelector('[data-sc-topshelf]'), heat: document.querySelector('[data-sc-heat]'), badges: document.querySelector('[data-sc-badges]'), storage: document.querySelector('[data-sc-storage]') };
 
   function get(slug, key) { try { var raw = localStorage.getItem(PREFIX + slug + ':' + key); return raw === null ? null : JSON.parse(raw); } catch (e) { return null; } }
   function has(slug, key) { try { return localStorage.getItem(PREFIX + slug + ':' + key) !== null; } catch (e) { return false; } }
@@ -20,6 +22,75 @@
   function fmtN(v) { return Number(v).toLocaleString('en-US'); }
   function fmtT(sec) { sec = Math.max(0, Math.floor(sec)); var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
   function fmtPct(x) { return Math.round(x) + '%'; }
+  function fmtSpan(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h ? h + 'h ' + m + 'm' : m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function dayKey(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function timeStats() {
+    var out = { total: 0, today: 0, days: {}, shelf: {}, streak: 0 };
+    try {
+      if (window.UP && UP.timeSpent) {
+        var t = UP.timeSpent();
+        out.total = t.total || 0; out.today = t.today || 0; out.days = t.days || {}; out.shelf = t.shelf || {}; out.streak = t.streak || 0;
+      }
+    } catch (e) {}
+    return out;
+  }
+  function paintTime(t) {
+    t = t || timeStats();
+    if (timeEl.today) timeEl.today.textContent = fmtSpan(t.today);
+    if (timeEl.total) timeEl.total.textContent = fmtSpan(t.total);
+    if (timeEl.streak) timeEl.streak.textContent = t.streak + (t.streak === 1 ? ' day' : ' days');
+    if (timeEl.shelf) {
+      var top = Object.keys(t.shelf).sort(function (a, b) { return t.shelf[b] - t.shelf[a]; })[0];
+      timeEl.shelf.textContent = top && t.shelf[top] > 0 ? (CATNAME[top] || top) : '–';
+    }
+  }
+  function paintHeat(days) {
+    if (!timeEl.heat) return;
+    var html = '', d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - 83);
+    for (var i = 0; i < 84; i++) {
+      var k = dayKey(d), secs = Number(days[k]) || 0;
+      var lvl = !secs ? 0 : secs < 300 ? 1 : secs < 1800 ? 2 : secs < 3600 ? 3 : 4;
+      html += '<i class="sc-heat__c" data-l="' + lvl + '" title="' + k + ': ' + (secs ? fmtSpan(secs) : 'no time') + '"></i>';
+      d.setDate(d.getDate() + 1);
+    }
+    timeEl.heat.innerHTML = html;
+  }
+  function paintBadges(played, rk, t) {
+    if (!timeEl.badges) return;
+    var shelves = {};
+    played.forEach(function (x) { shelves[x.g.cat] = 1; });
+    var defs = [
+      { name: 'First record', ok: played.length >= 1, note: 'Save one personal best.' },
+      { name: 'Shelf explorer', ok: Object.keys(shelves).length >= CATS.length, note: 'Set a record on every shelf.' },
+      { name: 'Ten bests', ok: played.length >= 10, note: 'Set records in 10 games.' },
+      { name: 'Three-day streak', ok: t.streak >= 3, note: 'Visit 1UP three days in a row.' },
+      { name: 'One hour in', ok: t.total >= 3600, note: 'Spend an hour on 1UP.' },
+      { name: '1UP legend', ok: rk.idx >= 5, note: 'Set records in 50 games.' },
+    ];
+    timeEl.badges.replaceChildren();
+    defs.forEach(function (b) {
+      var li = document.createElement('li');
+      li.className = 'sc-badge' + (b.ok ? ' is-on' : '');
+      li.title = b.ok ? b.name + ': earned' : b.name + ': ' + b.note;
+      var dot = document.createElement('i'); dot.className = 'dot'; li.appendChild(dot);
+      var name = document.createElement('span'); name.textContent = b.name; li.appendChild(name);
+      var sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = b.ok ? ' (earned)' : ' (locked: ' + b.note + ')'; li.appendChild(sr);
+      timeEl.badges.appendChild(li);
+    });
+  }
+  function paintStorage() {
+    if (!timeEl.storage || !navigator.storage || !navigator.storage.estimate) return;
+    navigator.storage.estimate().then(function (e) {
+      var bytes = Number(e.usage) || 0;
+      timeEl.storage.textContent = bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }).catch(function () {});
+  }
   function push(rows, label, value) { if (value !== null && value !== undefined && value !== '' && value !== '–') rows.push({ label: label, value: String(value) }); }
   function fmtObj(rows, obj, fmt, label) {
     if (!isObj(obj)) return 0;
@@ -248,6 +319,8 @@
     var topShelf = Object.keys(shelfCount).sort(function (a, b) { return shelfCount[b] - shelfCount[a]; })[0];
     sumEl.shelves.textContent = played.length ? (played.length + ' of ' + GAMES.length + ' games have a record' + (topShelf ? ' · favourite shelf: ' + CATNAME[topShelf] : '') + '.') : 'Start any game to put a score on the board.';
     var rk = rankFor(played.length); sumEl.rank.textContent = rk.name; sumEl.next.textContent = rk.next;
+    var ts = timeStats();
+    paintTime(ts); paintHeat(ts.days); paintBadges(played, rk, ts);
     if (sumEl.prog) sumEl.prog.setAttribute('aria-valuenow', String(rk.pct));
     if (sumEl.progFill) sumEl.progFill.style.transform = 'scaleX(' + (rk.pct / 100) + ')';
     if (lastRankIdx >= 0 && rk.idx > lastRankIdx) {
@@ -290,16 +363,27 @@
   }
   filtersEl.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sc-filter]') : null; if (b) setFilter(b.getAttribute('data-sc-filter')); });
 
-  function copyCard() {
+  function buildCardText() {
     var all = computeAll(), played = all.filter(function (x) { return x.has; }), wins = 0, streak = 0;
     played.forEach(function (x) { wins += x.wins; if (x.streak > streak) streak = x.streak; });
     var rk = rankFor(played.length), lines = ['1UP local score card', 'Games with a record: ' + played.length + ' / ' + GAMES.length, 'Wins & solves: ' + wins, 'Best streak: ' + streak, 'Rank: ' + rk.name];
+    var ts = timeStats();
+    if (ts.total >= 60) lines.push('Time on 1UP: ' + fmtSpan(ts.total));
     played.slice(0, 6).forEach(function (x) { lines.push('- ' + x.g.name + ': ' + x.rows.map(function (r) { return r.label + ' ' + r.value; }).join(', ')); });
-    var text = lines.join('\n');
+    return lines.join('\n');
+  }
+  function copyCard() {
+    var text = buildCardText();
     function fallback() { try { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); toast(ok ? 'Score card copied' : 'Could not copy'); } catch (e) { toast('Could not copy'); } }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Score card copied'); }, fallback); else fallback();
   }
   shareBtn.addEventListener('click', copyCard);
+  if (nshareBtn && navigator.share) {
+    nshareBtn.hidden = false;
+    nshareBtn.addEventListener('click', function () {
+      try { navigator.share({ title: '1UP local score card', text: buildCardText() }).catch(function () {}); } catch (e) {}
+    });
+  }
   resetBtn.addEventListener('click', function () {
     var now = Date.now();
     if (!resetArmed || now - resetArmed > 4000) { resetArmed = now; resetBtn.textContent = 'Tap again to erase everything'; resetBtn.classList.add('is-armed'); setTimeout(function () { if (resetArmed) { resetArmed = 0; resetBtn.textContent = 'Erase local data'; resetBtn.classList.remove('is-armed'); } }, 4000); return; }
@@ -308,7 +392,9 @@
     try { if (window.UP && window.UP.resetTime) window.UP.resetTime(); } catch (e) {}
     toast('Local game data erased'); render();
   });
-  window.addEventListener('storage', function (e) { if (!e.key || e.key.indexOf(PREFIX) === 0) render(); });
+  window.addEventListener('storage', function (e) { if (!e.key || e.key.indexOf(PREFIX) === 0 || e.key.indexOf('1up:') === 0) render(); });
   window.addEventListener('pageshow', render);
+  paintStorage();
   render();
+  setInterval(function () { paintTime(); }, 1000);
 })();
