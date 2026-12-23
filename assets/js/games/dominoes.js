@@ -54,6 +54,7 @@
   var mode = 'cpu', turn = 1, hands = [[], []], boneyard = [], chain = [], last = null;
   var roundOver = false, winner = 0, reason = '', recorded = false;
   var hist = [], snapPending = true, selected = -1;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var tally = { p1: 0, p2: 0, d: 0 };
   var lock = false, pending = 0, gen = 0, resultToken = 0, resultShown = false;
 
@@ -135,12 +136,12 @@
     if (mode === 'cpu') { for (var k = 0; k < hist.length; k++) if (hist[k].turn === 1) return true; return false; }
     return hist.length > 0;
   }
-  function updateUndo() { el.undo.disabled = !canUndo(); }
+  function updateUndo() { UP.undoUi(el.undo, undosLeft, canUndo(), false); }
   function save() {
     store.set('state', {
       mode: mode, h1: hands[0], h2: hands[1], boneyard: boneyard, chain: chain, turn: turn,
       roundOver: roundOver, winner: winner, reason: reason, recorded: recorded, hist: hist,
-      sp: snapPending ? 1 : 0, last: last
+      sp: snapPending ? 1 : 0, last: last, undos: undosLeft
     });
   }
 
@@ -544,6 +545,8 @@
 
   function undo() {
     if (!canUndo()) return;
+    if (undosLeft <= 0) { setStatus('No undos left this round (max 3).'); return; }
+    undosLeft--;
     clearResult();
     gen++;
     if (pending) { clearTimeout(pending); pending = 0; }
@@ -571,7 +574,7 @@
     for (k = set.length - 1; k > 0; k--) { j = Math.floor(Math.random() * (k + 1)); tmp = set[k]; set[k] = set[j]; set[j] = tmp; }
     hands = [set.slice(0, 7), set.slice(7, 14)];
     boneyard = set.slice(14);
-    chain = []; last = null; roundOver = false; winner = 0; reason = ''; recorded = false; hist = []; snapPending = true; selected = -1; lock = false;
+    chain = []; last = null; roundOver = false; winner = 0; reason = ''; recorded = false; hist = []; snapPending = true; selected = -1; lock = false; undosLeft = UNDO_MAX;
     turn = opener().player;
     save(); render();
     if (mode === 'cpu' && turn === 2) { scheduleAI(AI_OPEN); return; }
@@ -618,6 +621,7 @@
       return { hands: [s.hands[0].slice(), s.hands[1].slice()], boneyard: s.boneyard.slice(), chain: copyChain(s.chain), turn: s.turn, tally: { p1: s.tally.p1 || 0, p2: s.tally.p2 || 0, d: s.tally.d || 0 }, last: s.last || null };
     }).slice(-24);
     snapPending = st.sp !== 0; last = st.last && typeof st.last === 'object' ? { t: st.last.t, side: st.last.side, who: st.last.who } : null;
+    undosLeft = typeof st.undos === 'number' && st.undos >= 0 && st.undos <= UNDO_MAX ? Math.floor(st.undos) : UNDO_MAX;
     selected = -1; lock = false; pending = 0;
     if (!chain.length) { var op = opener(); if (op.tile >= 0) turn = op.player; }
     if (roundOver) { render(); setStatus(endText()); showResult(); return; }

@@ -70,9 +70,10 @@
   function badCells() {
     var bad = {}, runs = runsFor(S.blocks);
     runs.forEach(function (ru) {
-      var seen = {}, sum = 0, clue = 0;
-      ru.cells.forEach(function (c) { sum += S.sol[c]; });
+      var seen = {}, sum = 0, cur = 0;
+      ru.cells.forEach(function (c) { sum += S.sol[c]; cur += S.vals[c]; });
       ru.cells.forEach(function (c) { var v = S.vals[c]; if (!v) return; if (seen[v]) { bad[c] = 1; ru.cells.forEach(function (x) { if (S.vals[x] === v) bad[x] = 1; }); } seen[v] = 1; });
+      if (cur > sum) ru.cells.forEach(function (c) { if (S.vals[c]) bad[c] = 1; });
     });
     return bad;
   }
@@ -139,7 +140,8 @@
     if (e.key >= '1' && e.key <= '9') { e.preventDefault(); put(Number(e.key)); }
     else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { e.preventDefault(); put(0); }
     else if (e.key.indexOf('Arrow') === 0) {
-      e.preventDefault(); var r = Math.floor(sel / N), c = sel % N, dr = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0, dc = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      e.preventDefault(); if (sel < 0) { for (var z = 0; z < CELLS; z++) if (!S.blocks[z]) { select(z); break; } return; }
+      var r = Math.floor(sel / N), c = sel % N, dr = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0, dc = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
       for (var s = 1; s < N; s++) { var nr = r + dr * s, nc = c + dc * s; if (nr < 0 || nc < 0 || nr >= N || nc >= N) break; var k = nr * N + nc; if (!S.blocks[k]) { select(k); break; } }
     }
   });

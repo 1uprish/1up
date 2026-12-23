@@ -258,6 +258,7 @@
 
   var kinds = new Array(N), active = new Uint8Array(N), freeNow = new Uint8Array(N);
   var activeCount = N, shufflesLeft = MAX_SHUF, history = [];
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var sel = -1, curP = -1, hintT = 0, hintOn = [];
   var started = false, done = false, dead = false, over = 0;
   var elapsed = 0, since = 0, tickId = 0, hideTimer = 0, resultToken = 0;
@@ -293,7 +294,7 @@
   function save() {
     store.set('state', {
       v: 1, kinds: kinds.slice(), active: Array.prototype.join.call(active, ''),
-      shuf: shufflesLeft, t: Math.round(curMs()), started: started, result: over, history: history.slice(-400)
+      shuf: shufflesLeft, t: Math.round(curMs()), started: started, result: over, history: history.slice(-400), undos: undosLeft
     });
   }
   function validHistory(h) {
@@ -377,7 +378,7 @@
     el.record.textContent = 'Won ' + stats.won + ' · Streak ' + stats.streak;
     el.shuffle.disabled = done || dead || shufflesLeft <= 0;
     el.hint.disabled = done || dead;
-    el.undo.disabled = done || history.length === 0;
+    UP.undoUi(el.undo, undosLeft, history.length > 0, done);
   }
   function centerBoard() {
     if (el.wrap.scrollWidth > el.wrap.clientWidth + 4) {
@@ -407,7 +408,7 @@
     });
   }
   function showLoseOverlay() {
-    var tok = ++resultToken, canUndo = history.length > 0;
+    var tok = ++resultToken, canUndo = history.length > 0 && undosLeft > 0;
     var actions = [{ id: 'new', label: 'New game', kind: 'primary' }];
     if (canUndo) actions.push({ id: 'undo', label: 'Undo last move', kind: 'secondary' });
     UP.result({
@@ -422,7 +423,7 @@
       el.overlay.replaceChildren();
       if (id === 'new') { newGame(true); return; }
       if (dead) {
-        if (history.length) undo();
+        if (history.length && undosLeft > 0) undo();
         else { dead = false; over = 0; root.classList.remove('is-stuck'); updateHud(); save(); }
       }
     });
@@ -558,6 +559,8 @@
   }
   function undo() {
     if (done || !history.length) return;
+    if (undosLeft <= 0) { setStatus('No undos left this game (max 3).'); return; }
+    undosLeft--;
     var wasDead = dead, wasOverlay = overlayOpen();
     if (wasOverlay) clearResult();
     clearHint();
@@ -582,7 +585,7 @@
     while (!k && guard++ < 20) k = dealKinds();
     kinds = k || new Array(N).fill('b1');
     active = new Uint8Array(N); active.fill(1); activeCount = N;
-    shufflesLeft = MAX_SHUF; history = [];
+    shufflesLeft = MAX_SHUF; history = []; undosLeft = UNDO_MAX;
     elapsed = 0; started = false; done = false; dead = false; over = 0; sel = -1; curP = -1;
     root.classList.remove('is-stuck');
     for (p = 0; p < N; p++) paintFace(p);
@@ -597,6 +600,7 @@
     active = new Uint8Array(N);
     for (p = 0; p < N; p++) { active[p] = s.active.charAt(p) === '1' ? 1 : 0; if (active[p]) cnt++; }
     activeCount = cnt; shufflesLeft = s.shuf; history = s.history.slice(-400);
+    undosLeft = typeof s.undos === 'number' && s.undos >= 0 && s.undos <= UNDO_MAX ? Math.floor(s.undos) : UNDO_MAX;
     elapsed = Math.max(0, Number(s.t) || 0); started = !!s.started || elapsed > 0;
     done = false; dead = false; over = 0; sel = -1; curP = -1;
     for (p = 0; p < N; p++) paintFace(p);

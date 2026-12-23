@@ -40,6 +40,7 @@
       fb.setAttribute('aria-label', g.exact + ' exact, ' + g.misplaced + ' misplaced'); row.appendChild(fb);
       el.history.appendChild(row);
     });
+    el.history.scrollTop = el.history.scrollHeight;
     el.current.replaceChildren(); for (var i = 0; i < 4; i++) el.current.appendChild(peg(i < S.current.length ? S.current[i] : -1));
     el.guess.disabled = S.done || S.current.length !== 4; el.del.disabled = S.done || !S.current.length; el.clear.disabled = S.done || !S.current.length;
     el.palette.querySelectorAll('button').forEach(function (b) { b.disabled = S.done; });
@@ -67,7 +68,7 @@
   function newGame() { S = fresh(); el.overlay.replaceChildren(); save(); paint(); setStatus('Pick four colours and press Guess.'); }
   function buildPalette() {
     el.palette.replaceChildren();
-    COLORS.forEach(function (c, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ms-color'; b.style.background = c; b.textContent = GLYPHS[i]; b.setAttribute('data-ms-color', String(i)); b.setAttribute('aria-label', 'Add ' + NAMES[i] + ' peg'); b.addEventListener('click', function () { addColor(i); }); el.palette.appendChild(b); });
+    COLORS.forEach(function (c, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ms-color'; b.style.background = c; b.textContent = GLYPHS[i]; b.setAttribute('data-ms-color', String(i)); b.setAttribute('aria-label', 'Add ' + NAMES[i] + ' peg'); b.addEventListener('click', function () { addColor(i); if (b.blur) b.blur(); }); el.palette.appendChild(b); });
   }
   el.del.addEventListener('click', del); el.clear.addEventListener('click', clear); el.guess.addEventListener('click', guess);
   root.querySelector('[data-ms-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });

@@ -114,6 +114,7 @@
       <button class="btn btn--ghost btn--sm" type="button" data-wl-undo>Undo</button>
       <button class="btn btn--ghost btn--sm" type="button" data-wl-hint>Hint</button>
       <button class="btn btn--ghost btn--sm" type="button" data-wl-restart>Restart</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-wl-new hidden>New ladder</button>
     </div>
     <div class="wl-overlay" data-wl-overlay></div>
   </div>
@@ -122,11 +123,11 @@
       <aside class="side" aria-label="How to play Word Ladder">
   <section class="panel">
     <h2 class="t-label panel__h">How to play</h2>
-    <ol class="steps"><li><span class="t-num steps__n">01</span><p>Type a four-letter word that differs from the last word in the ladder by exactly one letter, then press Enter.</p></li><li><span class="t-num steps__n">02</span><p>Each word you add becomes the next rung. You can only move to a word in the word list, and you cannot repeat a word.</p></li><li><span class="t-num steps__n">03</span><p>Keep going until you reach the target word. Aim for the fewest steps; a hint fills in the next rung for you.</p></li><li><span class="t-num steps__n">04</span><p>Undo removes the last rung, Restart clears the ladder, and New puzzle gives you another pair in Practice.</p></li><li><span class="t-num steps__n">05</span><p>Example: to get from COLD to CORD, change the L to an R: CORD. Then CORD to CARD changes the O to an A.</p></li></ol>
+    <ol class="steps"><li><span class="t-num steps__n">01</span><p>Type a four-letter word that differs from the last word in the ladder by exactly one letter, then press Enter.</p></li><li><span class="t-num steps__n">02</span><p>Each word you add becomes the next rung. You can only move to a word in the word list, and you cannot repeat a word.</p></li><li><span class="t-num steps__n">03</span><p>Keep going until you reach the target word. Aim for the fewest steps; a hint fills in the next rung for you.</p></li><li><span class="t-num steps__n">04</span><p>Undo removes the last rung (up to 3 times per ladder), Restart clears the ladder and resets the undo count, and New ladder in Practice gives you another pair.</p></li><li><span class="t-num steps__n">05</span><p>Example: to get from COLD to CORD, change the L to an R: CORD. Then CORD to CARD changes the O to an A.</p></li></ol>
   </section>
   <section class="panel">
     <h2 class="t-label panel__h">Controls</h2>
-    <dl class="keys"><div class="keys__row"><dt>Add a rung</dt><dd><kbd class="kbd">Enter</kbd><span class="keys__note t-small">type a four-letter word and press Enter</span></dd></div><div class="keys__row"><dt>Undo / Restart</dt><dd><kbd class="kbd">Undo</kbd> <kbd class="kbd">Restart</kbd><span class="keys__note t-small">buttons under the ladder</span></dd></div><div class="keys__row"><dt>Hint</dt><dd><kbd class="kbd">Hint</kbd><span class="keys__note t-small">fills in the next step on a shortest route</span></dd></div></dl>
+    <dl class="keys"><div class="keys__row"><dt>Add a rung</dt><dd><kbd class="kbd">Enter</kbd><span class="keys__note t-small">type a four-letter word and press Enter</span></dd></div><div class="keys__row"><dt>Undo / Restart</dt><dd><kbd class="kbd">Undo</kbd> <kbd class="kbd">Restart</kbd><span class="keys__note t-small">undo is limited to 3 per ladder; buttons under the ladder</span></dd></div><div class="keys__row"><dt>Hint</dt><dd><kbd class="kbd">Hint</kbd><span class="keys__note t-small">fills in the next step on a shortest route</span></dd></div></dl>
   </section>
   <section class="panel">
     <h2 class="t-label panel__h">Tips</h2>

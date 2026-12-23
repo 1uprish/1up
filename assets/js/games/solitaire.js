@@ -41,6 +41,7 @@
   var f = [[], [], [], []];               // foundations by suit index (0 spades, 1 hearts, 2 diamonds, 3 clubs)
   var s = [], w = [];                     // stock / waste, top at the end
   var mode = 1, moves = 0, hist = [], sel = null, won = false, started = false;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var stats = normStats(store.get('stats', null));
   var resultToken = 0, runToken = 0, busy = false, autoTimer = 0, noAnim = true;
   var L = { W: 0, H: 0, cw: 0, ch: 0, gap: 10, rowGap: 10, pad: 9, tabY: 0, tabH: 262, ds: 7, us: 17 };
@@ -215,7 +216,7 @@
     el.moves.textContent = UP.fmt.num(moves);
     el.stockN.textContent = UP.fmt.num(s.length);
     el.wasteN.textContent = UP.fmt.num(w.length);
-    el.undo.disabled = !hist.length || busy;
+    UP.undoUi(el.undo, undosLeft, hist.length > 0, busy);
     el.auto.hidden = !(autoReady() && !busy && !won);
     slotEls.s.classList.toggle('is-empty', !s.length);
     slotEls.s.classList.toggle('is-recycle', !s.length && w.length > 0);
@@ -354,7 +355,7 @@
   function save() {
     store.set('state', {
       v: 1, t: t, f: f, s: s, w: w, mode: mode, moves: moves, ms: Math.round(elapsed()),
-      started: started, won: won, hist: hist
+      started: started, won: won, hist: hist, u: undosLeft
     });
   }
 
@@ -422,6 +423,8 @@
   }
   function undo() {
     if (!hist.length || busy) return;
+    if (undosLeft <= 0) { announce('No undos left for this deal (max 3).'); return; }
+    undosLeft--;
     runToken++; clearTimeout(autoTimer); autoTimer = 0;
     var snap = hist.pop();
     t = snap.t; f = snap.f; s = snap.s; w = snap.w; moves = snap.moves;
@@ -541,7 +544,7 @@
     t = [[], [], [], [], [], [], []];
     for (i = 0; i < 7; i++) for (j = 0; j <= i; j++) { c = deck.pop(); t[i].push(j === i ? c : -(c + 1)); }
     f = [[], [], [], []]; s = deck; w = [];
-    moves = 0; ms = 0; started = false; running = false; won = false; hist = []; sel = null; drag = null; ptr = null; lastTap = null;
+    moves = 0; ms = 0; started = false; running = false; won = false; hist = []; undosLeft = UNDO_MAX; sel = null; drag = null; ptr = null; lastTap = null;
     noAnim = true;
     render();
     paintTime();
@@ -560,6 +563,7 @@
       hist = Array.isArray(saved.hist) ? saved.hist.filter(function (h) {
         return h && validPiles(h) && typeof h.moves === 'number' && isFinite(h.moves);
       }).slice(-MAX_HIST) : [];
+      undosLeft = typeof saved.u === 'number' && saved.u >= 0 && saved.u <= UNDO_MAX ? Math.floor(saved.u) : UNDO_MAX;
       sel = null; noAnim = true;
       render();
       paintTime();

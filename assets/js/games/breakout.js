@@ -72,7 +72,7 @@
     }
     if (!S.bricks.length) { S.level++; S.bricks = newWall(S.level); resetBall(); UP.sfx('win'); setStatus('Level ' + S.level + '. Press Space to launch.'); paintHud(); }
   }
-  function endRun() { setStatus('Out of lives.'); draw(); UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Score ' + S.score, text: 'You reached level ' + S.level + '. Best ' + best + '.', stats: [['Score', String(S.score)], ['Best', String(best)], ['Level', String(S.level)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); }); }
+  function endRun() { S.alive = false; paintHud(); setStatus('Out of lives.'); draw(); UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Score ' + S.score, text: 'You reached level ' + S.level + '. Best ' + best + '.', stats: [['Score', String(S.score)], ['Best', String(best)], ['Level', String(S.level)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); }); }
   function newGame() { S = fresh(false); el.overlay.replaceChildren(); paintHud(); draw(); setStatus('Move the paddle and press Space to launch.'); }
   function togglePause() { if (!S.alive) return; S.paused = !S.paused; paintHud(); setStatus(S.paused ? 'Paused.' : 'Ball in play.'); }
   function loop(t) {
@@ -93,8 +93,10 @@
   document.addEventListener('keyup', function (e) { if (e.key === 'ArrowLeft') keys.left = false; if (e.key === 'ArrowRight') keys.right = false; });
   function pointerX(e) { var r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * W; }
   cv.addEventListener('pointermove', function (e) { if (S.alive && e.pointerType !== 'touch') movePaddleTo(pointerX(e)); });
-  cv.addEventListener('pointerdown', function (e) { if (!S.alive) return; movePaddleTo(pointerX(e)); launch(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons) movePaddleTo(pointerX(e)); });
+  var touchDown = null;
+  cv.addEventListener('pointerdown', function (e) { if (!S.alive) return; movePaddleTo(pointerX(e)); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); if (e.pointerType === 'touch') touchDown = { x: e.clientX, moved: false }; else launch(); });
+  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons) { if (touchDown && Math.abs(e.clientX - touchDown.x) > 6) touchDown.moved = true; movePaddleTo(pointerX(e)); } });
+  cv.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') { var td = touchDown; touchDown = null; if (td && !td.moved) launch(); } });
   el.pause.addEventListener('click', togglePause);
   root.querySelector('[data-bk-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.alive && !S.paused && !S.stuck) { S.paused = true; paintHud(); } });

@@ -106,6 +106,7 @@
     <button class="btn btn--secondary btn--sm" type="button" data-rm-take>Take discard</button>
     <button class="btn btn--primary btn--sm" type="button" data-rm-discard>Discard</button>
     <button class="btn btn--primary btn--sm" type="button" data-rm-knock>Knock</button>
+    <button class="btn btn--secondary btn--sm" type="button" data-rm-next hidden>Next hand</button>
   </div>
   <p class="rm-status" data-rm-status aria-live="polite"></p>
   <p class="rm-hint"><span class="t-label">Tip</span> Select a card, then Discard or Knock. Knock is enabled when deadwood is 10 or less.</p>
@@ -114,7 +115,7 @@
       <aside class="side" aria-label="How to play Rummy">
   <section class="panel">
     <h2 class="t-label panel__h">How to play</h2>
-    <ol class="steps"><li><span class="t-num steps__n">01</span><p>Press Draw deck or Take discard to start your turn. You now hold eleven cards.</p></li><li><span class="t-num steps__n">02</span><p>Select a card and press Discard to end your turn, or press Knock when your remaining deadwood is 10 points or less.</p></li><li><span class="t-num steps__n">03</span><p>Runs are three or more consecutive cards of one suit; sets are three or four cards of the same rank. Aces are low, so A-2-3 is a run.</p></li><li><span class="t-num steps__n">04</span><p>The knocker scores the difference in deadwood, or 25 points for a gin hand with zero deadwood. First to 100 wins the game.</p></li><li><span class="t-num steps__n">05</span><p>Example: 5-6-7 of hearts is a run. Three Kings is a set. A lone 9 is deadwood worth 9 points.</p></li></ol>
+    <ol class="steps"><li><span class="t-num steps__n">01</span><p>Press Draw deck or Take discard to start your turn. You now hold eleven cards.</p></li><li><span class="t-num steps__n">02</span><p>Select a card and press Discard to end your turn, or press Knock when your remaining deadwood is 10 points or less.</p></li><li><span class="t-num steps__n">03</span><p>Runs are three or more consecutive cards of one suit; sets are three or four cards of the same rank. Aces are low, so A-2-3 is a run.</p></li><li><span class="t-num steps__n">04</span><p>The knocker scores the difference in deadwood, or 25 points plus the opponent’s deadwood for a gin hand with zero deadwood. First to 100 wins the game.</p></li><li><span class="t-num steps__n">05</span><p>Example: 5-6-7 of hearts is a run. Three Kings is a set. A lone 9 is deadwood worth 9 points.</p></li></ol>
   </section>
   <section class="panel">
     <h2 class="t-label panel__h">Controls</h2>
@@ -174,7 +175,7 @@
       <div class="gcard__body">
         <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>Card</span><span class="t-label gcard__spec">1 player · 5–15 min</span></div>
         <h3 class="gcard__title t-title">Solitaire</h3>
-        <p class="gcard__desc t-small">Build all four suits from Ace to King. Draw one card or three, undo any move and chase your best time.</p>
+        <p class="gcard__desc t-small">Build all four suits from Ace to King. Draw one card or three, undo up to 3 moves per deal and chase your best time.</p>
         <div class="gcard__foot"><span class="gcard__play">Play <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="t-label gcard__code">C-03</span></div>
       </div>
       <button class="fav" type="button" data-fav="solitaire" aria-pressed="false" aria-label="Save Solitaire to favorites"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2Z"/></svg></button>

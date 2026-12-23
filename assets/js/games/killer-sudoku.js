@@ -217,6 +217,7 @@
   var S = { d: 'easy', cages: [], sol: '', owner: new Int8Array(81), top: new Uint8Array(81), val: new Uint8Array(81), notes: new Uint16Array(81), notesOn: false, sel: 0, solved: false };
   var bests = {};
   var history = [];
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var resultToken = 0;
   var timeBase = 0, runSince = 0, shownSecs = -1;
 
@@ -386,7 +387,10 @@
       }
     }
     el.notes.setAttribute('aria-pressed', String(S.notesOn));
-    el.undo.disabled = history.length === 0 || S.solved;
+    var lock = S.solved, pbs = el.pad.querySelectorAll('button');
+    for (var pi = 0; pi < pbs.length; pi++) pbs[pi].disabled = lock;
+    el.notes.disabled = lock; el.check.disabled = lock;
+    UP.undoUi(el.undo, undosLeft, history.length > 0, S.solved);
     el.filled.textContent = an.filled + '/81';
     el.cages.textContent = an.cageDone + '/' + S.cages.length;
     el.best.textContent = bests[S.d] == null ? '–' : UP.fmt.time(bests[S.d]);
@@ -440,7 +444,7 @@
   function pushUndo() {
     history.push({ v: new Uint8Array(S.val), n: new Uint16Array(S.notes) });
     if (history.length > 400) history.shift();
-    el.undo.disabled = false;
+    UP.undoUi(el.undo, undosLeft, history.length > 0, S.solved);
   }
   function clearPeerNotes(idx, d) {
     var mask = ~(1 << d), peers = PEERS[idx], k;
@@ -493,6 +497,8 @@
 
   function undo() {
     if (!history.length || S.solved || overlayOpen()) return;
+    if (undosLeft <= 0) { status('No undos left for this puzzle (max 3).'); return; }
+    undosLeft--;
     var snap = history.pop();
     S.val = new Uint8Array(snap.v);
     S.notes = new Uint16Array(snap.n);
@@ -606,6 +612,7 @@
     S.val = new Uint8Array(81); S.notes = new Uint16Array(81);
     S.notesOn = false; S.solved = false; S.sel = 0;
     history = [];
+    undosLeft = UNDO_MAX;
     timeBase = 0; runSince = 0; shownSecs = -1;
     store.set('diff', diff);
     syncTimer();
@@ -632,6 +639,7 @@
       timeBase = Math.max(0, Math.floor(Number(saved.t) || 0));
       runSince = 0; shownSecs = -1;
       history = [];
+      undosLeft = UNDO_MAX;
       if (S.solved) {
         var an = analyze();
         if (!(an.filled === 81 && !an.badCells && an.cageDone === S.cages.length)) S.solved = false;

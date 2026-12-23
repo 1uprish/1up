@@ -115,11 +115,11 @@
   root.querySelectorAll('[data-sn-dir]').forEach(function (b) { b.addEventListener('click', function () { if (S.paused) { S.paused = false; paintHud(); } turn(b.getAttribute('data-sn-dir')); }); });
   el.pause.addEventListener('click', togglePause);
   root.querySelector('[data-sn-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
-  cv.addEventListener('pointerdown', function (e) { swipe = { x: e.clientX, y: e.clientY, t: Date.now() }; if (S.paused) { S.paused = false; paintHud(); } });
+  cv.addEventListener('pointerdown', function (e) { var wasPaused = S.paused; swipe = { x: e.clientX, y: e.clientY, t: Date.now(), resumed: wasPaused }; if (wasPaused) { S.paused = false; paintHud(); } });
   cv.addEventListener('pointerup', function (e) {
     if (!swipe) return;
     var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, dist = Math.abs(dx) + Math.abs(dy);
-    if (dist < 18) { if (Date.now() - swipe.t < 400) togglePause(); swipe = null; return; }
+    if (dist < 18) { if (Date.now() - swipe.t < 400 && !swipe.resumed) togglePause(); swipe = null; return; }
     turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); swipe = null;
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.alive && S.started && !S.paused) { S.paused = true; save(); paintHud(); } });

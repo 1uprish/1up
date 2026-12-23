@@ -45,7 +45,8 @@
   var rowsClues = [], colsClues = [], sol = new Uint8Array(0), state = new Uint8Array(0);
   var rowEls = [], colEls = [], cellEls = [];
   var undoStack = [];
-  var elapsed = 0, since = 0, tickId = 0, started = false, done = false, closed = false;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
+  var elapsed = 0, since = 0, tickId = 0, started = false, done = false, closed = false, lastBest = false;
   var curR = 0, curC = 0, curCell = -1, hiR = -1, hiC = -1;
   var stroke = null;
   var resultToken = 0, hideTimer = 0;
@@ -107,7 +108,7 @@
     if (!puzzles.length) return;
     store.set('state', {
       p: idx, cells: state.join(''), t: Math.round(curMs()),
-      started: started, done: done, closed: closed
+      started: started, done: done, closed: closed, nb: lastBest
     });
   }
   function validState(s) {
@@ -218,7 +219,7 @@
   function updateHud() {
     paintTime();
     el.best.textContent = best[pid] !== undefined ? UP.fmt.time(best[pid] / 1000) : '–';
-    el.undo.disabled = undoStack.length === 0;
+    UP.undoUi(el.undo, undosLeft, undoStack.length > 0, false);
     el.reset.disabled = !(started || done || anySet());
   }
   function progressText() {
@@ -265,6 +266,7 @@
     stopTimer();
     var final = Math.round(elapsed), p = puzzles[idx], prev = best[p.id];
     var isBest = prev === undefined || final < prev;
+    lastBest = isBest;
     if (isBest) { best[p.id] = final; store.set('best', best); }
     el.board.classList.add('is-done');
     updateHud();
@@ -300,15 +302,17 @@
       colsClues.push(runs(col));
     }
     state = new Uint8Array(n * n);
-    elapsed = 0; started = false; done = false; closed = false;
+    elapsed = 0; started = false; done = false; closed = false; lastBest = false;
     if (saved) {
       for (i = 0; i < state.length; i++) state[i] = saved.cells.charCodeAt(i) - 48;
       elapsed = Math.max(0, Number(saved.t) || 0);
       started = !!saved.started || elapsed > 0;
       done = !!saved.done && solvedNow();
       closed = done && !!saved.closed;
+      lastBest = done && !!saved.nb;
     }
     undoStack = [];
+    undosLeft = UNDO_MAX;
     root.setAttribute('data-size', String(n));
     root.setAttribute('data-mode', mode);
     el.title.textContent = p.title;
@@ -337,8 +341,9 @@
     clearResult();
     stopTimer();
     undoStack = [];
+    undosLeft = UNDO_MAX;
     for (var i = 0; i < state.length; i++) { state[i] = 0; paintCellAt(i, cellEls[i]); }
-    elapsed = 0; started = false; done = false; closed = false;
+    elapsed = 0; started = false; done = false; closed = false; lastBest = false;
     el.board.classList.remove('is-done');
     updateClues();
     updateHud();
@@ -350,6 +355,8 @@
     if (stroke) finishStroke();
     if (overlayOpen()) clearResult();
     if (!undoStack.length) return;
+    if (undosLeft <= 0) { el.status.textContent = 'No undos left for this puzzle (max 3).'; return; }
+    undosLeft--;
     var wasDone = done, snap = undoStack.pop();
     for (var i = 0; i < state.length; i++) {
       state[i] = snap.charCodeAt(i) - 48;
@@ -576,6 +583,11 @@
   });
   el.retry.addEventListener('click', function () { el.fail.hidden = true; loadData(); });
 
+  window.addEventListener('pagehide', function () {
+    cancelHide();
+    if (stroke) endStroke();
+    if (started && !done && puzzles.length) save();
+  });
   /* A hidden tab pauses the clock. The save is delayed by a second so a page reload (which also
      fires visibilitychange, then tears the page down) never overwrites newer stored state. */
   function cancelHide() { if (hideTimer) { clearTimeout(hideTimer); hideTimer = 0; } }
@@ -620,7 +632,7 @@
       var fin = Math.round(elapsed);
       if (best[pid] === undefined || fin < best[pid]) { best[pid] = fin; store.set('best', best); }
       updateHud();
-      if (!closed) showWin(best[pid] === fin);
+      if (!closed) showWin(lastBest);
     }
   }
   function failLoad() {

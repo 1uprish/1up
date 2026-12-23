@@ -478,6 +478,17 @@
       el.status.textContent = 'Round ' + (state.round + 1) + ' of ' + TOTAL + ' restored. Score ' + state.score + '. Clue: ' + cur[1] + '.';
       return;
     }
+    // The final round finished just before a reload: restore it and show the summary.
+    if (saved.phase !== 'playing' && state.round + 1 >= TOTAL) {
+      state.phase = saved.phase;
+      state.hintsUsed = Math.min(MAX_HINTS, Math.max(0, Math.floor(Number(state.hintsUsed) || 0)));
+      state.elapsed = Math.max(0, state.elapsed);
+      state.shuffled = saved.shuffled;
+      bestAtStart = best; gameOver = false;
+      render();
+      finish();
+      return;
+    }
     // A finished round was saved mid-feedback: continue with the next round, or start over.
     if (saved.phase !== 'done' && state.round + 1 < TOTAL) {
       state.round += 1;

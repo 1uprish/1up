@@ -75,9 +75,10 @@
     var s = cur(); if (s.done) return; s.done = true; if (s.started) { var left = Math.max(0, s.endAt - now()); s.elapsed = ROUND - left; } save(); paintHud();
     if (stats.best === null || s.score > stats.best) { stats.best = s.score; store.set('stats', stats); }
     if (S.mode === 'daily' && statsDay !== todayDay()) { statsDay = todayDay(); store.set('statsDay', statsDay); }
-    UP.sfx('lose'); setMsg('Time! You scored ' + s.score + ' from ' + s.found.length + ' word' + (s.found.length === 1 ? '' : 's') + '.');
-    var total = s.total || 0, missed = Math.max(0, total - s.found.length);
-    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: 'Time! ' + s.score + ' points', text: 'You found ' + s.found.length + ' of ' + total + ' words on the rack.' + (missed ? ' ' + missed + ' slipped past.' : '') + ' Best ' + stats.best + '.', stats: [['Score', String(s.score)], ['Words found', s.found.length + ' / ' + total], ['Best', String(stats.best)], ['Rack', s.rack]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New rack', kind: 'primary' }, { id: 'close', label: 'View words', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
+    var total = s.total || 0, missed = Math.max(0, total - s.found.length), cleared = total > 0 && missed === 0;
+    if (cleared) { UP.sfx('win'); setMsg('Rack cleared! You scored ' + s.score + ' from all ' + total + ' words.'); }
+    else { UP.sfx('lose'); setMsg('Time! You scored ' + s.score + ' from ' + s.found.length + ' word' + (s.found.length === 1 ? '' : 's') + '.'); }
+    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: cleared ? 'Rack cleared! ' + s.score + ' points' : 'Time! ' + s.score + ' points', text: cleared ? 'You found all ' + total + ' words on the rack. Best ' + stats.best + '.' : 'You found ' + s.found.length + ' of ' + total + ' words on the rack.' + (missed ? ' ' + missed + ' slipped past.' : '') + ' Best ' + stats.best + '.', stats: [['Score', String(s.score)], ['Words found', s.found.length + ' / ' + total], ['Best', String(stats.best)], ['Rack', s.rack]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New rack', kind: 'primary' }, { id: 'close', label: 'View words', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
   }
   function tickFn() {
     var s = cur(); if (!s) return;

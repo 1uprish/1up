@@ -139,6 +139,7 @@
   /* ---------- state ---------- */
   var size = 5, mode = 'cpu', level = 'medium';
   var edges = [], boxes = [], turn = 1, over = false, winner = 0, hist = [], snapPending = true, lastEdge = -1;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var lock = false, pending = 0, gen = 0, resultToken = 0, resultShown = false;
   var edgeBtns = [], boxEls = [], edgePos = [], byPos = {}, activeEdge = 0;
 
@@ -153,12 +154,12 @@
     if (mode === 'cpu') { for (var k = 0; k < hist.length; k++) if (hist[k].turn === 1) return true; return false; }
     return hist.length > 0;
   }
-  function updateUndo() { el.undo.disabled = !canUndo(); }
+  function updateUndo() { UP.undoUi(el.undo, undosLeft, canUndo(), false); }
 
   function save() {
     store.set('state', {
       size: size, mode: mode, level: level, edges: edges.slice(), boxes: boxes.slice(),
-      turn: turn, over: over, winner: winner, hist: hist, sp: snapPending ? 1 : 0
+      turn: turn, over: over, winner: winner, hist: hist, sp: snapPending ? 1 : 0, undos: undosLeft
     });
   }
   function pushSnap() {
@@ -354,6 +355,8 @@
   }
   function undo() {
     if (!canUndo()) return;
+    if (undosLeft <= 0) { setStatus('No undos left this game (max 3).'); return; }
+    undosLeft--;
     clearResult();
     gen++;
     if (pending) { clearTimeout(pending); pending = 0; }
@@ -375,7 +378,7 @@
     clearResult();
     var E = edgeCount(size);
     edges = new Array(E).fill(0); boxes = new Array(size * size).fill(0);
-    turn = 1; over = false; winner = 0; hist = []; snapPending = true; lastEdge = -1; lock = false;
+    turn = 1; over = false; winner = 0; hist = []; snapPending = true; lastEdge = -1; lock = false; undosLeft = UNDO_MAX;
     if (!el.grid.firstChild || Number(el.grid.getAttribute('data-n')) !== size) {
       el.grid.setAttribute('data-n', String(size));
       buildGrid(size);
@@ -421,6 +424,7 @@
     edges = st.edges.slice(); boxes = st.boxes.slice(); turn = st.turn;
     over = !!st.over; winner = st.winner === 1 || st.winner === 2 ? st.winner : 0;
     hist = st.hist.slice(-40); snapPending = st.sp !== 0; lastEdge = -1; lock = false; pending = 0;
+    undosLeft = typeof st.undos === 'number' && st.undos >= 0 && st.undos <= UNDO_MAX ? Math.floor(st.undos) : UNDO_MAX;
     el.grid.setAttribute('data-n', String(size));
     buildGrid(size);
     if (over) { paint(); setStatus(endText()); showResult(); return; }

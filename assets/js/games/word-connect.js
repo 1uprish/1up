@@ -243,6 +243,27 @@
   }
 
   /* ---------- state + rendering ---------- */
+  function hintTarget() {
+    if (!st) return null;
+    var lv = level(), shown = {}, ci, j, i, k;
+    for (ci = 0; ci < cells.length; ci++) {
+      for (j = 0; j < cells[ci].words.length; j++) {
+        var ref = cells[ci].words[j];
+        if (foundSet[lv.w[ref.wi]] || st.rev[ref.wi].indexOf(ref.k) !== -1) { shown[ci] = 1; break; }
+      }
+    }
+    var wi = -1, open = [];
+    for (i = 0; i < lv.w.length; i++) {
+      if (st.found.indexOf(lv.w[i]) !== -1) continue;
+      var pos = lv.pos[i], cand = [];
+      for (k = 0; k < lv.w[i].length; k++) {
+        var at = (pos[0] + (pos[2] ? k : 0)) * lv.cols + pos[1] + (pos[2] ? 0 : k);
+        if (!shown[at] && st.rev[i].indexOf(k) === -1) cand.push(k);
+      }
+      if (cand.length && (wi === -1 || lv.w[i].length > lv.w[wi].length)) { wi = i; open = cand; }
+    }
+    return wi === -1 ? null : { wi: wi, open: open };
+  }
   function renderHud() {
     var lv = level();
     el.level.textContent = String(st.level + 1);
@@ -251,7 +272,7 @@
     el.best.textContent = UP.fmt.num(best);
     var left = Math.max(0, HINTS - st.hints);
     el.hints.textContent = String(left);
-    el.hintBtn.disabled = left <= 0 || st.found.length >= lv.w.length;
+    el.hintBtn.disabled = left <= 0 || st.found.length >= lv.w.length || !hintTarget();
     el.hintBtn.setAttribute('aria-label', 'Hint, ' + left + ' left');
     el.board.setAttribute('aria-label', 'Crossword grid, ' + st.found.length + ' of ' + lv.w.length + ' words filled');
   }
@@ -408,26 +429,9 @@
     if (!st || busy || overlayOpen()) return;
     var lv = level();
     if (st.hints >= HINTS) return;
-    // Cells already visible through found words or earlier hints.
-    var shown = {}, ci, j, i, k;
-    for (ci = 0; ci < cells.length; ci++) {
-      for (j = 0; j < cells[ci].words.length; j++) {
-        var ref = cells[ci].words[j];
-        if (foundSet[lv.w[ref.wi]] || st.rev[ref.wi].indexOf(ref.k) !== -1) { shown[ci] = 1; break; }
-      }
-    }
-    // Longest unfound word that still has a hidden, unrevealed letter.
-    var wi = -1, open = [];
-    for (i = 0; i < lv.w.length; i++) {
-      if (st.found.indexOf(lv.w[i]) !== -1) continue;
-      var pos = lv.pos[i], cand = [];
-      for (k = 0; k < lv.w[i].length; k++) {
-        var at = (pos[0] + (pos[2] ? k : 0)) * lv.cols + pos[1] + (pos[2] ? 0 : k);
-        if (!shown[at] && st.rev[i].indexOf(k) === -1) cand.push(k);
-      }
-      if (cand.length && (wi === -1 || lv.w[i].length > lv.w[wi].length)) { wi = i; open = cand; }
-    }
-    if (wi === -1) return;
+    var target = hintTarget();
+    if (!target) { setMsg('Every remaining letter is already visible.', 'hint'); renderHud(); return; }
+    var wi = target.wi, open = target.open;
     st.rev[wi].push(open[Math.floor(Math.random() * open.length)]);
     st.hints += 1;
     paintCells();
