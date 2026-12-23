@@ -121,8 +121,8 @@ ok(fontOk, 'self-hosted Geist + Geist Mono load');
 
 // Palette
 await home.goto(url + '/', { waitUntil: 'networkidle' });
-await home.click('.searchbar');
-ok(await home.locator('[data-palette]').evaluate((d) => d.open), 'palette opens from hero search');
+await home.click('.hdr [data-search-open]');
+ok(await home.locator('[data-palette]').evaluate((d) => d.open), 'palette opens from header search');
 await home.waitForTimeout(280);
 await home.screenshot({ path: join(shots, 'palette-open.png') });
 const soonGame = await home.evaluate(() => {
@@ -167,26 +167,26 @@ await mp.screenshot({ path: join(shots, 'catalog-mobile.png') });
 await mp.screenshot({ path: join(shots, 'catalog-mobile-full.png'), fullPage: true });
 
 /* ------------------------------------------------------------------ */
-/* 3. Catalog filters                                                  */
+/* 3. Catalog sort and cards                                            */
 /* ------------------------------------------------------------------ */
 await home.goto(url + '/games/', { waitUntil: 'networkidle' });
 await home.screenshot({ path: join(shots, 'catalog-light.png') });
 await home.screenshot({ path: join(shots, 'catalog-light-full.png'), fullPage: true });
 ok((await home.locator('[data-game-card]:visible').count()) === LIVE_GAMES.length, `catalog shows ${LIVE_GAMES.length} cards`);
-const liveIn = (cat) => LIVE_GAMES.filter((g) => g.category === cat).length;
-for (const cat of ['word', 'typing', 'arcade', 'puzzle', 'racing', 'action', 'escape', 'dungeon', 'music', 'tycoon', 'strategy', 'sports', 'idle', 'trivia']) {
-  await home.click(`[data-filter="${cat}"]`);
-  const n = await home.locator('[data-game-card]:visible').count();
-  ok(n === liveIn(cat) && n > 0, `filter ${cat} → ${n} cards`);
-}
-await home.click('[data-filter="all"]');
-await home.fill('[data-catalog-filter]', 'solitaire');
-const solCount = await home.locator('[data-game-card]:visible').count();
-const solWant = LIVE_GAMES.filter((g) => /solitaire/i.test(g.name)).length;
-ok(solCount === solWant && solWant >= 5, `filter text “solitaire” → ${solWant} cards incl. Mahjong Solitaire (${solCount})`);
-await home.fill('[data-catalog-filter]', 'qqqq');
-ok((await home.locator('[data-game-card]:visible').count()) === 0 && (await home.locator('[data-catalog-empty]').isVisible()), 'catalog empty state');
-await home.fill('[data-catalog-filter]', '');
+ok((await home.locator('[data-catalog-sort]').count()) === 1, 'catalog has a sort control');
+await home.selectOption('[data-catalog-sort]', 'az');
+const azNames = await home.locator('[data-game-card]:visible .gcard__title').allTextContents();
+const azSorted = [...azNames].sort((a, b) => a.localeCompare(b));
+ok(azNames.length === LIVE_GAMES.length && azNames.every((n, i) => n === azSorted[i]), 'sort A to Z orders every catalog card by name');
+await home.selectOption('[data-catalog-sort]', 'short');
+const firstShort = await home.locator('[data-game-card]:visible').first().getAttribute('data-tmin');
+const minT = Math.min(...LIVE_GAMES.map((g) => {
+  const t = String(g.meta.time || '');
+  const m = t.match(/(\d+)\D+(\d+)/) || t.match(/(\d+)/);
+  return m ? (/sec/i.test(t) ? Math.round(Number(m[1]) / 60 * 100) / 100 : Number(m[1])) : 0;
+}));
+ok(Number(firstShort) === minT, 'sort Shortest puts a quick game first');
+await home.selectOption('[data-catalog-sort]', 'default');
 
 // Category page
 await home.goto(url + '/number/', { waitUntil: 'networkidle' });
@@ -351,10 +351,10 @@ await home.click('[data-sound-toggle]');
 ok((await home.evaluate(() => JSON.parse(localStorage.getItem('1up:sound') || 'true'))) === false, 'sound toggle persists mute');
 await home.click('[data-sound-toggle]');
 
-// Recent chip on home
+// Continue playing cards on home
 await home.goto(url + '/', { waitUntil: 'networkidle' });
-ok(await home.locator('[data-recent]').isVisible(), 'home shows “Jump back in” after playing');
-ok((await home.locator('[data-recent] a').count()) === 1, 'recent row lists 2048');
+ok(await home.locator('[data-continue]').isVisible(), 'home shows continue playing after a game');
+ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await home.locator('[data-continue] a.resume-card').first().getAttribute('href')) === '/games/2048/', 'continue card links to 2048');
 
 /* ------------------------------------------------------------------ */
 /* 5. Dark mode screenshots                                            */
@@ -428,7 +428,7 @@ await op.evaluate(async () => { await navigator.serviceWorker.ready; });
 await op.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 }).catch(() => {});
 ok(await op.evaluate(() => !!navigator.serviceWorker.controller), 'service worker takes control');
 await op.waitForTimeout(300);
-ok(await op.locator('[data-offline]').first().isVisible(), 'footer shows offline-ready badge');
+ok(await op.locator('[data-save-all]').isVisible(), 'footer shows Save all games when offline cache is ready');
 // Make sure the catalog and fonts are cached too: visit them once.
 await op.goto(url + '/games/', { waitUntil: 'networkidle' });
 await op.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
