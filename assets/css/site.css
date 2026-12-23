@@ -589,16 +589,8 @@ code {
     color: var(--ui-bg);
   }
 }
-.brand__domain {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.01em;
-  color: var(--ui-text-3);
-}
 @media (min-width: 620px) {
-  .brand__domain { display: inline; }
-}
+  }
 .nav {
   display: none;
   align-items: stretch;
@@ -824,27 +816,6 @@ code {
     border-color: var(--ui-line-strong);
   }
 }
-.ftr__time {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  margin-top: 14px;
-  color: var(--ui-text-2);
-}
-.ftr__time .t-label {
-  color: var(--ui-text-4);
-}
-.ftr__time [data-time-here] {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ui-text);
-  font-variant-numeric: tabular-nums;
-}
-.ftr__time-total {
-  font-size: 0.75rem;
-  color: var(--ui-text-3);
-}
 .ftr__h {
   color: var(--ui-text-4);
   margin-bottom: 12px;
@@ -863,11 +834,6 @@ code {
   display: inline-block;
   vertical-align: -2px;
   margin-left: 3px;
-}
-.ftr__more {
-  margin-top: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--ui-line-soft);
 }
 @media (hover: hover) and (pointer: fine) {
   .ftr__list a:hover {
@@ -923,43 +889,6 @@ code {
   max-width: 54ch;
   font-size: 1.0625rem;
   line-height: 1.6;
-  color: var(--ui-text-2);
-}
-.searchbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 480px;
-  height: 52px;
-  margin-top: 28px;
-  padding: 0 12px 0 16px;
-  text-align: left;
-  color: var(--ui-text-3);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-line);
-  border-radius: var(--radius-lg);
-  transition: border-color var(--dur-1), background var(--dur-1), scale var(--dur-1) var(--ease-out);
-}
-.searchbar:active {
-  background: var(--ui-active);
-  scale: 0.99;
-}
-@media (hover: hover) and (pointer: fine) {
-  .searchbar:hover {
-    border-color: var(--ui-line-strong);
-    background: var(--ui-hover);
-  }
-}
-.searchbar__ph {
-  flex: 1;
-  min-width: 0;
-  font-size: 0.9375rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.searchbar .ico {
   color: var(--ui-text-2);
 }
 .hero__chips {
@@ -2957,3 +2886,15 @@ body[data-page="game"] #tips-questions { padding-top: 16px; }
 /* Game page: play area fills the rest of the first screen so the game is centred and How to play sits below the fold */
 body[data-page="game"] .play { display: flex; align-items: center; }
 body[data-page="game"] .play > .container { width: 100%; }
+
+/* Footer on smaller screens: compact 1UP column beside Shelves, then Play and Site below */
+@media (max-width: 859px) {
+  .ftr__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 18px; }
+  .ftr__brand { grid-column: 1; grid-row: 1; align-self: start; }
+  .ftr__grid nav[aria-label="Shelves"] { grid-column: 2; grid-row: 1; }
+  .ftr__grid nav[aria-label="Play"] { grid-column: 1; grid-row: 2; }
+  .ftr__grid nav[aria-label="Site"] { grid-column: 2; grid-row: 2; }
+  .ftr__brand .ftr__tag { margin-top: 10px; font-size: 0.8125rem; line-height: 1.45; max-width: none; }
+  .ftr__brand .ftr__pills { margin-top: 12px; gap: 5px; max-width: none; }
+  .ftr__brand .ftr__pills .tag { font-size: 0.5625rem; padding: 5px 6px 4px; letter-spacing: 0.05em; white-space: normal; line-height: 1.25; max-width: 100%; }
+}
