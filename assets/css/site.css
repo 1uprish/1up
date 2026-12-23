@@ -2963,3 +2963,11 @@ body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__
 .play-controls__keys .kbd { height: 24px; min-width: 24px; padding: 0 7px; font-size: 0.6875rem; }
 .play-controls__keys .keys-sep { color: var(--ui-text-4); font-family: var(--font-mono); font-size: 0.75rem; }
 @media (max-width: 560px) { .play-head .play-meta li:last-child { display: inline-flex; } }
+
+/* Game page: full-width game panel and How to play / Tips / Questions side by side in three columns */
+.play-grid { display: block; }
+.play { padding-bottom: 24px; }
+.guide-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
+@media (min-width: 900px) { .guide-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.guide-grid .panel { min-width: 0; }
+.guide-grid .side__faq .faq__item:first-child { border-top: 0; }

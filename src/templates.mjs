@@ -625,24 +625,25 @@ ${planned.length ? `<section class="sec sec--rule">
 
 
 
-function sidebar(g, next) {
-  const cat = CATEGORY_BY_SLUG[g.category];
-  return `<aside class="side" aria-label="How to play ${esc(g.name)}">
-  <section class="panel">
-    <h2 class="t-label panel__h">How to play</h2>
-    <ol class="steps">${g.howTo.map((s, i) => `<li><span class="t-num steps__n">${pad2(i + 1)}</span><p>${esc(s)}</p></li>`).join('')}</ol>
-  </section>
-  <section class="panel">
-    <h2 class="t-label panel__h">Tips</h2>
-    <ul class="ticks">${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-  </section>
-  <section class="panel">
-    <h2 class="t-label panel__h">Questions</h2>
-    <div class="side__faq">${faqBlock(g.faq)}</div>
-  </section>
-  <p class="side__note t-small"><i class="dot dot--pig"></i> ${esc(g.name)} runs entirely in your browser. Best scores and progress stay in this browser, and the game keeps working offline.</p>
-  ${next ? `<p class="side__next t-small"><span class="t-label">Next up</span><a class="link" href="${next.url}">${esc(next.name)} ${icon('arrowRight', 13)}</a></p>` : ''}
-</aside>`;
+function guide(g) {
+  return `<section class="sec sec--rule" id="guide">
+  <div class="container">
+    <div class="guide-grid">
+      <section class="panel guide-col">
+        <h2 class="t-label panel__h">How to play</h2>
+        <ol class="steps">${g.howTo.map((s, i) => `<li><span class="t-num steps__n">${pad2(i + 1)}</span><p>${esc(s)}</p></li>`).join('')}</ol>
+      </section>
+      <section class="panel guide-col">
+        <h2 class="t-label panel__h">Tips</h2>
+        <ul class="ticks">${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      </section>
+      <section class="panel guide-col">
+        <h2 class="t-label panel__h">Questions</h2>
+        <div class="side__faq">${faqBlock(g.faq)}</div>
+      </section>
+    </div>
+  </div>
+</section>`;
 }
 
 export function pageGame(g) {
@@ -686,10 +687,11 @@ export function pageGame(g) {
   <div class="container">
     <div class="play-grid">
       <div class="game__panel" data-game-panel>${view}</div>
-      ${sidebar(g, nextGame)}
     </div>
   </div>
 </section>
+
+${guide(g)}
 
 <section class="sec sec--rule" id="about-game">
   <div class="container about-game">
@@ -699,15 +701,8 @@ export function pageGame(g) {
     </div>
     <div class="about-game__copy">
       <p class="t-body">${esc(g.intro)}</p>
-      <p class="t-small">More ${cat.name.toLowerCase()} games: <a class="link" href="/${cat.slug}/">browse the ${esc(cat.title.toLowerCase())} shelf ${icon('arrowRight', 14)}</a></p>
+      ${nextGame ? `<p class="t-small">Play next: <a class="link" href="${nextGame.url}">${esc(nextGame.name)} ${icon('arrowRight', 14)}</a></p>` : ''}
     </div>
-  </div>
-</section>
-
-<section class="sec sec--rule">
-  <div class="container">
-    ${secHead('More', `Shelf ${cat.prefix}`, `More ${cat.name.toLowerCase()} games`)}
-    <div class="catalog-grid">${related.map((x) => gcard(x)).join('')}</div>
   </div>
 </section>`;
 
