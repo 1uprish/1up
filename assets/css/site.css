@@ -2913,13 +2913,14 @@ body[data-page="game"] .play-head { border-bottom: 0; }
 body[data-page="game"] .sec--rule { border-top: 0; }
 
 /* Game header: four columns: info | score and best | controls | Save/Fullscreen (left aligned) */
-.play-head__row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr) auto; gap: 20px 28px; }
-.play-head__score { display: flex; align-items: center; gap: 22px; min-width: 0; }
-.ph-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.play-head__row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; }
+.play-head__score { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; min-width: 0; }
+.ph-stat { display: flex; flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; }
 .ph-stat > .t-label { color: var(--ui-text-4); font-size: 0.625rem; white-space: nowrap; }
 .ph-stat__v { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .play-head__act { justify-self: start; align-items: flex-start; }
 .play-head__act .btn { justify-content: flex-start; min-width: 132px; }
+@media (max-width: 899px) { .play-head__row { grid-template-columns: 1fr; gap: 16px; } }
 .game__panel .stat.is-in-header { display: none !important; }
 
 /* Fullscreen: clean overlay with game name + controls top-left, score/best bottom-left, minimize top-right */
