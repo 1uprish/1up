@@ -107,16 +107,19 @@
 
 .ms-modes {
   flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   max-width: 440px;
+  min-width: 0;
   padding: 3px;
   background: var(--ui-inset);
   border: 1px solid var(--ui-line);
   border-radius: var(--radius-lg);
 }
 .ms-mode {
+  flex: 1 1 0;
+  min-width: max-content;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -326,4 +329,11 @@
 .game__panel:fullscreen .g-minesweeper {
   max-width: none;
   width: min(100%, 900px);
+}
+
+@media (max-width: 420px) {
+  .g-minesweeper .ms-top { gap: 6px; }
+  .ms-modes { gap: 3px; padding: 2px; }
+  .ms-mode { height: 30px; padding: 0 3px; font-size: 0.6875rem; gap: 4px; }
+  .ms-mode__n { font-size: 0.5625rem; }
 }

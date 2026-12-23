@@ -2748,7 +2748,6 @@ body[data-page="catalog"] .page-head{padding-bottom:24px}
 /* Game page header: shelf + title + meta on the left, stacked Save / Fullscreen on the right */
 .play-head__shelf { display: inline-flex; align-items: center; gap: 6px; color: var(--pig); margin: 0; }
 .play-head__title { margin-top: 6px; }
-.play-head .play-meta { margin-top: 12px; }
 
 /* Unified page-head style (same as All games): breadcrumb, title, short lede, hairline divider, right-aligned sort row */
 .page-head { padding-bottom: 24px; border-bottom: 1px solid var(--ui-line); }
@@ -2901,13 +2900,13 @@ body[data-page="about"] .sec--flush, body[data-page="privacy"] .sec--flush { pad
 /* Home: no divider line between the hero and the ticker strip at any width */
 body[data-page="home"] .hero { border-bottom: 0; }
 
-/* Game header: controls box stays in flow and never overlaps heading/meta or content below */
-.play-head__titles { min-width: 0; }
-.play-head__title { overflow-wrap: anywhere; }
-.play-head__controls { min-width: 0; }
-.play-head__controls .ctrl { min-width: 0; overflow-wrap: anywhere; }
+/* Game header: controls box stays in flow, never overlaps text, never breaks words inside titles or control labels */
+.play-head__title { overflow-wrap: normal; word-break: normal; hyphens: none; }
+.play-head__controls .ctrl, .play-head__controls .ctrl__what, .play-head__controls .ctrl__keys { overflow-wrap: normal; word-break: normal; }
 @media (max-width: 560px) {
-  .play-head__row { grid-template-columns: minmax(0, 1fr) minmax(0, 48%); }
-  .play-head__title { font-size: clamp(1.5rem, 5.5vw, 2.25rem); }
-  .play-head__controls { padding: 7px 9px; }
+  .play-head__row { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
+  .play-head__title { font-size: clamp(1.25rem, 5.4vw, 2.25rem); }
+  .play-head__controls { padding: 6px 8px; gap: 6px; }
+  .play-head__controls .ctrl { font-size: 0.6875rem; gap: 3px 6px; }
+  .play-head__controls .ctrl__keys .kbd { height: 21px; min-width: 21px; padding: 0 5px; font-size: 0.625rem; }
 }
