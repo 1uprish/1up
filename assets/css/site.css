@@ -2913,3 +2913,4 @@ body[data-page="about"] .page-head, body[data-page="privacy"] .page-head { borde
 body[data-page="about"] .page-head__lede, body[data-page="privacy"] .page-head__lede { min-height: 3.2em; }
 body[data-page="about"] .sec--flush, body[data-page="privacy"] .sec--flush { padding-top: 68px; }
 .ftr__base .ftr__ver { text-transform: none; }
+.ftr__base .t-label { font-size: 0.5625rem; }
