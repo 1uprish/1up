@@ -1,0 +1,555 @@
+/* 1UP shared runtime + site chrome. No dependencies. */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+  var KEYS = { theme: '1up:theme', sound: '1up:sound', favs: '1up:favs', recent: '1up:recent' };
+
+  function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+
+  /* ---------- storage ---------- */
+  var raw = {
+    get: function (k, f) {
+      try { var v = localStorage.getItem(k); return v === null ? f : JSON.parse(v); } catch (e) { return f; }
+    },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var prefs = {
+    get theme() { return raw.get(KEYS.theme, null); },
+    set theme(v) { raw.set(KEYS.theme, v); },
+    get sound() { return raw.get(KEYS.sound, true) !== false; },
+    set sound(v) { raw.set(KEYS.sound, !!v); },
+    get favs() { var v = raw.get(KEYS.favs, []); return Array.isArray(v) ? v : []; },
+    set favs(v) { raw.set(KEYS.favs, v); },
+    get recent() { var v = raw.get(KEYS.recent, []); return Array.isArray(v) ? v : []; },
+    set recent(v) { raw.set(KEYS.recent, v); }
+  };
+
+  /* Games where a higher numeric "best" is better; powers the New personal best cue. */
+  var HIGH_BEST = {
+    '2048': 1, 'match-3': 1, 'bubble-shooter': 1, breakout: 1, 'flap-run': 1, snake: 1,
+    'merge-drop': 1, 'block-fit': 1, 'falling-blocks': 1, 'falling-words': 1, 'typing-shooter': 1,
+    'typing-test': 1, 'word-connect': 1, 'word-hunt': 1, 'word-scramble': 1, hangman: 1,
+    'simon-says': 1, 'yacht-dice': 1
+  };
+  var newBestAt = 0;
+  var GHOST_PROPS = ['display', 'box-sizing', 'width', 'height',
+    'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+    'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-align', 'text-decoration-line', 'white-space',
+    'color', 'background-color', 'background-image',
+    'border-top-width', 'border-top-style', 'border-top-color', 'border-right-width', 'border-right-style', 'border-right-color',
+    'border-bottom-width', 'border-bottom-style', 'border-bottom-color', 'border-left-width', 'border-left-style', 'border-left-color',
+    'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'box-shadow',
+    'gap', 'row-gap', 'column-gap', 'align-items', 'justify-content', 'justify-items', 'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis',
+    'grid-template-columns', 'vertical-align', 'overflow', 'text-overflow', 'min-width', 'max-width', 'min-height', 'max-height'];
+
+  function gameStore(slug) {
+    var base = '1up:v1:' + slug + ':';
+    return {
+      get: function (k, f) { return raw.get(base + k, f); },
+      set: function (k, v) {
+        if (k === 'best' && HIGH_BEST[slug] && typeof v === 'number' && isFinite(v)) {
+          var prev = raw.get(base + k, null);
+          if (typeof prev === 'number' && v > prev) newBestAt = Date.now();
+        }
+        raw.set(base + k, v);
+      }
+    };
+  }
+
+  /* ---------- formatting ---------- */
+  var fmt = {
+    num: function (n) { return Number(n || 0).toLocaleString('en-US'); },
+    time: function (sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      var m = Math.floor(sec / 60), s = sec % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+  };
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* ---------- sound: tiny WebAudio synth, no files ---------- */
+  var ac = null;
+  var PRESETS = {
+    tap: [[620, 0, 0.035, 'square', 0.4]],
+    move: [[210, 0, 0.045, 'triangle', 0.5]],
+    ok: [[520, 0, 0.05, 'sine', 0.7], [780, 0.055, 0.07, 'sine', 0.7]],
+    bad: [[200, 0, 0.11, 'sawtooth', 0.3, 110]],
+    win: [[523, 0, 0.09, 'triangle', 0.8], [659, 0.09, 0.09, 'triangle', 0.8], [784, 0.18, 0.09, 'triangle', 0.8], [1047, 0.27, 0.18, 'triangle', 0.9]],
+    lose: [[392, 0, 0.11, 'triangle', 0.8], [330, 0.11, 0.11, 'triangle', 0.8], [262, 0.22, 0.22, 'triangle', 0.8]]
+  };
+
+  function sfx(name) {
+    if (!prefs.sound) return;
+    var p = PRESETS[name];
+    if (!p) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ac) ac = new AC();
+      if (ac.state === 'suspended') ac.resume();
+      var t0 = ac.currentTime + 0.005;
+      for (var i = 0; i < p.length; i++) {
+        var f = p[i][0], at = p[i][1], dur = p[i][2], type = p[i][3], vol = p[i][4], to = p[i][5];
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f, t0 + at);
+        if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + at + dur);
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(0.05 * vol, t0 + at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0 + at); o.stop(t0 + at + dur + 0.02);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- toast ---------- */
+  function toast(msg) {
+    var wrap = $('[data-toasts]');
+    if (!wrap) return;
+    var el = doc.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    wrap.appendChild(el);
+    var left = 2200, since = Date.now(), hideTimer = 0;
+    function hide() {
+      if (!el.parentNode) return;
+      el.classList.add('is-out');
+      setTimeout(function () {
+        doc.removeEventListener('visibilitychange', onVis);
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 190);
+    }
+    function arm() { since = Date.now(); hideTimer = setTimeout(hide, Math.max(400, left)); }
+    function onVis() {
+      if (doc.hidden) { clearTimeout(hideTimer); left -= Date.now() - since; }
+      else if (left > 0) arm();
+    }
+    doc.addEventListener('visibilitychange', onVis);
+    arm();
+  }
+
+  /* ---------- shared result overlay ---------- */
+  function result(opts) {
+    return new Promise(function (resolve) {
+      var mount = opts.mount;
+      if (!mount) { resolve('dismiss'); return; }
+      var prevFocus = doc.activeElement;
+      mount.replaceChildren();
+      var wrap = doc.createElement('div');
+      wrap.className = 'result';
+      var panel = doc.createElement('div');
+      panel.className = 'result__panel';
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'false');
+      panel.setAttribute('aria-label', opts.title || 'Game result');
+
+      if (newBestAt && Date.now() - newBestAt < 2500) {
+        newBestAt = 0;
+        var nb = doc.createElement('div'); nb.className = 'result__best'; nb.textContent = 'New personal best'; panel.appendChild(nb);
+      }
+      if (opts.kicker) {
+        var k = doc.createElement('div'); k.className = 'result__kicker'; k.textContent = opts.kicker; panel.appendChild(k);
+      }
+      var h = doc.createElement('h2'); h.className = 'result__title'; h.textContent = opts.title || ''; panel.appendChild(h);
+      if (opts.text) {
+        var p = doc.createElement('p'); p.className = 'result__text'; p.textContent = opts.text; panel.appendChild(p);
+      }
+      if (opts.stats && opts.stats.length) {
+        var dl = doc.createElement('dl'); dl.className = 'result__stats';
+        opts.stats.forEach(function (row) {
+          var r = doc.createElement('div'); r.className = 'result__stat';
+          var dt = doc.createElement('dt'); dt.textContent = row[0];
+          var dd = doc.createElement('dd'); dd.textContent = row[1];
+          r.appendChild(dt); r.appendChild(dd); dl.appendChild(r);
+        });
+        panel.appendChild(dl);
+      }
+      var actions = doc.createElement('div'); actions.className = 'result__actions';
+      var first = null;
+      function onKey(e) {
+        if (e.key === 'Escape' && opts.dismissible) { e.preventDefault(); close('dismiss'); }
+      }
+      function close(id) {
+        doc.removeEventListener('keydown', onKey);
+        var rect = panel.getBoundingClientRect();
+        if (!reducedMotion() && rect.width) {
+          var ghost = doc.createElement('div');
+          ghost.className = 'result-ghost';
+          ghost.setAttribute('aria-hidden', 'true');
+          ghost.setAttribute('inert', '');
+          ghost.style.left = rect.left + 'px';
+          ghost.style.top = rect.top + 'px';
+          ghost.style.width = rect.width + 'px';
+          ghost.style.height = rect.height + 'px';
+          var clone = panel.cloneNode(true);
+          var src = [panel].concat(Array.prototype.slice.call(panel.querySelectorAll('*')));
+          var dst = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
+          for (var i = 0; i < src.length; i++) {
+            var cs = getComputedStyle(src[i]), st = dst[i].style;
+            for (var j = 0; j < GHOST_PROPS.length; j++) st.setProperty(GHOST_PROPS[j], cs.getPropertyValue(GHOST_PROPS[j]));
+            ['class', 'id', 'role', 'aria-label', 'tabindex'].forEach(function (a) { dst[i].removeAttribute(a); });
+          }
+          clone.style.animation = 'result-out 150ms var(--ease-out) forwards';
+          ghost.appendChild(clone);
+          doc.body.appendChild(ghost);
+          setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 190);
+        }
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if (prevFocus && prevFocus !== doc.body && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
+          try { prevFocus.focus({ preventScroll: true }); } catch (e) {}
+        }
+        resolve(id);
+      }
+      (opts.actions || []).forEach(function (a) {
+        var b = doc.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ' + (a.kind === 'primary' ? 'btn--primary' : a.kind === 'ghost' ? 'btn--ghost' : 'btn--secondary');
+        b.textContent = a.label;
+        if (!first) first = b;
+        b.addEventListener('click', function () { sfx('tap'); close(a.id); });
+        actions.appendChild(b);
+      });
+      panel.appendChild(actions);
+      wrap.appendChild(panel);
+      mount.appendChild(wrap);
+      doc.addEventListener('keydown', onKey);
+      if (first) requestAnimationFrame(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } });
+    });
+  }
+
+  window.UP = {
+    prefs: prefs,
+    store: gameStore,
+    sfx: sfx,
+    result: result,
+    toast: toast,
+    fmt: fmt,
+    reducedMotion: reducedMotion
+  };
+
+  /* ---------- theme ---------- */
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function applyTheme(dark) {
+    root.classList.toggle('dark', !!dark);
+    $$('[data-theme-toggle]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(!!dark));
+      b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    });
+  }
+  applyTheme(root.classList.contains('dark'));
+
+  doc.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-theme-toggle]');
+    if (!t) return;
+    var next = !root.classList.contains('dark');
+    prefs.theme = next ? 'dark' : 'light';
+    applyTheme(next);
+    sfx('tap');
+  });
+  if (mq && mq.addEventListener) {
+    mq.addEventListener('change', function (e) { if (!prefs.theme) applyTheme(e.matches); });
+  }
+
+  /* ---------- sound toggle ---------- */
+  function applySound() {
+    var on = prefs.sound;
+    $$('[data-sound-toggle]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Mute sounds' : 'Unmute sounds');
+    });
+  }
+  applySound();
+  doc.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-sound-toggle]');
+    if (!t) return;
+    prefs.sound = !prefs.sound;
+    applySound();
+    if (prefs.sound) sfx('ok');
+  });
+
+  /* ---------- favorites ---------- */
+  function renderFavs() {
+    var favs = prefs.favs;
+    $$('[data-fav]').forEach(function (b) {
+      var on = favs.indexOf(b.getAttribute('data-fav')) !== -1;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+      var label = b.querySelector('[data-fav-label]');
+      if (label) label.textContent = on ? 'Saved' : 'Save';
+    });
+  }
+  renderFavs();
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fav]');
+    if (!b) return;
+    e.preventDefault();
+    var slug = b.getAttribute('data-fav');
+    var favs = prefs.favs.slice();
+    var i = favs.indexOf(slug);
+    if (i >= 0) { favs.splice(i, 1); toast('Removed from favorites'); }
+    else { favs.push(slug); sfx('tap'); toast('Saved to favorites'); }
+    prefs.favs = favs;
+    renderFavs();
+  });
+
+  /* ---------- game page: remember what was played ---------- */
+  var gameEl = $('[data-game]');
+  if (gameEl) {
+    var slug = gameEl.getAttribute('data-game');
+    var recent = prefs.recent.filter(function (s) { return s !== slug; });
+    recent.unshift(slug);
+    prefs.recent = recent.slice(0, 8);
+  }
+
+  /* ---------- home: jump back in ---------- */
+  var recentBox = $('[data-recent]');
+  if (recentBox) {
+    var gamesAll = window.__UP_GAMES || [];
+    var bySlug = {};
+    gamesAll.forEach(function (g) { if (g.live) bySlug[g.slug] = g; });
+    var list = prefs.recent.map(function (s) { return bySlug[s]; }).filter(Boolean).slice(0, 5);
+    if (list.length) {
+      var h = doc.createElement('span');
+      h.className = 't-label recent__h';
+      h.textContent = 'Jump back in';
+      recentBox.appendChild(h);
+      list.forEach(function (g) {
+        var a = doc.createElement('a');
+        a.className = 'game-pill pig-' + g.cat;
+        a.href = g.url;
+        var d = doc.createElement('i'); d.className = 'dot dot--pig';
+        a.appendChild(d);
+        a.appendChild(doc.createTextNode(g.name));
+        var go = doc.createElement('span'); go.className = 't-label'; go.textContent = 'Play';
+        a.appendChild(go);
+        recentBox.appendChild(a);
+      });
+      recentBox.hidden = false;
+    }
+  }
+
+  /* ---------- mobile nav ---------- */
+  var mBtn = $('[data-menu-toggle]');
+  var mNav = $('[data-mobile-nav]');
+  function setMenu(open) {
+    if (!mBtn || !mNav) return;
+    mNav.hidden = !open;
+    mBtn.setAttribute('aria-expanded', String(open));
+    mBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  if (mBtn && mNav) {
+    mBtn.addEventListener('click', function () { setMenu(mNav.hidden); });
+    mNav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    doc.addEventListener('click', function (e) { if (!mNav.hidden && !e.target.closest('.hdr')) setMenu(false); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mNav.hidden) { setMenu(false); mBtn.focus(); } });
+  }
+
+  /* ---------- command palette ---------- */
+  (function initPalette() {
+    var dlg = $('[data-palette]');
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    var input = $('[data-palette-input]', dlg);
+    var list = $('[data-palette-list]', dlg);
+    var games = (window.__UP_GAMES || []).slice().sort(function (a, b) { return Number(b.live) - Number(a.live); });
+    var kinds = [];
+    var active = -1;
+
+    function setActive(i) {
+      if (active >= 0 && list.children[active]) {
+        list.children[active].classList.remove('is-active');
+        list.children[active].setAttribute('aria-selected', 'false');
+      }
+      active = i;
+      if (i >= 0 && list.children[i]) {
+        var el = list.children[i];
+        el.classList.add('is-active');
+        el.setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', el.id);
+        el.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    function step(dir) {
+      var idx = [];
+      kinds.forEach(function (k, i) { if (k === 'live') idx.push(i); });
+      if (!idx.length) return;
+      var pos = idx.indexOf(active);
+      var next = pos < 0 ? (dir > 0 ? 0 : idx.length - 1) : (pos + dir + idx.length) % idx.length;
+      setActive(idx[next]);
+    }
+
+    function render(q) {
+      var query = q.trim().toLowerCase();
+      var pool = games.filter(function (g) {
+        return !query || (g.name + ' ' + g.catName + ' ' + g.blurb + ' ' + g.slug).toLowerCase().indexOf(query) !== -1;
+      });
+      list.replaceChildren();
+      kinds = [];
+      active = -1;
+      input.removeAttribute('aria-activedescendant');
+      if (!pool.length) {
+        var empty = doc.createElement('li');
+        empty.className = 'palette__empty';
+        empty.setAttribute('role', 'presentation');
+        empty.textContent = 'No game matches \u201C' + q.trim() + '\u201D. Try 2048, word, card or typing.';
+        list.appendChild(empty);
+        return;
+      }
+      pool.forEach(function (g) {
+        var li = doc.createElement('li');
+        li.id = 'pal-opt-' + g.slug;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.className = 'palette__row pig-' + g.cat + (g.live ? '' : ' is-soon');
+        var item = doc.createElement(g.live ? 'a' : 'div');
+        item.className = 'palette__item';
+        if (g.live) { item.href = g.url; item.tabIndex = -1; }
+        var name = doc.createElement('span'); name.className = 'palette__name'; name.textContent = g.name;
+        var cat = doc.createElement('span'); cat.className = 'palette__cat';
+        var dot = doc.createElement('i'); dot.className = 'dot dot--pig';
+        cat.appendChild(dot); cat.appendChild(doc.createTextNode(g.catName));
+        var go = doc.createElement('span');
+        go.className = g.live ? 'palette__go' : 'tag tag--soon';
+        go.textContent = g.live ? 'Play \u21B5' : 'Soon';
+        item.appendChild(name); item.appendChild(cat); item.appendChild(go);
+        li.appendChild(item);
+        var i = kinds.length;
+        li.addEventListener('pointermove', function () { if (g.live && active !== i) setActive(i); });
+        li.addEventListener('click', function (e) { if (!g.live) e.preventDefault(); else sfx('tap'); });
+        list.appendChild(li);
+        kinds.push(g.live ? 'live' : 'soon');
+      });
+    }
+
+    function pick() {
+      var i = active >= 0 && kinds[active] === 'live' ? active : kinds.indexOf('live');
+      if (i < 0) return;
+      var a = list.children[i].querySelector('a');
+      if (a) { dlg.close(); window.location.href = a.getAttribute('href'); }
+    }
+
+    function open() {
+      if (dlg.open) return;
+      input.value = '';
+      render('');
+      dlg.showModal();
+      list.scrollTop = 0;
+      input.focus();
+    }
+    function close() { if (dlg.open) dlg.close(); }
+
+    doc.addEventListener('click', function (e) {
+      if (e.target.closest('[data-search-open]')) { e.preventDefault(); open(); }
+    });
+    doc.addEventListener('keydown', function (e) {
+      var key = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && key === 'k') { e.preventDefault(); if (dlg.open) close(); else open(); return; }
+
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    input.addEventListener('input', function () { render(input.value); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(); }
+    });
+  })();
+
+  /* ---------- catalog filters ---------- */
+  (function initCatalog() {
+    var catalog = $('[data-catalog]');
+    if (!catalog) return;
+    var cards = $$('[data-game-card]', catalog);
+    var chips = $$('[data-filter]');
+    var search = $('[data-catalog-filter]');
+    var countEl = $('[data-catalog-count]');
+    var empty = $('[data-catalog-empty]');
+    var filter = 'all';
+
+    function apply() {
+      var q = (search && search.value ? search.value : '').trim().toLowerCase();
+      var shown = 0, live = 0, soon = 0;
+      cards.forEach(function (c) {
+        var okF = filter === 'all' || (filter === 'live' ? c.getAttribute('data-state') === 'live' : c.getAttribute('data-category') === filter);
+        var okQ = !q || c.getAttribute('data-name').indexOf(q) !== -1;
+        var show = okF && okQ;
+        c.hidden = !show;
+        if (show) { shown++; if (c.getAttribute('data-state') === 'live') live++; else soon++; }
+      });
+      if (countEl) countEl.textContent = shown + (shown === 1 ? ' game' : ' games') + ' \u00B7 ' + live + ' live' + (soon ? ' \u00B7 ' + soon + ' queued' : '');
+      if (empty) empty.hidden = shown !== 0;
+    }
+
+    chips.forEach(function (ch) {
+      ch.addEventListener('click', function () {
+        filter = ch.getAttribute('data-filter');
+        chips.forEach(function (o) {
+          var on = o === ch;
+          o.classList.toggle('is-on', on);
+          o.setAttribute('aria-pressed', String(on));
+        });
+        sfx('tap');
+        apply();
+      });
+    });
+    if (search) search.addEventListener('input', apply);
+  })();
+
+  /* ---------- fullscreen ---------- */
+  (function initFullscreen() {
+    var btn = $('[data-fullscreen]');
+    var panel = $('[data-game-panel]');
+    if (!btn || !panel || !doc.fullscreenEnabled || !panel.requestFullscreen) return;
+    btn.hidden = false;
+    var label = $('[data-fs-label]', btn);
+    btn.addEventListener('click', function () {
+      if (doc.fullscreenElement) { doc.exitFullscreen(); return; }
+      var p = panel.requestFullscreen();
+      if (p && p.catch) p.catch(function () {});
+    });
+    doc.addEventListener('fullscreenchange', function () {
+      var on = doc.fullscreenElement === panel;
+      if (label) label.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  })();
+
+  /* ---------- keyboard glyphs ---------- */
+  (function kbdLabels() {
+    var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    if (!/Mac|iPhone|iPad|iPod/i.test(plat)) {
+      $$('[data-kbd-cmd]').forEach(function (el) { el.textContent = 'Ctrl K'; });
+    }
+  })();
+
+  /* ---------- service worker + offline badge ---------- */
+  (function offline() {
+    var waits = $$('[data-offline-wait]');
+    function ready() {
+      $$('[data-offline]').forEach(function (el) { el.hidden = false; });
+      waits.forEach(function (el) { el.hidden = true; });
+    }
+    function giveUp() { waits.forEach(function (el) { el.hidden = true; }); }
+    if (!('serviceWorker' in navigator)) { giveUp(); return; }
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').then(function () {
+        if (navigator.serviceWorker.controller) { ready(); return; }
+        navigator.serviceWorker.addEventListener('controllerchange', ready, { once: true });
+        navigator.serviceWorker.ready.then(function () {
+          if (navigator.serviceWorker.controller) ready();
+        });
+      }).catch(giveUp);
+    });
+  })();
+})();

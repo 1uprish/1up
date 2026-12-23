@@ -1,0 +1,58 @@
+{
+  "name": "1UP — Play anything. Install nothing.",
+  "short_name": "1UP",
+  "description": "Free browser games that open in a blink and work offline. 2048, Wordle, Wall Go, Solitaire and the rest of the classics — no install, no sign-up, no tracking.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f1ec",
+  "theme_color": "#121211",
+  "icons": [
+    {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play 2048",
+      "url": "/games/2048/"
+    },
+    {
+      "name": "Play Lights Out",
+      "url": "/games/lights-out/"
+    },
+    {
+      "name": "Play 15-Puzzle",
+      "url": "/games/slide-15/"
+    },
+    {
+      "name": "All games",
+      "url": "/games/"
+    },
+    {
+      "name": "Random game",
+      "url": "/random/"
+    }
+  ],
+  "categories": [
+    "games",
+    "entertainment"
+  ]
+}

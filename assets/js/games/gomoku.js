@@ -1,0 +1,142 @@
+(function () {
+  'use strict';
+  var root = document.querySelector('[data-game="gomoku"]');
+  if (!root || !window.UP) return;
+  var UP = window.UP, store = UP.store('gomoku');
+  var N = 15, CELLS = N * N, cv = root.querySelector('[data-gk-canvas]'), ctx = cv.getContext('2d');
+  var el = { turn: root.querySelector('[data-gk-turn]'), wins: root.querySelector('[data-gk-wins]'), losses: root.querySelector('[data-gk-losses]'), draws: root.querySelector('[data-gk-draws]'), modes: Array.prototype.slice.call(root.querySelectorAll('[data-gk-mode]')), levels: Array.prototype.slice.call(root.querySelectorAll('[data-gk-level]')), overlay: root.querySelector('[data-gk-overlay]'), status: root.querySelector('[data-gk-status]'), undo: root.querySelector('[data-gk-undo]') };
+  var DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  var S = null, timer = 0, stats = { w: 0, l: 0, d: 0 };
+  function fresh(mode, level) { return { board: new Array(CELLS).fill(0), turn: 1, mode: mode || 'cpu', level: level || 'medium', winner: 0, over: false, last: -1, history: [] }; }
+  function save() { if (S) store.set('state', S); }
+  function valid(s) {
+    if (!s || !Array.isArray(s.board) || s.board.length !== CELLS || !s.board.every(function (v) { return v === 0 || v === 1 || v === 2; })) return false;
+    return ['cpu', 'pvp'].indexOf(s.mode) >= 0 && ['easy', 'medium', 'hard'].indexOf(s.level) >= 0 && Array.isArray(s.history);
+  }
+  function load() {
+    var s = store.get('state', null); S = valid(s) ? s : fresh();
+    var st = store.get('stats', null); if (st && typeof st === 'object') { stats.w = Math.max(0, Math.floor(Number(st.w) || 0)); stats.l = Math.max(0, Math.floor(Number(st.l) || 0)); stats.d = Math.max(0, Math.floor(Number(st.d) || 0)); }
+  }
+  function setStatus(t) { el.status.textContent = t || ''; }
+  function lineLen(b, r, c, dr, dc, p) { var n = 0, rr = r + dr, cc = c + dc; while (rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr * N + cc] === p) { n++; rr += dr; cc += dc; } return n; }
+  function winnerAt(b, idx, p) { var r = Math.floor(idx / N), c = idx % N; for (var d = 0; d < 4; d++) { if (1 + lineLen(b, r, c, DIRS[d][0], DIRS[d][1], p) + lineLen(b, r, c, -DIRS[d][0], -DIRS[d][1], p) >= 5) return true; } return false; }
+  function drawBoard() {
+    var cs = getComputedStyle(root), line = cs.getPropertyValue('--ui-line-strong').trim() || '#999', text = cs.getPropertyValue('--ui-text').trim() || '#111', surface = cs.getPropertyValue('--ui-surface').trim() || '#fff', accent = cs.getPropertyValue('--ui-accent').trim() || '#f40';
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 360;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, w);
+    var pad = w * 0.045, step = (w - pad * 2) / (N - 1);
+    ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, w / 420);
+    for (var i = 0; i < N; i++) { var q = pad + i * step; ctx.beginPath(); ctx.moveTo(q, pad); ctx.lineTo(q, w - pad); ctx.stroke(); ctx.beginPath(); ctx.moveTo(pad, q); ctx.lineTo(w - pad, q); ctx.stroke(); }
+    ctx.fillStyle = line; [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]].forEach(function (p) { ctx.beginPath(); ctx.arc(pad + p[1] * step, pad + p[0] * step, Math.max(2, step * 0.11), 0, Math.PI * 2); ctx.fill(); });
+    for (var k = 0; k < CELLS; k++) {
+      var v = S.board[k]; if (!v) continue;
+      var r = Math.floor(k / N), c = k % N, x = pad + c * step, y = pad + r * step, rad = step * 0.43;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2);
+      if (v === 1) { ctx.fillStyle = text; ctx.fill(); ctx.strokeStyle = surface; ctx.lineWidth = Math.max(1, w / 420); ctx.beginPath(); ctx.arc(x, y, rad * 0.62, 0, Math.PI * 2); ctx.stroke(); }
+      else { ctx.fillStyle = surface; ctx.fill(); ctx.strokeStyle = text; ctx.lineWidth = Math.max(1.6, w / 240); ctx.stroke(); ctx.fillStyle = text; ctx.beginPath(); ctx.arc(x, y, rad * 0.18, 0, Math.PI * 2); ctx.fill(); }
+      if (k === S.last) { ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, w / 200); ctx.beginPath(); ctx.arc(x, y, rad + Math.max(1.5, step * 0.08), 0, Math.PI * 2); ctx.stroke(); }
+    }
+  }
+  function paint() {
+    el.turn.textContent = S.over ? (S.winner === 1 ? 'Black wins' : S.winner === 2 ? 'White wins' : 'Draw') : (S.turn === 1 ? 'Black' : 'White');
+    el.wins.textContent = String(stats.w); el.losses.textContent = String(stats.l); el.draws.textContent = String(stats.d);
+    el.modes.forEach(function (b) { var on = b.getAttribute('data-gk-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    el.levels.forEach(function (b) { var on = b.getAttribute('data-gk-level') === S.level; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = S.mode !== 'cpu'; });
+    el.undo.disabled = !S.history.length;
+    drawBoard();
+  }
+  function record(winner) {
+    if (S.mode === 'cpu') { if (winner === 1) stats.w++; else if (winner === 2) stats.l++; else stats.d++; store.set('stats', stats); }
+  }
+  function endGame(winner) {
+    S.over = true; S.winner = winner; save(); paint();
+    if (winner === 0) { setStatus('Board full. It is a draw.'); record(0); }
+    else { setStatus((winner === 1 ? 'Black' : 'White') + ' wins with five in a row.'); record(winner); }
+    var title = S.mode === 'cpu' ? (winner === 1 ? 'You win.' : winner === 2 ? 'Computer wins.' : 'Draw.') : (winner === 1 ? 'Black wins.' : winner === 2 ? 'White wins.' : 'Draw.');
+    UP.sfx(winner === 2 && S.mode === 'cpu' ? 'lose' : winner === 0 ? 'tap' : 'win');
+    UP.result({ mount: el.overlay, kicker: S.mode === 'cpu' ? 'Vs Computer · ' + S.level : '2 Players', title: title, text: winner === 0 ? 'All 225 intersections are filled.' : (winner === 1 ? 'Black' : 'White') + ' lined up five in a row after ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(stats.w)], ['Losses', String(stats.l)], ['Draws', String(stats.d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.mode, S.level); else el.overlay.replaceChildren(); });
+  }
+  function place(idx, who) {
+    if (S.over || S.board[idx] !== 0) return false;
+    var p = who || S.turn;
+    S.board[idx] = p; S.last = idx; S.history.push({ i: idx, p: p }); UP.sfx('tap');
+    if (winnerAt(S.board, idx, p)) { endGame(p); return true; }
+    if (S.history.length >= CELLS) { endGame(0); return true; }
+    S.turn = p === 1 ? 2 : 1; save(); paint();
+    if (S.mode === 'cpu' && S.turn === 2 && !S.over) { setStatus('Computer is thinking…'); clearTimeout(timer); timer = setTimeout(aiMove, UP.reducedMotion() ? 20 : 260); }
+    else setStatus((S.turn === 1 ? 'Black' : 'White') + ' to move.');
+    return true;
+  }
+  function candidates() {
+    var seen = {}, out = [], i, r, c, dr, dc;
+    if (!S.history.length) return [Math.floor(CELLS / 2)];
+    for (var h = 0; h < S.history.length; h++) { var base = S.history[h].i, br = Math.floor(base / N), bc = base % N; for (dr = -2; dr <= 2; dr++) for (dc = -2; dc <= 2; dc++) { r = br + dr; c = bc + dc; if (r < 0 || c < 0 || r >= N || c >= N) continue; i = r * N + c; if (S.board[i] === 0 && !seen[i]) { seen[i] = 1; out.push(i); } } }
+    return out;
+  }
+  function pointScore(idx, p) {
+    var r = Math.floor(idx / N), c = idx % N, total = 0, b = S.board;
+    for (var d = 0; d < 4; d++) {
+      var dr = DIRS[d][0], dc = DIRS[d][1], cnt = 1, open = 0, rr = r + dr, cc = c + dc;
+      while (rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr * N + cc] === p) { cnt++; rr += dr; cc += dc; }
+      if (rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr * N + cc] === 0) open++;
+      rr = r - dr; cc = c - dc;
+      while (rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr * N + cc] === p) { cnt++; rr -= dr; cc -= dc; }
+      if (rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr * N + cc] === 0) open++;
+      if (cnt >= 5) total += 1000000;
+      else if (cnt === 4) total += open === 2 ? 120000 : open === 1 ? 30000 : 0;
+      else if (cnt === 3) total += open === 2 ? 12000 : open === 1 ? 1200 : 0;
+      else if (cnt === 2) total += open === 2 ? 500 : open === 1 ? 80 : 0;
+      else if (cnt === 1) total += open === 2 ? 12 : 2;
+    }
+    return total;
+  }
+  function aiMove() {
+    if (!S || S.over || S.mode !== 'cpu' || S.turn !== 2) return;
+    var cand = candidates(), pick = -1;
+    if (S.level === 'easy') { pick = cand[Math.floor(Math.random() * cand.length)]; }
+    else {
+      var best = -1, defW = S.level === 'hard' ? 1.15 : 0.95;
+      cand.forEach(function (idx) {
+        var sc = pointScore(idx, 2) * 1.1 + pointScore(idx, 1) * defW + (Math.abs(Math.floor(idx / N) - 7) + Math.abs(idx % N - 7)) * -0.4 + Math.random() * 0.5;
+        if (sc > best) { best = sc; pick = idx; }
+      });
+    }
+    if (pick >= 0) place(pick, 2);
+  }
+  function posFromEvent(e) { var r = cv.getBoundingClientRect(), w = r.width, pad = w * 0.045, step = (w - pad * 2) / (N - 1); var x = e.clientX - r.left, y = e.clientY - r.top; var c = Math.round((x - pad) / step), rr = Math.round((y - pad) / step); if (c < 0 || rr < 0 || c >= N || rr >= N) return -1; var dx = x - (pad + c * step), dy = y - (pad + rr * step); if (Math.hypot(dx, dy) > step * 0.55) return -1; return rr * N + c; }
+  cv.addEventListener('click', function (e) {
+    if (!S || S.over) return;
+    if (S.mode === 'cpu' && S.turn === 2) return;
+    var idx = posFromEvent(e); if (idx < 0) return;
+    place(idx, S.turn);
+  });
+  function undo() {
+    if (!S || !S.history.length) return;
+    clearTimeout(timer); el.overlay.replaceChildren();
+    var n = S.mode === 'cpu' ? 2 : 1;
+    if (S.over) { S.over = false; S.winner = 0; n = S.mode === 'cpu' ? 2 : 1; }
+    for (var k = 0; k < n && S.history.length; k++) { var h = S.history.pop(); S.board[h.i] = 0; }
+    S.last = S.history.length ? S.history[S.history.length - 1].i : -1;
+    if (S.mode === 'cpu' && S.history.length && S.history[S.history.length - 1].p === 2) { var h2 = S.history.pop(); S.board[h2.i] = 0; S.last = S.history.length ? S.history[S.history.length - 1].i : -1; }
+    S.turn = S.mode === 'cpu' ? 1 : (S.history.length ? (S.history[S.history.length - 1].p === 1 ? 2 : 1) : 1);
+    UP.sfx('tap'); save(); paint(); setStatus(S.turn === 1 ? 'Your move.' : 'White to move.');
+  }
+  function newGame(mode, level) {
+    clearTimeout(timer); el.overlay.replaceChildren(); S = fresh(mode || S.mode, level || S.level); save(); paint(); setStatus(S.mode === 'cpu' ? 'You are Black. Tap an intersection to start.' : 'Black to move.');
+  }
+  el.undo.addEventListener('click', undo);
+  root.querySelector('[data-gk-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
+  el.modes.forEach(function (b) { b.addEventListener('click', function () { var m = b.getAttribute('data-gk-mode'); if (m !== S.mode) { UP.sfx('tap'); newGame(m, S.level); } }); });
+  el.levels.forEach(function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-gk-level'); if (l !== S.level) { UP.sfx('tap'); newGame(S.mode, l); } }); });
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return; var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (document.querySelector('dialog[open]') || !S) return;
+    var k = e.key.toLowerCase(); if (k === 'u') { e.preventDefault(); undo(); } else if (k === 'n') { e.preventDefault(); newGame(); }
+  });
+  window.addEventListener('resize', drawBoard);
+  window.__gk = { get state() { return S; }, place: place, undo: undo, newGame: newGame, aiMove: aiMove, winnerAt: winnerAt, pointScore: pointScore, xy: function (r, c) { var b = cv.getBoundingClientRect(), w = b.width, pad = w * 0.045, step = (w - pad * 2) / (N - 1); return { x: b.left + pad + c * step, y: b.top + pad + r * step }; } };
+  load(); paint(); setStatus(S.over ? 'Game over.' : S.mode === 'cpu' ? (S.turn === 2 ? 'Computer is thinking…' : 'You are Black. Tap an intersection to start.') : (S.turn === 1 ? 'Black to move.' : 'White to move.'));
+  if (S.over) setTimeout(function () { el.overlay.replaceChildren(); UP.result({ mount: el.overlay, kicker: 'Game over', title: S.winner === 1 ? (S.mode === 'cpu' ? 'You win.' : 'Black wins.') : S.winner === 2 ? (S.mode === 'cpu' ? 'Computer wins.' : 'White wins.') : 'Draw.', text: 'Finished in ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(stats.w)], ['Losses', String(stats.l)], ['Draws', String(stats.d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); }); }, 0);
+  else if (S.mode === 'cpu' && S.turn === 2) setTimeout(aiMove, UP.reducedMotion() ? 20 : 260);
+})();

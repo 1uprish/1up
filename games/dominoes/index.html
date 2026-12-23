@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dominoes — play free online, no download · 1UP</title>
+<meta name="description" content="Double-six draw dominoes: match either end, draw when stuck and shed your last tile. Play Dominoes free in your browser: no install, no sign-up, works offline.">
+<link rel="canonical" href="https://1uprish.space/games/dominoes/">
+
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f1ec">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f0e">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="1UP">
+<meta property="og:title" content="Dominoes — play free online, no download">
+<meta property="og:description" content="Double-six draw dominoes: match either end, draw when stuck and shed your last tile. Play Dominoes free in your browser: no install, no sign-up, works offline.">
+<meta property="og:url" content="https://1uprish.space/games/dominoes/">
+<meta property="og:image" content="https://1uprish.space/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="1UP — Play anything. Install nothing.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('1up:theme')||'null');if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/games/dominoes.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Dominoes","url":"https://1uprish.space/games/dominoes/","description":"Double-six draw dominoes: match either end, draw when stuck and shed your last tile.","gamePlatform":"Web browser","applicationCategory":"Game","genre":["Puzzle","Board"],"playMode":"SinglePlayer","operatingSystem":"Any modern browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"1UP","url":"https://1uprish.space/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://1uprish.space/"},{"@type":"ListItem","position":2,"name":"Board","item":"https://1uprish.space/board/"},{"@type":"ListItem","position":3,"name":"Dominoes","item":"https://1uprish.space/games/dominoes/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the boneyard?","acceptedAnswer":{"@type":"Answer","text":"The 14 tiles left after each player takes 7. When you cannot play, you draw from it one tile at a time until a tile fits, then play that tile; if it runs out, you pass. There is no last-two-tiles rule here: every remaining tile can be drawn."}},{"@type":"Question","name":"Who opens the round?","acceptedAnswer":{"@type":"Answer","text":"The player holding the highest double (6-6 down to 0-0) must open with it. If neither player was dealt a double, the highest tile by pips opens instead. That highest-tile fallback is a house choice for this table."}},{"@type":"Question","name":"How are points scored?","acceptedAnswer":{"@type":"Answer","text":"Going out with your last tile wins the round and is worth the pips left in your opponent's hand. A blocked round goes to the player with fewer pips in hand, and level pips make it a draw. This table counts rounds won rather than racing to 100."}},{"@type":"Question","name":"Which tile does the computer play?","acceptedAnswer":{"@type":"Answer","text":"It plays a legal tile with the most pips, preferring to hold back doubles unless one is clearly its heaviest play. When stuck it draws until a tile fits, and passes when the boneyard is empty."}}]}</script>
+<script defer src="/assets/js/games-data.js"></script>
+<script defer src="/assets/js/site.js"></script>
+<script defer src="/assets/js/games/dominoes.js"></script>
+</head>
+<body class="page-game" data-page="game">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <div class="container hdr__in">
+    <a class="brand" href="/" aria-label="1UP — home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">1uprish.space</span></a>
+    <nav class="nav" aria-label="Primary"><a href="/games/">All games</a><a href="/number/">Number</a><a href="/word/">Word</a><a href="/board/" aria-current="page">Board</a><a href="/card/">Card</a><a href="/typing/">Typing</a><a href="/arcade/">Arcade</a></nav>
+    <div class="hdr__act">
+      <button class="srch" type="button" data-search-open aria-label="Search games">
+        <svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span class="srch__txt">Search games</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false" title="Theme">
+        <span class="i-sun"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span><span class="i-moon"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6Z"/></svg></span>
+      </button>
+      <button class="icon-btn" type="button" data-sound-toggle aria-label="Mute sounds" aria-pressed="true" title="Sound">
+        <span class="i-snd-on"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l5 4v-13l-5 4H4Z"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></span><span class="i-snd-off"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l5 4v-13l-5 4H4Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg></span>
+      </button>
+      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Your local scores" title="Your scores"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2Z"/></svg></a>
+      <a class="btn btn--secondary btn--sm hdr__rand" href="/random/" aria-label="Play a random game"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h3.2c2.2 0 3.4 1 4.6 3l1.4 2.2c1.2 2 2.4 3 4.6 3h3.2M17 11.5l3 3.2-3 3.2M3.5 17.5h3.2c1.4 0 2.4-.4 3.2-1.2M14 8.2c.8-.9 1.8-1.7 3.4-1.7h3.1M17 3.5l3 3-3 3"/></svg><span>Random</span></a>
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span class="i-menu"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="i-close"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button>
+    </div>
+  </div>
+  <nav class="mnav" id="mnav" data-mobile-nav aria-label="Mobile" hidden><a href="/games/">All games<span class="t-label">70</span></a><a href="/number/">Number<span class="t-label">14</span></a><a href="/word/">Word<span class="t-label">17</span></a><a href="/board/" aria-current="page">Board<span class="t-label">13</span></a><a href="/card/">Card<span class="t-label">13</span></a><a href="/typing/">Typing<span class="t-label">5</span></a><a href="/arcade/">Arcade<span class="t-label">8</span></a><a href="/random/">Random game<span class="t-label"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h3.2c2.2 0 3.4 1 4.6 3l1.4 2.2c1.2 2 2.4 3 4.6 3h3.2M17 11.5l3 3.2-3 3.2M3.5 17.5h3.2c1.4 0 2.4-.4 3.2-1.2M14 8.2c.8-.9 1.8-1.7 3.4-1.7h3.1M17 3.5l3 3-3 3"/></svg></span></a><a href="/scores/">My scores<span class="t-label">Local</span></a></nav>
+</header>
+<main id="main">
+<section class="play-head pig-board">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li class="crumbs__sep" aria-hidden="true">/</li><li><a href="/board/">Board</a></li><li class="crumbs__sep" aria-hidden="true">/</li><li><span aria-current="page">Dominoes</span></li></ol></nav>
+    <div class="play-head__row">
+      <div class="play-head__titles">
+        <p class="kicker"><i class="dot dot--pig"></i> Board shelf · B-07 · 1–2 players</p>
+        <h1 class="t-display play-head__title">Dominoes</h1>
+        <p class="play-head__tag">Match the ends, empty your hand.</p>
+      </div>
+      <div class="play-head__act">
+        <button class="btn btn--secondary btn--sm" type="button" data-fav="dominoes" aria-pressed="false" aria-label="Save Dominoes to favorites"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2Z"/></svg><span data-fav-label>Save</span></button>
+        <button class="btn btn--secondary btn--sm" type="button" data-fullscreen hidden><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5h-5v5M15.5 3.5h5v5M8.5 20.5h-5v-5M15.5 20.5h5v-5"/></svg><span data-fs-label>Fullscreen</span></button>
+      </div>
+    </div>
+    <ul class="play-meta">
+      <li><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg><span>1–2 players</span></li>
+      <li><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8Z"/></svg><span>5–10 min</span></li>
+      <li><i class="dot dot--accent"></i><span>Works offline</span></li>
+      <li><span>Free · no sign-up</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="play" aria-label="Play Dominoes">
+  <div class="container">
+    <div class="play-grid">
+      <div class="game__panel" data-game-panel><div class="game g-dom" data-game="dominoes">
+  <div class="dom-bar">
+    <div class="dom-seg" role="group" aria-label="Opponent">
+      <button class="dom-seg__b" type="button" data-mode="cpu" aria-pressed="true">vs Computer</button>
+      <button class="dom-seg__b" type="button" data-mode="pvp" aria-pressed="false">2 Players</button>
+    </div>
+    <span class="t-label dom-spec">Double-six · 28 tiles</span>
+  </div>
+  <div class="hud">
+    <div class="hud__stats">
+      <div class="stat dom-stat" data-own="1"><span class="t-label" data-lab-1>You</span><output class="stat__v t-num" data-w1>0</output></div>
+      <div class="stat"><span class="t-label">Draws</span><output class="stat__v t-num" data-wd>0</output></div>
+      <div class="stat dom-stat" data-own="2"><span class="t-label" data-lab-2>CPU</span><output class="stat__v t-num" data-w2>0</output></div>
+    </div>
+    <div class="hud__act">
+      <button class="btn btn--ghost btn--sm" type="button" data-undo disabled><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo</span></button>
+      <button class="btn btn--secondary btn--sm" type="button" data-new>New round</button>
+    </div>
+  </div>
+  <div class="dom-meta">
+    <span class="dom-meta__grp"><span class="t-label" data-opp-label>Computer</span><span class="dom-backs" data-opp-backs aria-hidden="true"></span><span class="dom-count" data-opp-count>7 tiles</span></span>
+    <span class="dom-meta__grp"><span class="t-label">Boneyard</span><span class="dom-backs" data-bone-backs aria-hidden="true"></span><span class="dom-count" data-bone-count>14</span></span>
+  </div>
+  <div class="dom-board">
+    <div class="dom-chain" data-chain role="group" aria-label="Domino chain"></div>
+  </div>
+  <div class="dom-handwrap">
+    <div class="dom-handlab"><span class="t-label" data-hand-label>Your hand</span><span class="t-label dom-ends" data-ends>Open ends 0 · 0</span></div>
+    <div class="dom-hand" data-hand role="group" aria-label="Your tiles"></div>
+  </div>
+  <div class="dom-act">
+    <p class="dom-status" data-status aria-live="polite">Your turn. Play a tile.</p>
+    <div class="dom-btns" data-btns></div>
+  </div>
+  <div class="dom-overlay" data-overlay></div>
+</div></div>
+      <aside class="side" aria-label="How to play Dominoes">
+  <section class="panel">
+    <h2 class="t-label panel__h">How to play</h2>
+    <ol class="steps"><li><span class="t-num steps__n">01</span><p>Each player takes 7 tiles from the shuffled double-six set; the other 14 wait face down in the boneyard. The highest double opens with it, or the highest tile if nobody holds a double.</p></li><li><span class="t-num steps__n">02</span><p>Tap one of your tiles to add it to either open end of the line, matching one half to the number showing there. Doubles lie crosswise. If a tile fits both ends, choose Left or Right.</p></li><li><span class="t-num steps__n">03</span><p>If nothing in your hand fits, draw from the boneyard until a tile fits, then play it. When the boneyard is empty and nothing fits, you pass.</p></li><li><span class="t-num steps__n">04</span><p>Play your last tile to win the round and score the pips left in your opponent's hand. If nobody can move with the boneyard empty, the lower pip total wins; level pips make it a draw.</p></li><li><span class="t-num steps__n">05</span><p>New round deals again and keeps the rounds-won tally. Undo takes back your last turn, including any tiles drawn and the computer reply.</p></li></ol>
+  </section>
+  <section class="panel">
+    <h2 class="t-label panel__h">Controls</h2>
+    <dl class="keys"><div class="keys__row"><dt>Play a tile</dt><dd><kbd class="kbd">Click</kbd> <kbd class="kbd">Enter</kbd><span class="keys__note t-small">tap a lit tile in hand; choose Left or Right when it fits both ends</span></dd></div><div class="keys__row"><dt>Draw or pass</dt><dd><kbd class="kbd">Draw tile</kbd> <kbd class="kbd">Pass</kbd><span class="keys__note t-small">buttons beside the status line when nothing fits</span></dd></div><div class="keys__row"><dt>Undo last turn</dt><dd><kbd class="kbd">U</kbd><span class="keys__note t-small">takes back your turn, draws and the computer reply</span></dd></div><div class="keys__row"><dt>New round</dt><dd><kbd class="kbd">New round</kbd><span class="keys__note t-small">button above the table; keeps the rounds-won tally</span></dd></div></dl>
+  </section>
+  <section class="panel">
+    <h2 class="t-label panel__h">Tips</h2>
+    <ul class="ticks"><li>Shed heavy tiles early. A 6-5 left in hand is 11 points waiting to be counted against you if the round blocks.</li><li>Doubles are awkward to place later, so get rid of them while their number is still open at an end.</li><li>Watch which numbers have already gone. If both open ends show a number you still hold, you set the pace of the round.</li></ul>
+  </section>
+  <section class="panel">
+    <h2 class="t-label panel__h">Questions</h2>
+    <div class="side__faq"><div class="faq"><details class="faq__item"><summary><span class="faq__n t-label">01</span><span class="faq__q">What is the boneyard?</span><span class="faq__ico" aria-hidden="true"></span></summary><div class="faq__a"><p>The 14 tiles left after each player takes 7. When you cannot play, you draw from it one tile at a time until a tile fits, then play that tile; if it runs out, you pass. There is no last-two-tiles rule here: every remaining tile can be drawn.</p></div></details><details class="faq__item"><summary><span class="faq__n t-label">02</span><span class="faq__q">Who opens the round?</span><span class="faq__ico" aria-hidden="true"></span></summary><div class="faq__a"><p>The player holding the highest double (6-6 down to 0-0) must open with it. If neither player was dealt a double, the highest tile by pips opens instead. That highest-tile fallback is a house choice for this table.</p></div></details><details class="faq__item"><summary><span class="faq__n t-label">03</span><span class="faq__q">How are points scored?</span><span class="faq__ico" aria-hidden="true"></span></summary><div class="faq__a"><p>Going out with your last tile wins the round and is worth the pips left in your opponent's hand. A blocked round goes to the player with fewer pips in hand, and level pips make it a draw. This table counts rounds won rather than racing to 100.</p></div></details><details class="faq__item"><summary><span class="faq__n t-label">04</span><span class="faq__q">Which tile does the computer play?</span><span class="faq__ico" aria-hidden="true"></span></summary><div class="faq__a"><p>It plays a legal tile with the most pips, preferring to hold back doubles unless one is clearly its heaviest play. When stuck it draws until a tile fits, and passes when the boneyard is empty.</p></div></details></div></div>
+  </section>
+  <p class="side__note t-small"><i class="dot dot--pig"></i> Dominoes runs entirely in your browser. Best scores and progress stay in this browser, and the game keeps working offline.</p>
+</aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--rule" id="about-game">
+  <div class="container about-game">
+    <div>
+      <p class="kicker">About Dominoes</p>
+      <h2 class="t-h2">Match the ends, empty your hand.</h2>
+    </div>
+    <div class="about-game__copy">
+      <p class="t-body">Dominoes is the tile-shedding classic, played here with the 28 tiles of a double-six set. Match an open end of the line, draw from the boneyard when nothing fits, and play every tile in your hand before your opponent does. Play a friend on the same screen or take on the computer, which sheds its heaviest tiles first.</p>
+      <p class="t-small">More board games: <a class="link" href="/board/">browse the board games shelf <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--rule">
+  <div class="container">
+    <div class="sec__head">
+    <div class="sec__titles"><p class="kicker">More / Shelf B</p><h2 class="t-h2">More board games</h2></div>
+    
+  </div>
+    <div class="catalog-grid"><article class="gcard gcard--live pig-board" data-game-card data-category="board" data-state="live" data-name="wall go">
+      <a class="gcard__link" href="/games/wall-go/" aria-label="Play Wall Go"></a>
+      <div class="gcard__art"><div class="art art--paper art--live" aria-hidden="true">
+    <div class="gart-wrap"><svg class="gart gart--wall-go" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" focusable="false"><rect class=b x=49 y=7 width=62 height=62 rx=3 /><line class=l x1=50 y1=8 x2=50 y2=68 /><line class=l x1=60 y1=8 x2=60 y2=68 /><line class=l x1=70 y1=8 x2=70 y2=68 /><line class=l x1=80 y1=8 x2=80 y2=68 /><line class=l x1=90 y1=8 x2=90 y2=68 /><line class=l x1=100 y1=8 x2=100 y2=68 /><line class=l x1=110 y1=8 x2=110 y2=68 /><line class=l x1=50 y1=8 x2=110 y2=8 /><line class=l x1=50 y1=18 x2=110 y2=18 /><line class=l x1=50 y1=28 x2=110 y2=28 /><line class=l x1=50 y1=38 x2=110 y2=38 /><line class=l x1=50 y1=48 x2=110 y2=48 /><line class=l x1=50 y1=58 x2=110 y2=58 /><line class=l x1=50 y1=68 x2=110 y2=68 /><rect class=i x=61 y=26.5 width=18 height=3 rx=1.5 /><rect class=i x=88.5 y=36 width=3 height=18 rx=1.5 /><rect class=as x=65 y=43 width=10 height=10 rx=2 /><circle class=a cx=70 cy=38 r=4.4 /><circle class=pk cx=70 cy=38 r=1.4 /><circle class=w cx=90 cy=58 r=4.4 /><circle class=w cx=80 cy=18 r=4.4 /></svg></div>
+    <span class="t-label art__hint"><i class="dot dot--accent"></i>Live now</span>
+  </div></div>
+      <div class="gcard__body">
+        <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>Board</span><span class="t-label gcard__spec">1–3 players · 5–15 min</span></div>
+        <h3 class="gcard__title t-title">Wall Go</h3>
+        <p class="gcard__desc t-small">The wall-building territory game from The Devil’s Plan. Move, seal off ground and outscore the room.</p>
+        <div class="gcard__foot"><span class="gcard__play">Play <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="t-label gcard__code">B-01</span></div>
+      </div>
+      <button class="fav" type="button" data-fav="wall-go" aria-pressed="false" aria-label="Save Wall Go to favorites"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2Z"/></svg></button>
+    </article><article class="gcard gcard--live pig-board" data-game-card data-category="board" data-state="live" data-name="tic-tac-toe">
+      <a class="gcard__link" href="/games/tic-tac-toe/" aria-label="Play Tic-Tac-Toe"></a>
+      <div class="gcard__art"><div class="art art--paper art--live" aria-hidden="true">
+    <div class="gart-wrap"><svg class="gart gart--tic-tac-toe" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" focusable="false"><rect class=b x=47 y=5 width=66 height=66 rx=4 /><line class=ls x1=70 y1=8 x2=70 y2=68 /><line class=ls x1=90 y1=8 x2=90 y2=68 /><line class=ls x1=50 y1=28 x2=110 y2=28 /><line class=ls x1=50 y1=48 x2=110 y2=48 /><line class=xs x1=54 y1=12 x2=66 y2=24 /><line class=xs x1=66 y1=12 x2=54 y2=24 /><circle class=os cx=80 cy=18 r=6.4 /><line class=xs x1=94 y1=12 x2=106 y2=24 /><line class=xs x1=106 y1=12 x2=94 y2=24 /><circle class=os cx=60 cy=38 r=6.4 /><line class=xs x1=74 y1=32 x2=86 y2=44 /><line class=xs x1=86 y1=32 x2=74 y2=44 /><circle class=os cx=100 cy=38 r=6.4 /><circle class=os cx=60 cy=58 r=6.4 /><circle class=os cx=80 cy=58 r=6.4 /><line class=xs x1=94 y1=52 x2=106 y2=64 /><line class=xs x1=106 y1=52 x2=94 y2=64 /><line class=as x1=54 y1=64 x2=106 y2=12 /></svg></div>
+    <span class="t-label art__hint"><i class="dot dot--accent"></i>Live now</span>
+  </div></div>
+      <div class="gcard__body">
+        <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>Board</span><span class="t-label gcard__spec">1–2 players · 1–2 min</span></div>
+        <h3 class="gcard__title t-title">Tic-Tac-Toe</h3>
+        <p class="gcard__desc t-small">Play a friend or take on a computer that never blinks. Three in a row wins it.</p>
+        <div class="gcard__foot"><span class="gcard__play">Play <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="t-label gcard__code">B-02</span></div>
+      </div>
+      <button class="fav" type="button" data-fav="tic-tac-toe" aria-pressed="false" aria-label="Save Tic-Tac-Toe to favorites"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2Z"/></svg></button>
+    </article><article class="gcard gcard--live pig-board" data-game-card data-category="board" data-state="live" data-name="connect four">
+      <a class="gcard__link" href="/games/connect-four/" aria-label="Play Connect Four"></a>
+      <div class="gcard__art"><div class="art art--paper art--live" aria-hidden="true">
+    <div class="gart-wrap"><svg class="gart gart--connect-four" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" focusable="false"><rect class=b x=40 y=8 width=80 height=72 rx=6 /><circle class=c cx=50 cy=17 r=4.1 /><circle class=c cx=60 cy=17 r=4.1 /><circle class=c cx=70 cy=17 r=4.1 /><circle class=c cx=80 cy=17 r=4.1 /><circle class=c cx=90 cy=17 r=4.1 /><circle class=c cx=100 cy=17 r=4.1 /><circle class=c cx=110 cy=17 r=4.1 /><circle class=c cx=50 cy=27.8 r=4.1 /><circle class=c cx=60 cy=27.8 r=4.1 /><circle class=c cx=70 cy=27.8 r=4.1 /><circle class=c cx=80 cy=27.8 r=4.1 /><circle class=c cx=90 cy=27.8 r=4.1 /><circle class=c cx=100 cy=27.8 r=4.1 /><circle class=c cx=110 cy=27.8 r=4.1 /><circle class=c cx=50 cy=38.6 r=4.1 /><circle class=c cx=60 cy=38.6 r=4.1 /><circle class=c cx=70 cy=38.6 r=4.1 /><circle class=c cx=80 cy=38.6 r=4.1 /><circle class=c cx=90 cy=38.6 r=4.1 /><circle class=c cx=100 cy=38.6 r=4.1 /><circle class=c cx=110 cy=38.6 r=4.1 /><circle class=c cx=50 cy=49.4 r=4.1 /><circle class=c cx=60 cy=49.4 r=4.1 /><circle class=c cx=70 cy=49.4 r=4.1 /><circle class=c cx=80 cy=49.4 r=4.1 /><circle class=c cx=90 cy=49.4 r=4.1 /><circle class=c cx=100 cy=49.4 r=4.1 /><circle class=c cx=110 cy=49.4 r=4.1 /><circle class=c cx=50 cy=60.2 r=4.1 /><circle class=c cx=60 cy=60.2 r=4.1 /><circle class=c cx=70 cy=60.2 r=4.1 /><circle class=c cx=80 cy=60.2 r=4.1 /><circle class=c cx=90 cy=60.2 r=4.1 /><circle class=c cx=100 cy=60.2 r=4.1 /><circle class=c cx=110 cy=60.2 r=4.1 /><circle class=c cx=50 cy=71 r=4.1 /><circle class=c cx=60 cy=71 r=4.1 /><circle class=c cx=70 cy=71 r=4.1 /><circle class=c cx=80 cy=71 r=4.1 /><circle class=c cx=90 cy=71 r=4.1 /><circle class=c cx=100 cy=71 r=4.1 /><circle class=c cx=110 cy=71 r=4.1 /><circle class=p cx=60 cy=71 r=4.1 /><circle class=p cx=70 cy=71 r=4.1 /><circle class=p cx=90 cy=71 r=4.1 /><circle class=p cx=100 cy=71 r=4.1 /><circle class=p cx=60 cy=60.2 r=4.1 /><circle class=i cx=70 cy=60.2 r=4.1 /><circle class=i cx=100 cy=60.2 r=4.1 /><circle class=a cx=80 cy=71 r=4.1 /><circle class=a cx=80 cy=60.2 r=4.1 /><circle class=a cx=80 cy=49.4 r=4.1 /><circle class=a cx=80 cy=38.6 r=4.1 /><circle class=i cx=50 cy=71 r=4.1 /><circle class=p cx=110 cy=71 r=4.1 /></svg></div>
+    <span class="t-label art__hint"><i class="dot dot--accent"></i>Live now</span>
+  </div></div>
+      <div class="gcard__body">
+        <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>Board</span><span class="t-label gcard__spec">1–2 players · 2–5 min</span></div>
+        <h3 class="gcard__title t-title">Connect Four</h3>
+        <p class="gcard__desc t-small">Drop discs into a seven-by-six grid and be the first to line up four in any direction.</p>
+        <div class="gcard__foot"><span class="gcard__play">Play <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="t-label gcard__code">B-03</span></div>
+      </div>
+      <button class="fav" type="button" data-fav="connect-four" aria-pressed="false" aria-label="Save Connect Four to favorites"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2Z"/></svg></button>
+    </article><article class="gcard gcard--live pig-board" data-game-card data-category="board" data-state="live" data-name="othello">
+      <a class="gcard__link" href="/games/othello/" aria-label="Play Othello"></a>
+      <div class="gcard__art"><div class="art art--paper art--live" aria-hidden="true">
+    <div class="gart-wrap"><svg class="gart gart--othello" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" focusable="false"><rect class=b x=47 y=7 width=66 height=66 rx=4 /><line class=l x1=56 y1=8 x2=56 y2=72 /><line class=l x1=48 y1=16 x2=112 y2=16 /><line class=l x1=64 y1=8 x2=64 y2=72 /><line class=l x1=48 y1=24 x2=112 y2=24 /><line class=l x1=72 y1=8 x2=72 y2=72 /><line class=l x1=48 y1=32 x2=112 y2=32 /><line class=l x1=80 y1=8 x2=80 y2=72 /><line class=l x1=48 y1=40 x2=112 y2=40 /><line class=l x1=88 y1=8 x2=88 y2=72 /><line class=l x1=48 y1=48 x2=112 y2=48 /><line class=l x1=96 y1=8 x2=96 y2=72 /><line class=l x1=48 y1=56 x2=112 y2=56 /><line class=l x1=104 y1=8 x2=104 y2=72 /><line class=l x1=48 y1=64 x2=112 y2=64 /><circle class=i cx=76 cy=36 r=3.1 /><circle class=i cx=84 cy=44 r=3.1 /><circle class=i cx=68 cy=44 r=3.1 /><circle class=i cx=76 cy=52 r=3.1 /><circle class=i cx=84 cy=28 r=3.1 /><circle class=i cx=92 cy=36 r=3.1 /><circle class=w cx=84 cy=36 r=3.1 /><circle class=w cx=76 cy=44 r=3.1 /><circle class=w cx=92 cy=44 r=3.1 /><circle class=w cx=84 cy=52 r=3.1 /><circle class=w cx=68 cy=36 r=3.1 /><circle class=w cx=76 cy=28 r=3.1 /><circle class=as cx=84 cy=44 r=4.5 /></svg></div>
+    <span class="t-label art__hint"><i class="dot dot--accent"></i>Live now</span>
+  </div></div>
+      <div class="gcard__body">
+        <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>Board</span><span class="t-label gcard__spec">1–2 players · 5–12 min</span></div>
+        <h3 class="gcard__title t-title">Othello</h3>
+        <p class="gcard__desc t-small">Trap your opponent's discs between two of yours and flip them. Most discs at the end wins.</p>
+        <div class="gcard__foot"><span class="gcard__play">Play <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="t-label gcard__code">B-04</span></div>
+      </div>
+      <button class="fav" type="button" data-fav="othello" aria-pressed="false" aria-label="Save Othello to favorites"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6-4.4-4.3 6.1-.9L12 3.2Z"/></svg></button>
+    </article></div>
+  </div>
+</section>
+</main>
+<footer class="ftr">
+  <div class="container">
+    <div class="ftr__grid">
+      <div class="ftr__brand">
+        <a class="brand" href="/" aria-label="1UP — home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">1uprish.space</span></a>
+        <p class="t-small ftr__tag">Play anything. Install nothing. A shelf of small, fast browser games that stay out of your way.</p>
+        <p class="ftr__pills"><span class="tag"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0"/></svg> Offline <span data-offline hidden>ready</span><span data-offline-wait>caching…</span></span><span class="tag">No accounts</span></p>
+      </div>
+      <nav aria-label="Shelves"><h2 class="t-label ftr__h">Shelves</h2><ul class="ftr__list"><li><a href="/number/">Number & logic puzzles</a></li><li><a href="/word/">Word games</a></li><li><a href="/board/">Board games</a></li><li><a href="/card/">Card & solitaire games</a></li><li><a href="/typing/">Typing games</a></li><li><a href="/arcade/">Arcade & reflex games</a></li></ul></nav>
+      <nav aria-label="Play"><h2 class="t-label ftr__h">Play</h2><ul class="ftr__list"><li><a href="/games/2048/">2048</a></li><li><a href="/games/lights-out/">Lights Out</a></li><li><a href="/games/slide-15/">15-Puzzle</a></li><li><a href="/games/minesweeper/">Minesweeper</a></li><li><a href="/games/sudoku/">Sudoku</a></li><li><a href="/games/killer-sudoku/">Killer Sudoku</a></li><li><a href="/games/nerdle/">Nerdle</a></li><li><a href="/games/block-fit/">Block Fit</a></li><li><a href="/games/falling-blocks/">Falling Blocks</a></li><li><a href="/games/merge-drop/">Merge Drop</a></li><li><a href="/games/nonogram/">Nonogram</a></li><li><a href="/games/flow-free/">Flow Free</a></li><li><a href="/games/kakuro/">Kakuro</a></li><li><a href="/games/mastermind/">Mastermind</a></li><li><a href="/games/wordle/">Daily Word</a></li><li><a href="/games/quordle/">Quordle</a></li><li><a href="/games/waffle/">Waffle</a></li><li><a href="/games/word-connect/">Word Connect</a></li><li><a href="/games/word-hunt/">Word Hunt</a></li><li><a href="/games/spelling-bee/">Spelling Bee</a></li><li><a href="/games/connections/">Connections</a></li><li><a href="/games/strands/">Strands</a></li><li><a href="/games/mini-crossword/">Mini Crossword</a></li><li><a href="/games/crossword/">Crossword</a></li><li><a href="/games/globe-guess/">Globe Guess</a></li><li><a href="/games/hangman/">Hangman</a></li><li><a href="/games/anagrams/">Anagrams</a></li><li><a href="/games/word-scramble/">Word Scramble</a></li><li><a href="/games/codenames/">Codenames</a></li><li><a href="/games/word-search/">Word Search</a></li><li><a href="/games/word-ladder/">Word Ladder</a></li><li><a href="/games/wall-go/">Wall Go</a></li><li><a href="/games/tic-tac-toe/">Tic-Tac-Toe</a></li><li><a href="/games/connect-four/">Connect Four</a></li><li><a href="/games/othello/">Othello</a></li><li><a href="/games/checkers/">Checkers</a></li><li><a href="/games/dots-and-boxes/">Dots & Boxes</a></li><li><a href="/games/dominoes/">Dominoes</a></li><li><a href="/games/mahjong/">Mahjong Solitaire</a></li><li><a href="/games/battleship/">Battleship</a></li><li><a href="/games/backgammon/">Backgammon</a></li><li><a href="/games/ludo/">Ludo</a></li><li><a href="/games/chess/">Chess</a></li><li><a href="/games/gomoku/">Gomoku</a></li><li><a href="/games/texas-holdem/">Texas Hold’em</a></li><li><a href="/games/rummy/">Rummy</a></li><li><a href="/games/solitaire/">Solitaire</a></li><li><a href="/games/tripeaks/">TriPeaks Solitaire</a></li><li><a href="/games/yacht-dice/">Yacht Dice</a></li><li><a href="/games/bingo/">Bingo</a></li><li><a href="/games/pyramid/">Pyramid Solitaire</a></li><li><a href="/games/freecell/">FreeCell</a></li><li><a href="/games/spider-solitaire/">Spider Solitaire</a></li><li><a href="/games/blackjack/">Blackjack</a></li><li><a href="/games/video-poker/">Video Poker</a></li><li><a href="/games/hearts/">Hearts</a></li><li><a href="/games/spades/">Spades</a></li><li><a href="/games/typing-test/">Typing Speed Test</a></li><li><a href="/games/alphabet-drill/">Alphabet Drill</a></li><li><a href="/games/typing-race/">Typing Race</a></li><li><a href="/games/typing-shooter/">Typing Shooter</a></li><li><a href="/games/falling-words/">Falling Words</a></li><li><a href="/games/snake/">Snake</a></li><li><a href="/games/match-3/">Match-3</a></li><li><a href="/games/bubble-shooter/">Bubble Shooter</a></li><li><a href="/games/breakout/">Breakout</a></li><li><a href="/games/flap-run/">Flap Run</a></li><li><a href="/games/jigsaw/">Jigsaw</a></li><li><a href="/games/simon-says/">Simon Says</a></li><li><a href="/games/memory-match/">Memory Match</a></li><li><a href="/games/">All 70 games</a></li><li><a href="/random/">Random game</a></li></ul></nav>
+      <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">My scores</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:hello@1uprish.space">Contact</a></li><li><a href="/sitemap.xml">Sitemap</a></li></ul></nav>
+    </div>
+    <div class="ftr__base">
+      <span>© 2026 1uprish.space</span>
+      <span class="t-label">Built light · Runs local</span>
+      <span class="t-label">v1.2.0</span>
+    </div>
+  </div>
+</footer>
+<dialog class="palette" data-palette aria-label="Search games">
+  <div class="palette__box">
+    <div class="palette__field">
+      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search 70 games…" aria-label="Search games" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" data-palette-input>
+      <kbd class="kbd">Esc</kbd>
+    </div>
+    <ul class="palette__list" id="palette-list" role="listbox" aria-label="Games" data-palette-list></ul>
+    <div class="palette__foot"><span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move</span><span><kbd class="kbd">↵</kbd> play</span><span class="palette__note">70 games, all live.</span></div>
+  </div>
+</dialog>
+<div class="toasts" data-toasts role="status" aria-live="polite"></div>
+</body>
+</html>

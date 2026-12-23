@@ -1,0 +1,142 @@
+(function () {
+  'use strict';
+  var root = document.querySelector('[data-game="word-ladder"]');
+  if (!root || !window.UP) return;
+  var UP = window.UP, store = UP.store('word-ladder');
+  var ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&\'()*+,-./:;<=>?@[]^_`{|}~';
+  var TOKENS = 'ing ed er le ier es te ic ly ng st al ne on able an in ie en se or ia ss us ar ge ra la id is ma ke ike re it ve ul ch me li ti ta um de ous ful at ol ea ce sh il ur ble age oid'.split(' ');
+  var DATA_URL = '/assets/data/word-hunt.json', DAY0 = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
+  var COMMON = 'COLD CORD CARD CARE CART CAST COST MOST MUST MIST MINT MIND WIND WILD WILE FILE FILL FELL FEEL FEET MEET MELT BELT BOLD HOLD TOLD TALE TILE TIME LIME LINE LANE LATE MATE MAKE TAKE TAME SAME SALE SALT SALT MALT MALL TALL TELL WELL WILL WALL WALK TALK TANK TALE TAME NAME GAME GATE HATE HAVE WAVE WOVE LOVE LIVE LIKE LAKE BAKE BIKE BITE KITE KEEP DEEP WEEP WERE HERE HERO ZERO HEAD HEAL DEAL DEAR BEAR BOAR BOAT COAT COAL COOL FOOL POOL POOR DOOR MOON SOON NOON NOON GOOD FOOD FOOT FORT SORT SOFT WOLF SELF SELL BELL BELL BELL CELL TELL WELL FELL FALL TALL CALL BALL BALD BAND LAND SAND SEND BEND MEND MIND KIND FIND FINE FIRE TIRE WIRE WISE RISE ROSE NOSE NOTE VOTE MOTE MORE CORE BORE BORN CORN HORN TORN TURN BURN BURY BUSY BUST DUST RUST REST BEST TEST WEST NEST PEST LEST LAST FAST CAST PAST PART PORT FORT SORT SHORT SHIRT SKIRT SKILL STILL STEEL STEAL STALE STORE STORY STUDY STUCK STUFF STAFF STIFF CLIFF'.split(' ');
+  var el = { steps: root.querySelector('[data-wl-steps]'), hints: root.querySelector('[data-wl-hints]'), time: root.querySelector('[data-wl-time]'), best: root.querySelector('[data-wl-best]'), label: root.querySelector('[data-wl-label]'), start: root.querySelector('[data-wl-start]'), target: root.querySelector('[data-wl-target]'), chain: root.querySelector('[data-wl-chain]'), form: root.querySelector('[data-wl-form]'), input: root.querySelector('[data-wl-input]'), add: root.querySelector('[data-wl-add]'), msg: root.querySelector('[data-wl-msg]'), undo: root.querySelector('[data-wl-undo]'), hint: root.querySelector('[data-wl-hint]'), restart: root.querySelector('[data-wl-restart]'), overlay: root.querySelector('[data-wl-overlay]'), modes: Array.prototype.slice.call(root.querySelectorAll('[data-wl-mode]')) };
+  var W4 = new Set(), PAT = new Map(), S = null, stats = { best: null }, statsDay = -1, ready = false, runSince = 0, tick = 0;
+  function decode(enc) { var tokBy = {}, i; for (i = 0; i < TOKENS.length; i++) tokBy[ALPHA.charAt(i)] = TOKENS[i]; var out = [], prev = '', cur = ''; for (i = 0; i < enc.length; i++) { var ch = enc.charAt(i); if (ch >= '0' && ch <= '7') { if (cur) { out.push(cur); prev = cur; } cur = prev.slice(0, ch.charCodeAt(0) - 48); } else if (tokBy[ch]) cur += tokBy[ch]; else cur += ch; } if (cur) out.push(cur); return out; }
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+  function todayDay() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+  function dayNo() { return todayDay() - DAY0 + 1; }
+  function neighbors(w) { var out = {}, i; for (i = 0; i < 4; i++) { var key = w.slice(0, i) + '_' + w.slice(i + 1), list = PAT.get(key); if (list) for (var k = 0; k < list.length; k++) if (list[k] !== w) out[list[k]] = 1; } return Object.keys(out); }
+  function bfs(from, to) {
+    if (from === to) return [from];
+    var q = [from], prev = {}; prev[from] = null;
+    while (q.length) {
+      var cur = q.shift();
+      if (cur === to) break;
+      var nb = neighbors(cur);
+      for (var i = 0; i < nb.length; i++) if (!(nb[i] in prev)) { prev[nb[i]] = cur; q.push(nb[i]); }
+    }
+    if (!(to in prev)) return null;
+    var path = [], p = to; while (p) { path.unshift(p); p = prev[p]; }
+    return path;
+  }
+  function ladderFor(seed) {
+    var rnd = rng(seed), list = COMMON.filter(function (w, i, a) { return a.indexOf(w) === i && W4.has(w); });
+    for (var tries = 0; tries < 40; tries++) {
+      var start = list[Math.floor(rnd() * list.length)];
+      // BFS levels from start until depth 4-5
+      var dist = {}; dist[start] = 0; var q = [start], far = [];
+      while (q.length) { var cur = q.shift(), d = dist[cur]; if (d >= 5) continue; var nb = neighbors(cur); for (var i = 0; i < nb.length; i++) if (!(nb[i] in dist)) { dist[nb[i]] = d + 1; q.push(nb[i]); if (d + 1 >= 4) far.push(nb[i]); } }
+      if (far.length >= 4) return { start: start, target: far[Math.floor(rnd() * far.length)] };
+    }
+    return { start: 'COLD', target: 'WARM' };
+  }
+  function freshSub(mode, start, target, day, seed) { return { start: start, target: target, day: day || 0, seed: seed || 0, chain: [start], hints: 0, elapsed: 0, started: false, done: false }; }
+  function cur() { return S[S.mode]; }
+  function save() { if (S) store.set('state', S); }
+  function validSub(s, mode) {
+    if (!s || typeof s.start !== 'string' || typeof s.target !== 'string' || !Array.isArray(s.chain) || s.chain.length < 1) return false;
+    if (s.chain[0] !== s.start) return false;
+    if (mode === 'daily' && s.day !== todayDay()) return false;
+    return W4.has(s.start) && W4.has(s.target);
+  }
+  function load() {
+    var raw = store.get('state', null), st = { v: 1, mode: raw && raw.mode === 'practice' ? 'practice' : 'daily', daily: null, practice: null };
+    if (raw && raw.daily && validSub(raw.daily, 'daily')) st.daily = raw.daily;
+    if (raw && raw.practice && validSub(raw.practice, 'practice')) st.practice = raw.practice;
+    if (!st.daily) { var seed = dayNo() * 7919 + 11, L = ladderFor(seed); st.daily = freshSub('daily', L.start, L.target, todayDay(), seed); }
+    S = st; stats = store.get('stats', { best: null }); if (!stats || typeof stats !== 'object') stats = { best: null };
+    statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
+    save();
+  }
+  function now() { return performance.now ? performance.now() : Date.now(); }
+  function elapsed() { var s = cur(); return s.elapsed + (runSince ? now() - runSince : 0); }
+  function fmt(ms) { return UP.fmt.time(Math.floor(ms / 1000)); }
+  function setMsg(t) { el.msg.textContent = t || ''; }
+  function paintHud() {
+    var s = cur();
+    el.steps.textContent = String(s.chain.length - 1); el.hints.textContent = String(s.hints); el.time.textContent = fmt(elapsed()); el.best.textContent = stats.best === null ? '\u2014' : stats.best + ' step' + (stats.best === 1 ? '' : 's');
+    el.modes.forEach(function (b) { var on = b.getAttribute('data-wl-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · change one letter per step' : 'Practice · change one letter per step';
+    el.start.textContent = s.start; el.target.textContent = s.target;
+    el.input.disabled = s.done || !ready; el.add.disabled = s.done || !ready; el.hint.disabled = s.done || !ready; el.restart.disabled = !s.started && s.chain.length === 1 && !s.done;
+    el.undo.disabled = s.chain.length <= 1 || s.done;
+  }
+  function paintChain() {
+    var s = cur(); el.chain.replaceChildren();
+    s.chain.forEach(function (w, i) {
+      var li = document.createElement('li'); li.className = 'wl-rung' + (i === 0 ? ' is-start' : '') + (w === s.target ? ' is-target' : '') + (i === s.chain.length - 1 && i > 0 ? ' is-last' : '');
+      li.textContent = w; if (i > 0) { var a = document.createElement('span'); a.textContent = '→'; a.setAttribute('aria-hidden', 'true'); li.insertBefore(a, li.firstChild); } el.chain.appendChild(li);
+    });
+  }
+  function paint() { paintHud(); paintChain(); }
+  function tickFn() { if (!S) return; if (runSince) el.time.textContent = fmt(elapsed()); }
+  setInterval(tickFn, 500);
+  function startTimer() { if (!runSince) { runSince = now(); } }
+  function stopTimer() { if (runSince) { var s = cur(); s.elapsed += now() - runSince; runSince = 0; } }
+  function submit() {
+    if (!ready) return; var s = cur(); if (s.done) return;
+    var w = el.input.value.trim().toUpperCase().replace(/[^A-Z]/g, ''); el.input.value = '';
+    if (!w) return;
+    if (w.length !== 4) { setMsg('Every rung must be exactly four letters.'); UP.sfx('bad'); return; }
+    if (!W4.has(w)) { setMsg(w + ' is not in the word list.'); UP.sfx('bad'); return; }
+    var last = s.chain[s.chain.length - 1], diff = 0;
+    for (var i = 0; i < 4; i++) if (w[i] !== last[i]) diff++;
+    if (diff !== 1) { setMsg(w + ' changes ' + diff + ' letters from ' + last + '. Change exactly one.'); UP.sfx('bad'); return; }
+    if (s.chain.indexOf(w) !== -1) { setMsg(w + ' is already on the ladder.'); UP.sfx('bad'); return; }
+    if (!s.started) { s.started = true; runSince = now(); }
+    s.chain.push(w); UP.sfx('ok'); save();
+    if (w === s.target) { win(); return; }
+    paint(); setMsg(w + ' added. ' + (s.target.length) + ' letters to go: reach ' + s.target + '.');
+  }
+  function win() {
+    var s = cur(); stopTimer(); s.done = true; var steps = s.chain.length - 1;
+    if (stats.best === null || steps < stats.best) { stats.best = steps; store.set('stats', stats); }
+    if (S.mode === 'daily' && statsDay !== todayDay()) { statsDay = todayDay(); store.set('statsDay', statsDay); }
+    save(); paint(); UP.sfx('win'); setMsg('Ladder complete in ' + steps + ' step' + (steps === 1 ? '' : 's') + '.');
+    var secs = fmt(s.elapsed), path = bfs(s.start, s.target);
+    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '. Shortest possible: ' + (path ? path.length - 1 : '?') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', secs]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New ladder', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
+  }
+  function hint() {
+    if (!ready) return; var s = cur(); if (s.done) return;
+    var last = s.chain[s.chain.length - 1], path = bfs(last, s.target);
+    if (!path || path.length < 2) { setMsg('No route found from here — try Undo.'); return; }
+    s.hints++; if (!s.started) { s.started = true; runSince = now(); }
+    el.input.value = path[1]; save(); paint(); setMsg('Hint: the next step is ' + path[1] + '. Press Enter or Add to use it.');
+    el.input.focus();
+  }
+  function undo() { var s = cur(); if (s.chain.length <= 1 || s.done) return; s.chain.pop(); UP.sfx('tap'); save(); paint(); setMsg('Removed the last step.'); }
+  function restart() { var s = cur(); s.chain = [s.start]; s.hints = 0; s.elapsed = 0; s.started = false; s.done = false; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setMsg('Ladder reset. Start from ' + s.start + '.'); }
+  function startPractice() { S.mode = 'practice'; el.overlay.replaceChildren(); if (!S.practice || S.practice.done) newPractice(); else { save(); runSince = 0; paint(); setMsg('Pick up where you left off.'); } }
+  function newPractice() {
+    el.overlay.replaceChildren(); var seed = Math.floor(Math.random() * 1e9) + 1, L = ladderFor(seed);
+    S.mode = 'practice'; S.practice = freshSub('practice', L.start, L.target, 0, seed); runSince = 0; save(); paint(); setMsg('Turn ' + L.start + ' into ' + L.target + ' one letter at a time.');
+  }
+  function setMode(m) {
+    if (m === 'practice') startPractice();
+    else { S.mode = 'daily'; save(); el.overlay.replaceChildren(); runSince = 0; paint(); if (cur().done) { if (cur().started) setTimeout(showAgain, 0); } else setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.'); }
+  }
+  function showAgain() {
+    var s = cur(), steps = s.chain.length - 1, path = bfs(s.start, s.target);
+    UP.result({ mount: el.overlay, kicker: 'Daily No. ' + dayNo(), title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', fmt(s.elapsed)]], actions: [{ id: 'again', label: 'Play practice', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') startPractice(); else el.overlay.replaceChildren(); });
+  }
+  el.form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+  el.undo.addEventListener('click', undo); el.hint.addEventListener('click', hint); el.restart.addEventListener('click', restart);
+  el.modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-wl-mode')); }); });
+  document.addEventListener('keydown', function (e) { if (e.metaKey || e.ctrlKey || e.altKey) return; if (document.querySelector('dialog[open]')) return; if ((e.key === 'z' || e.key === 'Z') && document.activeElement !== el.input) { e.preventDefault(); undo(); } });
+  window.addEventListener('pagehide', function () { if (S && runSince) { cur().elapsed += now() - runSince; runSince = 0; save(); } });
+  window.__wl = { get state() { return S; }, submit: submit, hint: hint, undo: undo, restart: restart, path: function (a, b) { return bfs(a || cur().chain[cur().chain.length - 1], b || cur().target); }, setMode: setMode };
+  fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) {
+    if (!d || typeof d.w !== 'string') throw new Error('bad');
+    decode(d.w).forEach(function (w) { if (w.length !== 4) return; var u = w.toUpperCase(); W4.add(u); for (var i = 0; i < 4; i++) { var k = u.slice(0, i) + '_' + u.slice(i + 1), arr = PAT.get(k); if (!arr) { arr = []; PAT.set(k, arr); } arr.push(u); } });
+    ready = true; load(); paint(); setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.');
+    if (cur().done) setTimeout(showAgain, 0);
+  }).catch(function () { setMsg('Could not load the word list.'); el.add.disabled = true; });
+})();
