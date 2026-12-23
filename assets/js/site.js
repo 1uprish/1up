@@ -235,6 +235,55 @@
     reducedMotion: reducedMotion
   };
 
+  /* ---------- time on 1UP ---------- */
+  (function timeOnSite() {
+    var KEY = '1up:time';
+    var total = Math.max(0, Math.floor(Number(raw.get(KEY, 0)) || 0));
+    var session = 0, activeSince = doc.hidden ? 0 : Date.now(), savedAt = 0;
+    function fmtClock(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+    }
+    function fmtAll(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+      return h ? h + 'h ' + m + 'm' : m + 'm';
+    }
+    function commit() {
+      if (!activeSince) return;
+      var d = Math.floor((Date.now() - activeSince) / 1000);
+      if (d > 0) { session += d; total += d; activeSince += d * 1000; }
+    }
+    function paint() {
+      var delta = activeSince ? Math.floor((Date.now() - activeSince) / 1000) : 0;
+      var here = fmtClock(session + delta);
+      var all = total + delta;
+      var allTxt = all >= 60 ? 'All time ' + fmtAll(all) : '';
+      $$('[data-time-here]').forEach(function (el) { if (el.textContent !== here) el.textContent = here; });
+      $$('[data-time-total]').forEach(function (el) { if (el.textContent !== allTxt) el.textContent = allTxt; });
+    }
+    function persist() { raw.set(KEY, Math.floor(total)); savedAt = Date.now(); }
+    function onVis() {
+      if (doc.hidden) { commit(); persist(); activeSince = 0; }
+      else if (!activeSince) { activeSince = Date.now(); paint(); }
+    }
+    doc.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', function () { commit(); persist(); });
+    setInterval(function () {
+      if (!activeSince) return;
+      if (Date.now() - savedAt > 8000) { commit(); persist(); }
+      paint();
+    }, 1000);
+    paint();
+    window.UP.timeSpent = function () {
+      var delta = activeSince ? Math.floor((Date.now() - activeSince) / 1000) : 0;
+      return { session: session + delta, total: total + delta };
+    };
+    window.UP.resetTime = function () { commit(); total = 0; persist(); paint(); };
+  })();
+
   /* ---------- theme ---------- */
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 

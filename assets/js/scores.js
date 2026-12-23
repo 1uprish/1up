@@ -288,6 +288,7 @@
     if (!resetArmed || now - resetArmed > 4000) { resetArmed = now; resetBtn.textContent = 'Tap again to erase everything'; resetBtn.classList.add('is-armed'); setTimeout(function () { if (resetArmed) { resetArmed = 0; resetBtn.textContent = 'Erase local data'; resetBtn.classList.remove('is-armed'); } }, 4000); return; }
     resetArmed = 0; resetBtn.textContent = 'Erase local data'; resetBtn.classList.remove('is-armed');
     try { Object.keys(localStorage).filter(function (k) { return k.indexOf(PREFIX) === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { if (window.UP && window.UP.resetTime) window.UP.resetTime(); } catch (e) {}
     toast('Local game data erased'); render();
   });
   window.addEventListener('storage', function (e) { if (!e.key || e.key.indexOf(PREFIX) === 0) render(); });
