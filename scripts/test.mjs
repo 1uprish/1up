@@ -30,7 +30,7 @@ const ok = (cond, label) => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${label}`);
 };
 
-const PAGES = ['/', '/games/', ...CATEGORIES.map((c) => '/' + c.slug + '/'), '/games/2048/', '/scores/', '/about/', '/privacy/', '/random/', '/this-page-does-not-exist/'];
+const PAGES = ['/', '/games/', ...CATEGORIES.map((c) => '/' + c.slug + '/'), '/games/2048/', '/scores/', '/about/', '/privacy/', '/stats/', '/random/', '/this-page-does-not-exist/'];
 
 const { server, url } = await startServer(0);
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });

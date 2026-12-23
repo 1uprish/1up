@@ -14,6 +14,7 @@ import {
   pageScores,
   pageAbout,
   pagePrivacy,
+  pageStats,
   pageRandom,
   page404,
 } from '../src/templates.mjs';
@@ -92,6 +93,7 @@ const pages = [
   ['scores/index.html', pageScores()],
   ['about/index.html', pageAbout()],
   ['privacy/index.html', pagePrivacy()],
+  ['stats/index.html', pageStats()],
   ['random/index.html', pageRandom(LIVE_GAMES.map((g) => g.url))],
   ['404.html', page404()],
 ];
@@ -192,6 +194,7 @@ const sitemapPaths = [
   ...CATEGORIES.map((c) => ({ path: `/${c.slug}/`, priority: '0.8', freq: 'weekly' })),
   ...LIVE_GAMES.map((g) => ({ path: g.url, priority: '0.9', freq: 'weekly' })),
   { path: '/scores/', priority: '0.5', freq: 'monthly' },
+  { path: '/stats/', priority: '0.4', freq: 'daily' },
   { path: '/about/', priority: '0.3', freq: 'monthly' },
   { path: '/privacy/', priority: '0.2', freq: 'yearly' },
 ];

@@ -14,7 +14,7 @@
     } catch (e) {}
   }
   try {
-    if (!sessionStorage.getItem('1up:session')) {
+    if (location.pathname !== '/stats/' && location.pathname !== '/stats' && !sessionStorage.getItem('1up:session')) {
       sessionStorage.setItem('1up:session', '1');
       send('/api/visit');
     }
