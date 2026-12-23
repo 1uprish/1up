@@ -1,0 +1,129 @@
+/* Typing Shooter — game styles (tokens from site.css) */
+.gts {
+  --stage-max: 600px;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+@media (min-width: 940px) {
+  .play-grid {
+    grid-template-columns: minmax(0, 634px) 300px;
+    justify-content: center;
+    gap: 24px;
+  }
+}
+
+/* HUD ---------------------------------------------------------------------- */
+.gts .hud { margin-bottom: 10px; gap: 8px; }
+.gts .stat { padding: 0 12px; }
+.gts .stat__v { font-size: 1.1875rem; }
+.gts .hud__act { gap: 2px; }
+.ts-btn { padding-inline: 8px; }
+.ts-lives { display: inline-flex; align-items: center; gap: 6px; height: 1.1em; padding-inline: 2px 4px; }
+.ts-life {
+  display: block;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: var(--ui-text);
+  border: 1.5px solid var(--ui-text);
+  border-radius: 1px;
+}
+.ts-life.is-lost { background: transparent; border-color: var(--ui-text-4); }
+
+/* Field -------------------------------------------------------------------- */
+.ts-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.ts-stage:has(.ts-input:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.ts-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Real input over the field: keeps physical keys working and opens the soft keyboard on tap. */
+.ts-input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  font-size: 16px;
+  color: transparent;
+  background: transparent;
+  caret-color: transparent;
+  cursor: text;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hint, live region, overlay ----------------------------------------------- */
+.ts-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  list-style: none;
+}
+.ts-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ui-text-3);
+}
+.ts-hint__note { flex-basis: 100%; font-size: 0.6875rem; color: var(--ui-text-3); }
+.ts-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-2xl);
+  pointer-events: none;
+}
+.ts-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 88%, transparent);
+}
+.ts-overlay .result__panel { padding: 14px 16px 12px; }
+.ts-overlay .result__kicker { margin-bottom: 6px; }
+.ts-overlay .result__text { font-size: 0.75rem; margin-top: 5px; }
+.ts-overlay .result__stats { margin: 9px 0 11px; }
+.ts-overlay .result__stat { padding: 5px 2px; }
+
+@media (max-width: 560px) {
+  .gts .stat { padding: 0 9px; }
+  .gts .stat:first-child { padding-left: 2px; }
+  .gts .stat > .t-label { letter-spacing: 0.07em; }
+  .gts .stat__v { font-size: 1.0625rem; }
+  .ts-btn { width: 36px; height: 36px; padding: 0; }
+  .ts-btn__t { display: none; }
+  .ts-stage { aspect-ratio: 4 / 3; }
+}
+.game__panel:fullscreen .gts { max-width: 820px; }

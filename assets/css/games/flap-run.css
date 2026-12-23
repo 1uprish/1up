@@ -1,0 +1,7 @@
+.g-flap { width: 100%; max-width: var(--stage-max, 340px); margin-inline: auto; }
+.fr-wrap { position: relative; border-radius: var(--radius-xl); overflow: hidden; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); }
+.fr-canvas { display: block; width: 100%; aspect-ratio: 6 / 7; touch-action: none; }
+.fr-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.fr-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 84%, transparent); }
+.fr-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
+@media (max-width: 719px) { .fr-hint { display: none; } }

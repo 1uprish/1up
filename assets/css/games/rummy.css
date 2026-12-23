@@ -1,0 +1,22 @@
+.g-rummy { position: relative; width: 100%; max-width: var(--stage-max, 480px); margin-inline: auto; }
+.rm-table { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-2xl); }
+.rm-row { display: flex; align-items: center; gap: 8px; min-height: 50px; flex-wrap: wrap; }
+.rm-row .t-label { flex: none; width: 46px; color: var(--ui-text-3); }
+.rm-hand { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; }
+.rm-card { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 36px; height: 50px; padding: 0; font-family: var(--font-mono); font-weight: 700; line-height: 1; background: var(--ui-surface); border: 1px solid var(--ui-line-strong); border-radius: 5px; color: var(--ui-text); cursor: pointer; }
+.rm-card b { font-size: 0.875rem; } .rm-card i { font-style: normal; font-size: 0.8125rem; }
+.rm-card.is-red { color: var(--ui-danger); }
+.rm-card.is-back { background: repeating-linear-gradient(45deg, var(--ui-text) 0 3px, var(--ui-surface) 3px 6px); border-color: var(--ui-text); cursor: default; }
+.rm-card.is-sel { border-color: var(--ui-accent); box-shadow: inset 0 0 0 2px var(--ui-accent), 0 0 0 2px var(--ui-surface), 0 0 0 3px var(--ui-accent); z-index: 2; }
+.rm-card.is-drawn { border-style: dashed; border-color: var(--ui-accent); }
+.rm-card.is-meld { background: color-mix(in srgb, var(--ui-ok) 12%, var(--ui-surface)); border-color: var(--ui-ok); }
+.rm-card:disabled { cursor: default; }
+.rm-pile { display: flex; gap: 5px; align-items: center; min-height: 50px; }
+.rm-pile .rm-card { cursor: default; }
+.rm-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.rm-actions .btn { height: 40px; padding: 0 6px; font-size: 0.75rem; }
+.rm-status { min-height: 22px; margin-top: 8px; font-size: 0.8125rem; font-weight: 600; }
+.rm-hint { margin-top: 2px; font-size: 0.75rem; color: var(--ui-text-3); }
+.rm-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; }
+.rm-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); border-radius: var(--radius-xl); }
+@media (max-width: 560px) { .g-rummy .stat { padding: 0 6px; } .rm-card { width: 30px; height: 44px; } .rm-card b { font-size: 0.75rem; } .rm-card i { font-size: 0.7rem; } .rm-table { padding: 8px; gap: 6px; } .rm-hint { display: none; } .rm-row .t-label { width: 40px; } }

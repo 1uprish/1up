@@ -1,0 +1,27 @@
+.g-yacht { position: relative; width: 100%; max-width: var(--stage-max, 460px); margin-inline: auto; }
+.yd-dice { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.yd-die { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center; aspect-ratio: 1 / 1; padding: 14%; background: var(--ui-surface); border: 1.5px solid var(--ui-line-strong); border-radius: var(--radius-lg); cursor: pointer; }
+.yd-die i { width: 70%; height: 70%; border-radius: 50%; background: transparent; }
+.yd-die i.on { background: var(--ui-text); }
+.yd-die.is-held { border-color: var(--ui-accent); box-shadow: inset 0 0 0 2px var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-surface)); }
+.yd-die.is-held::after { content: 'HOLD'; position: absolute; left: 50%; bottom: -6px; translate: -50% 0; padding: 1px 4px; font-family: var(--font-mono); font-size: 0.5rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ui-surface); background: var(--ui-accent); border-radius: 3px; }
+.yd-rollrow { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.yd-rollrow .btn { flex: none; min-width: 110px; }
+.yd-msg { color: var(--ui-text-2); }
+.yd-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.yd-col h2 { margin-bottom: 5px; color: var(--ui-text-3); }
+.yd-cat { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 32px; padding: 4px 7px; margin-bottom: 3px; text-align: left; font-size: 0.75rem; font-weight: 560; color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-md); cursor: pointer; transition: background var(--dur-1), border-color var(--dur-1), scale var(--dur-1) var(--ease-out); }
+.yd-cat:active:not(:disabled) { scale: 0.97; }
+@media (hover: hover) and (pointer: fine) {
+  .yd-cat:hover:not(:disabled) { border-color: var(--ui-line-strong); background: var(--ui-hover); }
+}
+
+.yd-cat b { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; }
+.yd-cat:disabled { cursor: default; color: var(--ui-text-3); background: var(--ui-inset); }
+.yd-cat.is-used { color: var(--ui-text-2); }
+.yd-cat.is-used b { color: var(--ui-text); }
+.yd-cat .yd-pts { color: var(--ui-accent-text); }
+.yd-bonus { margin-top: 4px; color: var(--ui-text-3); }
+.yd-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; }
+.yd-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); border-radius: var(--radius-xl); }
+@media (max-width: 560px) { .g-yacht .stat { padding: 0 6px; } .yd-dice { gap: 5px; } .yd-cat { font-size: 0.6875rem; min-height: 30px; padding: 3px 5px; } .yd-cards { gap: 6px; } .yd-rollrow .btn { min-width: 92px; } }

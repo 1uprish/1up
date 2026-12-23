@@ -1,0 +1,284 @@
+/* Video Poker — game styles (tokens from site.css; card colours are a scoped content palette). */
+.g-video-poker {
+  --stage-max: 680px;
+  --c-face: #fffdf8;
+  --c-line: #c6c1b2;
+  --c-ink: #15140f;
+  --c-red: #b3261e;
+  --c-ghost: color-mix(in srgb, var(--theme-fg) 22%, transparent);
+  --vp-cw: 56px;
+  --vp-ch: 80px;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-video-poker {
+  --c-face: #f0eee7;
+  --c-line: #45433a;
+  --c-ink: #12110d;
+  --c-red: #c02a22;
+  --c-ghost: color-mix(in srgb, var(--theme-fg) 26%, transparent);
+}
+
+/* ---- machine layout: play column + paytable ---- */
+.vp-machine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  gap: 12px;
+  align-items: center;
+}
+.vp-play { min-width: 0; }
+
+/* ---- cards + hold slots ---- */
+.vp-cards { display: flex; justify-content: center; gap: 8px; }
+.vp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-1) var(--ease-out);
+}
+.vp-slot:disabled { cursor: default; }
+.vp-slot:focus-visible { outline-offset: 3px; }
+.vp-slot:not(:disabled):active { scale: 0.96; }
+
+.vp-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 48px;
+  height: 18px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ui-text-2);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  transition: background var(--dur-1), color var(--dur-1), border-color var(--dur-1);
+}
+.vp-plate:empty { background: transparent; border-color: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .vp-slot:not(:disabled):hover .vp-plate { border-color: var(--ui-line-strong); color: var(--ui-text); }
+}
+
+.vp-slot.is-held .vp-plate { color: var(--ui-on-accent); background: var(--ui-accent); border-color: var(--ui-accent); }
+.vp-slot.is-win .vp-plate {
+  color: var(--ui-text);
+  background: color-mix(in srgb, var(--ui-ok) 18%, var(--ui-surface));
+  border-color: color-mix(in srgb, var(--ui-ok) 60%, var(--ui-surface));
+}
+
+.vp-card {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--vp-cw);
+  height: var(--vp-ch);
+  overflow: hidden;
+  color: var(--c-ink);
+  background: var(--c-face);
+  border: 1px solid var(--c-line);
+  border-radius: 7px;
+  transition: border-color var(--dur-1), box-shadow var(--dur-1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vp-slot:not(:disabled):hover .vp-card { border-color: var(--ui-text-2); }
+}
+
+.vp-card.is-red { color: var(--c-red); }
+.vp-slot.is-win .vp-card { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent); }
+.vp-card--ghost { background: transparent; border: 1px dashed var(--c-ghost); box-shadow: none !important; }
+.vp-card__idx {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.vp-card__rank { display: grid; place-items: center; height: 1.0625rem; font-size: 1.0625rem; font-weight: 750; letter-spacing: -0.05em; }
+.vp-card__rank.is-ten { font-size: 0.875rem; letter-spacing: -0.07em; }
+.vp-card__suit { margin-top: 1px; font-size: 0.75rem; line-height: 1; }
+.vp-card__pip { position: absolute; right: 6px; bottom: 4px; font-size: 1.75rem; line-height: 1; }
+
+/* ---- message + buttons ---- */
+.vp-msg {
+  min-height: 2.75em;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ui-text-2);
+}
+.vp-bar { display: flex; gap: 8px; margin-top: 4px; }
+.vp-bar .btn { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+
+/* ---- paytable ---- */
+.vp-ptbox {
+  min-width: 0;
+  padding: 8px 10px 5px;
+  background: color-mix(in srgb, var(--ui-inset) 45%, transparent);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-lg);
+}
+.vp-pt__cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--ui-text-2);
+}
+.vp-pt__cap span:last-child { font-weight: 500; }
+.vp-pt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.vp-pt thead th {
+  padding: 2px 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-align: right;
+  color: var(--ui-text-3);
+  border-bottom: 1px solid var(--ui-line-strong);
+}
+.vp-pt thead th:first-child { width: 38%; text-align: left; }
+.vp-pt tbody th {
+  width: 38%;
+  padding: 4px 4px 4px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--ui-text-2);
+  border-bottom: 1px solid var(--ui-line-soft);
+}
+.vp-pt tbody td {
+  padding: 4px 1px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ui-text-2);
+  border-bottom: 1px solid var(--ui-line-soft);
+}
+.vp-pt tbody tr:last-child th,
+.vp-pt tbody tr:last-child td { border-bottom: 0; }
+
+/* current bet column */
+.vp-pt thead th.is-bet { color: var(--ui-accent-text); font-weight: 700; border-bottom: 2px solid var(--ui-accent); padding-bottom: 3px; }
+.vp-pt tbody td.is-bet {
+  color: var(--ui-text);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+}
+
+/* winning row (highlight + marker + bold; colour is never the only cue) */
+.vp-pt tbody tr.is-win th,
+.vp-pt tbody tr.is-win td {
+  color: var(--ui-text);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ui-ok) 13%, transparent);
+}
+.vp-pt tbody tr.is-win th { box-shadow: inset 2px 0 0 var(--ui-ok); }
+.vp-pt tbody tr.is-win th::before { content: '\25B8'; margin-right: 3px; color: var(--ui-accent-text); }
+.vp-pt tbody tr.is-win td.is-bet { background: color-mix(in srgb, var(--ui-accent) 16%, transparent); }
+
+/* ---- hint + overlay ---- */
+.vp-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ui-text-3);
+}
+.vp-hint .t-label { font-size: 0.625rem; color: var(--ui-text-3); }
+.vp-k { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.vp-hint__note { flex-basis: 100%; font-size: 0.6875rem; color: var(--ui-text-3); }
+.vp-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-2xl);
+  pointer-events: none;
+}
+.vp-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 92%, transparent); }
+
+/* ---- stacked layout when the play column would get too narrow ---- */
+@media (max-width: 760px) {
+  .vp-machine { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .vp-ptbox { padding: 7px 10px 5px; }
+}
+
+/* ---- small screens ---- */
+@media (max-width: 560px) {
+  .g-video-poker { --vp-cw: 54px; --vp-ch: 76px; }
+  .g-video-poker .hud { gap: 8px; margin-bottom: 10px; }
+  .g-video-poker .stat { padding: 0 10px; }
+  .g-video-poker .stat__v { font-size: 1.0625rem; }
+  .g-video-poker .stat > .t-label { font-size: 0.5625rem; letter-spacing: 0.06em; }
+  .vp-cards { gap: 6px; }
+  .vp-plate { height: 17px; }
+  .vp-msg { min-height: 1.5em; margin-top: 7px; }
+  .vp-bar { margin-top: 6px; }
+  .vp-bar .btn { height: 44px; font-size: 0.8125rem; }
+  .vp-pt thead th { padding-bottom: 3px; }
+  .vp-pt tbody th, .vp-pt tbody td { padding-top: 2px; padding-bottom: 2px; }
+  .vp-pt tbody td { font-size: 0.625rem; }
+  .vp-ptbox { padding: 6px 10px 4px; }
+  .vp-hint { margin-top: 8px; gap: 4px 6px; }
+  .vp-card__idx { top: 4px; left: 5px; }
+  .vp-card__rank { height: 0.9375rem; font-size: 0.9375rem; }
+  .vp-card__rank.is-ten { font-size: 0.75rem; }
+  .vp-card__suit { font-size: 0.6875rem; }
+  .vp-card__pip { right: 5px; bottom: 3px; font-size: 1.5rem; }
+  .vp-overlay { inset: -6px; }
+}
+
+/* fullscreen: keep the machine centred */
+.game__panel:fullscreen .g-video-poker { max-width: 760px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-slot, .vp-card, .vp-plate { transition: none; }
+}

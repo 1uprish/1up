@@ -1,0 +1,50 @@
+// View fragment: the HTML that goes inside `.game__panel` on /games/wall-go/.
+export default function view() {
+  const cells = Array.from({ length: 49 }, (_, i) => `<i class="go-cell" data-c="${i}"></i>`).join('');
+  const cx = [...'ABCDEFG'].map((ch, i) => `<span style="left:${((i + 0.5) * 100 / 7).toFixed(3)}%">${ch}</span>`).join('');
+  const cy = Array.from({ length: 7 }, (_, i) => `<span style="top:${((i + 0.5) * 100 / 7).toFixed(3)}%">${i + 1}</span>`).join('');
+  const pieces = '<span class="go-piece" hidden></span>'.repeat(8);
+  const chips = [['R', 'Red'], ['B', 'Blue'], ['G', 'Green']].map(([g, n], p) =>
+    `<div class="go-chip go-p${p}"><span class="go-tok" aria-hidden="true">${g}</span><span class="go-chip__id"><b>${n}</b><i class="go-chip__tag"></i></span><span class="go-chip__n t-num">0</span></div>`
+  ).join('');
+  return `<div class="game g-go" data-game="wall-go" data-turn="0">
+  <div class="go-bar">
+    <div class="go-seg go-seg--mode" role="group" aria-label="Game mode">
+      <button class="go-seg__b" type="button" data-mode="2" aria-pressed="true">Duel</button>
+      <button class="go-seg__b" type="button" data-mode="3" aria-pressed="false">3 players</button>
+    </div>
+    <div class="go-seg go-seg--rival" role="group" aria-label="Opponent in Duel" data-rival-box>
+      <button class="go-seg__b" type="button" data-rival="cpu" aria-pressed="true">vs CPU</button>
+      <button class="go-seg__b" type="button" data-rival="local" aria-pressed="false">Pass &amp; play</button>
+    </div>
+    <div class="go-seg go-seg--lvl" role="group" aria-label="Computer difficulty">
+      <button class="go-seg__b" type="button" data-level="easy" aria-pressed="false">Easy</button>
+      <button class="go-seg__b" type="button" data-level="medium" aria-pressed="true">Medium</button>
+      <button class="go-seg__b" type="button" data-level="hard" aria-pressed="false">Hard</button>
+    </div>
+    <button class="btn btn--secondary btn--sm go-new" type="button" data-new>New game</button>
+  </div>
+  <div class="go-main">
+    <div class="go-board" data-board tabindex="0" role="application" aria-label="Wall Go board, 7 by 7. Arrow keys move the cursor, Enter acts, Escape cancels, and B picks a wall to break in three-player games." aria-describedby="go-hint-t">
+      <div class="go-inner">
+        <div class="go-cells" data-cells aria-hidden="true">${cells}</div>
+        <div class="go-walls" data-walls aria-hidden="true"></div>
+        <div class="go-pieces" data-pieces aria-hidden="true">${pieces}</div>
+        <div class="go-slots" data-slots></div>
+        <div class="go-cur" data-cur aria-hidden="true"></div>
+        <div class="go-coord go-coord--x" aria-hidden="true">${cx}</div>
+        <div class="go-coord go-coord--y" aria-hidden="true">${cy}</div>
+      </div>
+    </div>
+    <div class="go-turn">
+      <span class="t-label" data-turn-k>Place</span>
+      <span class="go-turn__who"><span class="go-tok go-p0" data-turn-tok aria-hidden="true">R</span><strong data-turn-v>Red</strong></span>
+    </div>
+    <p class="t-label go-rec" data-rec></p>
+    <div class="go-scores" data-scores aria-label="Sealed squares so far">${chips}</div>
+    <p class="go-hint" id="go-hint-t"><span class="t-label" data-hint-k>Place</span><span data-hint-t>Pick an empty square.</span></p>
+  </div>
+  <div class="go-overlay" data-overlay></div>
+  <p class="sr-only" data-status aria-live="polite"></p>
+</div>`;
+}

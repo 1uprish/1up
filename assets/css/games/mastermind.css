@@ -1,0 +1,25 @@
+.g-mastermind { position: relative; width: 100%; max-width: var(--stage-max, 400px); margin-inline: auto; }
+.ms-stage { position: relative; }
+.ms-board { padding: 8px; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-xl); }
+.ms-history { display: flex; flex-direction: column-reverse; gap: 4px; max-height: 250px; overflow: auto; margin-bottom: 6px; }
+.ms-row { display: grid; grid-template-columns: 20px repeat(4, 26px) 1fr; align-items: center; gap: 4px; padding: 3px 4px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-md); }
+.ms-row__n { font-family: var(--font-mono); font-size: 0.5625rem; color: var(--ui-text-3); text-align: right; }
+.ms-peg { display: inline-grid; place-items: center; width: 24px; height: 24px; font-size: 0.7rem; font-weight: 700; color: #1b1406; border: 1px solid rgba(20, 14, 6, 0.3); border-radius: 50%; }
+.ms-peg.is-empty { background: transparent; border: 1px dashed var(--ui-line-strong); color: transparent; }
+.ms-fb { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; padding-left: 4px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; }
+.ms-fb .ex { color: var(--ui-text); } .ms-fb .mp { color: var(--ui-text-3); } .ms-fb .none { color: var(--ui-text-4); font-weight: 500; font-size: 0.6875rem; }
+.ms-current { display: flex; justify-content: center; gap: 8px; padding: 8px 4px 4px; border-top: 1px solid var(--ui-line); }
+.ms-current .ms-peg { width: 36px; height: 36px; font-size: 0.9rem; border-width: 1.5px; }
+.ms-palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.ms-color { display: grid; place-items: center; aspect-ratio: 1 / 1; padding: 0; font-size: 1rem; font-weight: 700; color: #1b1406; border: 1px solid rgba(20, 14, 6, 0.3); border-radius: var(--radius-md); cursor: pointer; transition: scale var(--dur-1) var(--ease-out); }
+.ms-color:active { scale: 0.94; }
+@media (hover: hover) and (pointer: fine) {
+  .ms-color:hover { scale: 1.04; }
+}
+
+.ms-actions { display: flex; gap: 6px; margin-top: 8px; }
+.ms-actions .btn { flex: 1 1 0; height: 38px; }
+.ms-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; border-radius: var(--radius-xl); }
+.ms-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 88%, transparent); }
+.ms-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
+@media (max-width: 560px) { .g-mastermind .stat { padding: 0 6px; } .ms-history { max-height: 190px; } .ms-row { grid-template-columns: 16px repeat(4, 24px) 1fr; } .ms-peg { width: 22px; height: 22px; } .ms-hint { display: none; } }

@@ -1,0 +1,337 @@
+/* Spider Solitaire — game styles. Chrome uses site.css tokens; the card/board palette is scoped here. */
+.g-spider-solitaire {
+  --stage-max: 780px;
+  --sp-board: #e7e3d8;
+  --sp-slot: #dcd7c9;
+  --sp-slot-line: #b1ab9a;
+  --sp-slot-mark: #8f8978;
+  --sp-slot-on: #262521;
+  --sp-slot-on-fg: #f3f0e8;
+  --sp-card: #fdfbf5;
+  --sp-card-line: #c3bdad;
+  --sp-ink: #191816;
+  --sp-red: #a52c1a;
+  --sp-back: #262521;
+  --sp-back-line: #5a564c;
+  --sp-back-mark: #6e695d;
+  --sp-ring: #c93a0f;
+  --sp-hi: #c93a0f;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-spider-solitaire {
+  --sp-board: #121211;
+  --sp-slot: #1b1a18;
+  --sp-slot-line: #3c3a34;
+  --sp-slot-mark: #645f55;
+  --sp-slot-on: #e9e5da;
+  --sp-slot-on-fg: #171614;
+  --sp-card: #ebe7dc;
+  --sp-card-line: #8d887a;
+  --sp-ink: #171614;
+  --sp-red: #a52c1a;
+  --sp-back: #2c2a25;
+  --sp-back-line: #605c52;
+  --sp-back-mark: #757063;
+  --sp-ring: #c93a0f;
+  --sp-hi: #ff6a3d;
+}
+
+/* HUD */
+.g-spider-solitaire button { touch-action: manipulation; }
+.sp__hud { row-gap: 8px; }
+.sp__act { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.sp__seg {
+  display: inline-flex;
+  gap: 2px;
+  height: 34px;
+  padding: 2px;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+}
+.sp__segbtn {
+  height: 28px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ui-text-3);
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-1), color var(--dur-1), scale var(--dur-1) var(--ease-out);
+}
+.sp__segbtn:active { scale: 0.96; }
+@media (hover: hover) and (pointer: fine) {
+  .sp__segbtn:hover { color: var(--ui-text); }
+}
+
+.sp__segbtn.is-on {
+  background: var(--ui-text);
+  color: var(--ui-bg);
+  font-weight: 600;
+}
+
+/* board */
+.sp__board {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  background: var(--sp-board);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-2xl);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sp__slots,
+.sp__cards { position: absolute; inset: 0; }
+.sp__slots { z-index: 1; }
+.sp__cards { z-index: 2; pointer-events: none; }
+
+.sp-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--cw);
+  height: var(--ch);
+  color: var(--sp-slot-mark);
+  background: var(--sp-slot);
+  border: 1px dashed var(--sp-slot-line);
+  border-radius: var(--cr);
+  transition: border-color var(--dur-1), background var(--dur-1), color var(--dur-1);
+}
+.sp-slot--f { border-style: solid; }
+.sp-slot--f::before {
+  content: '';
+  width: 18%;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.sp-slot__lbl {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: calc(var(--cw) * 0.32);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sp-slot--f.is-on {
+  background: var(--sp-slot-on);
+  color: var(--sp-slot-on-fg);
+  border-color: var(--sp-slot-on);
+}
+.sp-slot--f.is-on::before { display: none; }
+.sp-slot--f.is-on .sp-slot__lbl { display: block; }
+.sp-slot--stock { border-radius: var(--cr); }
+.sp-slot--stock.is-empty::after {
+  content: '';
+  width: 26%;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  rotate: 45deg;
+  opacity: 0.5;
+}
+.sp-slot.is-ok {
+  color: var(--sp-hi);
+  background: color-mix(in srgb, var(--ui-accent) 12%, var(--sp-slot));
+  border-color: var(--sp-hi);
+  border-style: solid;
+}
+
+/* cards */
+.sp-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cw);
+  height: var(--ch);
+  pointer-events: auto;
+  cursor: grab;
+  border-radius: var(--cr);
+}
+.sp-card.is-down { cursor: default; }
+.sp-card--stock { cursor: pointer; }
+.sp-card__front,
+.sp-card__back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sp-card__front {
+  color: var(--sp-ink);
+  background: var(--sp-card);
+  border: 1px solid var(--sp-card-line);
+}
+.sp-card.is-red .sp-card__front { color: var(--sp-red); }
+.sp-card__ix {
+  position: absolute;
+  top: calc(var(--cw) * 0.07);
+  left: calc(var(--cw) * 0.09);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.07em;
+}
+.sp-card__ix b {
+  font-size: calc(var(--cw) * 0.31);
+  font-weight: 700;
+}
+.sp-card__ix i {
+  margin-top: calc(var(--cw) * 0.02);
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: calc(var(--cw) * 0.24);
+  letter-spacing: 0;
+  line-height: 1;
+}
+.sp-card__big {
+  position: absolute;
+  right: calc(var(--cw) * 0.08);
+  bottom: calc(var(--cw) * 0.055);
+  font-family: var(--font-sans);
+  font-size: calc(var(--cw) * 0.46);
+  line-height: 1;
+}
+.sp-card.is-court .sp-card__big {
+  display: grid;
+  place-items: center;
+  width: 1.06em;
+  height: 1.06em;
+  padding-bottom: 0.04em;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: 50%;
+}
+.sp-card__back {
+  display: grid;
+  padding: calc(var(--cw) * 0.085);
+  background: var(--sp-back);
+  border: 1px solid var(--sp-back-line);
+}
+.sp-card__mark {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--sp-back-mark);
+  border-radius: calc(var(--cr) * 0.6);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M-1 1 1-1M0 7 7 0M6 8 8 6' stroke='%235f5b51' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 7px 7px;
+}
+.sp-card__mark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: var(--sp-back);
+  border: 1px solid var(--sp-back-mark);
+}
+.sp-card.is-sel .sp-card__front {
+  background: color-mix(in srgb, var(--ui-accent) 9%, var(--sp-card));
+  box-shadow: 0 0 0 2px var(--sp-ring);
+}
+.sp-card.is-ok .sp-card__front { box-shadow: inset 0 0 0 2px var(--sp-ring); }
+.sp-card.is-drag {
+  cursor: grabbing;
+  box-shadow: var(--elev-2);
+}
+
+/* messages, foot, overlay */
+.sp__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sp__msg {
+  margin-top: 8px;
+  padding: 6px 10px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ui-text);
+  background: color-mix(in srgb, var(--ui-warn) 13%, transparent);
+  border-left: 2px solid var(--ui-warn);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.sp__msg:empty { display: none; }
+.sp__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  margin-top: 9px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--ui-text-3);
+}
+.sp__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+}
+.sp__hint .kbd {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 4px;
+  font-size: 0.625rem;
+}
+.sp__sep { color: var(--ui-text-4); margin-inline: 2px; }
+.sp__stats {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-3);
+}
+.sp__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-2xl);
+  pointer-events: none;
+}
+.sp__overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 84%, transparent);
+}
+
+@media (max-width: 560px) {
+  .sp__board {
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+  }
+  .sp__segbtn { padding: 0 8px; }
+  .sp__foot { font-size: 0.6875rem; }
+  .sp__stats { font-size: 0.625rem; }
+  .sp__sep,
+  .sp__dbl { display: none; }
+}
+
+/* fullscreen */
+.game__panel:fullscreen .g-spider-solitaire {
+  width: min(100%, 900px);
+  max-width: none;
+}

@@ -1,0 +1,411 @@
+/* Nonogram — game styles. Chrome tokens come from site.css; the ink / paper board palette is scoped to the root. */
+.g-nonogram {
+  position: relative;
+  --stage-max: 600px;
+  --ng-bw: 2px;
+  --ng-ink: #1c1c1a;
+  --ng-cell-bg: #f4f2ea;
+  --ng-line: #d6d2c4;
+  --ng-strong: #8b8677;
+  --ng-mark: #7d7868;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-nonogram {
+  --ng-ink: #f0eee7;
+  --ng-cell-bg: #1b1b18;
+  --ng-line: #35342e;
+  --ng-strong: #777366;
+  --ng-mark: #959183;
+}
+.g-nonogram[data-size='5'] { --ng-n: 5; --ng-cell: 46px; --ng-cw: 52px; --ng-ch: 56px; --ng-fs: 0.8125rem; }
+.g-nonogram[data-size='10'] { --ng-n: 10; --ng-cell: 30px; --ng-cw: 46px; --ng-ch: 54px; --ng-fs: 0.75rem; }
+.g-nonogram[data-size='15'] { --ng-n: 15; --ng-cell: 26px; --ng-cw: 50px; --ng-ch: 62px; --ng-fs: 0.6875rem; }
+
+@media (max-width: 559px) {
+  .g-nonogram[data-size='5'] { --ng-cell: 46px; --ng-cw: 46px; --ng-ch: 50px; --ng-fs: 0.75rem; }
+  .g-nonogram[data-size='10'] { --ng-cell: 28px; --ng-cw: 40px; --ng-ch: 46px; --ng-fs: 0.6875rem; }
+  .g-nonogram[data-size='15'] { --ng-cell: 19px; --ng-cw: 34px; --ng-ch: 51px; --ng-fs: 0.5625rem; }
+  .g-nonogram .ng-top { margin-bottom: 6px; gap: 4px; }
+  .g-nonogram .ng-bar { margin-bottom: 8px; }
+  .g-nonogram .stat { padding: 0 9px; }
+  .g-nonogram .stat__v { font-size: 1rem; }
+  .g-nonogram .ng-name { padding: 0 6px 0 10px; gap: 6px; }
+  .g-nonogram .ng-mode { padding: 0 9px; gap: 4px; }
+  .g-nonogram .ng-acts .btn { width: 36px; height: 36px; padding: 0; gap: 0; }
+  .g-nonogram .ng-acts .btn span { display: none; }
+  .g-nonogram .ng-name { flex: 0 1 auto; }
+  .g-nonogram .ng-hint { margin-top: 8px; font-size: 0.6875rem; }
+  .g-nonogram .ng-clue--c { gap: 1px; padding: 2px 1px 3px; }
+  .g-nonogram .ng-clue--r { gap: 4px; padding-right: 5px; }
+  .g-nonogram .ng-overlay { right: -12px; bottom: -12px; left: -12px; }
+}
+
+/* ---------- top bar: puzzle picker + actions ---------- */
+.ng-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ng-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ng-nav {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--ui-text-2);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-md);
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), scale 90ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ng-nav:hover { background: var(--ui-hover); color: var(--ui-text); }
+}
+
+.ng-nav:active { scale: 0.94; }
+.ng-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+  transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.ng-name[aria-expanded='true'] { background: var(--ui-hover); border-color: var(--ui-line-strong); }
+@media (hover: hover) and (pointer: fine) {
+  .ng-name:hover { background: var(--ui-hover); border-color: var(--ui-line-strong); }
+}
+
+.ng-name__t {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ng-name__s {
+  flex: none;
+  font-size: 0.6875rem;
+  color: var(--ui-text-3);
+  white-space: nowrap;
+}
+.ng-name .ico { flex: none; color: var(--ui-text-3); transition: rotate var(--dur-2) var(--ease-out); }
+.ng-name[aria-expanded='true'] .ico { rotate: 180deg; }
+.ng-acts { display: flex; gap: 4px; flex: none; margin-left: auto; }
+
+/* ---------- puzzle picker popover ---------- */
+.ng-menu {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(340px, calc(100vw - 64px));
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--elev-2);
+}
+.ng-menu[hidden] { display: none; }
+.ng-group { display: flex; flex-direction: column; gap: 6px; }
+.ng-group__h { font-size: 0.625rem; color: var(--ui-text-4); }
+.ng-group__items { display: flex; flex-wrap: wrap; gap: 4px; }
+.ng-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 9px;
+  font-size: 0.75rem;
+  font-weight: 560;
+  color: var(--ui-text-2);
+  background: transparent;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ng-item:hover { color: var(--ui-text); background: var(--ui-hover); border-color: var(--ui-line-strong); }
+}
+
+.ng-item.is-on {
+  color: var(--ui-accent-text);
+  background: color-mix(in srgb, var(--ui-accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ui-accent) 55%, transparent);
+}
+.ng-item__b { font-family: var(--font-mono); font-size: 0.625rem; color: var(--ui-accent-text); }
+.ng-item__b:empty { display: none; }
+
+/* ---------- stats + paint tool ---------- */
+.ng-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.g-nonogram .hud__stats { min-width: 0; }
+.g-nonogram .stat { padding: 0 14px; gap: 2px; }
+.g-nonogram .stat > .t-label { font-size: 0.625rem; color: var(--ui-text-4); }
+.g-nonogram .stat__v { font-size: 1.125rem; }
+.ng-modes {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+  padding: 2px;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-lg);
+}
+.ng-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ui-text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ng-mode:hover { color: var(--ui-text); }
+}
+
+.ng-mode .ico { color: currentColor; }
+.ng-mode[aria-pressed='true'] {
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border-color: var(--ui-line-strong);
+}
+.ng-mode[aria-pressed='true'] .ico { color: var(--ui-accent-text); }
+
+/* ---------- board, clue strips, grid ---------- */
+.ng-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.ng-board {
+  display: grid;
+  grid-template-columns: var(--ng-cw) auto;
+  grid-template-rows: var(--ng-ch) auto;
+  width: max-content;
+  margin-inline: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ng-corner { grid-column: 1; grid-row: 1; }
+.ng-cols {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--ng-n), var(--ng-cell));
+  box-sizing: border-box;
+  width: calc(var(--ng-n) * var(--ng-cell) + 2 * var(--ng-bw));
+  height: var(--ng-ch);
+  padding-inline: var(--ng-bw);
+  align-items: end;
+}
+.ng-rows {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(var(--ng-n), var(--ng-cell));
+  box-sizing: border-box;
+  height: calc(var(--ng-n) * var(--ng-cell) + 2 * var(--ng-bw));
+  padding-block: var(--ng-bw);
+}
+.ng-clue {
+  display: flex;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--ng-fs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.16;
+  color: var(--ui-text-2);
+}
+.ng-clue span { transition: color var(--dur-1) linear; }
+.ng-clue--c {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 3px 2px 3px;
+  border-radius: 5px;
+}
+.ng-clue--r {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+  padding-right: 8px;
+  border-radius: 5px;
+}
+.ng-clue.is-hi { background: color-mix(in srgb, var(--ui-accent) 13%, transparent); }
+.ng-clue.is-hi span { color: var(--ui-text); }
+.ng-clue.is-sat span {
+  color: var(--ui-text-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.ng-clue.is-sat.is-hi span { color: var(--ui-text-2); }
+
+.ng-grid {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--ng-n), var(--ng-cell));
+  grid-auto-rows: var(--ng-cell);
+  width: max-content;
+  background: var(--ng-cell-bg);
+  border: var(--ng-bw) solid var(--ng-strong);
+  border-radius: 3px;
+  touch-action: none;
+  cursor: pointer;
+}
+.ng-grid:focus { outline: none; }
+.ng-grid:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.ng-cell {
+  position: relative;
+  display: block;
+  width: var(--ng-cell);
+  height: var(--ng-cell);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset -1px -1px 0 0 var(--ng-line);
+  cursor: pointer;
+  transition: background-color var(--dur-1) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+.ng-cell.v5 { box-shadow: inset 2px 0 0 0 var(--ng-strong), inset -1px -1px 0 0 var(--ng-line); }
+.ng-cell.h5 { box-shadow: inset 0 2px 0 0 var(--ng-strong), inset -1px -1px 0 0 var(--ng-line); }
+.ng-cell.v5.h5 { box-shadow: inset 2px 0 0 0 var(--ng-strong), inset 0 2px 0 0 var(--ng-strong), inset -1px -1px 0 0 var(--ng-line); }
+.ng-cell:focus { outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ng-cell:hover { background: color-mix(in srgb, var(--theme-fg) 7%, transparent); }
+}
+
+.ng-cell.is-line:not(.is-fill) { background: color-mix(in srgb, var(--theme-fg) 4.5%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .ng-cell.is-line:hover:not(.is-fill) { background: color-mix(in srgb, var(--theme-fg) 9%, transparent); }
+}
+
+.ng-cell.is-fill, .ng-cell.is-line.is-fill { background: var(--ng-ink); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ng-cell.is-fill:hover { background: var(--ng-ink); box-shadow: none; }
+}
+
+.ng-cell.is-mark::before,
+.ng-cell.is-mark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 1.5px;
+  background: var(--ng-mark);
+  border-radius: 1px;
+  pointer-events: none;
+}
+.ng-cell.is-mark::before { transform: translate(-50%, -50%) rotate(45deg); }
+.ng-cell.is-mark::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.ng-grid.is-kb .ng-cell.is-cursor { outline: 2px solid var(--ui-focus); outline-offset: -2px; z-index: 2; }
+.ng-board.is-done .ng-cell { cursor: default; }
+.ng-board.is-done .ng-cell.is-fill { background: var(--ui-accent); }
+
+/* ---------- overlay, failure box, hint ---------- */
+.ng-overlay {
+  position: absolute;
+  z-index: 6;
+  top: 72px;
+  right: -16px;
+  bottom: -16px;
+  left: -16px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-2xl);
+  pointer-events: none;
+}
+.ng-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
+}
+.ng-fail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  font-size: 0.875rem;
+  color: var(--ui-text-2);
+  text-align: center;
+  border: 1px dashed var(--ui-line-strong);
+  border-radius: var(--radius-2xl);
+}
+.ng-fail[hidden] { display: none; }
+.ng-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ui-text-3);
+}
+.ng-hint .t-label { margin-right: 2px; font-size: 0.625rem; color: var(--ui-text-4); }
+.ng-hint__touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .ng-hint__mouse { display: none; }
+  .ng-hint__touch { display: inline; }
+}
+.ng-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.game__panel:fullscreen .g-nonogram { width: min(100%, 680px); max-width: none; }

@@ -1,0 +1,405 @@
+/* Nerdle — game styles (chrome tokens from site.css; tile colours are a scoped content palette) */
+.gnerdle {
+  --stage-max: 720px;
+  --ng-ok-bg: #2e6b45;
+  --ng-ok-fg: #f7f6ef;
+  --ng-near-bg: #6a4a9c;
+  --ng-near-fg: #f8f5fd;
+  --ng-no-bg: #dad6ca;
+  --ng-no-fg: #35322b;
+  --ng-ok-key: #d5e7d8;
+  --ng-ok-key-fg: #1b3d27;
+  --ng-near-key: #e4d8f1;
+  --ng-near-key-fg: #382255;
+  --ng-no-key: #e8e6df;
+  --ng-no-key-fg: #57534a;
+  --ng-key-bg: #fbfaf6;
+  --ng-key-fg: #121211;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .gnerdle {
+  --ng-ok-bg: #2c6a45;
+  --ng-ok-fg: #f0f3ee;
+  --ng-near-bg: #583c85;
+  --ng-near-fg: #f4effb;
+  --ng-no-bg: #2c2b26;
+  --ng-no-fg: #c2beb0;
+  --ng-ok-key: #233a2b;
+  --ng-ok-key-fg: #b9e0c3;
+  --ng-near-key: #30244a;
+  --ng-near-key-fg: #d8c6f2;
+  --ng-no-key: #1f1f1c;
+  --ng-no-key-fg: #a5a092;
+  --ng-key-bg: #1b1b18;
+  --ng-key-fg: #f0eee7;
+}
+
+/* HUD */
+.gnerdle .hud {
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+.gnerdle .stat {
+  padding: 0 14px;
+}
+.gnerdle .stat:first-child {
+  padding-left: 2px;
+}
+.gnerdle .stat__v {
+  font-size: 1.15rem;
+}
+.nerdle-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-lg);
+}
+.nerdle-seg__b {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--ui-text-2);
+  transition: background var(--dur-1), color var(--dur-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nerdle-seg__b:hover {
+  color: var(--ui-text);
+  background: var(--ui-hover);
+}
+}
+
+.nerdle-seg__b[aria-pressed='true'] {
+  background: var(--ui-text);
+  color: var(--ui-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nerdle-seg__b[aria-pressed='true']:hover {
+  background: var(--ui-text);
+  color: var(--ui-bg);
+}
+}
+
+.gnerdle .hud__act {
+  align-items: center;
+}
+
+/* stage */
+.nerdle-wrap {
+  position: relative;
+}
+.nerdle-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.nerdle-cap .t-label {
+  font-size: 0.625rem;
+  color: var(--ui-text-3);
+}
+.nerdle-cap__r {
+  text-align: right;
+}
+.nerdle-body {
+  display: grid;
+  gap: 8px;
+}
+.nerdle-main,
+.nerdle-side {
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .nerdle-body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 16px;
+    align-items: start;
+  }
+}
+
+/* board */
+.nerdle-board {
+  display: grid;
+  gap: 4px;
+}
+.nerdle-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+.nerdle-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(1rem, 0.55rem + 1.15vw, 1.45rem);
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--dur-2) linear, border-color var(--dur-2) linear, color var(--dur-2) linear;
+}
+.nerdle-tile.is-filled {
+  background: var(--ui-inset);
+  border-color: var(--ui-line-strong);
+}
+.nerdle-tile.is-cursor::after {
+  content: '';
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ui-accent);
+}
+.nerdle-tile__ch {
+  position: relative;
+  z-index: 1;
+}
+.nerdle-tile__mk {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: clamp(0.5rem, 0.42rem + 0.2vw, 0.5625rem);
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.94;
+}
+.nerdle-tile.is-ok {
+  background: var(--ng-ok-bg);
+  border-color: var(--ng-ok-bg);
+  color: var(--ng-ok-fg);
+}
+.nerdle-tile.is-near {
+  background: var(--ng-near-bg);
+  border-color: var(--ng-near-bg);
+  color: var(--ng-near-fg);
+}
+.nerdle-tile.is-no {
+  background: var(--ng-no-bg);
+  border-color: var(--ng-no-bg);
+  color: var(--ng-no-fg);
+}
+.nerdle-tile.is-pop {
+  animation: nerdle-pop 250ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 32ms);
+}
+@keyframes nerdle-pop {
+  from { opacity: 0; scale: 0.84; }
+  to { opacity: 1; scale: 1; }
+}
+.nerdle-row.is-shake {
+  animation: nerdle-shake 340ms var(--ease-in-out);
+}
+@keyframes nerdle-shake {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -5px 0; }
+  40% { translate: 5px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 3px 0; }
+}
+.nerdle-msg {
+  min-height: 1.125rem;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  text-align: center;
+  color: var(--ui-danger);
+}
+
+/* keypad */
+.nerdle-keys {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.nerdle-key {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-md);
+  background: var(--ng-key-bg);
+  color: var(--ng-key-fg);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background var(--dur-1), border-color var(--dur-1), color var(--dur-1), scale var(--dur-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nerdle-key:hover:not(.is-ok):not(.is-near):not(.is-no) {
+  border-color: var(--ui-line-strong);
+  background: var(--ui-hover);
+}
+}
+
+.nerdle-key:active {
+  scale: 0.95;
+}
+.nerdle-key.is-ok {
+  background: var(--ng-ok-key);
+  border-color: var(--ng-ok-key);
+  color: var(--ng-ok-key-fg);
+}
+.nerdle-key.is-near {
+  background: var(--ng-near-key);
+  border-color: var(--ng-near-key);
+  color: var(--ng-near-key-fg);
+}
+.nerdle-key.is-no {
+  background: var(--ng-no-key);
+  border-color: transparent;
+  color: var(--ng-no-key-fg);
+}
+.nerdle-key[data-k='enter'] {
+  grid-column: span 4;
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: var(--ui-on-accent);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nerdle-key[data-k='enter']:hover {
+  background: color-mix(in srgb, var(--ui-accent) 86%, var(--ui-on-accent));
+  border-color: transparent;
+}
+}
+
+.nerdle-key[data-k='back'] {
+  grid-column: span 2;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.nerdle-keys .nerdle-retry {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding-inline: 18px;
+}
+.nerdle-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 10px;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--ui-text-3);
+}
+.nerdle-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.nerdle-sw {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.nerdle-sw--ok { background: var(--ng-ok-bg); color: var(--ng-ok-fg); }
+.nerdle-sw--near { background: var(--ng-near-bg); color: var(--ng-near-fg); }
+.nerdle-sw--no { background: var(--ng-no-bg); color: var(--ng-no-fg); }
+
+/* result overlay */
+.nerdle-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+.nerdle-overlay:not(:empty) {
+  pointer-events: auto;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+}
+.nerdle-overlay .result {
+  padding: 8px;
+}
+.nerdle-overlay .result__panel {
+  width: min(100%, 334px);
+  padding: 16px 18px 14px;
+}
+.nerdle-overlay .result__stats {
+  margin: 10px 0 12px;
+}
+.nerdle-overlay .result__stat {
+  padding: 6px 2px;
+}
+.nerdle-overlay .result__stat dd {
+  text-align: right;
+}
+.nerdle-overlay .result__actions .btn {
+  height: 38px;
+}
+
+.nerdle-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .gnerdle .stat {
+    padding: 0 11px;
+  }
+  .gnerdle .stat__v {
+    font-size: 1.05rem;
+  }
+  .nerdle-board,
+  .nerdle-row {
+    gap: 3px;
+  }
+  .nerdle-keys {
+    gap: 4px;
+  }
+  .nerdle-key {
+    height: 39px;
+    font-size: 1rem;
+  }
+  .nerdle-key[data-k='enter'] {
+    font-size: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nerdle-tile.is-pop {
+    animation: none;
+  }
+  .nerdle-row.is-shake {
+    animation: none;
+  }
+}

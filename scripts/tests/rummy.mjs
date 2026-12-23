@@ -1,0 +1,103 @@
+import { fit } from './_lib.mjs';
+export default async function ({ page, ok, shot }) {
+  const ROOT = '[data-game="rummy"]', KEY = '1up:v1:rummy:state';
+  const txt = (s) => page.locator(s).textContent();
+  const S = () => page.evaluate(() => window.__rm.state);
+  const setSt = async (st) => { await page.evaluate(({ k, st }) => localStorage.setItem(k, JSON.stringify(st)), { k: KEY, st }); await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.rm-table'); await page.waitForTimeout(50); };
+  const mk = (o) => Object.assign({ scores: [0, 0], handNo: 1, phase: 'player-draw', deck: ['2D', '3D', '4D', '5D', '6D', '7D', '8D', '9D', 'TD', 'JD', 'QD', 'KD', 'AC', '2H', '3H', '4H', '5H', '6H', '7H', '8H', '9H', 'TH', 'JH', 'QH', 'KH', 'AS', '2S', '3S', '4S', '5S', '6S', '7S', '8S'], player: ['AS', '2S', '3S', '4S', '8C', '8D', '8H', '9C', '9D', '9H'], ai: ['2C', '3C', '4C', '5D', '6D', '7D', '9S', 'TS', 'JS', 'KH'], discard: ['KC'], drawn: null, sel: null, message: '', winner: null, result: null }, o);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('1up:v1:rummy:')).forEach((k) => localStorage.removeItem(k)));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.rm-table');
+  ok((await page.locator(ROOT).count()) === 1 && (await page.locator('.rm-row--you .rm-card').count()) === 10 && (await page.locator('.rm-row--ai .rm-card.is-back').count()) === 10, 'Rummy deals 10 cards to you and 10 face-down to the AI');
+  ok((await txt('[data-rm-you]')) === '0' && (await txt('[data-rm-ai]')) === '0' && (await txt('[data-rm-hand]')) === '1', 'HUD starts 0–0, hand 1');
+  let s = await S();
+  ok(s.discard.length === 1 && s.deck.length === 31 && (await page.locator('.rm-pile .rm-card').count()) === 1, 'one card is turned up and 31 remain in the deck');
+  ok(!(await page.locator('[data-rm-draw]').isDisabled()) && !(await page.locator('[data-rm-take]').isDisabled()) && await page.locator('[data-rm-discard]').isDisabled() && await page.locator('[data-rm-knock]').isDisabled(), 'draw buttons are enabled and discard/knock wait for a card');
+  let f = await fit(page, ROOT);
+  ok(f.bottom <= 800 && f.sw <= f.iw, `1280x800: fits above the fold (bottom ${f.bottom}) with no overflow`);
+  await shot('initial');
+  // meld / deadwood logic
+  const ev = await page.evaluate(() => { const r = window.__rm; return { run: r.deadwood(['AS', '2S', '3S', '4S', '5S']), set: r.deadwood(['8C', '8D', '8H']), faces: r.deadwood(['KC', 'QH', 'JS', 'AD']), mixed: r.deadwood(['AS', '2S', '3S', '8C', '8D', '8H', 'KC']), acesLow: r.deadwood(['AS', '2S', '3S', 'KH']), noWrap: r.deadwood(['QS', 'KS', 'AS']), longRun: r.deadwood(['2H', '3H', '4H', '5H', '6H', '7H']) }; });
+  ok(ev.run === 0 && ev.set === 0 && ev.faces === 31 && ev.mixed === 10, `runs, sets and deadwood values are calculated correctly (${JSON.stringify(ev)})`);
+  ok(ev.acesLow === 10 && ev.noWrap === 21 && ev.longRun === 0, 'aces are low, runs cannot wrap past the king, and long runs meld whole');
+  // crafted gin: draw the extra card, discard it, knock for 25 + AI deadwood
+  await setSt(mk({}));
+  ok((await txt('[data-rm-dw]')) === '0', 'crafted ten-card hand is fully melded (deadwood 0)');
+  await page.click('[data-rm-draw]');
+  await page.waitForTimeout(40);
+  s = await S();
+  ok(s.phase === 'player-discard' && s.drawn === '8S' && (await page.locator('.rm-row--you .rm-card').count()) === 11, 'Draw deck adds a card to your hand and moves to discard phase');
+  ok((await txt('[data-rm-dw]')) === '0', 'deadwood preview updates with the drawn card');
+  await page.click('.rm-row--you .rm-card:last-child');
+  ok(!(await page.locator('[data-rm-knock]').isDisabled()) && !(await page.locator('[data-rm-discard]').isDisabled()), 'selecting a card enables Discard and Knock');
+  ok((await txt('[data-rm-knock]')) === 'Knock (gin)', 'zero deadwood labels the button Knock (gin)');
+  await page.click('[data-rm-knock]');
+  await page.waitForSelector(`${ROOT} .result`);
+  s = await S();
+  ok(s.phase === 'roundover' && s.result.gin === true && s.result.delta === 35 && s.scores.join() === '35,0', `gin scores 25 plus the AI’s 10 deadwood (${JSON.stringify(s.scores)})`);
+  ok((await txt('.result__title')) === 'Gin!' && (await txt('.result__kicker')) === 'Hand 1 · You gin', 'gin shows the Gin! overlay');
+  ok((await txt('.result__text')).includes('You score 35') && (await page.locator('.rm-row--ai .rm-card.is-back').count()) === 0, 'overlay explains the score and the AI hand is revealed');
+  await shot('gin');
+  await page.locator('.result__actions button', { hasText: 'Next hand' }).click();
+  await page.waitForTimeout(80);
+  s = await S();
+  ok(s.handNo === 2 && s.scores.join() === '35,0' && s.player.length === 10 && s.phase === 'player-draw' && (await page.locator(`${ROOT} .result`).count()) === 0, 'Next hand keeps scores and deals a fresh hand');
+  // undercut: knock with 8 deadwood against AI 5 → AI scores 3
+  const under = mk({ scores: [0, 0], handNo: 3, player: ['AS', '2S', '3S', '8C', '9C', '9D', '9H', 'KC', 'KD', 'KH'], ai: ['2C', '3C', '4C', '5D', '6D', '7D', '9S', 'TS', 'JS', '5H'] });
+  await setSt(under);
+  await page.click('[data-rm-draw]');
+  await page.waitForTimeout(30);
+  await page.click('.rm-row--you .rm-card:last-child');
+  await page.waitForTimeout(20);
+  ok((await txt('[data-rm-dw]')) === '8' && (await txt('[data-rm-knock]')) === 'Knock', 'deadwood preview shows 8 when discarding the drawn card');
+  await page.click('[data-rm-knock]');
+  await page.waitForSelector(`${ROOT} .result`);
+  s = await S();
+  ok(s.scores.join() === '0,3' && s.result.delta === -3 && (await txt('.result__title')) === 'You knocked.', `undercut gives the difference to the AI (${s.scores.join(',')})`);
+  ok((await txt('.result__text')).includes('Undercut!') && (await txt('.result__text')).includes('AI scores 3'), 'overlay explains the undercut');
+  await page.locator('.result__actions button', { hasText: 'View table' }).click();
+  // real draw → discard → AI turn → back to player
+  await setSt(mk({ ai: ['2C', '4D', '6H', '8S', 'TC', 'QD', '2H', '4S', '6C', '8D'] }));
+  const deckStart = (await S()).deck.length;
+  await page.click('[data-rm-draw]');
+  await page.waitForTimeout(30);
+  await page.click('.rm-row--you .rm-card:first-child');
+  await page.click('[data-rm-discard]');
+  await page.waitForTimeout(40);
+  ok((await S()).phase === 'ai' || (await S()).phase === 'player-draw' || (await S()).phase === 'roundover', 'discarding passes the turn to the AI');
+  await page.waitForFunction(() => { const st = window.__rm.state; return st.phase === 'player-draw' || st.phase === 'roundover'; }, null, { timeout: 4000 });
+  s = await S();
+  ok(s.phase === 'player-draw' && s.player.length === 10 && s.ai.length === 10 && s.discard.length >= 2 && s.deck.length < deckStart, `AI draws and discards, then your turn returns with ten cards each (${s.phase} p${s.player.length} a${s.ai.length} d${s.discard.length} deck${s.deck.length} res${s.result ? s.result.delta : '-'})`);
+  ok((await page.locator('.rm-row--you .rm-card').count()) === 10 && !(await page.locator('[data-rm-draw]').isDisabled()), 'your hand renders ten cards and Draw is enabled again');
+  // persistence
+  await setSt(mk({ scores: [42, 17], handNo: 5 }));
+  const before = await S();
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.rm-table');
+  s = await S();
+  ok(s.scores.join() === '42,17' && s.handNo === 5 && s.player.join() === before.player.join() && s.deck.join() === before.deck.join(), 'scores, hand and deck survive a reload');
+  ok((await txt('[data-rm-you]')) === '42' && (await txt('[data-rm-ai]')) === '17' && (await txt('[data-rm-hand]')) === '5', 'HUD restores saved scores and hand number');
+  // match end at 100 points
+  await setSt(mk({ scores: [95, 0], handNo: 8 }));
+  await page.click('[data-rm-draw]'); await page.waitForTimeout(30);
+  await page.click('.rm-row--you .rm-card:last-child');
+  await page.click('[data-rm-knock]');
+  await page.waitForSelector(`${ROOT} .result`);
+  s = await S();
+  ok(s.phase === 'over' && s.winner === 0 && s.scores[0] >= 100 && (await txt('.result__title')) === 'You win the game.', `reaching 100 points wins the match (${s.scores.join(',')})`);
+  ok((await page.locator('.result__actions button').allTextContents()).join('|') === 'New match', 'match win offers New match');
+  await shot('win');
+  await page.locator('.result__actions button', { hasText: 'New match' }).click();
+  await page.waitForTimeout(60);
+  s = await S();
+  ok(s.scores.join() === '0,0' && s.handNo === 1 && s.phase === 'player-draw' && (await page.locator(`${ROOT} .result`).count()) === 0, 'New match resets scores and deals a fresh hand');
+  // mobile + dark
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(180);
+  f = await fit(page, ROOT);
+  ok(f.sw <= f.iw && f.bottom <= 844, `390x844: no overflow and fits the first screen (bottom ${f.bottom})`);
+  await shot('mobile');
+  await page.click('[data-theme-toggle]'); await page.waitForTimeout(160);
+  ok(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme toggles');
+  await shot('mobile-dark');
+}

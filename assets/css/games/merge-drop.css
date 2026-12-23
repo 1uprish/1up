@@ -1,0 +1,135 @@
+/* Merge Drop — game styles (tokens from site.css, content palette scoped to the root) */
+.g-merge-drop {
+  /* content palette: box chrome + eleven token tiers (fill / ink / ring), light theme */
+  --md-bg: #e4e1d9;
+  --md-wall: #1c1b19;
+  --md-line: #99958b;
+  --md-danger: #c9352b;
+  --md-warn: #a96c16;
+  --md-ok: #1f8f4e;
+  --md-t1: #e7d9ba; --md-ti1: #121211; --md-tr1: #a89872;
+  --md-t2: #e0c58b; --md-ti2: #121211; --md-tr2: #a58745;
+  --md-t3: #cfd27c; --md-ti3: #121211; --md-tr3: #8d9145;
+  --md-t4: #aed48f; --md-ti4: #121211; --md-tr4: #6e9a59;
+  --md-t5: #8bccb5; --md-ti5: #121211; --md-tr5: #4f9584;
+  --md-t6: #86bedd; --md-ti6: #121211; --md-tr6: #4a85aa;
+  --md-t7: #93a8e0; --md-ti7: #121211; --md-tr7: #566da9;
+  --md-t8: #b29ad9; --md-ti8: #121211; --md-tr8: #7762a2;
+  --md-t9: #d397c1; --md-ti9: #121211; --md-tr9: #9e608b;
+  --md-t10: #e3988f; --md-ti10: #121211; --md-tr10: #ad5c53;
+  --md-t11: #26251f; --md-ti11: #f0eee7; --md-tr11: #807d72;
+  --stage-max: 360px;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-merge-drop {
+  --md-bg: #181816;
+  --md-wall: #ece9e1;
+  --md-line: #7a776f;
+  --md-danger: #f0604f;
+  --md-warn: #d9a144;
+  --md-ok: #3aba74;
+  --md-t1: #6e6248; --md-ti1: #f0eee7; --md-tr1: #96896b;
+  --md-t2: #79663a; --md-ti2: #f0eee7; --md-tr2: #a58f56;
+  --md-t3: #636a33; --md-ti3: #f0eee7; --md-tr3: #929a52;
+  --md-t4: #4a6c3c; --md-ti4: #f0eee7; --md-tr4: #739966;
+  --md-t5: #33695b; --md-ti5: #f0eee7; --md-tr5: #5e978a;
+  --md-t6: #355f7c; --md-ti6: #f0eee7; --md-tr6: #608cab;
+  --md-t7: #3e5085; --md-ti7: #f0eee7; --md-tr7: #6a7cb1;
+  --md-t8: #564380; --md-ti8: #f0eee7; --md-tr8: #826fa8;
+  --md-t9: #734169; --md-ti9: #f0eee7; --md-tr9: #9f6b95;
+  --md-t10: #813f3b; --md-ti10: #f0eee7; --md-tr10: #ae655f;
+  --md-t11: #efede6; --md-ti11: #121211; --md-tr11: #b7b4a9;
+}
+
+.g-merge-drop .stat { padding: 0 12px; }
+
+.mdrop-stage {
+  position: relative;
+  width: min(100%, var(--stage-max), calc((100vh - 412px) * 0.75));
+  min-width: 240px;
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+  background: var(--md-bg);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-2xl, 12px);
+  overflow: hidden;
+}
+.mdrop-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mdrop-canvas:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+.mdrop-next {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: -4px 0;
+}
+.mdrop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.mdrop-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 82%, transparent);
+}
+
+.mdrop-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mdrop-hint {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ui-text-3);
+}
+.mdrop-hint .kbd { height: 18px; min-width: 18px; vertical-align: middle; }
+.mdrop-hint__short { display: none; }
+@media (max-width: 559px) {
+  .mdrop-hint { margin-top: 6px; }
+  .mdrop-hint__long { display: none; }
+  .mdrop-hint__short { display: inline; }
+}
+.mdrop-hint__k {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-text-4);
+  margin-right: 4px;
+}
+
+@media (max-width: 420px) {
+  .g-merge-drop .stat { padding: 0 9px; }
+  .g-merge-drop .stat__v { font-size: 1.1rem; }
+  .mdrop-stage { min-width: 0; }
+}
+
+/* fullscreen: keep the box tall but inside the viewport */
+.game__panel:fullscreen .g-merge-drop { max-width: 620px; }
+.game__panel:fullscreen .mdrop-stage { width: min(100%, 440px, calc((100vh - 170px) * 0.75)); }

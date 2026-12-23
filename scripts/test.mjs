@@ -1,0 +1,481 @@
+// Smoke tests + screenshots for 1UP. Uses local Chrome via playwright-core.
+// Usage: node scripts/test.mjs
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
+import { startServer } from './serve.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shots = join(root, 'docs/screenshots');
+mkdirSync(shots, { recursive: true });
+
+const CHROME = [
+  process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+].find((p) => p && existsSync(p));
+if (!CHROME) {
+  console.error('No Chrome/Chromium found. Set CHROME_PATH.');
+  process.exit(1);
+}
+
+let failures = 0;
+const ok = (cond, label) => {
+  if (!cond) failures++;
+  console.log(`${cond ? 'ok  ' : 'FAIL'} ${label}`);
+};
+
+const PAGES = ['/', '/games/', '/number/', '/word/', '/board/', '/card/', '/typing/', '/arcade/', '/games/2048/', '/scores/', '/about/', '/privacy/', '/random/', '/this-page-does-not-exist/'];
+
+const { server, url } = await startServer(0);
+const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+
+/* ------------------------------------------------------------------ */
+/* 1. Every page: status, one h1, no overflow, no console errors       */
+/* ------------------------------------------------------------------ */
+async function auditPages(viewport, name) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+
+  for (const path of PAGES) {
+    errors.length = 0;
+    const resp = await page.goto(url + path, { waitUntil: 'networkidle' });
+    const status = resp ? resp.status() : 0;
+    const expect = path === '/this-page-does-not-exist/' ? 404 : 200;
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const h1s = await page.locator('h1').count();
+    const a11y = await page.evaluate(() => {
+      const bad = [];
+      document.querySelectorAll('button').forEach((b) => {
+        if (!(b.getAttribute('aria-label') || b.textContent.trim())) bad.push('button');
+      });
+      document.querySelectorAll('a').forEach((a) => {
+        if (!(a.getAttribute('aria-label') || a.textContent.trim())) bad.push('a:' + a.getAttribute('href'));
+      });
+      const ids = new Set();
+      document.querySelectorAll('[id]').forEach((el) => {
+        if (ids.has(el.id)) bad.push('dup-id:' + el.id);
+        ids.add(el.id);
+      });
+      return bad;
+    });
+    ok(status === expect, `${name} ${path} → ${status}`);
+    ok(h1s === 1, `${name} ${path} → one h1 (${h1s})`);
+    ok(overflow <= 0, `${name} ${path} → no horizontal overflow (${overflow}px)`);
+    const realErrors = expect === 404 ? errors.filter((e) => !/Failed to load resource/i.test(e)) : errors;
+    ok(realErrors.length === 0, `${name} ${path} → no console errors${realErrors.length ? ': ' + realErrors.slice(0, 2).join(' | ') : ''}`);
+    ok(a11y.length === 0, `${name} ${path} → controls named, ids unique${a11y.length ? ': ' + a11y.slice(0, 3).join(', ') : ''}`);
+  }
+  await ctx.close();
+}
+
+await auditPages({ width: 1360, height: 900 }, 'desktop');
+await auditPages({ width: 390, height: 844 }, 'mobile');
+
+/* ------------------------------------------------------------------ */
+/* 2. Desktop screenshots + interactions (light)                       */
+/* ------------------------------------------------------------------ */
+const desk = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'light', reducedMotion: 'no-preference' });
+const home = await desk.newPage();
+const homeErrors = [];
+home.on('pageerror', (e) => homeErrors.push(String(e)));
+
+await home.goto(url + '/', { waitUntil: 'networkidle' });
+await home.evaluate(() => document.fonts.ready);
+await home.waitForTimeout(150);
+await home.screenshot({ path: join(shots, 'home-light.png') });
+await home.screenshot({ path: join(shots, 'home-light-full.png'), fullPage: true });
+
+await home.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+await home.evaluate(() => document.fonts.ready);
+await home.waitForTimeout(150);
+await home.screenshot({ path: join(shots, 'game-2048-light.png') });
+
+// Board must be visible without scrolling on a 1280×800 laptop.
+{
+  const lap = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
+  const lp = await lap.newPage();
+  await lp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+  await lp.evaluate(() => document.fonts.ready);
+  await lp.waitForTimeout(120);
+  const box = await lp.locator('.b2048').boundingBox();
+  ok(!!box && box.y + box.height <= 800, `1280×800 laptop: 2048 board fits above the fold (bottom at ${Math.round(box ? box.y + box.height : -1)}px of 800)`);
+  await lp.screenshot({ path: join(shots, 'game-2048-laptop.png') });
+  await lap.close();
+}
+
+// Local font check: Geist must be the rendered face.
+const fontOk = await home.evaluate(async () => {
+  await document.fonts.ready;
+  return document.fonts.check('600 16px Geist') && document.fonts.check('500 12px "Geist Mono"');
+});
+ok(fontOk, 'self-hosted Geist + Geist Mono load');
+
+// Palette
+await home.goto(url + '/', { waitUntil: 'networkidle' });
+await home.click('.searchbar');
+ok(await home.locator('[data-palette]').evaluate((d) => d.open), 'palette opens from hero search');
+await home.waitForTimeout(280);
+await home.screenshot({ path: join(shots, 'palette-open.png') });
+const soonGame = await home.evaluate(() => {
+  const gs = window.__UP_GAMES || [];
+  return gs.find((g) => !g.live && gs.filter((o) => (o.name + ' ' + o.blurb + ' ' + o.catName + ' ' + o.slug).toLowerCase().includes(g.name.toLowerCase())).length === 1) || null;
+});
+if (soonGame) {
+  await home.keyboard.type(soonGame.name);
+  ok((await home.locator('.palette__row').count()) === 1, 'palette search “' + soonGame.name + '” → 1 result');
+  ok((await home.locator('.palette__row.is-soon').count()) === 1, 'palette marks queued games as Soon');
+  await home.keyboard.press('Enter');
+  ok(home.url() === url + '/', 'Enter on a Soon game does nothing');
+} else {
+  console.log('ok   (all games live — skipping Soon palette checks)');
+}
+await home.locator('[data-palette-input]').fill('zzzz');
+ok((await home.locator('.palette__empty').count()) === 1, 'palette empty state');
+await home.keyboard.press('Escape');
+ok(!(await home.locator('[data-palette]').evaluate((d) => d.open)), 'Escape closes palette');
+await home.keyboard.press('Control+k');
+ok(await home.locator('[data-palette]').evaluate((d) => d.open), 'Ctrl/⌘K opens palette');
+await home.keyboard.type('2048');
+await home.keyboard.press('Enter');
+await home.waitForURL('**/games/2048/');
+ok(home.url() === url + '/games/2048/', 'palette Enter on 2048 navigates to the game');
+
+// Mobile nav
+const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'light' });
+const mp = await mob.newPage();
+await mp.goto(url + '/', { waitUntil: 'networkidle' });
+await mp.evaluate(() => document.fonts.ready);
+await mp.waitForTimeout(120);
+await mp.screenshot({ path: join(shots, 'home-mobile.png') });
+await mp.screenshot({ path: join(shots, 'home-mobile-full.png'), fullPage: true });
+await mp.click('[data-menu-toggle]');
+ok(!(await mp.locator('[data-mobile-nav]').getAttribute('hidden') !== null), 'mobile menu opens');
+await mp.screenshot({ path: join(shots, 'mobile-menu.png') });
+await mp.click('[data-mobile-nav] a[href="/games/"]');
+await mp.waitForURL('**/games/');
+ok(mp.url() === url + '/games/', 'mobile menu link navigates and closes');
+await mp.screenshot({ path: join(shots, 'catalog-mobile.png') });
+await mp.screenshot({ path: join(shots, 'catalog-mobile-full.png'), fullPage: true });
+
+/* ------------------------------------------------------------------ */
+/* 3. Catalog filters                                                  */
+/* ------------------------------------------------------------------ */
+await home.goto(url + '/games/', { waitUntil: 'networkidle' });
+await home.screenshot({ path: join(shots, 'catalog-light.png') });
+await home.screenshot({ path: join(shots, 'catalog-light-full.png'), fullPage: true });
+ok((await home.locator('[data-game-card]:visible').count()) === 70, 'catalog shows 70 cards');
+await home.click('[data-filter="word"]');
+ok((await home.locator('[data-game-card]:visible').count()) === 17, 'filter Word → 17 cards');
+await home.click('[data-filter="typing"]');
+ok((await home.locator('[data-game-card]:visible').count()) === 5, 'filter Typing → 5 cards');
+await home.click('[data-filter="arcade"]');
+ok((await home.locator('[data-game-card]:visible').count()) === 8, 'filter Arcade → 8 cards');
+await home.click('[data-filter="all"]');
+await home.fill('[data-catalog-filter]', 'solitaire');
+const solCount = await home.locator('[data-game-card]:visible').count();
+ok(solCount === 5, `filter text “solitaire” → 5 cards incl. Mahjong Solitaire (${solCount})`);
+await home.fill('[data-catalog-filter]', 'qqqq');
+ok((await home.locator('[data-game-card]:visible').count()) === 0 && (await home.locator('[data-catalog-empty]').isVisible()), 'catalog empty state');
+await home.fill('[data-catalog-filter]', '');
+
+// Category page
+await home.goto(url + '/number/', { waitUntil: 'networkidle' });
+await home.screenshot({ path: join(shots, 'shelf-number.png'), fullPage: true });
+
+/* ------------------------------------------------------------------ */
+/* 4. 2048 gameplay                                                    */
+/* ------------------------------------------------------------------ */
+await home.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+await home.evaluate(() => { try { localStorage.removeItem('1up:v1:2048:state'); localStorage.removeItem('1up:v1:2048:best'); } catch (e) {} });
+await home.reload({ waitUntil: 'networkidle' });
+await home.evaluate(() => document.fonts.ready);
+
+const tileValues = () => home.locator('.tile').allTextContents();
+const readScore = async () => Number((await home.locator('[data-score]').textContent()).replace(/[^\d]/g, '') || 0);
+
+ok((await tileValues()).length === 2, 'new game starts with 2 tiles');
+ok(await home.locator('[data-undo]').isDisabled(), 'undo disabled at start');
+
+// Natural moves
+const seq = ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'];
+for (let round = 0; round < 3; round++) {
+  for (const k of seq) {
+    await home.keyboard.press(k);
+    await home.waitForTimeout(135);
+  }
+}
+const scoreAfter = await readScore();
+ok(scoreAfter > 0, `score rises after moves (${scoreAfter})`);
+await home.screenshot({ path: join(shots, 'game-2048-midgame.png') });
+
+// Keyboard arrow keys must not scroll the page
+const scrollY = await home.evaluate(() => window.scrollY);
+ok(scrollY === 0, 'arrow keys do not scroll the page at top');
+
+// Best score persisted
+const saved = await home.evaluate(() => ({
+  best: JSON.parse(localStorage.getItem('1up:v1:2048:best') || '0'),
+  state: JSON.parse(localStorage.getItem('1up:v1:2048:state') || 'null'),
+  recent: JSON.parse(localStorage.getItem('1up:recent') || '[]'),
+}));
+ok(saved.best === scoreAfter, `best saved to localStorage (${saved.best})`);
+ok(saved.state && saved.state.score === scoreAfter, 'board state saved to localStorage');
+ok(saved.recent[0] === '2048', '2048 recorded in recently played');
+ok(Number((await home.locator('[data-best]').textContent()).replace(/[^\d]/g, '')) === scoreAfter, 'best shown in HUD');
+
+// Reload restores the board
+const beforeReload = (await tileValues()).sort().join(',');
+await home.reload({ waitUntil: 'networkidle' });
+ok((await tileValues()).sort().join(',') === beforeReload && (await readScore()) === scoreAfter, 'reload restores board + score');
+
+// Undo
+await home.keyboard.press('n'); // no-op, N is not bound
+await home.keyboard.press('ArrowLeft');
+await home.waitForTimeout(150);
+const afterMoveTiles = (await tileValues()).length;
+await home.keyboard.press('u');
+await home.waitForTimeout(120);
+ok((await tileValues()).sort().join(',') === beforeReload && (await readScore()) === scoreAfter, 'undo restores previous position');
+ok(afterMoveTiles >= 2, 'move spawned/kept tiles before undo');
+
+// Swipe (pointer events)
+await home.locator('.b2048').scrollIntoViewIfNeeded();
+const box = await home.locator('.b2048').boundingBox();
+const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+const preSwipe = (await tileValues()).sort().join(',');
+await home.mouse.move(cx, cy);
+await home.mouse.down();
+await home.mouse.move(cx + 90, cy + 4, { steps: 4 });
+await home.mouse.up();
+await home.waitForTimeout(160);
+ok((await tileValues()).sort().join(',') !== preSwipe || (await readScore()) > scoreAfter, 'pointer swipe makes a move');
+
+// Deterministic merge rules via crafted boards
+async function crafted(cells, score) {
+  await home.evaluate(({ cells, score }) => {
+    localStorage.setItem('1up:v1:2048:state', JSON.stringify({ cells, score, won: false, keepGoing: false, over: false }));
+  }, { cells, score });
+  await home.reload({ waitUntil: 'networkidle' });
+}
+async function mergeCase(label, cells, key, expect, gain) {
+  await crafted(cells, 0);
+  await home.keyboard.press(key);
+  await home.waitForTimeout(180);
+  const vals = (await tileValues()).map(Number);
+  const have = {};
+  vals.forEach((v) => { have[v] = (have[v] || 0) + 1; });
+  const need = {};
+  expect.forEach((v) => { need[v] = (need[v] || 0) + 1; });
+  const subset = Object.keys(need).every((v) => (have[v] || 0) >= need[v]);
+  const sc = await readScore();
+  ok(subset && sc === gain && vals.length === expect.length + 1, `${label} → score ${sc}, tiles [${vals.join(', ')}]`);
+}
+const row = (r) => [r, [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+await mergeCase('[2,2,4,0] ← merges once, no chain', row([2, 2, 4, 0]), 'ArrowLeft', [4, 4], 4);
+await mergeCase('[2,2,2,2] ← → [4,4]', row([2, 2, 2, 2]), 'ArrowLeft', [4, 4], 8);
+await mergeCase('[0,2,0,2] → → [4]', row([0, 2, 0, 2]), 'ArrowRight', [4], 4);
+await mergeCase('[4,4,8,8] ← → [8,16]', row([4, 4, 8, 8]), 'ArrowLeft', [8, 16], 24);
+await mergeCase('column [4,4,4,4] ↑ → [8,8]', [[4, 0, 0, 0], [4, 0, 0, 0], [4, 0, 0, 0], [4, 0, 0, 0]], 'ArrowUp', [8, 8], 16);
+await crafted(row([2, 4, 8, 16]), 64);
+await home.keyboard.press('ArrowLeft');
+await home.waitForTimeout(180);
+ok((await tileValues()).length === 4 && (await readScore()) === 64, 'invalid move does nothing (no spawn, no score)');
+await home.keyboard.press('w');
+await home.waitForTimeout(180);
+ok((await tileValues()).length === 4 && (await readScore()) === 64, 'WASD keys work and blocked move does nothing');
+
+// Win overlay via crafted state
+await home.evaluate(() => {
+  localStorage.setItem('1up:v1:2048:state', JSON.stringify({
+    cells: [[1024, 1024, 2, 4], [8, 16, 32, 64], [0, 0, 0, 0], [0, 0, 0, 0]],
+    score: 500, won: false, keepGoing: false, over: false,
+  }));
+  localStorage.setItem('1up:v1:2048:best', '500');
+});
+await home.reload({ waitUntil: 'networkidle' });
+await home.keyboard.press('ArrowLeft');
+await home.waitForTimeout(450);
+ok(await home.locator('.result__title').isVisible(), 'win overlay appears at 2048');
+ok((await home.locator('.result__title').textContent()).includes('2048'), 'win overlay title mentions 2048');
+await home.screenshot({ path: join(shots, 'game-2048-win.png') });
+await home.keyboard.press('ArrowRight'); // blocked while overlay is open
+await home.click('.result .btn--primary'); // Keep going
+await home.waitForTimeout(200);
+ok((await home.locator('.result').count()) === 0, 'Keep going closes overlay');
+await home.keyboard.press('ArrowRight');
+await home.waitForTimeout(150);
+ok((await home.locator('.tile', { hasText: '2048' }).count()) >= 1, 'board still plays after Keep going');
+
+// Lose overlay via crafted state
+await home.evaluate(() => {
+  localStorage.setItem('1up:v1:2048:state', JSON.stringify({
+    cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]],
+    score: 1234, won: true, keepGoing: true, over: true,
+  }));
+});
+await home.reload({ waitUntil: 'networkidle' });
+await home.waitForTimeout(300);
+ok(await home.locator('.result__title').isVisible(), 'lose overlay appears for a finished board');
+await home.screenshot({ path: join(shots, 'game-2048-lose.png') });
+await home.click('.result .btn--primary'); // Try again
+await home.waitForTimeout(250);
+ok((await home.locator('.result').count()) === 0 && (await readScore()) === 0 && (await tileValues()).length === 2, 'Try again starts a fresh game');
+
+// Favorite + sound + fullscreen buttons
+await home.click('.play-head__act [data-fav="2048"]');
+ok((await home.locator('.play-head__act [data-fav="2048"]').getAttribute('aria-pressed')) === 'true', 'favorite toggles on');
+ok((await home.locator('.play-head__act [data-fav="2048"]').textContent()).includes('Saved'), 'favorite label updates');
+ok(await home.evaluate(() => JSON.parse(localStorage.getItem('1up:favs') || '[]').includes('2048')), 'favorite saved');
+ok(await home.locator('[data-fullscreen]').isVisible(), 'fullscreen button available');
+await home.click('[data-sound-toggle]');
+ok((await home.evaluate(() => JSON.parse(localStorage.getItem('1up:sound') || 'true'))) === false, 'sound toggle persists mute');
+await home.click('[data-sound-toggle]');
+
+// Recent chip on home
+await home.goto(url + '/', { waitUntil: 'networkidle' });
+ok(await home.locator('[data-recent]').isVisible(), 'home shows “Jump back in” after playing');
+ok((await home.locator('[data-recent] a').count()) === 1, 'recent row lists 2048');
+
+/* ------------------------------------------------------------------ */
+/* 5. Dark mode screenshots                                            */
+/* ------------------------------------------------------------------ */
+const dark = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'dark', reducedMotion: 'no-preference' });
+const dp = await dark.newPage();
+await dp.goto(url + '/', { waitUntil: 'networkidle' });
+await dp.evaluate(() => document.fonts.ready);
+await dp.waitForTimeout(150);
+ok(await dp.evaluate(() => document.documentElement.classList.contains('dark')), 'dark follows system preference');
+await dp.screenshot({ path: join(shots, 'home-dark.png') });
+await dp.screenshot({ path: join(shots, 'home-dark-full.png'), fullPage: true });
+await dp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+await dp.evaluate(() => document.fonts.ready);
+await dp.waitForTimeout(150);
+await dp.screenshot({ path: join(shots, 'game-2048-dark.png') });
+// theme toggle persists
+await dp.click('[data-theme-toggle]');
+ok(await dp.evaluate(() => JSON.parse(localStorage.getItem('1up:theme') || 'null')) === 'light', 'theme toggle stores light');
+ok(!(await dp.evaluate(() => document.documentElement.classList.contains('dark'))), 'theme toggle removes dark class');
+await dp.screenshot({ path: join(shots, 'game-2048-dark-toggled-light.png') });
+
+/* ------------------------------------------------------------------ */
+/* 6. Mobile 2048 + swipe-style check + above the fold                 */
+/* ------------------------------------------------------------------ */
+await mp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+await mp.evaluate(() => document.fonts.ready);
+await mp.waitForTimeout(150);
+const mBox = await mp.locator('.b2048').boundingBox();
+ok(!!mBox && mBox.y + mBox.height <= 844, `mobile 2048 board fits above the fold (bottom at ${Math.round(mBox ? mBox.y + mBox.height : -1)}px of 844)`);
+await mp.screenshot({ path: join(shots, 'game-2048-mobile.png') });
+await mp.screenshot({ path: join(shots, 'game-2048-mobile-full.png'), fullPage: true });
+
+/* ------------------------------------------------------------------ */
+/* 7. Reduced motion                                                   */
+/* ------------------------------------------------------------------ */
+const rm = await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' });
+const rp = await rm.newPage();
+const rmErrors = [];
+rp.on('pageerror', (e) => rmErrors.push(String(e)));
+await rp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+const dur = await rp.evaluate(() => getComputedStyle(document.querySelector('.tile')).transitionDuration);
+ok(parseFloat(dur) < 0.01, `reduced motion collapses tile transition (${dur})`);
+const rmBefore = (await rp.locator('.tile').allTextContents()).sort().join(',');
+for (const k of ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft']) {
+  await rp.keyboard.press(k);
+  await rp.waitForTimeout(25);
+}
+ok(rmErrors.length === 0, 'reduced-motion game runs without errors');
+ok((await rp.locator('.tile').allTextContents()).length >= 2, 'reduced-motion moves still work');
+ok((await rp.locator('.tile').allTextContents()).sort().join(',') !== rmBefore || Number((await rp.locator('[data-score]').textContent()).replace(/[^\d]/g, '') || 0) > 0, 'reduced-motion board changes after moves');
+
+/* ------------------------------------------------------------------ */
+/* 8. More contrast preference                                         */
+/* ------------------------------------------------------------------ */
+const hc = await browser.newContext({ viewport: { width: 1280, height: 860 }, contrast: 'more' });
+const hp = await hc.newPage();
+await hp.goto(url + '/', { waitUntil: 'networkidle' });
+const lineColor = await hp.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-line').trim());
+ok(lineColor.includes('28%'), `prefers-contrast: more raises hairline contrast (${lineColor})`);
+
+/* ------------------------------------------------------------------ */
+/* 9. Offline (service worker)                                         */
+/* ------------------------------------------------------------------ */
+const off = await browser.newContext({ viewport: { width: 1280, height: 860 }, colorScheme: 'light' });
+const op = await off.newPage();
+const offErrors = [];
+op.on('pageerror', (e) => offErrors.push(String(e)));
+await op.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+await op.evaluate(async () => { await navigator.serviceWorker.ready; });
+await op.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 }).catch(() => {});
+ok(await op.evaluate(() => !!navigator.serviceWorker.controller), 'service worker takes control');
+await op.waitForTimeout(300);
+ok(await op.locator('[data-offline]').first().isVisible(), 'footer shows offline-ready badge');
+// Make sure the catalog and fonts are cached too: visit them once.
+await op.goto(url + '/games/', { waitUntil: 'networkidle' });
+await op.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+await off.setOffline(true);
+const offTilesBefore = (await op.locator('.tile').allTextContents()).length;
+await op.reload({ waitUntil: 'domcontentloaded' });
+await op.waitForTimeout(500);
+ok((await op.title()).includes('2048'), 'offline reload: 2048 page renders from cache');
+ok((await op.locator('.tile').count()) === offTilesBefore && offTilesBefore >= 2, 'offline reload: board rendered');
+await op.keyboard.press('ArrowLeft');
+await op.waitForTimeout(160);
+ok(offErrors.length === 0, 'offline play: no errors');
+await op.screenshot({ path: join(shots, 'game-2048-offline.png') });
+await op.goto(url + '/games/', { waitUntil: 'domcontentloaded' });
+await op.waitForTimeout(300);
+ok((await op.locator('[data-game-card]').count()) === 70, 'offline: catalog renders from cache');
+await off.setOffline(false);
+
+/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* 10. Per-game test modules (scripts/tests/<slug>.mjs)                */
+/* ------------------------------------------------------------------ */
+{
+  const testsDir = join(root, 'scripts/tests');
+  const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
+  const files = existsSync(testsDir) ? readdirSync(testsDir).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort() : [];
+  for (const f of files) {
+    const gslug = f.replace(/\.mjs$/, '');
+    if (only && !only.includes(gslug)) continue;
+    console.log('\n— game test: ' + gslug);
+    const gctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'light', reducedMotion: 'no-preference' });
+    const gp = await gctx.newPage();
+    const gerrs = [];
+    gp.on('pageerror', (e) => gerrs.push(String(e)));
+    gp.on('console', (m) => { if (m.type() === 'error') gerrs.push(m.text()); });
+    try {
+      await gp.goto(url + '/games/' + gslug + '/', { waitUntil: 'networkidle' });
+      await gp.bringToFront();
+      await gp.evaluate(() => document.fonts.ready);
+      const mod = await import(pathToFileURL(join(testsDir, f)).href);
+      await mod.default({
+        page: gp, url, slug: gslug,
+        ok: (cond, label) => { if (!cond) failures++; console.log((cond ? 'ok   ' : 'FAIL ') + gslug + ': ' + label); },
+        shot: async (name, fullPage = false) => { await gp.screenshot({ path: join(shots, gslug + '-' + name + '.png'), fullPage }); },
+      });
+    } catch (e) {
+      failures++;
+      console.log('FAIL ' + gslug + ': test threw → ' + String(e).split('\n')[0]);
+    }
+    const realErrs = gerrs.filter((e) => !/Failed to load resource/i.test(e));
+    ok(realErrs.length === 0, gslug + ': no console/page errors' + (realErrs.length ? ' → ' + realErrs.slice(0, 2).join(' | ') : ''));
+    await gctx.close();
+  }
+}
+
+await desk.close(); await mob.close(); await dark.close(); await rm.close(); await hc.close(); await off.close();
+await browser.close();
+server.close();
+
+console.log('\n' + (failures ? `${failures} check(s) FAILED` : 'All checks passed.'));
+console.log(`Screenshots → docs/screenshots/`);
+process.exit(failures ? 1 : 0);

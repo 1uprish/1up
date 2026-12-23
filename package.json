@@ -1,0 +1,21 @@
+{
+  "name": "1up-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "1UP (1uprish.space) \u2014 free browser games that work offline. No install, no sign-up.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "icons": "node scripts/icons.mjs",
+    "test": "node scripts/test.mjs",
+    "verify": "node scripts/build.mjs && node scripts/test.mjs",
+    "data": "node scripts/data.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "deploy:cf": "node scripts/build.mjs && npx --yes wrangler@4 pages deploy dist --project-name=1up --branch=main"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

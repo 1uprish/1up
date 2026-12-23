@@ -1,0 +1,282 @@
+/* Mahjong Solitaire — game styles. Chrome tokens come from site.css; the tile / table palette is
+   scoped to the game root (light + dark checked at 4.5:1 for every face colour). */
+.g-mahjong {
+  position: relative;
+  --stage-max: 640px;
+  /* content palette · light */
+  --mj-board-bg: #e5e1d4;
+  --mj-face: #f7f3e7;
+  --mj-face-hi: #fffdf5;
+  --mj-edge: #c7bda3;
+  --mj-edge-dark: #a2977d;
+  --mj-border: #b3a78b;
+  --mj-ink: #1f1e1b;
+  --mj-red: #b23a24;
+  --mj-green: #2f6b45;
+  --mj-blue: #2c567f;
+  --mj-rose: #a13a5e;
+  --mj-amber: #8a5a10;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-mahjong {
+  /* content palette · dark */
+  --mj-board-bg: #141412;
+  --mj-face: #2c2b26;
+  --mj-face-hi: #383731;
+  --mj-edge: #0d0d0c;
+  --mj-edge-dark: #050504;
+  --mj-border: #4d4a40;
+  --mj-ink: #f0eee7;
+  --mj-red: #ee8a70;
+  --mj-green: #8ec9a0;
+  --mj-blue: #93b9e2;
+  --mj-rose: #e99ab5;
+  --mj-amber: #e6b768;
+}
+
+/* ---------- top bar: stats + actions ---------- */
+.mj-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.mj-top .hud__stats { min-width: 0; }
+.g-mahjong .stat { padding: 0 14px; gap: 2px; }
+.g-mahjong .stat:first-child { padding-left: 2px; }
+.g-mahjong .stat > .t-label { font-size: 0.625rem; color: var(--ui-text-4); }
+.g-mahjong .stat__v { font-size: 1.125rem; }
+.mj-acts { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.mj-acts .btn { padding-inline: 9px; }
+.mj-acts .mj-ico { width: 34px; padding: 0; }
+.mj-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-sm);
+}
+.g-mahjong.is-stuck .mj-shuffle:not(:disabled) {
+  color: var(--ui-accent-text);
+  border-color: color-mix(in srgb, var(--ui-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+  animation: mj-nudge 0.9s ease-in-out infinite alternate;
+}
+@keyframes mj-nudge {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-accent) 0%, transparent); }
+  to { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 24%, transparent); }
+}
+
+/* ---------- board + tiles (percentage positions, cqw type, no JS scaling) ---------- */
+.mj-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.mj-board {
+  position: relative;
+  width: min(100%, 620px, max(430px, calc((100vh - 372px) * 1.4423)));
+  aspect-ratio: 15 / 10.4;
+  margin-inline: auto;
+  container-type: inline-size;
+  background: var(--mj-board-bg);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mj-board:focus { outline: none; }
+.mj-board:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+.mj-tile {
+  position: absolute;
+  display: block;
+  width: 6.6667%;
+  height: 12.5%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--mj-face);
+  border: 1px solid var(--mj-border);
+  border-radius: 4px;
+  box-shadow: 1px 2px 0 var(--mj-edge), 2px 3px 0 var(--mj-edge-dark);
+  cursor: pointer;
+  transition: transform 100ms var(--ease-out), background-color var(--dur-1) linear, border-color var(--dur-1) linear, box-shadow var(--dur-1) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mj-tile.is-free:hover {
+  z-index: 8200 !important;
+  background: var(--mj-face-hi);
+  border-color: var(--ui-line-strong);
+  transform: translate(-1px, -2px);
+}
+}
+.mj-tile.is-free:active { transform: translate(0, 0) scale(0.97); }
+
+.mj-tile.is-blocked { cursor: not-allowed; background: color-mix(in srgb, var(--mj-face) 86%, var(--mj-board-bg)); }
+.mj-tile.is-blocked .mj-face { opacity: 0.46; filter: saturate(0.55); }
+.mj-tile.is-gone { visibility: hidden; pointer-events: none; }
+.mj-tile.is-sel {
+  z-index: 8500 !important;
+  background: var(--mj-face-hi);
+  border-color: var(--ui-accent);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+  transform: translate(-1px, -2px);
+  box-shadow: 2px 3px 0 var(--mj-edge), 3px 6px 0 color-mix(in srgb, var(--ui-accent) 42%, var(--mj-edge-dark));
+}
+.mj-tile.is-target::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1px dashed color-mix(in srgb, var(--ui-accent) 72%, transparent);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.mj-tile.is-hint {
+  z-index: 8600 !important;
+  background: var(--mj-face-hi);
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.mj-tile.is-hint::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ui-accent) 22%, transparent);
+  pointer-events: none;
+  animation: mj-hintpulse 0.7s ease-in-out infinite alternate;
+}
+@keyframes mj-hintpulse { from { opacity: 0.25; } to { opacity: 1; } }
+.mj-board.is-kb .mj-tile.is-cursor {
+  z-index: 8700 !important;
+  outline: 2px dashed var(--ui-focus);
+  outline-offset: -3px;
+}
+
+.mj-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4cqw;
+  line-height: 1;
+  color: var(--mj-ink);
+  pointer-events: none;
+}
+.mj-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2cqw;
+  font-family: var(--font-mono);
+  font-size: 1.5cqw;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--mj-accent, var(--mj-ink));
+}
+.mj-mark:empty { display: none; }
+.mj-main {
+  font-family: var(--font-mono);
+  font-size: 3.05cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--mj-accent, var(--mj-ink));
+}
+.mj-main--sm { font-size: 2.3cqw; letter-spacing: -0.06em; }
+.mj-dot { display: block; width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: currentColor; }
+.mj-bars { display: inline-flex; gap: 0.42cqw; }
+.mj-bars i { display: block; width: 0.36cqw; height: 2cqw; border-radius: 1px; background: currentColor; }
+.mj-t--bamboo { --mj-accent: var(--mj-green); }
+.mj-t--chars { --mj-accent: var(--mj-red); }
+.mj-t--dots { --mj-accent: var(--mj-blue); }
+.mj-t--wind { --mj-accent: var(--mj-ink); }
+.mj-t--red { --mj-accent: var(--mj-red); }
+.mj-t--green { --mj-accent: var(--mj-green); }
+.mj-t--blue { --mj-accent: var(--mj-blue); }
+.mj-t--flower { --mj-accent: var(--mj-rose); }
+.mj-t--season { --mj-accent: var(--mj-amber); }
+
+/* ---------- overlay, hint line, live region ---------- */
+.mj-overlay {
+  position: absolute;
+  inset: -6px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-2xl);
+  pointer-events: none;
+}
+.mj-overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
+}
+.mj-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ui-text-3);
+}
+.mj-hint .t-label { margin-right: 2px; font-size: 0.625rem; color: var(--ui-text-4); }
+.mj-hint .kbd { margin-inline: 1px; }
+.mj-record { margin-left: auto; font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ui-text-3); white-space: nowrap; }
+.mj-hint__touch { display: none; }
+.mj-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- small screens: keep tiles 36px wide and let the wrapper pan sideways ---------- */
+@media (max-width: 559px) {
+  .mj-board { width: 540px; margin-inline: 0; }
+  .g-mahjong .stat { padding: 0 10px; }
+  .g-mahjong .stat__v { font-size: 1rem; }
+  .g-mahjong .mj-top { margin-bottom: 6px; }
+  .mj-hint__keys, .mj-record { display: none; }
+  .mj-hint__touch { display: inline; }
+  .g-mahjong .mj-acts { gap: 3px; }
+  .g-mahjong .mj-acts .btn { padding-inline: 8px; gap: 4px; }
+  .g-mahjong .mj-acts .mj-ico { width: 34px; padding: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mj-tile, .mj-tile.is-sel { transform: none; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .mj-tile.is-free:hover { transform: none; transition: none; }
+}
+
+  .g-mahjong.is-stuck .mj-shuffle:not(:disabled) { animation: none; }
+  .mj-tile.is-hint::after { animation: none; }
+}
+
+.game__panel:fullscreen .g-mahjong { width: min(100%, 760px); max-width: none; }

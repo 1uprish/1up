@@ -1,0 +1,17 @@
+export default {
+  slug: 'globe-guess', status: 'live', category: 'word', order: 20, name: 'Globe Guess',
+  tagline: 'Find the country from hot-and-cold clues.',
+  blurb: 'Guess the mystery country in six tries. Every guess tells you how far away it is and which way to go.',
+  intro: 'Globe Guess is a daily geography game. A mystery country is chosen each day, and you have six guesses to find it. Every wrong guess tells you how far away it is in kilometres, which compass direction to head and how close you are on a hot-or-cold bar. No map needed, just a mental atlas and a bit of deduction. A fresh daily puzzle is ready every day, plus unlimited practice rounds.',
+  howTo: [
+    'Type a country name into the box (or pick one from the suggestions) and press Guess.',
+    'Each guess shows its distance from the target, an arrow pointing towards it and a proximity bar that fills as you get closer.',
+    'Use the distances and arrows to narrow down the region. You have six guesses.',
+    'Guess the country exactly to win. A new daily puzzle arrives each day, the same for everyone; Practice gives you another target.',
+    'Example: if your guess shows 1,200 km and an arrow pointing north-east, the target is north-east of that country, about 1,200 km away.',
+  ],
+  tips: ['Start with a big country near the middle of a continent to get a useful distance and direction.', 'Two guesses on opposite sides of the globe let you triangulate: the target sits where the arrows point towards each other.', 'When the bar is very hot, try neighbouring countries. Small nations can be easy to overshoot.'],
+  faq: [{ q: 'How is the daily country chosen?', a: 'Daily number 1 went live on 1 January 2026, and the list of countries rotates one step for each local calendar day, so everyone gets the same target on the same date.' }, { q: 'How are distances calculated?', a: 'Straight-line great-circle distance between the approximate centres of the two countries, rounded to the nearest kilometre.' }, { q: 'Which countries are included?', a: 'Around 230 countries and territories from a standard world list. You can guess any of them, though the daily targets are spread across the whole list.' }],
+  controls: [['Guess a country', ['Enter'], 'type a name and press Enter or Guess'], ['New practice target', ['Practice'], 'or Play again after a round']],
+  meta: { players: '1 player', time: '1–4 min', offline: true }, stageMax: '480px', js: 'games/globe-guess.js', css: 'games/globe-guess.css',
+};

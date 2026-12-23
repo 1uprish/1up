@@ -1,0 +1,15 @@
+.g-snake { width: 100%; max-width: var(--stage-max, 480px); margin-inline: auto; }
+.sn-wrap { position: relative; border-radius: var(--radius-xl); overflow: hidden; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); }
+.sn-canvas { display: block; width: 100%; aspect-ratio: 18 / 14; touch-action: none; }
+.sn-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.sn-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 84%, transparent); }
+.sn-pad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 40px); gap: 4px; justify-content: center; margin-top: 8px; }
+.sn-btn { display: grid; place-items: center; font-size: 0.8rem; color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-md); cursor: pointer; touch-action: manipulation; }
+.sn-btn:active { background: var(--ui-hover); }
+.sn-btn[data-sn-dir="up"] { grid-column: 2; grid-row: 1; }
+.sn-btn[data-sn-dir="left"] { grid-column: 1; grid-row: 2; }
+.sn-btn[data-sn-dir="down"] { grid-column: 2; grid-row: 2; }
+.sn-btn[data-sn-dir="right"] { grid-column: 3; grid-row: 2; }
+.sn-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
+@media (min-width: 720px) { .sn-pad { display: none; } }
+@media (max-width: 719px) { .sn-hint { display: none; } }

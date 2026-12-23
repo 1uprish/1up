@@ -1,0 +1,22 @@
+.g-holdem { position: relative; width: 100%; max-width: var(--stage-max, 480px); margin-inline: auto; }
+.th-table { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-2xl); }
+.th-seat { display: flex; align-items: center; gap: 8px; min-height: 52px; flex-wrap: wrap; }
+.th-seat .t-label { flex: none; width: 34px; color: var(--ui-text-3); }
+.th-hand { display: flex; gap: 5px; }
+.th-card { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 40px; height: 54px; font-family: var(--font-mono); font-weight: 700; line-height: 1; background: var(--ui-surface); border: 1px solid var(--ui-line-strong); border-radius: 6px; color: var(--ui-text); }
+.th-card b { font-size: 0.95rem; } .th-card i { font-style: normal; font-size: 0.9rem; }
+.th-card.is-red { color: var(--ui-danger); }
+.th-card.is-back { background: repeating-linear-gradient(45deg, var(--ui-text) 0 3px, var(--ui-surface) 3px 6px); border-color: var(--ui-text); }
+.th-card.is-empty { border-style: dashed; background: transparent; opacity: 0.5; }
+.th-bet { color: var(--ui-text-2); }
+.th-boardwrap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-block: 1px solid var(--ui-line); }
+.th-board { display: flex; gap: 5px; min-height: 54px; }
+.th-pot { color: var(--ui-text-2); white-space: nowrap; }
+.th-status { min-height: 22px; margin: 8px 0 6px; font-size: 0.8125rem; font-weight: 600; color: var(--ui-text); }
+.th-actions { display: flex; gap: 6px; }
+.th-actions .btn { flex: 1 1 0; height: 40px; font-size: 0.8125rem; }
+.th-actions .btn[hidden] { display: none; }
+.th-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
+.th-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; }
+.th-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); border-radius: var(--radius-xl); }
+@media (max-width: 560px) { .g-holdem .stat { padding: 0 6px; } .th-card { width: 34px; height: 46px; } .th-card b { font-size: 0.8125rem; } .th-hint { display: none; } .th-table { padding: 8px; gap: 6px; } }

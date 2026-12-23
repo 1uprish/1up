@@ -1,0 +1,389 @@
+/* Pyramid Solitaire — game styles. Chrome uses site.css tokens; the card/board palette is scoped here. */
+.g-pyramid {
+  --stage-max: 540px;
+  /* content palette — light */
+  --py-paper: #e7e3d8;
+  --py-slot: #ddd8ca;
+  --py-slot-line: #b1ab9a;
+  --py-slot-mark: #726c5d;
+  --py-card: #fdfbf5;
+  --py-card-line: #c3bdad;
+  --py-ink: #191816;
+  --py-red: #a52c1a;
+  --py-back: #262521;
+  --py-back-line: #5a564c;
+  --py-back-mark: #6e695d;
+  --py-ring: #c93a0f;
+  --py-board-ink: #22211e;
+  --py-mute: #625d51;
+  position: relative;
+  width: 100%;
+  max-width: var(--stage-max);
+  margin-inline: auto;
+}
+.dark .g-pyramid {
+  /* content palette — dark (cards stay bone on charcoal) */
+  --py-paper: #121211;
+  --py-slot: #1b1a18;
+  --py-slot-line: #3c3a34;
+  --py-slot-mark: #8f8978;
+  --py-card: #ebe7dc;
+  --py-card-line: #8d887a;
+  --py-ink: #171614;
+  --py-red: #a52c1a;
+  --py-back: #2c2a25;
+  --py-back-line: #605c52;
+  --py-back-mark: #757063;
+  --py-ring: #ff6a3d;
+  --py-board-ink: #e6e2d6;
+  --py-mute: #a39d8d;
+}
+
+/* ---------- HUD + footer ---------- */
+.g-pyramid button { touch-action: manipulation; }
+.py__hud { row-gap: 8px; }
+.py__act { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.py__status {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.py__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--ui-text-3);
+}
+.py__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+}
+.py__hint .kbd {
+  height: 18px; min-width: 18px;
+  padding: 0 4px;
+  font-size: 0.625rem;
+}
+.py__stats {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-3);
+}
+.py__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-2xl);
+  pointer-events: none;
+}
+.py__overlay:not(:empty) {
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-surface) 88%, transparent);
+}
+
+/* ---------- board ---------- */
+.py__board {
+  position: relative;
+  width: 100%;
+  background: var(--py-paper);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-2xl);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.py__board:focus { outline: none; }
+.py__board:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.py__board.no-anim .py-card,
+.py__board.no-anim .py-face { transition: none !important; animation: none !important; }
+
+/* ---------- cards ---------- */
+.py-card {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--cw);
+  height: var(--ch);
+  margin: 0; padding: 0;
+  appearance: none; -webkit-appearance: none;
+  background: none;
+  border: 0;
+  border-radius: var(--cr);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 140ms var(--ease-out), scale 140ms var(--ease-out);
+}
+.py-card:disabled { pointer-events: none; cursor: default; }
+
+.py-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  color: var(--py-ink);
+  background: var(--py-card);
+  border: 1px solid var(--py-card-line);
+  border-radius: var(--cr);
+  pointer-events: none;
+  transition: background var(--dur-1) linear, box-shadow var(--dur-1) linear;
+}
+.py-card.is-red .py-face { color: var(--py-red); }
+.py-face.is-arrive { animation: py-arrive 170ms var(--ease-out); }
+@keyframes py-arrive {
+  from { translate: var(--fx, 0px) var(--fy, 0px); scale: 1.05; }
+  to { translate: 0 0; scale: 1; }
+}
+.py-face__ix {
+  position: absolute;
+  top: calc(var(--cw) * 0.075);
+  left: calc(var(--cw) * 0.1);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--cw) * 0.035);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.py-face__ix b {
+  font-size: calc(var(--cw) * 0.355);
+  font-weight: 700;
+}
+.py-face__ix i {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: calc(var(--cw) * 0.3);
+  line-height: 1;
+  letter-spacing: 0;
+}
+.py-face__big {
+  position: absolute;
+  right: calc(var(--cw) * 0.09);
+  bottom: calc(var(--cw) * 0.05);
+  font-family: var(--font-sans);
+  font-size: calc(var(--cw) * 0.42);
+  line-height: 1;
+}
+
+/* states */
+.py-tab.is-ok .py-face { box-shadow: inset 0 0 0 2px var(--py-ring); }
+@media (hover: hover) and (pointer: fine) {
+  .py-tab.is-ok:hover .py-face, .py-card.py-waste.is-ok:hover .py-face { background: color-mix(in srgb, var(--ui-accent) 11%, var(--py-card)); }
+}
+
+.py-tab.is-ok:active { scale: 0.96; }
+.py-tab.is-sel .py-face,
+.py-waste.is-sel .py-face {
+  background: color-mix(in srgb, var(--ui-accent) 10%, var(--py-card));
+  box-shadow: 0 0 0 2px var(--py-ring);
+}
+.py-tab.is-hint .py-face,
+.py-waste.is-hint .py-face { animation: py-hint 620ms var(--ease-in-out) 2; }
+@keyframes py-hint {
+  0%, 100% { box-shadow: inset 0 0 0 2px var(--py-ring); }
+  50% { box-shadow: inset 0 0 0 4px var(--py-ring); }
+}
+.py-tab.is-shake { animation: py-shake 220ms var(--ease-out); }
+@keyframes py-shake {
+  30% { rotate: -1.6deg; scale: 0.96; }
+  65% { rotate: 1.3deg; }
+}
+.py-tab.is-gone {
+  opacity: 0;
+  scale: 0.82;
+  transition: opacity 120ms var(--ease-out), scale 120ms var(--ease-out);
+}
+
+/* ---------- stock / waste / centre readout ---------- */
+.py-stock, .py-waste { z-index: 5; }
+.py-stock__pile, .py-stock__ico { display: none; }
+.py-stock.is-has .py-stock__pile,
+.py-stock.is-recycle .py-stock__ico,
+.py-stock.is-empty .py-stock__ico { display: block; }
+.py-stock__pile {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--cw) * 0.085);
+  border-radius: var(--cr);
+  background: var(--py-back);
+  border: 1px solid var(--py-back-line);
+}
+.py-stock__pile::before,
+.py-stock__pile::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--py-back);
+  border: 1px solid var(--py-back-line);
+}
+.py-stock__pile::before { translate: 3px 3px; }
+.py-stock__pile::after { translate: 6px 6px; }
+.py-card__mark {
+  position: relative;
+  display: block;
+  width: 100%; height: 100%;
+  border: 1px solid var(--py-back-mark);
+  border-radius: calc(var(--cr) * 0.6);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M-1 1 1-1M0 7 7 0M6 8 8 6' stroke='%235f5b51' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 7px 7px;
+}
+.py-card__mark::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: var(--py-back);
+  border: 1px solid var(--py-back-mark);
+}
+.py-stock.is-recycle,
+.py-stock.is-empty {
+  display: grid;
+  place-items: center;
+  background: var(--py-slot);
+  border: 1px dashed var(--py-slot-line);
+  color: var(--py-slot-mark);
+}
+.py-stock.is-empty .py-stock__ico { opacity: 0.55; }
+.py-stock.is-recycle {
+  border: 1px solid var(--py-ring);
+  background: color-mix(in srgb, var(--ui-accent) 12%, var(--py-slot));
+  color: var(--py-ring);
+  cursor: pointer;
+}
+.py-stock.is-recycle:active { scale: 0.95; }
+.py-stock__ico {
+  width: calc(var(--cw) * 0.48);
+  height: calc(var(--cw) * 0.48);
+  margin-bottom: calc(var(--cw) * 0.12);
+}
+.py-stock__n {
+  position: absolute;
+  right: calc(var(--cw) * -0.1);
+  bottom: calc(var(--cw) * -0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--cw) * 0.54);
+  height: 18px;
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: max(10px, calc(var(--cw) * 0.24));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 999px;
+}
+.py-stock__n:empty { display: none; }
+.py-stock.is-recycle .py-stock__n {
+  color: var(--ui-accent-text);
+  border-color: var(--py-ring);
+}
+.py-stock.is-hint { animation: py-hint-stock 620ms var(--ease-in-out) 2; }
+@keyframes py-hint-stock {
+  50% { scale: 1.07; }
+}
+
+.py-waste.is-empty { cursor: default; }
+.py-slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--py-slot);
+  border: 1px dashed var(--py-slot-line);
+  border-radius: var(--cr);
+  color: var(--py-slot-mark);
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(var(--cw) * 0.2));
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.py-mid {
+  position: absolute;
+  top: 0; left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 50px;
+  pointer-events: none;
+}
+.py-mid__v {
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--py-board-ink);
+}
+.py-mid__l {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--py-mute);
+}
+.py-mid__r {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--py-mute);
+  white-space: nowrap;
+}
+
+/* ---------- compact mobile ---------- */
+@media (max-width: 560px) {
+  /* the result panel is taller than the phone-sized table: let its backdrop extend below the foot */
+  .py__overlay:not(:empty) { inset: 0 0 -72px 0; }
+}
+@media (max-width: 430px) {
+  .py__overlay:not(:empty) { inset: 0 0 -104px 0; }
+  .g-pyramid .hud { gap: 8px; margin-bottom: 10px; }
+  .g-pyramid .stat { padding: 0 8px; }
+  .g-pyramid .stat:first-child { padding-left: 2px; }
+  .g-pyramid .stat__v { font-size: 1.0625rem; }
+  .g-pyramid .stat > .t-label { font-size: 0.5625rem; letter-spacing: 0.06em; }
+  .g-pyramid .btn--sm { height: 36px; padding: 0 10px; }
+  .py__foot { font-size: 0.6875rem; }
+  .py-mid { height: 46px; }
+  .py-mid__v { font-size: 0.9375rem; }
+  .py-mid__l { font-size: 0.5rem; }
+  .py-mid__r { font-size: 0.5625rem; }
+}
+
+/* fullscreen: keep the table comfortable */
+.game__panel:fullscreen .g-pyramid {
+  width: min(100%, 620px);
+  max-width: none;
+}
