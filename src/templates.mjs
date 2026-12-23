@@ -671,7 +671,10 @@ export function pageGame(g) {
           <li>${icon('user', 15)}<span>${esc(g.meta.players)}</span></li>
           <li>${icon('bolt', 15)}<span>${esc(g.meta.time)}</span></li>
         </ul>
-        <div class="play-controls" aria-label="Controls"><span class="t-label">Controls</span><span class="play-controls__keys">${(g.controls || []).flatMap(([, keys]) => keys).filter((k, i, a) => a.indexOf(k) === i).map((k) => k === '–' ? '<span class="keys-sep" aria-hidden="true">–</span>' : `<kbd class="kbd">${esc(k)}</kbd>`).join('')}</span></div>
+      </div>
+      <div class="play-head__controls" aria-label="Controls">
+        <span class="t-label">Controls</span>
+        <ul class="ctrl-list">${(g.controls || []).map(([what, keys]) => `<li class="ctrl"><span class="ctrl__what">${esc(what)}</span><span class="ctrl__keys">${keys.map((k) => k === '–' ? '<span class="keys-sep" aria-hidden="true">–</span>' : `<kbd class="kbd">${esc(k)}</kbd>`).join('')}</span></li>`).join('')}</ul>
       </div>
       <div class="play-head__act">
         <button class="btn btn--secondary btn--sm" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 15)}<span data-fav-label>Save</span></button>
