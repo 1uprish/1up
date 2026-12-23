@@ -3004,3 +3004,7 @@ body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__
 @media (min-width: 900px) { .tips-faq-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .tips-faq-grid .panel { min-width: 0; }
 .tips-faq-grid .side__faq .faq__item:first-child { border-top: 0; }
+
+/* Game pages: no horizontal divider lines (header and section rules); other pages keep theirs */
+body[data-page="game"] .play-head { border-bottom: 0; }
+body[data-page="game"] .sec--rule { border-top: 0; }

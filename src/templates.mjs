@@ -672,7 +672,7 @@ export function pageGame(g) {
   </div>
 </section>
 
-<section class="sec sec--rule" id="about-game">
+<section class="sec" id="about-game">
   <div class="container game-intro-grid">
     <div class="about-game__copy">
       <p class="kicker">About ${esc(g.name)}</p>
@@ -687,7 +687,7 @@ export function pageGame(g) {
   </div>
 </section>
 
-<section class="sec sec--rule" id="tips-questions">
+<section class="sec" id="tips-questions">
   <div class="container tips-faq-grid">
     <section class="panel">
       <h2 class="t-label panel__h">Tips</h2>
