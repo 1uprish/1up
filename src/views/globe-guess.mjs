@@ -22,9 +22,15 @@ export default function view() {
       <button class="btn btn--primary" type="submit" data-gg-guess>Guess</button>
     </form>
     <p class="gg-msg" data-gg-msg role="status" aria-live="polite"></p>
+    <div class="gg-map" data-gg-map>
+      <svg class="gg-map__svg" viewBox="0 0 360 144" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map of your guesses">
+        <path class="gg-map__land" data-gg-land d=""></path>
+        <g data-gg-marks></g>
+      </svg>
+    </div>
     <ol class="gg-guesses" data-gg-guesses aria-label="Your guesses"></ol>
     <div class="gg-overlay" data-gg-overlay></div>
   </div>
-  <p class="gg-hint"><span class="t-label">How</span> Every guess shows distance in km, direction to the target and a hot-or-cold bar. Six guesses.</p>
+  <p class="gg-hint"><span class="t-label">How</span> Every guess shows distance, direction and a hot-or-cold bar, and pins it on the map. Six guesses.</p>
 </div>`;
 }

@@ -15,6 +15,8 @@ export default async function ({ page, ok, shot }) {
   ok((await page.locator(ROOT).count()) === 1 && BANK.countries.length >= 200, `country bank loads (${BANK.countries.length} countries)`);
   ok(BANK.countries.every((c) => typeof c.n === 'string' && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180), 'every country has a name and valid coordinates');
   ok((await page.locator('#gg-list option').count()) === BANK.countries.length, 'datalist offers every country as a suggestion');
+  ok(((await page.locator('[data-gg-land]').getAttribute('d')) || '').length > 1000, 'world map land path is embedded and drawn');
+  ok((await page.locator('.gg-map__pin').count()) === 0 && (await page.locator('.gg-map__target').count()) === 0, 'map starts with no pins and no target revealed');
   ok((await txt('[data-gg-left]')) === '6' && (await txt('[data-gg-solved]')) === '0' && (await txt('[data-gg-streak]')) === '0' && (await txt('[data-gg-best]')) === '–', 'HUD starts 6 guesses left, 0 solved, 0 streak, no best');
   let f = await fit(page, ROOT);
   ok(f.bottom <= 800 && f.sw <= f.iw, `1280x800: fits above the fold (bottom ${f.bottom}) with no overflow`);
@@ -32,6 +34,7 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-gg-guess]');
   await page.waitForTimeout(40);
   ok((await page.locator('.gg-row').count()) === 1 && (await txt('.gg-row__name')) === wrong.n, 'a wrong guess adds a row to the list');
+  ok((await page.locator('.gg-map__pin').count()) === 1 && (await page.locator('.gg-map__arrow').count()) === 1 && (await page.locator('.gg-map__target').count()) === 0, 'a wrong guess pins the country and draws an arrow toward the hidden target');
   const dTxt = await txt('.gg-row__dist');
   ok(/\d[\d,]* km/.test(dTxt) && !dTxt.startsWith('0 km'), `the row shows the distance in km (${dTxt})`);
   ok(['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'].includes(await txt('.gg-row__dir')), 'the row shows a compass arrow towards the target');
@@ -49,6 +52,7 @@ export default async function ({ page, ok, shot }) {
   let s = await S();
   ok(s.daily.done === true && s.daily.won === true && (await txt('.result__title')) === 'Found it!', 'guessing the target wins and opens the result overlay');
   ok((await page.locator('.gg-row.is-win').count()) === 1 && (await page.locator('.gg-row.is-win .gg-row__dist').textContent()) === 'Found!', 'the winning row is marked Found!');
+  ok((await page.locator('.gg-map__target').count()) === 1 && (await page.locator('.gg-map__pin').count()) === 2, 'winning reveals the target marker on the map');
   ok((await page.locator('.result__stat').count()) === 4, 'overlay lists country, guesses, solved and streak');
   let all = await page.evaluate((k) => ({ stats: JSON.parse(localStorage.getItem(k + 'stats')), statsDay: JSON.parse(localStorage.getItem(k + 'statsDay')) }), KEY);
   ok(all.stats.solved === 1 && all.stats.streak === 1 && all.stats.best === 2 && all.statsDay !== null, 'win records solved, streak and best guesses (2)');
@@ -57,6 +61,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(60);
   s = await S();
   ok(s.mode === 'practice' && s.practice && !s.practice.done && (await page.locator(`${ROOT} .result`).count()) === 0 && (await page.locator('.gg-row').count()) === 0, 'Play practice starts a fresh practice target');
+  ok((await page.locator('.gg-map__pin').count()) === 0 && (await page.locator('.gg-map__target').count()) === 0, 'a fresh target clears the map pins and hides the target again');
   const PT = await target();
   // six wrong guesses lose
   const wrongs = BANK.countries.filter((c) => c.n !== PT.n).slice(0, 6);
