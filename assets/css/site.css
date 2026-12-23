@@ -2898,3 +2898,6 @@ body[data-page="game"] .play > .container { width: 100%; }
   .ftr__brand .ftr__pills .tag:not(.ftr__save)::before { content: '\2022'; flex: none; font-size: 0.9rem; line-height: 1.1; }
   .ftr__brand .ftr__pills .ftr__save { margin-top: 2px; font-size: 0.5625rem; padding: 5px 6px 4px; letter-spacing: 0.05em; }
 }
+
+/* Game page: justify the About the game paragraph */
+.game-intro-grid .about-game__copy .t-body { text-align: justify; }

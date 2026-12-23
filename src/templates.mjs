@@ -63,7 +63,7 @@ function header(active) {
         `<a href="/${c.slug}/"${cur(c.slug)}>${c.name}<span class="t-label">${gamesInCategory(c.slug).length}</span></a>`,
     ),
     `<a href="/random/"><span class="mnav__l">${icon('shuffle', 16)}Random game</span></a>`,
-    `<a href="/scores/"${cur('scores')}><span class="mnav__l">${icon('star', 16)}My scores</span><span class="t-label">Local</span></a>`,
+    `<a href="/scores/"${cur('scores')}><span class="mnav__l">${icon('profile', 16)}Profile</span><span class="t-label">Saved</span></a>`,
   ].join('');
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
@@ -75,7 +75,7 @@ function header(active) {
         ${icon('search', 17)}<span class="srch__txt">Search games</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
       </button>
       <a class="icon-btn hdr__rnd" href="/random/" aria-label="Random game">${icon('shuffle', 18)}</a>
-      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Your local scores"${cur('scores')}>${icon('star', 18)}</a>
+      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Profile: saved games, scores and stats" title="Profile: saved games, scores and stats"${cur('scores')}>${icon('profile', 18)}</a>
       <button class="icon-btn" type="button" data-sound-toggle aria-label="Mute sounds" aria-pressed="true">
         <span class="i-snd-on">${icon('volume', 18)}</span><span class="i-snd-off">${icon('mute', 18)}</span>
       </button>
@@ -110,7 +110,7 @@ function footer() {
       </div>
       <nav aria-label="Shelves"><h2 class="t-label ftr__h">Shelves</h2><ul class="ftr__list">${shelves}</ul></nav>
       <nav aria-label="Play"><h2 class="t-label ftr__h">Play</h2><ul class="ftr__list">${play}</ul></nav>
-      <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">My scores</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${SITE.email}">Contact</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li></ul></nav>
+      <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">Profile &amp; scores</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${SITE.email}">Contact</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li></ul></nav>
     </div>
     <div class="ftr__base">
       <span>© ${SITE.year} ${SITE.name} Games</span>
