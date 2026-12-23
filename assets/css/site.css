@@ -2899,3 +2899,6 @@ body[data-page="game"] .play > .container { width: 100%; }
   .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 56px; }
   .hero > .hero__grid { width: 100%; }
 }
+
+/* Recent game thumbnails follow the active theme mode (dark thumbnails in dark mode) */
+html.dark .resume-card__snap img { filter: invert(1) hue-rotate(180deg) brightness(0.94) contrast(1.04); }
