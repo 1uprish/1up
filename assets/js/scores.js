@@ -223,11 +223,28 @@
   }
   function toast(t) { try { window.UP.toast(t); return; } catch (e) {} if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(function () {}, 10); }
 
+  function tick(el, to, fmt) {
+    if (!el) return;
+    var from = el.dataset.tick !== undefined ? Number(el.dataset.tick) : 0;
+    el.dataset.tick = String(to);
+    if (from === to || (window.UP && UP.reducedMotion && UP.reducedMotion())) { el.textContent = fmt(to); return; }
+    if (el._tickRaf) cancelAnimationFrame(el._tickRaf);
+    var start = performance.now(), dur = 650;
+    function step(now) {
+      var t = Math.min(1, (now - start) / dur);
+      var e = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (t < 1) el._tickRaf = requestAnimationFrame(step);
+      else { el.textContent = fmt(to); el._tickRaf = 0; }
+    }
+    el._tickRaf = requestAnimationFrame(step);
+  }
+
   function render() {
     var all = computeAll(), played = all.filter(function (x) { return x.has; });
     var wins = 0, streak = 0, shelfCount = {};
     played.forEach(function (x) { wins += x.wins; if (x.streak > streak) streak = x.streak; shelfCount[x.g.cat] = (shelfCount[x.g.cat] || 0) + 1; });
-    sumEl.played.textContent = String(played.length); sumEl.wins.textContent = fmtN(wins); sumEl.streak.textContent = String(streak);
+    tick(sumEl.played, played.length, String); tick(sumEl.wins, wins, fmtN); tick(sumEl.streak, streak, String);
     var topShelf = Object.keys(shelfCount).sort(function (a, b) { return shelfCount[b] - shelfCount[a]; })[0];
     sumEl.shelves.textContent = played.length ? (played.length + ' of ' + GAMES.length + ' games have a record' + (topShelf ? ' · favourite shelf: ' + CATNAME[topShelf] : '') + '.') : 'Start any game to put a score on the board.';
     var rk = rankFor(played.length); sumEl.rank.textContent = rk.name; sumEl.next.textContent = rk.next;

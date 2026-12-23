@@ -28,7 +28,6 @@
     set recent(v) { raw.set(KEYS.recent, v); }
   };
 
-  /* Games where a higher numeric "best" is better; powers the New personal best cue. */
   var HIGH_BEST = {
     '2048': 1, 'match-3': 1, 'bubble-shooter': 1, breakout: 1, 'flap-run': 1, snake: 1,
     'merge-drop': 1, 'block-fit': 1, 'falling-blocks': 1, 'falling-words': 1, 'typing-shooter': 1,
@@ -244,7 +243,7 @@
       sec = Math.max(0, Math.floor(sec));
       var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
       var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-      return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+      return (h ? h + ':' : '') + (h ? pad(m) : m) + ':' + pad(s);
     }
     function fmtAll(sec) {
       sec = Math.max(0, Math.floor(sec));
@@ -568,8 +567,6 @@
       var p = panel.requestFullscreen();
       if (p && p.catch) p.catch(function () {});
     });
-    /* In fullscreen, scale the whole game up to use the screen, but never past the
-       viewport and never larger than the screen size calls for. */
     function fitFullscreen() {
       if (doc.fullscreenElement !== panel) { panel.style.removeProperty('--fs-scale'); return; }
       var game = panel.querySelector('.game');
@@ -599,22 +596,70 @@
     }
   })();
 
-  /* ---------- service worker + offline badge ---------- */
+  /* ---------- service worker, offline badge, save-all ---------- */
   (function offline() {
-    var waits = $$('[data-offline-wait]');
+    var waits = $$('[data-offline-wait]'), btn = $('[data-save-all]');
+    var sw = navigator.serviceWorker, saved = false, saving = false, sent = false;
+    function label(t) { if (btn) btn.textContent = t; }
+    function post(msg) {
+      var c = sw.controller;
+      if (c) { c.postMessage(msg); return; }
+      sw.ready.then(function (r) { if (r.active) r.active.postMessage(msg); });
+    }
+    function cacheNow() {
+      if (sent) return;
+      sent = true;
+      var urls = [location.pathname];
+      try {
+        performance.getEntriesByType('resource').forEach(function (e) {
+          var u = new URL(e.name, location.href);
+          if (u.origin === location.origin && /^https?:$/.test(u.protocol)) urls.push(u.pathname + u.search);
+        });
+      } catch (e) {}
+      post({ type: 'cache-urls', urls: urls });
+    }
+    function ask() {
+      if (!btn || !sw.controller) return;
+      try {
+        var mc = new MessageChannel();
+        mc.port1.onmessage = function (ev) {
+          var d = ev.data || {};
+          if (d.type === 'status' && d.total && d.saved >= d.total) {
+            saved = true; btn.disabled = true; btn.classList.add('is-done'); label('All games saved for offline');
+          }
+        };
+        sw.controller.postMessage({ type: 'status' }, [mc.port2]);
+      } catch (e) {}
+    }
     function ready() {
       $$('[data-offline]').forEach(function (el) { el.hidden = false; });
       waits.forEach(function (el) { el.hidden = true; });
+      if (btn) btn.hidden = false;
+      cacheNow(); ask();
     }
-    function giveUp() { waits.forEach(function (el) { el.hidden = true; }); }
-    if (!('serviceWorker' in navigator)) { giveUp(); return; }
+    function giveUp() { waits.forEach(function (el) { el.hidden = true; }); if (btn) btn.hidden = true; }
+    if (!sw) { giveUp(); return; }
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (saving || saved || !sw.controller) return;
+        saving = true; btn.disabled = true; label('Saving 0%');
+        sw.controller.postMessage({ type: 'save-all' });
+      });
+      sw.addEventListener('message', function (ev) {
+        var d = ev.data || {};
+        if (d.type === 'save-progress' && d.total) label('Saving ' + Math.min(100, Math.round(d.done / d.total * 100)) + '%');
+        else if (d.type === 'save-done') {
+          saving = false;
+          if (d.failed) { btn.disabled = false; label('Save all games for offline'); toast('Some games could not be saved. Check your connection and try again.'); }
+          else { saved = true; btn.classList.add('is-done'); label('All games saved for offline'); toast('All games saved for offline'); }
+        }
+      });
+    }
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').then(function () {
-        if (navigator.serviceWorker.controller) { ready(); return; }
-        navigator.serviceWorker.addEventListener('controllerchange', ready, { once: true });
-        navigator.serviceWorker.ready.then(function () {
-          if (navigator.serviceWorker.controller) ready();
-        });
+      sw.register('/sw.js').then(function () {
+        if (sw.controller) { ready(); return; }
+        sw.addEventListener('controllerchange', ready, { once: true });
+        sw.ready.then(function () { if (sw.controller) ready(); });
       }).catch(giveUp);
     });
   })();
