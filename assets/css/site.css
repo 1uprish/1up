@@ -2946,3 +2946,8 @@ body[data-page="game"] .sec--rule { border-top: 0; }
   .fs-ui__title { font-size: 1.25rem; }
   .fs-ui__min { top: 14px; right: 14px; }
 }
+
+/* Game page: bring Tips and Questions closer to the How to play box */
+body[data-page="game"] #about-game { padding-bottom: 24px; }
+body[data-page="game"] #tips-questions { padding-top: 16px; }
+@media (max-width: 859px) { body[data-page="game"] #about-game { padding-bottom: 16px; } body[data-page="game"] #tips-questions { padding-top: 10px; } }
