@@ -25,7 +25,12 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.width = 420; img.height = 260;
+        var tries = 0;
         img.addEventListener('error', function () {
+          if (tries++ < 1) {
+            setTimeout(function () { img.src = '/assets/img/games/' + g.slug + '.jpg?r=' + Date.now(); }, 600);
+            return;
+          }
           if (img.parentNode) img.parentNode.removeChild(img);
           var fb = doc.createElement('span');
           fb.className = 'resume-card__fb';
