@@ -2905,4 +2905,6 @@ html.dark .resume-card__snap img { filter: invert(1) hue-rotate(180deg) brightne
 
 /* About and Privacy: same header as the All games page (no divider, same spacing) */
 body[data-page="about"] .page-head, body[data-page="privacy"] .page-head { border-bottom: 0; padding-bottom: 16px; }
+body[data-page="about"] .page-head__lede, body[data-page="privacy"] .page-head__lede { min-height: 3.2em; }
+body[data-page="about"] .sec--flush, body[data-page="privacy"] .sec--flush { padding-top: 68px; }
 .ftr__base .ftr__ver { text-transform: none; }
