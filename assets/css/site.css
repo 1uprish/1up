@@ -792,23 +792,6 @@ code {
   max-width: 38ch;
   color: var(--ui-text-3);
 }
-.ftr__save {
-  background: var(--ui-surface);
-  cursor: pointer;
-  transition: border-color var(--dur-1), color var(--dur-1), scale var(--dur-1) var(--ease-out);
-}
-.ftr__save:active { scale: 0.97; }
-.ftr__save:disabled { cursor: default; }
-.ftr__save.is-done {
-  color: var(--ui-ok);
-  border-color: color-mix(in srgb, var(--ui-ok) 45%, transparent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ftr__save:hover:not(:disabled) {
-    color: var(--ui-text);
-    border-color: var(--ui-line-strong);
-  }
-}
 .ftr__h {
   color: var(--ui-text-4);
   margin-bottom: 12px;
@@ -2891,6 +2874,3 @@ body[data-page="game"] .play > .container { width: 100%; }
 /* Game page: justify the About the game paragraph */
 .game-intro-grid .about-game__copy .t-body { text-align: justify; }
 
-.ftr__save-row { margin-top: 14px; }
-.ftr .ftr__save { background: transparent; color: var(--ui-on-accent); border-color: color-mix(in srgb, var(--ui-on-accent) 36%, transparent); }
-@media (hover: hover) and (pointer: fine) { .ftr .ftr__save:hover:not(:disabled) { color: var(--ui-on-accent); border-color: var(--ui-on-accent); } }

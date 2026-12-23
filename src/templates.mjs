@@ -106,7 +106,6 @@ function footer() {
       <div class="ftr__brand">
         <a class="brand ftr__logo" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span></a>
         <p class="t-small ftr__tag">Play all your favourite classic games for free.</p>
-        <p class="ftr__save-row"><button class="tag ftr__save" type="button" data-save-all hidden>Save all games for offline</button></p>
       </div>
       <nav aria-label="Shelves"><h2 class="t-label ftr__h">Shelves</h2><ul class="ftr__list">${shelves}</ul></nav>
       <nav aria-label="Play"><h2 class="t-label ftr__h">Play</h2><ul class="ftr__list">${play}</ul></nav>
