@@ -165,7 +165,7 @@
     }
     var pace = DIFFS[diff].wpm;
     el.botTag.textContent = String(pace);
-    el.botNote.textContent = pace + ' WPM';
+    if (el.botNote) el.botNote.textContent = pace + ' WPM';
   }
   function paintBest() {
     el.best.textContent = best[diff] ? String(best[diff]) : '–';
