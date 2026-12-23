@@ -17,6 +17,5 @@ export default function view() {
     <div class="b2048__overlay" data-overlay></div>
   </div>
   <p class="status" data-status aria-live="polite"></p>
-  <p class="g2048__hint"><span class="t-label">Keys</span> Arrows / WASD to slide · <kbd class="kbd">U</kbd> undo · swipe on touch <span class="g2048__hint-note">Score and board saved in this browser.</span></p>
 </div>`;
 }

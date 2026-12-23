@@ -19,7 +19,6 @@ export default function view() {
     <button class="btn btn--primary btn--sm" type="button" data-dr-jump aria-label="Jump, hold for a higher jump">Jump ↑</button>
   </div>
   <p class="dr-status" data-dr-status aria-live="polite"></p>
-  <p class="dr-hint"><span class="t-label">Keys</span> <kbd class="kbd">Space</kbd> jump · <kbd class="kbd">↓</kbd> slide · <kbd class="kbd">P</kbd> pause · <kbd class="kbd">N</kbd> new run · or hold the buttons</p>
   <div class="dr-overlay" data-dr-overlay></div>
 </div>`;
 }

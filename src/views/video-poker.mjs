@@ -62,7 +62,6 @@ export default function view() {
       </table>
     </div>
   </div>
-  <p class="vp-hint"><span class="t-label">Keys</span> <span class="vp-k"><kbd class="kbd">1</kbd>–<kbd class="kbd">5</kbd> hold</span> <span class="vp-k"><kbd class="kbd">Enter</kbd> deal / draw</span> <span class="vp-hint__note">Play money. Payouts include your bet.</span></p>
   <div class="vp-overlay" data-overlay></div>
 </div>`;
 }

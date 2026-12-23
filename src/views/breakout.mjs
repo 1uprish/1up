@@ -14,6 +14,5 @@ export default function view() {
   </div>
   <div class="bk-wrap"><canvas class="bk-canvas" data-bk-canvas width="360" height="300" role="img" aria-label="Breakout board"></canvas><div class="bk-overlay" data-bk-overlay></div></div>
   <p class="status" data-bk-status aria-live="polite"></p>
-  <p class="bk-hint"><span class="t-label">Keys</span> <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> paddle · <kbd class="kbd">Space</kbd> launch · <kbd class="kbd">P</kbd> pause · <kbd class="kbd">N</kbd> new game</p>
 </div>`;
 }

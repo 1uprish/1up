@@ -25,7 +25,6 @@ export default function view() {
   <p class="sp__status" data-status aria-live="polite"></p>
   <p class="sp__msg" data-msg></p>
   <div class="sp__foot">
-    <p class="sp__hint"><kbd class="kbd">Space</kbd> deal <kbd class="kbd">U</kbd> undo <kbd class="kbd">N</kbd> new <span class="sp__sep">·</span> <span class="sp__dbl">drag or click a card, then its destination</span></p>
     <p class="sp__stats" data-stats></p>
   </div>
   <div class="sp__overlay" data-overlay></div>

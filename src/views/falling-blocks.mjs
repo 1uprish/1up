@@ -57,6 +57,5 @@ export default function view() {
     <div class="fblk-overlay" data-overlay></div>
   </div>
   <p class="fblk-sr" data-status aria-live="polite"></p>
-  <p class="fblk-hint"><span class="fblk-hint__k">Keys</span> <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> move · <kbd class="kbd">↓</kbd> soft drop · <kbd class="kbd">Space</kbd> hard drop · <kbd class="kbd">↑</kbd>/<kbd class="kbd">X</kbd> rotate · <kbd class="kbd">Z</kbd> reverse · <kbd class="kbd">C</kbd> hold · <kbd class="kbd">P</kbd> pause</p>
 </div>`;
 }

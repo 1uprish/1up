@@ -20,7 +20,6 @@ export default function view() {
     <button class="btn btn--primary btn--sm bd-btn" type="button" data-bd-strike aria-label="Strike (J)">Strike J</button>
   </div>
   <p class="bd-status" data-bd-status aria-live="polite"></p>
-  <p class="bd-hint"><span class="t-label">Keys</span> <kbd class="kbd">J</kbd> strike · <kbd class="kbd">K</kbd> block · <kbd class="kbd">L</kbd> parry · <kbd class="kbd">P</kbd> pause · <kbd class="kbd">N</kbd> new run</p>
   <div class="bd-overlay" data-bd-overlay></div>
 </div>`;
 }

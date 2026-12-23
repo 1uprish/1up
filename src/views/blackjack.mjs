@@ -46,7 +46,6 @@ export default function view() {
     </div>
     <button class="btn btn--primary bj-deal" type="button" data-deal>Deal</button>
   </div>
-  <p class="bj-hint"><span class="t-label">Keys</span> <span class="bj-k"><kbd class="kbd">H</kbd> hit</span> <span class="bj-k"><kbd class="kbd">S</kbd> stand</span> <span class="bj-k"><kbd class="kbd">D</kbd> double</span> <span class="bj-k"><kbd class="kbd">P</kbd> split</span> <span class="bj-k"><kbd class="kbd">Enter</kbd> deal</span> <span class="bj-hint__note">Play money only. Six decks, dealer stands on all 17s, blackjack pays 3:2, no insurance or surrender.</span></p>
   <div class="bj-overlay" data-overlay></div>
 </div>`;
 }

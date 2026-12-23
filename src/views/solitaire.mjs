@@ -24,7 +24,6 @@ export default function view() {
   </div>
   <p class="sol__status" data-status aria-live="polite"></p>
   <div class="sol__foot">
-    <p class="sol__hint"><kbd class="kbd">Space</kbd> draw <kbd class="kbd">U</kbd> undo <kbd class="kbd">N</kbd> new <span class="sol__sep">·</span> <span class="sol__dbl">double-click sends a card home</span></p>
     <p class="sol__stats" data-stats></p>
   </div>
   <div class="sol__overlay" data-overlay></div>

@@ -41,7 +41,6 @@ export default function view() {
   </div>
   <p class="tr-sr" id="tr-sr-p" data-sr-passage></p>
   <p class="tr-sr" data-status aria-live="polite"></p>
-  <p class="tr-hint"><span class="t-label">Rule</span> Wrong keys are blocked and cost accuracy · <kbd class="kbd">Backspace</kbd> clears a miss<span class="tr-hint__note">The bot (<span data-bot-note>40 WPM</span>), passage and clock start on your first keystroke. Best WPM and record are saved in this browser.</span></p>
   <div class="tr-overlay" data-overlay></div>
 </div>`;
 }

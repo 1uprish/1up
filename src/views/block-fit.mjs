@@ -34,6 +34,5 @@ export default function view() {
     </div>
   </div>
   <p class="bfit-sr" data-status aria-live="polite"></p>
-  <p class="bfit-hint"><span class="bfit-hint__k">How</span> Select a piece, then click a square, or drag it onto the grid. Fill a row or column to clear it. <span class="bfit-hint__note">Best score and board are saved in this browser.</span></p>
 </div>`;
 }

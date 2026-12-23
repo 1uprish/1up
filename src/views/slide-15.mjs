@@ -21,6 +21,5 @@ export default function view() {
     <div class="s15-overlay" data-overlay></div>
   </div>
   <p class="s15-sr" data-status aria-live="polite"></p>
-  <p class="s15-hint"><span class="t-label">Keys</span> Arrows move the gap · <kbd class="kbd">R</kbd> shuffle<span class="s15-hint__more"> · or click a tile beside the gap</span></p>
 </div>`;
 }

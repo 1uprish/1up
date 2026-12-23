@@ -39,7 +39,6 @@ export default function view() {
   </div>
   <div class="gbb-overlay" data-overlay></div>
   <p class="gbb-sr" data-status aria-live="polite"></p>
-  <p class="gbb-keys"><span class="t-label">Keys</span> Type letters · <kbd class="kbd">Enter</kbd> submits · <kbd class="kbd">⌫</kbd> deletes · <kbd class="kbd">Esc</kbd> clears · every word needs the centre letter</p>
   <p class="gbb-stats"><span class="t-label">Stats</span> Played <b class="t-num" data-st-played>0</b> · Genius+ <b class="t-num" data-st-genius>0</b> · Queen Bee <b class="t-num" data-st-queen>0</b> · Best <b class="t-num" data-st-best>0</b></p>
 </div>`;
 }

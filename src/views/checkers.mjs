@@ -44,7 +44,6 @@ export default function view() {
   </div>
   <div class="chk-foot">
     <p class="chk-status" data-status aria-live="polite">Your turn. Move a red piece.</p>
-    <p class="chk-keys"><span class="t-label">Keys</span> <kbd class="kbd">←</kbd><kbd class="kbd">↑</kbd><kbd class="kbd">→</kbd><kbd class="kbd">↓</kbd> move · <kbd class="kbd">Enter</kbd> select · <kbd class="kbd">U</kbd> undo</p>
   </div>
   <div class="chk-overlay" data-overlay></div>
 </div>`;

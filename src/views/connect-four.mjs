@@ -37,7 +37,6 @@ export default function view() {
   </div>
   <div class="c4-foot">
     <p class="c4-status" data-status aria-live="polite">Your turn. Drop a red disc.</p>
-    <p class="c4-keys"><span class="t-label">Keys</span> <kbd class="kbd">1</kbd>–<kbd class="kbd">7</kbd> drop · <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> pick a column · <kbd class="kbd">Enter</kbd> drops</p>
   </div>
   <div class="c4-overlay" data-overlay></div>
 </div>`;

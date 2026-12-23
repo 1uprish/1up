@@ -20,7 +20,6 @@ export default function view() {
     <button class="btn btn--primary btn--sm jq-btn jq-btn--jump" type="button" data-jq-jump aria-label="Jump, hold for a higher jump">Jump ↑</button>
   </div>
   <p class="jq-status" data-jq-status aria-live="polite"></p>
-  <p class="jq-hint"><span class="t-label">Keys</span> <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> or A D move · <kbd class="kbd">Space</kbd> jump, hold for height · <kbd class="kbd">R</kbd> restart level · <kbd class="kbd">P</kbd> pause</p>
   <div class="jq-overlay" data-jq-overlay></div>
 </div>`;
 }

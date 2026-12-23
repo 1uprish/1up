@@ -21,7 +21,6 @@ export default function view() {
     <button class="btn btn--primary btn--sm" type="button" data-th-raise>Raise</button>
     <button class="btn btn--primary btn--sm" type="button" data-th-next hidden>Next hand</button>
   </div>
-  <p class="th-hint"><span class="t-label">Tip</span> Best five cards from your two plus the board wins. <kbd class="kbd">F</kbd> fold · <kbd class="kbd">C</kbd> check/call · <kbd class="kbd">R</kbd> raise</p>
   <div class="th-overlay" data-th-overlay></div>
 </div>`;
 }

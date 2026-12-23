@@ -40,7 +40,6 @@ export default function view() {
       <button class="btn btn--sm gki__tool" type="button" data-notes aria-pressed="false">${ICON.notes}<span>Notes</span></button>
       <button class="btn btn--sm gki__tool" type="button" data-check>${ICON.check}<span>Check</span></button>
     </div>
-    <p class="gki__hint"><span class="t-label">Keys</span> Arrows move · <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd> enter · <kbd class="kbd">N</kbd> notes · <kbd class="kbd">U</kbd> undo · <kbd class="kbd">⌫</kbd> erase</p>
   </div>
   <p class="gki__sr" data-status aria-live="polite"></p>
   <div class="gki__overlay" data-overlay></div>

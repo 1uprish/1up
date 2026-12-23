@@ -28,7 +28,6 @@ export default function view() {
     </form>
     <p class="fc__stats" data-stats></p>
   </div>
-  <p class="fc__hint"><kbd class="kbd">U</kbd> undo <kbd class="kbd">N</kbd> new deal <kbd class="kbd">A</kbd> auto <span class="fc__sep">·</span> <span class="fc__dbl">double-click sends a card home</span></p>
   <div class="fc__overlay" data-overlay></div>
 </div>`;
 }

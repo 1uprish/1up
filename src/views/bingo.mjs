@@ -17,7 +17,6 @@ export default function view() {
   </div>
   <div class="bg-card" data-bg-card role="grid" aria-label="Bingo card"></div>
   <p class="status" data-bg-status aria-live="polite"></p>
-  <p class="bg-hint"><span class="t-label">Keys</span> <kbd class="kbd">Space</kbd> call next · click a called number on your card to daub it</p>
   <div class="bg-overlay" data-bg-overlay></div>
 </div>`;
 }

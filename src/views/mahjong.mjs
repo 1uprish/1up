@@ -18,7 +18,6 @@ export default function view() {
     <div class="mj-board" data-board role="group" tabindex="0" aria-label="Mahjong solitaire, Turtle layout. Arrow keys move between free tiles, Enter selects, H hints, S shuffles, U undoes."></div>
   </div>
   <div class="mj-overlay" data-overlay></div>
-  <p class="mj-hint"><span class="mj-hint__keys"><span class="t-label">Keys</span> Arrows pick a free tile · <kbd class="kbd">Enter</kbd> select · <kbd class="kbd">H</kbd> hint · <kbd class="kbd">S</kbd> shuffle · <kbd class="kbd">U</kbd> undo · <kbd class="kbd">N</kbd> new</span><span class="mj-hint__touch"><span class="t-label">Touch</span> Tap two matching free tiles · drag sideways to pan the board</span><span class="mj-record" data-record>Won 0 · Streak 0</span></p>
   <p class="mj-sr" data-status aria-live="polite"></p>
 </div>`;
 }

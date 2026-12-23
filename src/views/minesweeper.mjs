@@ -34,6 +34,5 @@ export default function view() {
   </div>
   <p class="ms-pan" data-pan hidden>Swipe the board sideways to pan.</p>
   <p class="ms-sr" data-status aria-live="polite"></p>
-  <p class="ms-hint"><span class="ms-hint__keys"><span class="t-label">Keys</span> Arrows move · <kbd class="kbd">Enter</kbd> open · <kbd class="kbd">F</kbd> flag · right-click or long-press to flag</span><span class="ms-hint__touch">Tap to open · long-press or Flag mode to flag</span></p>
 </div>`;
 }

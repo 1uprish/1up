@@ -17,7 +17,6 @@ export default function view() {
   <div class="tp__board" data-board role="group" tabindex="-1" aria-label="TriPeaks table. Play a face-up card one rank higher or lower than the waste, or turn a card from the stock. Keys: Space turns a stock card, H hints, U undoes, N starts a new deal."></div>
   <p class="tp__status" data-status aria-live="polite"></p>
   <div class="tp__foot">
-    <p class="tp__hint"><span class="t-label">Keys</span> <kbd class="kbd">Space</kbd> stock <kbd class="kbd">H</kbd> hint <kbd class="kbd">U</kbd> undo <kbd class="kbd">N</kbd> new</p>
     <p class="tp__stats" data-stats></p>
   </div>
   <div class="tp__overlay" data-overlay></div>

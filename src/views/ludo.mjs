@@ -28,6 +28,5 @@ export default function view() {
     <span class="ld-die" data-die data-v="0" role="img" aria-label="Die not rolled">${PIPS}</span>
     <p class="ld-status" data-status role="status" aria-live="polite"></p>
   </div>
-  <p class="ld-keys"><span class="t-label">Keys</span> <kbd class="kbd">R</kbd> rolls · <kbd class="kbd">Tab</kbd> and <kbd class="kbd">Enter</kbd> move a highlighted token · game saved in this browser</p>
 </div>`;
 }

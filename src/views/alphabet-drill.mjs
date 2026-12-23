@@ -58,6 +58,5 @@ export default function view() {
     <div class="ad-overlay" data-overlay></div>
   </div>
   <p class="status ad-sr" data-status aria-live="polite"></p>
-  <p class="ad-hint">The clock starts on your first key · Shift, Ctrl and Alt are ignored · bests are saved in this browser.</p>
 </div>`;
 }

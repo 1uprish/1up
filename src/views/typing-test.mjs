@@ -26,7 +26,6 @@ export default function view() {
     <div class="tt-focus" data-focus aria-hidden="true"><span>Click or tap here, then start typing</span></div>
   </div>
   <p class="status tt-sr" data-status aria-live="polite"></p>
-  <p class="tt-hint"><kbd class="kbd">Space</kbd> next word · <kbd class="kbd">Backspace</kbd> fix · <kbd class="kbd">Tab</kbd> restart<span class="tt-hint__note">Timer starts on your first letter. Best scores are saved in this browser.</span></p>
   <div class="tt-overlay" data-overlay></div>
 </div>`;
 }

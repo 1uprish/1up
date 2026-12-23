@@ -37,7 +37,6 @@ export default function view() {
   </div>
   <div class="ot-foot">
     <p class="ot-status" data-status aria-live="polite">Your turn. Place a black disc.</p>
-    <p class="ot-keys"><span class="t-label">Keys</span> arrows move · <kbd class="kbd">Enter</kbd> places · <kbd class="kbd">H</kbd> hints</p>
   </div>
   <div class="ot-overlay" data-overlay></div>
 </div>`;

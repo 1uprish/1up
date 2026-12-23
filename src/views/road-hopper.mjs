@@ -18,6 +18,5 @@ export default function view() {
     <div class="rh-overlay" data-rh-overlay></div>
   </div>
   <p class="status rh-status" data-rh-status aria-live="polite"></p>
-  <p class="rh-hint"><span class="t-label">Keys</span> Arrows / WASD or swipe · <kbd class="kbd">P</kbd> pause · <kbd class="kbd">N</kbd> new game</p>
 </div>`;
 }

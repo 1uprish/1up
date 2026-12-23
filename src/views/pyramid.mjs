@@ -17,7 +17,6 @@ export default function view() {
   <div class="py__board" data-board role="group" tabindex="-1" aria-label="Pyramid table. Pair exposed cards that add to 13; Kings are removed alone. Click an exposed pyramid card or the waste top to select it. Keys: Space turns a stock card, Escape clears the selection, H hints, U undoes, N starts a new deal."></div>
   <p class="py__status" data-status aria-live="polite"></p>
   <div class="py__foot">
-    <p class="py__hint"><kbd class="kbd">Space</kbd> stock <kbd class="kbd">Esc</kbd> clear <kbd class="kbd">H</kbd> hint <kbd class="kbd">U</kbd> undo <kbd class="kbd">N</kbd> new</p>
     <p class="py__stats" data-stats></p>
   </div>
   <div class="py__overlay" data-overlay></div>

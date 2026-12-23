@@ -18,7 +18,6 @@ export default function view() {
   </div>
   <div class="dr-pad">
     <button class="btn btn--primary dr-go" type="button" data-dr-action>Start lights</button>
-    <p class="dr-hint">Space starts and launches. Shift up in the orange band.</p>
   </div>
   <p class="sr-only" data-dr-status aria-live="polite"></p>
 </div>`;

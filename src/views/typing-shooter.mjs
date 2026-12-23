@@ -19,7 +19,6 @@ export default function view() {
   </div>
   <ul class="ts-sr" data-enemies aria-label="Words currently on screen"></ul>
   <p class="ts-sr" data-status aria-live="polite"></p>
-  <p class="ts-hint"><kbd class="kbd">A</kbd>–<kbd class="kbd">Z</kbd> shoot · <kbd class="kbd">Backspace</kbd> drop lock · <kbd class="kbd">Esc</kbd> / <kbd class="kbd">Shift</kbd>+<kbd class="kbd">P</kbd> pause<span class="ts-hint__note">Type any letter to launch. Best score is saved in this browser.</span></p>
   <div class="ts-overlay" data-overlay></div>
 </div>`;
 }

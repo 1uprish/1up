@@ -13,7 +13,6 @@ export default function view() {
   </div>
   <div class="ll-stage">
     <div class="ll-board" data-board role="group" aria-label="Loop Logic board"></div>
-    <p class="ll-hint">Click an edge to draw a line, again for a ×, again to clear it. Each clue counts the lines around its square.</p>
     <div class="ll-overlay" data-overlay></div>
   </div>
   <p class="status" data-status aria-live="polite"></p>

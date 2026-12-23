@@ -33,6 +33,5 @@ export default function view() {
   </div>
   <div class="gwh-overlay" data-overlay></div>
   <p class="gwh-sr" data-status aria-live="polite"></p>
-  <p class="gwh-keys"><span class="t-label">Keys</span> <kbd class="kbd">Enter</kbd> submit · <kbd class="kbd">⌫</kbd> remove a letter · <kbd class="kbd">Esc</kbd> clear · arrows move between squares, Enter picks</p>
 </div>`;
 }

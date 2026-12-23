@@ -16,6 +16,5 @@ export default function view() {
     <div class="mdrop-overlay" data-overlay></div>
   </div>
   <p class="mdrop-sr" data-status aria-live="polite"></p>
-  <p class="mdrop-hint"><span class="mdrop-hint__k">Play</span> <span class="mdrop-hint__long">Drag or move to aim, then click, tap or press <kbd class="kbd">Space</kbd> to drop. Match equal tokens to merge them; keep the pile under the dashed line.</span><span class="mdrop-hint__short">Drag to aim, release or tap to drop. Match equal tokens to merge.</span></p>
 </div>`;
 }

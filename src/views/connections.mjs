@@ -27,6 +27,5 @@ export default function view() {
     </div>
     <div class="conn-overlay" data-overlay></div>
   </div>
-  <p class="conn-keys"><span class="t-label">Keys</span> <kbd class="kbd">S</kbd> shuffle <span class="conn-keys__sep" aria-hidden="true">·</span> <kbd class="kbd">D</kbd> deselect <span class="conn-keys__sep" aria-hidden="true">·</span> <kbd class="kbd">Enter</kbd> submit <span class="conn-keys__sep" aria-hidden="true">·</span> four lives, no timer</p>
 </div>`;
 }

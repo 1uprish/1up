@@ -18,7 +18,6 @@ export default function view() {
       <div class="tj-cars" data-cars aria-hidden="true"></div>
       <svg class="tj-exit" viewBox="0 0 12 24" aria-hidden="true"><path d="M3 3l8 9-8 9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
-    <p class="tj-hint">Drag a car along its lane, or tap it and use the arrow keys. Free the red car through the exit on the right.</p>
     <div class="tj-overlay" data-overlay></div>
   </div>
   <p class="status" data-status aria-live="polite"></p>

@@ -39,7 +39,6 @@ export default function view() {
     <div class="ng-overlay" data-overlay></div>
   </div>
   <div class="ng-fail" data-fail hidden><p>The puzzle bank could not be loaded.</p><button class="btn btn--secondary btn--sm" type="button" data-retry>Try again</button></div>
-  <p class="ng-hint"><span class="ng-hint__mouse"><span class="t-label">Mouse</span> Left-click or drag to fill · right-click to mark X · hold still to switch tool</span><span class="ng-hint__touch"><span class="t-label">Touch</span> Tap or drag to paint · long-press for the other tool · Fill / Mark above</span></p>
   <p class="ng-sr" data-status aria-live="polite"></p>
 </div>`;
 }

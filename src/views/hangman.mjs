@@ -46,7 +46,6 @@ export default function view() {
     </div>
     <div class="hng-kb" data-kb role="group" aria-label="Letter keyboard, A to Z"></div>
   </div>
-  <p class="hng-hint"><span class="t-label">How</span> Type or tap a letter. Five wrong letters allowed.</p>
   <p class="hng-sr" data-status aria-live="polite"></p>
   <div class="hng-overlay" data-overlay></div>
 </div>`;

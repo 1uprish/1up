@@ -21,6 +21,5 @@ export default function view() {
     <div class="lo-overlay" data-overlay></div>
   </div>
   <p class="lo-sr" data-status aria-live="polite"></p>
-  <p class="lo-hint"><span class="t-label">Keys</span> Arrows move · <kbd class="kbd">Enter</kbd> press<span class="lo-hint__more"> · <kbd class="kbd">U</kbd> undo · <kbd class="kbd">N</kbd> new</span></p>
 </div>`;
 }

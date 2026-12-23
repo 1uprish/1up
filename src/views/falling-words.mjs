@@ -33,7 +33,6 @@ export default function view() {
     </div>
   </div>
   <p class="fw-sr" data-status aria-live="polite"></p>
-  <p class="fw-hint"><kbd class="kbd">A</kbd>–<kbd class="kbd">Z</kbd> clear a word · <kbd class="kbd">Backspace</kbd> drop lock · <kbd class="kbd">Esc</kbd> / <kbd class="kbd">Shift</kbd>+<kbd class="kbd">P</kbd> pause<span class="fw-hint__note">Type any letter to start. Best score is saved in this browser.</span></p>
   <div class="fw-overlay" data-overlay></div>
 </div>`;
 }

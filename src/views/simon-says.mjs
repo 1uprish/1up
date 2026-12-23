@@ -18,6 +18,5 @@ export default function view() {
     <div class="ss-overlay" data-ss-overlay></div>
   </div>
   <p class="status" data-ss-status aria-live="polite"></p>
-  <p class="ss-hint"><span class="t-label">Keys</span> <kbd class="kbd">1</kbd>–<kbd class="kbd">4</kbd> or arrow keys repeat a pad · <kbd class="kbd">Space</kbd> start</p>
 </div>`;
 }

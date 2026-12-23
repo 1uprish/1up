@@ -33,7 +33,6 @@ export default function view() {
     </div>
     <p class="wsc-msg" data-msg aria-hidden="true"></p>
   </div>
-  <p class="wsc-keys"><span class="t-label">Keys</span> Type the word and press <kbd class="kbd">Enter</kbd> to check · on a phone, tap the answer box</p>
   <p class="wsc-sr" data-status aria-live="polite"></p>
   <div class="wsc-overlay" data-overlay></div>
 </div>`;

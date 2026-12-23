@@ -36,7 +36,6 @@ export default function view() {
   </div>
   <div class="ttt-foot">
     <p class="ttt-status" data-status aria-live="polite">Your turn. Place an X.</p>
-    <p class="ttt-keys"><span class="t-label">Keys</span> <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd> place · arrows move · <kbd class="kbd">Enter</kbd> places</p>
   </div>
 </div>`;
 }

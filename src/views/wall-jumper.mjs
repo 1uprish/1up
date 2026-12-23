@@ -19,7 +19,6 @@ export default function view() {
     <button class="btn btn--primary btn--sm wj-btn wj-btn--jump" type="button" data-wj-jump aria-label="Jump or kick off the wall">Jump ↑</button>
   </div>
   <p class="wj-status" data-wj-status aria-live="polite"></p>
-  <p class="wj-hint"><span class="t-label">Keys</span> <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> steer · <kbd class="kbd">Space</kbd> kick off a wall · <kbd class="kbd">P</kbd> pause · <kbd class="kbd">N</kbd> new</p>
   <div class="wj-overlay" data-wj-overlay></div>
 </div>`;
 }

@@ -39,6 +39,5 @@ export default function view() {
     </div>
     <div class="bs-overlay" data-overlay></div>
   </div>
-  <p class="bs-hint"><span class="t-label">Keys</span> Arrows move · <kbd class="kbd">Enter</kbd> fires · fleets and shots saved in this browser</p>
 </div>`;
 }

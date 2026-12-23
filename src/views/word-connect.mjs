@@ -27,6 +27,5 @@ export default function view() {
   </div>
   <div class="gwc-overlay" data-overlay></div>
   <p class="gwc-sr" data-status aria-live="polite"></p>
-  <p class="gwc-keys"><span class="t-label">Keys</span> Type letters · <kbd class="kbd">Enter</kbd> submits · <kbd class="kbd">⌫</kbd> deletes · <kbd class="kbd">Esc</kbd> clears · the centre letter is in every word</p>
 </div>`;
 }

@@ -18,6 +18,5 @@ export default function view() {
     <div class="mm-overlay" data-mm-overlay></div>
   </div>
   <p class="status mm-status" data-mm-status aria-live="polite"></p>
-  <p class="mm-hint"><span class="t-label">Keys</span> Arrows / WASD or swipe · <kbd class="kbd">P</kbd> pause · <kbd class="kbd">N</kbd> new game</p>
 </div>`;
 }

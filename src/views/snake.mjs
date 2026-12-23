@@ -22,6 +22,5 @@ export default function view() {
     <button class="sn-btn" type="button" data-sn-dir="right" aria-label="Right">▶</button>
   </div>
   <p class="status" data-sn-status aria-live="polite"></p>
-  <p class="sn-hint"><span class="t-label">Keys</span> Arrows / WASD to steer · <kbd class="kbd">Space</kbd> pause · <kbd class="kbd">N</kbd> new game</p>
 </div>`;
 }

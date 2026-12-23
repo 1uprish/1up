@@ -9,6 +9,5 @@ export default function view() {
   </div>
   <div class="fr-wrap"><canvas class="fr-canvas" data-fr-canvas width="360" height="420" role="img" aria-label="Flap Run board"></canvas><div class="fr-overlay" data-fr-overlay></div></div>
   <p class="status" data-fr-status aria-live="polite"></p>
-  <p class="fr-hint"><span class="t-label">Keys</span> <kbd class="kbd">Space</kbd> flap · <kbd class="kbd">N</kbd> new game · or click / tap the board</p>
 </div>`;
 }

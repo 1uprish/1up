@@ -15,7 +15,6 @@ export default function view() {
     <canvas class="cf-canvas" data-cf-canvas role="img" aria-label="Cave Flyer passage: rock ceiling and floor, gems and a thruster pilot"></canvas>
   </div>
   <p class="cf-status" data-cf-status aria-live="polite"></p>
-  <p class="cf-hint"><span class="t-label">Keys</span> hold <kbd class="kbd">Space</kbd> to thrust · release to fall · <kbd class="kbd">P</kbd> pause · <kbd class="kbd">N</kbd> new run · or hold on the cave</p>
   <div class="cf-overlay" data-cf-overlay></div>
 </div>`;
 }

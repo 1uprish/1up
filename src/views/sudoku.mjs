@@ -41,7 +41,6 @@ export default function view() {
       <button class="btn btn--sm gsu__tool" type="button" data-notes aria-pressed="false">${ICON.notes}<span>Notes</span></button>
       <button class="btn btn--sm gsu__tool" type="button" data-hint>${ICON.hint}<span>Hint</span></button>
     </div>
-    <p class="gsu__hint"><span class="t-label">Keys</span> Arrows move · <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd> enter · <kbd class="kbd">N</kbd> notes · <kbd class="kbd">U</kbd> undo · <kbd class="kbd">⌫</kbd> erase</p>
   </div>
   <p class="gsu__sr" data-status aria-live="polite"></p>
   <div class="gsu__overlay" data-overlay></div>

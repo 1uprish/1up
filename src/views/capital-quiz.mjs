@@ -33,6 +33,5 @@ export default function view() {
     <div class="cq-overlay" data-cq-overlay></div>
   </div>
   <p class="cq-status" data-cq-status aria-live="polite"></p>
-  <p class="cq-hint"><span class="t-label">Keys</span> <kbd class="kbd">1</kbd>–<kbd class="kbd">4</kbd> or <kbd class="kbd">A</kbd>–<kbd class="kbd">D</kbd> to answer · <kbd class="kbd">Enter</kbd> next · <kbd class="kbd">N</kbd> new round <span class="cq-hint__note">Best score and progress saved in this browser.</span></p>
 </div>`;
 }
