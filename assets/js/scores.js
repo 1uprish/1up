@@ -326,8 +326,8 @@
       var top = x.rows && x.rows[0] || null;
       var labelEl = card.querySelector('[data-sc-bestlabel]'), bestEl = card.querySelector('[data-sc-best]'), timeEl = card.querySelector('[data-sc-time]');
       if (labelEl) labelEl.textContent = top ? top.label : 'Best score';
-      if (bestEl) bestEl.textContent = top ? top.value : '–';
-      if (timeEl) timeEl.textContent = secs > 0 ? fmtSpan(secs) : '–';
+      if (bestEl) { bestEl.textContent = top ? top.value : '–'; bestEl.classList.toggle('is-long', bestEl.textContent.length > 9); }
+      if (timeEl) { timeEl.textContent = secs > 0 ? fmtSpan(secs) : '–'; timeEl.classList.toggle('is-long', timeEl.textContent.length > 9); }
     });
     emptyBox.hidden = played.length !== 0;
   }

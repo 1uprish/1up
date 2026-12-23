@@ -40,7 +40,8 @@
 .sc-card__meta .t-label { font-size: 0.5625rem; color: var(--ui-text-4); white-space: nowrap; }
 .sc-card__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid var(--ui-line-soft); text-align: center; }
 .sc-card__stat { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
-.sc-card__v { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-card__v { max-width: 100%; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-card__v.is-long { font-size: 0.9375rem; letter-spacing: 0; }
 .sc-card__stat .t-label { font-size: 0.5625rem; color: var(--ui-text-4); }
 .sc-card__play { align-self: flex-end; margin-top: auto; border-radius: 999px; }
 
