@@ -27,7 +27,7 @@
 .sc-heat__c[data-l="4"] { background: var(--ui-accent); }
 
 /* Played game cards */
-.sc-catalog { margin-top: 24px; }
+.sc-catalog { margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .sc-catalog [data-sc-card][hidden] { display: none; }
 .sc-card { display: flex; flex-direction: column; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-xl); min-width: 0; overflow: hidden; transition: border-color var(--dur-2) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .sc-card:hover { border-color: var(--ui-line-strong); } .sc-card:hover .art { translate: 0 -2px; } }
@@ -35,9 +35,9 @@
 .sc-card__body { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
 .sc-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .sc-card__name { margin: 0; font-size: 1.375rem; line-height: 1.15; letter-spacing: -0.02em; }
-.sc-card__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.sc-card__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; min-width: 0; max-width: 58%; }
 .sc-card__meta .tag { font-size: 0.5625rem; padding: 4px 6px; }
-.sc-card__meta .t-label { font-size: 0.5625rem; color: var(--ui-text-4); white-space: nowrap; }
+.sc-card__meta .t-label { font-size: 0.5625rem; line-height: 1.25; color: var(--ui-text-4); white-space: normal; }
 .sc-card__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid var(--ui-line-soft); text-align: center; }
 .sc-card__stat { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 .sc-card__v { max-width: 100%; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -54,7 +54,7 @@
   .sc-stat { padding: 13px 14px 15px; }
   .sc-heat { gap: 2px; }
   .sc-heat-wrap { margin: 16px 0; }
-  .sc-catalog { margin-top: 16px; }
+  .sc-catalog { margin-top: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 
 /* Scores page head: match the All games page head */
