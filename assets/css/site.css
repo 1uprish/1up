@@ -2992,7 +2992,7 @@ body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__
 @media (max-width: 899px) { .play-head__row { grid-template-columns: 1fr; gap: 16px; } .play-head__act { flex-direction: row; flex-wrap: wrap; justify-self: start; } }
 
 /* Game page: About the game + big How to play side by side, then Tips + Questions side by side */
-.game-intro-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
+.game-intro-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
 @media (min-width: 900px) { .game-intro-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 24px; } }
 .game-intro-grid .about-game__copy { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .game-intro-grid .about-game__copy .kicker { font-size: 0.6875rem; line-height: 1.35; color: var(--ui-text-3); margin-bottom: 2px; }
