@@ -113,9 +113,9 @@ function footer() {
       <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">My scores</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${SITE.email}">Contact</a></li><li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li></ul></nav>
     </div>
     <div class="ftr__base">
-      <span>© ${SITE.year} ${SITE.name} Games</span>
-      <span class="t-label">Built light · Runs local</span>
-      <span class="t-label">v${SITE.version}</span>
+      <span>© ${SITE.year} ${SITE.name} Games.</span>
+      <span class="t-label">Built Light | Runs Local.</span>
+      <span class="t-label ftr__ver">v${SITE.version}</span>
     </div>
   </div>
 </footer>`;
