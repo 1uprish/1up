@@ -75,7 +75,7 @@ function header(active) {
         ${icon('search', 17)}<span class="srch__txt">Search games</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
       </button>
       <a class="icon-btn hdr__rnd" href="/random/" aria-label="Random game">${icon('shuffle', 18)}</a>
-      <a class="icon-btn hdr__scores" href="/scores/" aria-label="My scores: saved games, stats and scores" title="My scores: saved games, stats and scores"${cur('scores')}>${icon('account', 18)}</a>
+      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Your scores" title="Your scores"${cur('scores')}>${icon('account', 18)}</a>
       <button class="icon-btn" type="button" data-sound-toggle aria-label="Mute sounds" aria-pressed="true">
         <span class="i-snd-on">${icon('volume', 18)}</span><span class="i-snd-off">${icon('mute', 18)}</span>
       </button>
