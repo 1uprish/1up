@@ -44,16 +44,16 @@
     function apply() {
       var q = (search && search.value ? search.value : '').trim().toLowerCase();
       var saved = favs();
-      var shown = 0, live = 0, soon = 0;
+      var shown = 0;
       meta.forEach(function (m) {
         var c = m.el;
-        var okF = filter === 'all' || (filter === 'live' ? c.getAttribute('data-state') === 'live' : filter === 'saved' ? saved.indexOf(m.slug) !== -1 : c.getAttribute('data-category') === filter);
+        var okF = filter === 'all' || (filter === 'saved' ? saved.indexOf(m.slug) !== -1 : c.getAttribute('data-category') === filter);
         var okQ = !q || m.name.indexOf(q) !== -1;
         var show = okF && okQ;
         c.hidden = !show;
-        if (show) { shown++; if (c.getAttribute('data-state') === 'live') live++; else soon++; }
+        if (show) shown++;
       });
-      if (countEl) countEl.textContent = shown + (shown === 1 ? ' game' : ' games') + ' \u00B7 ' + live + ' live' + (soon ? ' \u00B7 ' + soon + ' queued' : '');
+      if (countEl) countEl.textContent = shown + (shown === 1 ? ' game' : ' games');
       if (empty) {
         var title = empty.querySelector('.t-h3'), hint = empty.querySelector('.t-small');
         if (filter === 'saved' && !saved.length) {

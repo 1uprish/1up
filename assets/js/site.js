@@ -225,22 +225,6 @@
         actions.appendChild(b);
       });
       panel.appendChild(actions);
-      if (navigator.share) {
-        var shareBtn = doc.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'result__share';
-        shareBtn.textContent = 'Share result';
-        shareBtn.addEventListener('click', function () {
-          var slug = gameEl && gameEl.getAttribute('data-game'), game = null;
-          (window.__UP_GAMES || []).forEach(function (x) { if (x.slug === slug) game = x; });
-          var lines = [];
-          if (opts.title) lines.push(opts.title);
-          (opts.stats || []).forEach(function (row) { lines.push(row[0] + ': ' + row[1]); });
-          var text = (game ? game.name + ' on 1UP. ' : '1UP. ') + lines.join(' · ');
-          try { navigator.share({ title: (game ? game.name : '1UP') + ' · 1UP', text: text, url: location.href }).catch(function () {}); } catch (e) {}
-        });
-        panel.appendChild(shareBtn);
-      }
       wrap.appendChild(panel);
       mount.appendChild(wrap);
       doc.addEventListener('keydown', onKey);
