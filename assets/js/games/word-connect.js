@@ -12,9 +12,10 @@
    UP.store, and the current level (found words, bonus words, revealed letters, score) is saved
    after every action and restored on reload. Restart clears the current board and takes back
    the points scored on it.
-   Levels: 24 curated boards. Every target and bonus word was checked against the ENABLE1
-   word-game lexicon (3–7 letters, only the level's letters, centre letter present) and the
-   grids were generated offline by interlocking words on shared letters.
+   Levels: 24 curated boards. Every target and bonus word is checked against the cleaned
+   ENABLE1 word-game dictionary (3–7 letters, only the level's letters, centre letter present);
+   bonus words are regenerated with npm run wordbank. Grids were generated offline by
+   interlocking words on shared letters.
    References: https://en.wikipedia.org/wiki/Wordscapes ; Wordscapes help centre
    https://peoplefun.helpshift.com/hc/en/6-wordscapes/ ; ENABLE1 https://github.com/dolph/dictionary */
 (function () {

@@ -422,13 +422,6 @@
   var gameEl = $('[data-game]');
   if (gameEl) {
     var slug = gameEl.getAttribute('data-game');
-    /* arriving with ?new starts a fresh game instead of resuming the saved one */
-    try {
-      if (/[?&]new(=|&|$)/.test(location.search)) {
-        localStorage.removeItem('1up:v1:' + slug + ':state');
-        if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
-      }
-    } catch (e) {}
     var recent = prefs.recent.filter(function (s) { return s !== slug; });
     recent.unshift(slug);
     prefs.recent = recent.slice(0, 8);

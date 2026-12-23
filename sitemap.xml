@@ -8,6 +8,17 @@
   <url><loc>https://1upgames.xyz/card/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://1upgames.xyz/typing/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://1upgames.xyz/arcade/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/puzzle/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/racing/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/action/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/escape/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/dungeon/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/music/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/tycoon/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/strategy/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/sports/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/idle/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://1upgames.xyz/trivia/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://1upgames.xyz/games/2048/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/lights-out/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/slide-15/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
@@ -22,6 +33,8 @@
   <url><loc>https://1upgames.xyz/games/flow-free/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/kakuro/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/mastermind/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/letter-box/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/word-tiles/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/wordle/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/quordle/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/waffle/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
@@ -52,6 +65,8 @@
   <url><loc>https://1upgames.xyz/games/ludo/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/chess/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/gomoku/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/wild-cards/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/golf-solitaire/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/texas-holdem/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/rummy/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/solitaire/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
@@ -70,14 +85,70 @@
   <url><loc>https://1upgames.xyz/games/typing-race/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/typing-shooter/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/falling-words/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/maze-muncher/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/snake/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/match-3/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/star-swarm/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/bubble-shooter/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/road-hopper/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/breakout/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/flap-run/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/jigsaw/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/simon-says/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/games/memory-match/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/peg-solitaire/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/water-sort/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/calcudoku/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/traffic-jam/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/loop-logic/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/tangram/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/highway-rush/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/drag-race/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/drift-circuit/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/hill-racer/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/kart-sprint/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/dash-runner/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/cave-flyer/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/jump-quest/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/wall-jumper/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/blade-duel/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/room-escape/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/hidden-object/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/maze-escape/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/laser-vault/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/logic-grid/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/loot-keep/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/dungeon-crawl/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/deck-delve/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/dungeon-dash/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/boss-rush/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/drum-kit/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/key-tiles/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/rhythm-tap/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/beat-maker/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/melody-repeat/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/melody-quiz/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/theme-park/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/coffee-shop/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/stock-trader/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/farm-tycoon/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/city-builder/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/tower-defense/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/go-9x9/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/world-conquest/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/snakes-and-ladders/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/chinese-checkers/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/mancala/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/8-ball-pool/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/mini-golf/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/basketball-shootout/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/darts/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/air-hockey/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/table-tennis/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/idle-foundry/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/lemonade-stand/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/flag-quiz/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1upgames.xyz/games/capital-quiz/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1upgames.xyz/scores/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://1upgames.xyz/about/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://1upgames.xyz/privacy/</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>

@@ -1,7 +1,7 @@
 /* Daily Word (wordle): five-letter deduction game in the Wordle format.
    Rules implemented: one five-letter secret, six guesses; exact two-pass scoring
    (greens first, then amber from the answer's leftover letter counts); only
-   listed five-letter words are accepted and a rejected guess never uses a row;
+   five-letter words from the cleaned ENABLE1 dictionary are accepted and a rejected guess never uses a row;
    Daily is deterministic from the local calendar date against a fixed epoch and
    indexes the answers list; Practice draws random answers without repeating
    until the whole list has been used. Keyboard states keep the best result
