@@ -63,7 +63,6 @@ function header(active) {
       (c) =>
         `<a href="/${c.slug}/"${cur(c.slug)}><span class="mnav__l">${icon(SHELF_ICON[c.slug] || 'grid', 16)}${c.name}</span><span class="t-label">${gamesInCategory(c.slug).length}</span></a>`,
     ),
-    `<a href="/random/"><span class="mnav__l">${icon('shuffle', 16)}Random game</span></a>`,
     `<a href="/scores/"${cur('scores')}><span class="mnav__l">${icon('account', 16)}My scores</span><span class="t-label">Saved</span></a>`,
   ].join('');
   return `<a class="skip" href="#main">Skip to content</a>
