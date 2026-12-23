@@ -2908,9 +2908,11 @@ body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__
 .tips-faq-grid .panel { min-width: 0; }
 .tips-faq-grid .side__faq .faq__item:first-child { border-top: 0; }
 
-/* Game pages: no horizontal divider lines (header and section rules); other pages keep theirs */
-body[data-page="game"] .play-head { border-bottom: 0; }
+/* Game pages: one divider between the title bar and the game, with breathing room on both sides */
+body[data-page="game"] .play-head { border-bottom: 1px solid var(--ui-line); padding-bottom: 24px; }
+body[data-page="game"] .play { padding-top: 28px; }
 body[data-page="game"] .sec--rule { border-top: 0; }
+@media (max-width: 899px) { body[data-page="game"] .play-head { padding-bottom: 18px; } body[data-page="game"] .play { padding-top: 20px; } }
 
 /* Game header: four columns: info | score and best | controls | Save/Fullscreen (left aligned) */
 .play-head__row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; }
@@ -2918,9 +2920,9 @@ body[data-page="game"] .sec--rule { border-top: 0; }
 .ph-stat { display: flex; flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; }
 .ph-stat > .t-label { color: var(--ui-text-4); font-size: 0.625rem; white-space: nowrap; }
 .ph-stat__v { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.play-head__act { justify-self: start; align-items: flex-start; }
+.play-head__act { justify-self: end; align-items: flex-end; }
 .play-head__act .btn { justify-content: flex-start; min-width: 132px; }
-@media (max-width: 899px) { .play-head__row { grid-template-columns: 1fr; gap: 16px; } }
+@media (max-width: 899px) { .play-head__row { grid-template-columns: 1fr; gap: 16px; } .play-head__act { justify-self: start; align-items: flex-start; } }
 .game__panel .stat.is-in-header { display: none !important; }
 
 /* Fullscreen: clean overlay with game name + controls top-left, score/best bottom-left, minimize top-right */
