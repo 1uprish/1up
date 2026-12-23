@@ -1,4 +1,4 @@
-/* Pyramid Solitaire — 1UP.
+/* Pyramid Solitaire · 1UP.
    Rules implemented: 28 pyramid cards in 7 overlapping rows (1 at the top, 7 at the base), 24-card stock,
    empty waste. A = 1, 2-10 face value, J = 11, Q = 12, K = 13. A pyramid card is exposed when both cards
    directly below it (row r+1, columns c and c+1) are gone; the base row starts exposed. Remove two exposed

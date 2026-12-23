@@ -83,7 +83,7 @@
     var rolled = 0;
     for (var i = 0; i < 5; i++) if (!S.held[i] || S.rolls === 3) { S.dice[i] = 1 + Math.floor(Math.random() * 6); rolled++; }
     S.rolls--; UP.sfx('tap'); save(); paint();
-    setMsg(rolled + ' dice rolled. ' + (S.rolls ? S.rolls + ' roll' + (S.rolls === 1 ? '' : 's') + ' left — hold dice or pick a box.' : 'Last roll — pick a box to score.'));
+    setMsg(rolled + ' dice rolled. ' + (S.rolls ? S.rolls + ' roll' + (S.rolls === 1 ? '' : 's') + '. Hold dice or pick a box.' : 'Last roll. Pick a box to score.'));
   }
   function toggleHold(i) {
     if (S.over || S.rolls === 3 || S.rolls === 0) return;

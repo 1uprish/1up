@@ -444,10 +444,11 @@
       input.value = '';
       render('');
       dlg.showModal();
+      input.setAttribute('aria-expanded', 'true');
       list.scrollTop = 0;
       input.focus();
     }
-    function close() { if (dlg.open) dlg.close(); }
+    function close() { if (dlg.open) { input.setAttribute('aria-expanded', 'false'); dlg.close(); } }
 
     doc.addEventListener('click', function (e) {
       if (e.target.closest('[data-search-open]')) { e.preventDefault(); open(); }

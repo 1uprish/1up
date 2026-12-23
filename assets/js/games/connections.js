@@ -1,4 +1,4 @@
-/* Connections — 1UP word game (category: word). Bank: assets/data/connections.json (36 original puzzles).
+/* Connections · 1UP word game (category: word). Bank: assets/data/connections.json (36 original puzzles).
    Rules (format: NYT Connections):
    - A 4×4 grid of 16 words hides four groups of four. Toggle four + Submit. A correct set locks with
      its category name and tier: yellow Straightforward ●, green Medium ◆, blue Difficult ▲, purple

@@ -1,4 +1,4 @@
-/* Connect Four — 1UP board game. No dependencies; talks only to window.UP + its own root.
+/* Connect Four · 1UP board game. No dependencies; talks only to window.UP + its own root.
    Rules implemented (standard Hasbro "Classic Connect 4" drop play):
    - Two players alternate dropping one disc into one of seven columns of a 6-row grid.
    - A disc falls to the lowest empty slot in that column; a full column cannot be played.

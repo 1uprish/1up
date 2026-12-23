@@ -1,4 +1,4 @@
-/* Crossword — 1UP word game (category: word).
+/* Crossword · 1UP word game (category: word).
    Original 11x11 crosswords (assets/data/crossword.json). Every grid has 180-degree rotational
    symmetry, every white square is checked across and down, answers are 3 or 5 letters and no
    answer repeats within a puzzle.
@@ -24,7 +24,7 @@
   var DAY0 = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
   var ARROW = { ArrowLeft: [0, -1, 'a'], ArrowRight: [0, 1, 'a'], ArrowUp: [-1, 0, 'd'], ArrowDown: [1, 0, 'd'] };
   var DIRNAME = { a: 'across', d: 'down' };
-  var HTML = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>1UP — Crossword</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.5 system-ui,sans-serif;margin:2rem;max-width:40rem}p{margin:.5rem 0}</style></head><body><p><b>1UP — Crossword</b></p><p>The puzzles could not be loaded. Check your connection, then try again.</p><p><button onclick="location.reload()">Try again</button></p></body></html>';
+  var HTML = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>1UP: Crossword</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.5 system-ui,sans-serif;margin:2rem;max-width:40rem}p{margin:.5rem 0}</style></head><body><p><b>1UP: Crossword</b></p><p>The puzzles could not be loaded. Check your connection, then try again.</p><p><button onclick="location.reload()">Try again</button></p></body></html>';
 
   function sel(s) { return root.querySelector(s); }
   function all(s) { return Array.prototype.slice.call(root.querySelectorAll(s)); }

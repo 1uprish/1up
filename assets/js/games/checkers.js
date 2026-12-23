@@ -1,4 +1,4 @@
-/* Checkers (English draughts) — 1UP board game. Talks only to window.UP + its own root.
+/* Checkers (English draughts) · 1UP board game. Talks only to window.UP + its own root.
    Rules implemented:
    - 8x8 board, dark squares only; Red (bottom, rows 5-7) moves first; Black (top, rows 0-2) second.
    - A man steps one square diagonally forward. Kings step one square diagonally in any direction.

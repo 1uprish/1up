@@ -1,4 +1,4 @@
-/* Quordle (slug: quordle) — four hidden five-letter words, nine shared guesses.
+/* Quordle (slug: quordle): four hidden five-letter words, nine shared guesses.
    Rules implemented: every valid five-letter guess is scored (exact two-pass
    Wordle scoring) against each board that is still unsolved; a solved board
    locks, keeps its solved rows and stops receiving guesses; all four solved

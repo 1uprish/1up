@@ -1,4 +1,4 @@
-/* Tic-Tac-Toe — 1UP board game. No dependencies; talks only to window.UP + its own root.
+/* Tic-Tac-Toe · 1UP board game. No dependencies; talks only to window.UP + its own root.
    Rules implemented (standard 3x3 tic-tac-toe):
    - Two players alternate marking one empty square of a 3x3 grid; X moves first.
    - The first player to complete a row, column or diagonal of three wins.

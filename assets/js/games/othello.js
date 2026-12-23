@@ -1,4 +1,4 @@
-/* Othello — 1UP board game. No dependencies; talks only to window.UP + its own root.
+/* Othello · 1UP board game. No dependencies; talks only to window.UP + its own root.
    Rules implemented (World Othello Federation official rules):
    - 8x8 board. Black always moves first. The board opens with four discs in the centre:
      Black on d5 and e4, White on d4 and e5.

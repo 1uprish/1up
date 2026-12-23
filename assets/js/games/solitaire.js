@@ -1,4 +1,4 @@
-/* Solitaire (Klondike) — 1UP.
+/* Solitaire (Klondike) · 1UP.
    Rules: 7 tableau columns build down in alternating colours (only a King or King-led run fills an
    empty column; valid runs move as a group); 4 foundations build up by suit from Ace, one card at a
    time, and a foundation top may return to the tableau. Stock draws 1 or 3 (last drawn on top, only

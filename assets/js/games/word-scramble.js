@@ -1,4 +1,4 @@
-/* Word Scramble — 1UP word game (category: word).
+/* Word Scramble · 1UP word game (category: word).
    Rules implemented: a game is 10 rounds drawn without repeats from a 63-word pool. Each round
    shows a word's letters shuffled (never in the original order) plus its clue and category.
    Correct answer = round((100 + speed bonus) × streak multiplier − 25 × hints used on that word),
@@ -21,7 +21,7 @@
   var TOTAL = 10;
   var MAX_HINTS = 3;
   var CATS = ['Animals', 'Food & Drink', 'Science & Nature'];
-  /* [word, clue, category index] — A–Z only, 4–9 letters, 21 words per category. */
+  /* [word, clue, category index]. A–Z only, 4–9 letters, 21 words per category. */
   var WORDS = [
     ['PENGUIN', 'Black-and-white seabird that cannot fly', 0],
     ['DOLPHIN', 'Marine mammal that leaps in pods and clicks to hunt', 0],

@@ -103,7 +103,7 @@
     S.auto = true; save(); paintHud();
     autoTimer = setInterval(function () { if (!S || S.done || document.hidden) return; callNext(); }, 1900);
   }
-  function toggleAuto() { if (!S || S.done) return; if (S.auto) { stopAuto(); save(); paintHud(); setStatus('Auto calling paused.'); } else { startAuto(); setStatus('Auto calling on — one number every couple of seconds.'); } }
+  function toggleAuto() { if (!S || S.done) return; if (S.auto) { stopAuto(); save(); paintHud(); setStatus('Auto calling paused.'); } else { startAuto(); setStatus('Auto calling on. One number every couple of seconds.'); } }
   function newGame() {
     stopAuto(); S = fresh(); el.overlay.replaceChildren(); save(); paint(); setStatus('Press Call next or switch on Auto.');
   }

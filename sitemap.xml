@@ -78,6 +78,7 @@
   <url><loc>https://1uprish.space/games/jigsaw/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1uprish.space/games/simon-says/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://1uprish.space/games/memory-match/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://1uprish.space/scores/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://1uprish.space/about/</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://1uprish.space/privacy/</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
 </urlset>

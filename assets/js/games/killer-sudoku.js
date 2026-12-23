@@ -1,4 +1,4 @@
-/* Killer Sudoku — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Killer Sudoku · 1UP. No dependencies; talks only to window.UP + its own root.
    Rules: classic 9x9 Sudoku (each row, column and 3x3 box holds 1-9 once) plus dashed cages.
    Every cell belongs to exactly one cage; the digits in a cage add up to the sum printed in its
    top-left cell, and no digit may repeat inside a cage (even across boxes).

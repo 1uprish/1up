@@ -1,4 +1,4 @@
-/* Sudoku — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Sudoku · 1UP. No dependencies; talks only to window.UP + its own root.
    Rules: classic 9x9 Sudoku. Every row, every column and every 3x3 box must contain the digits
    1-9 exactly once. A puzzle is generated from a random complete grid by removing clues one at a
    time, keeping a removal only while a bitmask backtracking solver (minimum remaining values)

@@ -1,4 +1,4 @@
-/* Backgammon — 1UP. Talks only to window.UP + its own root.
+/* Backgammon · 1UP. Talks only to window.UP + its own root.
    Rules: standard single game (no doubling cube, no gammon multipliers). 15 checkers each on 24 points;
    you move first from high to low and bear off from points 1–6, computer mirrored from 19–24. Two dice,
    doubles = four moves; both dice must be used when a legal way exists, otherwise the only playable die
@@ -318,7 +318,7 @@
     if (play) {
       for (i = 0; i < play.steps.length; i++) if (applyStep(state, 'c', play.steps[i]).hit) hits++;
       state.prefix = play.steps.map(function (s) { return s.slice(); });
-      desc = play.steps.map(notation).join(', ') + (hits ? ' — hit, your checker goes to the bar.' : '.');
+      desc = play.steps.map(notation).join(', ') + (hits ? '. Hit, your checker goes to the bar.' : '.');
     }
     save(); render();
     say('Computer rolled ' + fmtDice(d) + ': ' + desc);
@@ -345,11 +345,11 @@
     save(); render(); UP.sfx('tap');
     var ctx = computeNext();
     if (!ctx.next.length) {
-      say('Rolled ' + fmtDice(d) + ' — no legal move. Passing to the computer.');
+      say('Rolled ' + fmtDice(d) + '. No legal move. Passing to the computer.');
       arm(startCompTurn, T_NOMOVE);
       return;
     }
-    say('Rolled ' + fmtDice(d) + (d[0] === d[1] ? ' — doubles, four moves of ' + d[0] + '.' : '.') + ' Pick a checker to move.');
+    say('Rolled ' + fmtDice(d) + (d[0] === d[1] ? '. Doubles, four moves of ' + d[0] + '.' : '.') + ' Pick a checker to move.');
   }
   function undo() {
     if (state.phase !== 'play' || state.turn !== 'p' || !state.dice || !state.start || !state.prefix.length) return;
@@ -363,7 +363,7 @@
     var pi = step[2] === 25 || step[0] === 24;
     var info = applyStep(state, 'p', step);
     state.prefix.push(step);
-    var note = 'You played ' + notation(step) + (info.hit ? ' — hit, computer checker to the bar.' : '.');
+    var note = 'You played ' + notation(step) + (info.hit ? '. Hit, computer checker to the bar.' : '.');
     UP.sfx(info.hit || pi ? 'ok' : 'move');
     if (state.prefix.length >= ctx.len) { finishPlayerTurn(note); return; }
     var nctx = computeNext(), left = remainingDice(), still = false, i;
@@ -400,7 +400,7 @@
   function newGame() {
     gen++; clearTimeout(timer); resultTok++; dom.overlay.replaceChildren(); sel = null; focusPt = 23;
     state = freshState(prefLevel(), (Math.random() * 4294967296) >>> 0);
-    save(); render(); say('New game. You start — roll the dice.');
+    save(); render(); say('New game. You start. Roll the dice.');
   }
   function reconcile() {
     var plays = legalPlays(state.start, 'p', diceArr(state.dice));
@@ -570,7 +570,7 @@
       if (!state.dice) { say('Your turn. Roll the dice.'); return; }
       var st = reconcile();
       render();
-      if (st === 'nomove') { say('Rolled ' + fmtDice(state.dice) + ' — no legal move. Passing to the computer.'); arm(startCompTurn, T_NOMOVE); }
+      if (st === 'nomove') { say('Rolled ' + fmtDice(state.dice) + '. No legal move. Passing to the computer.'); arm(startCompTurn, T_NOMOVE); }
       else if (st === 'done') { if (state.off[0] === 15) gameOver('p'); else { say('Your turn is done. Computer is rolling…'); arm(startCompTurn, T_PASS); } }
       else say('Your move: dice show ' + fmtDice(state.dice) + '. Pick a checker to move.');
       return;

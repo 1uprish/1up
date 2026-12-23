@@ -1,4 +1,4 @@
-/* Block Fit — 1UP number puzzle. No dependencies; talks only to window.UP + its own root.
+/* Block Fit · 1UP number puzzle. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (8x8 grid, 3 pieces in hand, no rotation, no gravity):
  * - Shapes are a fixed catalogue (index = id, used in saved state):

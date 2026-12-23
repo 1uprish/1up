@@ -1,4 +1,4 @@
-/* Word Connect — 1UP word game (category: word).
+/* Word Connect · 1UP word game (category: word).
    Rules implemented: each level shows a wheel of 5–7 letters with one fixed centre letter and
    an empty interlocking crossword. A guess must be 3+ letters, use wheel letters within their
    count, and contain the centre letter. Submitting:

@@ -45,13 +45,13 @@
   function reveal(i) {
     if (!S || S.winner !== null || S.revealed[i]) return;
     var c = S.colors[i]; S.revealed[i] = true; S.key = false;
-    if (c === 3) { S.winner = 1 - S.turn; setStatus('Assassin! ' + teamName(S.turn) + ' tapped the assassin — ' + teamName(S.winner) + ' wins.'); UP.sfx('lose'); save(); paint(); endGame('assassin'); return; }
+    if (c === 3) { S.winner = 1 - S.turn; setStatus('Assassin! ' + teamName(S.turn) + ' tapped the assassin. ' + teamName(S.winner) + ' wins.'); UP.sfx('lose'); save(); paint(); endGame('assassin'); return; }
     if (c === 0) S.redLeft--; else if (c === 1) S.blueLeft--;
     if (S.redLeft === 0) { S.winner = 0; setStatus('All red agents found. Red team wins!'); UP.sfx('ok'); save(); paint(); endGame('agents'); return; }
     if (S.blueLeft === 0) { S.winner = 1; setStatus('All blue agents found. Blue team wins!'); UP.sfx('ok'); save(); paint(); endGame('agents'); return; }
     if (c === S.turn) {
       UP.sfx('ok');
-      setStatus('Correct — ' + teamName(S.turn) + ' agent. ' + teamName(S.turn) + ' keeps guessing, or say pass and switch teams.');
+      setStatus('Correct. ' + teamName(S.turn) + ' agent. ' + teamName(S.turn) + ' keeps guessing, or say pass and switch teams.');
     } else {
       S.turn = 1 - S.turn; UP.sfx('bad');
       setStatus((c === 2 ? 'Bystander.' : 'That was a ' + teamName(1 - S.turn) + ' agent.') + ' Turn passes to ' + teamName(S.turn) + '.');
@@ -63,7 +63,7 @@
     UP.result({ mount: el.overlay, kicker: 'Game over', title: teamName(w) + ' team wins.', text: why === 'assassin' ? 'The assassin was uncovered, so ' + teamName(1 - w) + ' loses.' : teamName(w) + ' found all of their agents first.', stats: [['Winner', teamName(w) + ' team'], ['Red left', String(S.redLeft)], ['Blue left', String(S.blueLeft)], ['Reason', why === 'assassin' ? 'Assassin' : 'All agents found']], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
   }
   function newGame() { el.overlay.replaceChildren(); S = fresh(); save(); paint(); setStatus('Red team starts. Spymaster: show the key, give a clue, then hide it again.'); }
-  el.key.addEventListener('click', function () { if (S.winner !== null) return; S.key = !S.key; UP.sfx('tap'); paint(); setStatus(S.key ? 'Key visible — guessers, look away.' : 'Key hidden. Guessers can tap a codename.'); });
+  el.key.addEventListener('click', function () { if (S.winner !== null) return; S.key = !S.key; UP.sfx('tap'); paint(); setStatus(S.key ? 'Key visible. Guessers, look away.' : 'Key hidden. Guessers can tap a codename.'); });
   root.querySelector('[data-cn-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
   window.__cn = { get state() { return S; }, reveal: reveal, newGame: newGame };
   load(); paint();

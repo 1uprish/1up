@@ -1,4 +1,4 @@
-/* Spider Solitaire — 1UP.
+/* Spider Solitaire · 1UP.
    Rules (standard two-deck Spider, Microsoft scoring):
    - 104 cards dealt into 10 columns (first 4 get 6, last 6 get 5; only the top card is face up).
      The remaining 50 cards form the stock: five deals of ten, one face-up card to every column.
@@ -166,7 +166,7 @@
   }
   function paintStats() {
     var b = stats.best[mode];
-    el.stats.textContent = 'Won ' + stats.won + '/' + stats.played + ' · Best ' + (b ? UP.fmt.num(b.score) + ' (' + mode + ' suit' + (mode > 1 ? 's' : '') + ')' : '—');
+    el.stats.textContent = 'Won ' + stats.won + '/' + stats.played + ' · Best ' + (b ? UP.fmt.num(b.score) + ' (' + mode + ' suit' + (mode > 1 ? 's' : '') + ')' : '–');
   }
   function render() {
     if (!L.W) measure();
@@ -537,7 +537,7 @@
   }
   function badDest(head, colArr) {
     if (colArr.length && colArr[colArr.length - 1] >= 0) {
-      say(cardName(head) + ' cannot go on ' + cardName(colArr[colArr.length - 1]) + ': play it on a ' + (rankOf(head) < 12 ? RANKS[rankOf(head) + 1] : '—') + ' or an empty column.');
+      say(cardName(head) + ' cannot go on ' + cardName(colArr[colArr.length - 1]) + ': play it on a ' + (rankOf(head) < 12 ? RANKS[rankOf(head) + 1] : '–') + ' or an empty column.');
     } else {
       say(cardName(head) + ' cannot go there.');
     }

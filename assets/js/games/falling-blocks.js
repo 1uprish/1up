@@ -1,4 +1,4 @@
-/* Falling Blocks — 1UP original falling-block stacker. No dependencies; talks only to window.UP + its own root.
+/* Falling Blocks · 1UP original falling-block stacker. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (10 x 20 visible well, 7 tetromino shapes):
  * - 7-bag randomiser (seeded, persisted): every bag is a shuffled set of I O T S Z J L, queue shows next 5.

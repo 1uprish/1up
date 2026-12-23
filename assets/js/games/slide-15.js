@@ -1,4 +1,4 @@
-/* 15-Puzzle — 1UP. No dependencies; talks only to window.UP + its own root.
+/* 15-Puzzle · 1UP. No dependencies; talks only to window.UP + its own root.
    Rules: n×n tray (3×3 or 4×4) holding tiles 1..n²-1 and one gap. A move slides a tile adjacent to
    the gap into it. Goal: tiles 1..n²-1 in reading order, gap bottom-right.
    Arrow keys move the gap (ArrowLeft moves the gap left, so the tile on its left slides right).
@@ -149,7 +149,7 @@
     var b = bestFor(size);
     el.moves.textContent = UP.fmt.num(moves);
     paintTime();
-    el.best.textContent = b ? UP.fmt.num(b) : '—';
+    el.best.textContent = b ? UP.fmt.num(b) : '–';
     for (var k = 0; k < SIZES.length; k++) {
       var btn = el.modes.querySelector('[data-size="' + SIZES[k] + '"]');
       if (btn) btn.setAttribute('aria-pressed', SIZES[k] === size ? 'true' : 'false');

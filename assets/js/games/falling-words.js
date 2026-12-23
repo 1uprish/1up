@@ -1,4 +1,4 @@
-/* Falling Words — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Falling Words · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (falling-words typing arcade; see typeracer "falling words" / ZType variants):
  * - Words (3–10 letters from a curated 260-word list) drop from the top of a DOM play field toward a
@@ -95,7 +95,7 @@
   function paintHud() {
     el.score.textContent = UP.fmt.num(score);
     el.level.textContent = String(level);
-    el.best.textContent = best > 0 ? UP.fmt.num(best) : '—';
+    el.best.textContent = best > 0 ? UP.fmt.num(best) : '–';
     for (var i = 0; i < lifePips.length; i++) lifePips[i].classList.toggle('is-lost', i >= lives);
     el.lives.setAttribute('aria-label', lives + (lives === 1 ? ' life' : ' lives'));
   }

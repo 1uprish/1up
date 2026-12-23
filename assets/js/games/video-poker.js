@@ -1,4 +1,4 @@
-/* Video Poker — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Video Poker · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (Jacks or Better, 9/6 full pay, no wild cards):
  *  - Standard 52-card deck. Every deal is a freshly shuffled full deck (seeded RNG); the five
@@ -17,7 +17,7 @@
  *
  * Test hook: the game is persisted under UP.store('video-poker') key "state" (localStorage
  * "1up:v1:video-poker:state"). For a rigged deal, write { "credits": 200, "bet": 1, "rig": [52
- * card codes] } and reload: the next Deal uses `rig` in order — hand = rig[0..4], and draws take
+ * card codes] } and reload: the next Deal uses `rig` in order: hand = rig[0..4], and draws take
  * rig[5], rig[6]... in slot order for each card not held. `rig` must be a full 52-card
  * permutation and is cleared once used. A numeric `seed` alone gives a reproducible shuffle.
  */

@@ -1,4 +1,4 @@
-/* Alphabet Drill — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Alphabet Drill · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented:
  * - Mode "Speed drill": type the alphabet A → Z as fast as possible. The timer starts on the first
@@ -40,7 +40,7 @@
     'a glad lad; a sad dad; all lads',
     'a jag; a flask; dad asks a lad'
   ];
-  var HOME_TIP = 'Fingers on A S D F and J K L ; — G and H come from the home row.';
+  var HOME_TIP = 'Fingers on A S D F and J K L ;. G and H come from the home row.';
   var store = UP.store('alphabet-drill');
   var el = {
     time: root.querySelector('[data-time]'),
@@ -130,7 +130,7 @@
     paintKeys(done ? null : ch);
     el.time.textContent = fmtT(speedTime());
     el.err.textContent = String(speed.errors);
-    el.clean.textContent = cleanBest > 0 ? fmtT(cleanBest) : '—';
+    el.clean.textContent = cleanBest > 0 ? fmtT(cleanBest) : '–';
     renderNote();
   }
   function speedTime() {
@@ -140,10 +140,10 @@
   function renderNote() {
     if (mode === 'speed') {
       el.noteLabel.textContent = 'Best any';
-      el.note.textContent = anyBest > 0 ? fmtT(anyBest) : '—';
+      el.note.textContent = anyBest > 0 ? fmtT(anyBest) : '–';
     } else {
       el.noteLabel.textContent = 'Best streak';
-      el.note.textContent = bestStreak > 0 ? String(bestStreak) : '—';
+      el.note.textContent = bestStreak > 0 ? String(bestStreak) : '–';
     }
   }
   function startSpeed() {
@@ -216,8 +216,8 @@
       text: text,
       stats: [
         ['Errors', String(errs)],
-        ['Best clean', cleanBest > 0 ? fmtT(cleanBest) : '—'],
-        ['Best any', anyBest > 0 ? fmtT(anyBest) : '—']
+        ['Best clean', cleanBest > 0 ? fmtT(cleanBest) : '–'],
+        ['Best any', anyBest > 0 ? fmtT(anyBest) : '–']
       ],
       actions: [
         { id: 'again', label: 'Try again', kind: 'primary' },
@@ -248,7 +248,7 @@
     el.wpm.textContent = String(homeWpmNow());
     el.acc.textContent = homeAcc() + '%';
     el.streak.textContent = String(streak);
-    el.bestacc.textContent = bestAcc > 0 ? bestAcc + '%' : '—';
+    el.bestacc.textContent = bestAcc > 0 ? bestAcc + '%' : '–';
     paintKeys(home.done ? null : home.phrase.charAt(home.typed.length) || null);
     renderNote();
   }

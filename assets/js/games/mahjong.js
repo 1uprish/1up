@@ -1,4 +1,4 @@
-/* Mahjong Solitaire — 1UP board game (no dependencies; talks only to window.UP + its own root).
+/* Mahjong Solitaire · 1UP board game (no dependencies; talks only to window.UP + its own root).
    Rules (sources: play-mahjong-online.com, playdreamlab.com/blog/mahjong-solitaire-layouts,
    en.wikipedia.org/wiki/Mahjong_solitaire):
    - 144 tiles: bamboo / characters / dots 1-9 ×4 (=108), 4 winds ×4, 3 dragons ×4, 4 flowers and
@@ -372,7 +372,7 @@
   function updateHud() {
     paintTime();
     el.left.textContent = String(activeCount);
-    el.best.textContent = stats.best > 0 ? fmt(stats.best) : '—';
+    el.best.textContent = stats.best > 0 ? fmt(stats.best) : '–';
     el.shufLeft.textContent = String(shufflesLeft);
     el.record.textContent = 'Won ' + stats.won + ' · Streak ' + stats.streak;
     el.shuffle.disabled = done || dead || shufflesLeft <= 0;

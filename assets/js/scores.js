@@ -20,7 +20,7 @@
   function fmtN(v) { return Number(v).toLocaleString('en-US'); }
   function fmtT(sec) { sec = Math.max(0, Math.floor(sec)); var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
   function fmtPct(x) { return Math.round(x) + '%'; }
-  function push(rows, label, value) { if (value !== null && value !== undefined && value !== '' && value !== '—') rows.push({ label: label, value: String(value) }); }
+  function push(rows, label, value) { if (value !== null && value !== undefined && value !== '' && value !== '–') rows.push({ label: label, value: String(value) }); }
   function fmtObj(rows, obj, fmt, label) {
     if (!isObj(obj)) return 0;
     var n = 0;

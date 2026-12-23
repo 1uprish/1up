@@ -1,7 +1,7 @@
-/* Ludo — 1UP. Talks only to window.UP + its own root.
+/* Ludo · 1UP. Talks only to window.UP + its own root.
    Board: 15×15 grid, four 6×6 yards, cross arms of 3×6, 3×3 centre. The outer track has 52 cells:
    Red starts at track[0]=(6,1), Green at track[13]=(1,8), Yellow at track[26]=(8,13), Blue at
-   track[39]=(13,6) — 13 apart, clockwise. Each colour has a private 5-cell home column that follows
+   track[39]=(13,6), 13 apart, clockwise. Each colour has a private 5-cell home column that follows
    track[(start − 2) mod 52], then the centre home square (56 steps from the start square: 0..50 on
    the track, 51..55 in the lane, 56 home). Safe cells = the 4 start squares + the 4 stars 8 steps
    after each start (track 0, 8, 13, 21, 26, 34, 39, 47).
@@ -215,7 +215,7 @@
     extra = state.dice === 6 || m.caps.length > 0 || m.finish;
     if (extra) {
       state.phase = 'roll'; save(); render();
-      say(who + ': ' + (bits.length ? bits.join(' and ') + ' — ' : '') + 'extra roll.' + (c === 0 ? ' Roll again.' : ''));
+      say(who + ': ' + (bits.length ? bits.join(' and ') + ', ' : '') + 'extra roll.' + (c === 0 ? ' Roll again.' : ''));
       if (c !== 0) arm(doRoll, T_THINK);
     } else {
       state.phase = 'wait'; save(); render();
@@ -232,19 +232,19 @@
     UP.sfx('tap');
     if (d === 6 && state.sixes >= 3) {
       state.phase = 'wait'; save(); render();
-      say(who + ' rolled a third 6 in a row — turn forfeited.');
+      say(who + ' rolled a third 6 in a row. Turn forfeited.');
       arm(advanceTurn, T_PASS);
       return;
     }
     moves = movesFor(state, c, d);
     if (!moves.length) {
       state.phase = 'wait'; save(); render();
-      say(who + ' rolled ' + d + ' — no legal move.' + (c === 0 ? ' Turn passes.' : ''));
+      say(who + ' rolled ' + d + '. No legal move.' + (c === 0 ? ' Turn passes.' : ''));
       arm(advanceTurn, T_PASS);
       return;
     }
     state.phase = 'move'; save(); render();
-    if (c === 0) say('Rolled ' + d + (d === 6 ? ' — six!' : '.') + ' Choose a highlighted token or square.');
+    if (c === 0) say('Rolled ' + d + (d === 6 ? '. Six!' : '.') + ' Choose a highlighted token or square.');
     else { say(who + ' rolled ' + d + '.'); arm(aiMove, T_MOVE); }
   }
   function aiMove() {
@@ -271,7 +271,7 @@
     gen++; clearTimeout(timer); resultTok++; dom.overlay.replaceChildren();
     state = freshState(mode, (Math.random() * 4294967296) >>> 0);
     save(); render();
-    say('Your turn. Roll the dice — a 6 brings a token out of the yard.');
+    say('Your turn. Roll the dice. A 6 brings a token out of the yard.');
   }
   function newGame() { startNew(prefMode()); }
 

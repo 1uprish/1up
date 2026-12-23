@@ -1,4 +1,4 @@
-/* Lights Out — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Lights Out · 1UP. No dependencies; talks only to window.UP + its own root.
    Rules: an n×n grid of lamps; pressing a lamp toggles it and its orthogonal neighbours
    (up / down / left / right, never diagonals). Goal: every lamp off.
    Every puzzle is generated from all-off by applying N distinct random presses, so a solution
@@ -117,7 +117,7 @@
     var b = bestFor(size);
     el.moves.textContent = UP.fmt.num(moves);
     el.par.textContent = String(PAR[size]);
-    el.best.textContent = b ? UP.fmt.num(b) : '—';
+    el.best.textContent = b ? UP.fmt.num(b) : '–';
     el.undo.disabled = history.length === 0;
     for (var k = 0; k < SIZES.length; k++) {
       var btn = el.modes.querySelector('[data-size="' + SIZES[k] + '"]');

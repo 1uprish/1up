@@ -1,4 +1,4 @@
-/* Nerdle — 1UP number game (category: number). Classic 8-character Nerdle, 6 guesses.
+/* Nerdle · 1UP number game (category: number). Classic 8-character Nerdle, 6 guesses.
    Rules (sources: nerdlegame.com/faqs.html, nerdlegame.com/games/classic-nerdle.html, nerdleverse
    order-of-operations blog, published answer 9/6*8=12):
    - Hidden equation: 8 characters from 0-9 + - * / =, one "=", a plain whole number to the right

@@ -1,7 +1,7 @@
 {
-  "name": "1UP — Play anything. Install nothing.",
+  "name": "1UP · Play anything. Install nothing.",
   "short_name": "1UP",
-  "description": "Free browser games that open in a blink and work offline. 2048, Wordle, Wall Go, Solitaire and the rest of the classics — no install, no sign-up, no tracking.",
+  "description": "Free browser games that open in a blink and work offline. 2048, Daily Word, Wall Go, Solitaire and more. No install, no sign-up, no tracking.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

@@ -1,4 +1,4 @@
-/* Strands — 1UP word game (category: word).
+/* Strands · 1UP word game (category: word).
    Rules implemented (original puzzle set; no third-party puzzles or wording):
    - 6×6 grid. The theme words plus one spangram partition all 36 squares: every square belongs to
      exactly one theme word's path. Words follow 8-directional neighbouring squares and may not
@@ -259,7 +259,7 @@
   function renderHud() {
     var s = sub(), p = puz();
     el.found.textContent = s.found.length + '/' + (p.words.length + 1);
-    el.best.textContent = stats.best ? UP.fmt.time(stats.best) : '—';
+    el.best.textContent = stats.best ? UP.fmt.time(stats.best) : '–';
     el.streak.textContent = String(stats.streak);
     el.time.textContent = UP.fmt.time(Math.floor(elapsedMs() / 1000));
     el.puzzle.textContent = state.mode === 'daily' ? 'Daily · ' + dateLabel(new Date()) : 'Practice · ' + (s.idx + 1) + '/' + puzzles.length;
@@ -364,7 +364,7 @@
     el.hintBtn.textContent = s.hintWord ? 'Hint shown' : 'Hint';
   }
   function renderNow() {
-    var sel = activePath(), p = puz(), txt = '—', st = 'idle';
+    var sel = activePath(), p = puz(), txt = '–', st = 'idle';
     if (sel.length) {
       txt = sel.map(function (c) { return p.grid.charAt(c); }).join('');
       st = 'typing';

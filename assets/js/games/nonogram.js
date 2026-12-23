@@ -1,4 +1,4 @@
-/* Nonogram — 1UP number game. No dependencies; talks only to window.UP + its own root.
+/* Nonogram · 1UP number game. No dependencies; talks only to window.UP + its own root.
    Rules implemented (sources: nonogramworld.com/rules, puzzlelair.com/guides/nonogram):
    - Every row clue lists the lengths of its runs of filled cells, left to right; every column
      clue lists them top to bottom. Runs appear in the order given and are separated by at least
@@ -217,7 +217,7 @@
   }
   function updateHud() {
     paintTime();
-    el.best.textContent = best[pid] !== undefined ? UP.fmt.time(best[pid] / 1000) : '—';
+    el.best.textContent = best[pid] !== undefined ? UP.fmt.time(best[pid] / 1000) : '–';
     el.undo.disabled = undoStack.length === 0;
     el.reset.disabled = !(started || done || anySet());
   }
@@ -629,7 +629,7 @@
     el.cols.replaceChildren(); el.rows.replaceChildren(); el.grid.replaceChildren();
     colEls = []; rowEls = []; cellEls = [];
     el.undo.disabled = el.reset.disabled = el.prev.disabled = el.next.disabled = el.picker.disabled = true;
-    el.time.textContent = '0:00'; el.best.textContent = '—';
+    el.time.textContent = '0:00'; el.best.textContent = '–';
     el.status.textContent = 'Could not load the puzzle bank.';
   }
   function loadData() {

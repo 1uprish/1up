@@ -1,4 +1,4 @@
-/* Waffle — 1UP word game (category: word).
+/* Waffle · 1UP word game (category: word).
    Rules (sources: wafflegame.net/how-to-play and its published statistics/help copy):
    - Board: 5x5 grid with the four odd-row/odd-column squares missing, so 21 letter tiles form six
      five-letter words: three across (rows 1, 3, 5) and three down (columns 1, 3, 5). Nine tiles sit
@@ -305,7 +305,7 @@
     el.left.textContent = String(cur.left);
     el.streak.textContent = String(stats.streak);
     el.cap.textContent = daily ? 'Daily #' + puzzleNo() : 'Practice';
-    el.best.textContent = 'Best · ' + (stats.best === null ? '—' : stats.best + ' swaps');
+    el.best.textContent = 'Best · ' + (stats.best === null ? '–' : stats.best + ' swaps');
     el.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
     el.fresh.hidden = daily;
     el.share.hidden = !(cur.status === 'won' || cur.status === 'revealed');

@@ -1,4 +1,4 @@
-/* Wall Go — 1UP. 7x7 wall-building territory game (The Devil's Plan, Season 2 Day 5 prison match).
+/* Wall Go · 1UP. 7x7 wall-building territory game (The Devil's Plan, Season 2 Day 5 prison match).
    Rules: columns A-G, rows 1-7; the board edge is a wall; none at the start. Duel: 4 pieces each, Red holds B2 and F6,
    Blue F2 and B6, the other two are placed R, B, B, R. Three players: 2 pieces each, placed R, B, G, G, B, R.
    Turn: move a piece 0-2 orthogonal steps (straight or one corner, never through or onto walls or pieces; staying put

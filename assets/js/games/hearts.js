@@ -1,4 +1,4 @@
-/* Hearts — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Hearts · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (standard four-player Hearts):
  *  - 52 cards, 13 each. Seats clockwise: 0 You (South), 1 West, 2 North, 3 East.
@@ -563,7 +563,7 @@
     if (st.phase === 'pass') {
       var step = passStep(st.handNo), n = st.sel.length;
       var to = step === 1 ? 'left to West' : step === -1 ? 'right to East' : 'across to North';
-      return 'Pass 3 cards ' + to + (n === 3 ? ' — press Pass.' : ' · ' + n + ' of 3 chosen.');
+      return 'Pass 3 cards ' + to + (n === 3 ? '. Press Pass.' : ' · ' + n + ' of 3 chosen.');
     }
     if (st.phase === 'trick' && st.lastTrick) {
       var w = st.lastTrick.winner, p = st.lastTrick.pts;

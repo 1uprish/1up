@@ -11,7 +11,7 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function paint() {
     el.level.textContent = String(S.level); el.best.textContent = String(best);
-    el.step.textContent = S.phase === 'input' ? (S.inputIdx + 1) + '/' + S.seq.length : S.phase === 'showing' ? 'watch' : '—';
+    el.step.textContent = S.phase === 'input' ? (S.inputIdx + 1) + '/' + S.seq.length : S.phase === 'showing' ? 'watch' : '–';
     el.pads.forEach(function (p, i) { p.classList.toggle('is-lit', S.flash === i); });
     el.start.textContent = S.phase === 'idle' ? 'Start' : S.phase === 'over' ? 'Play again' : 'Restart';
   }

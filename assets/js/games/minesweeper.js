@@ -1,4 +1,4 @@
-/* Minesweeper — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Minesweeper · 1UP. No dependencies; talks only to window.UP + its own root.
    Rules implemented (standard desktop Minesweeper):
    · Easy 9×9 / 10 mines, Medium 16×16 / 40 mines, Hard 16×30 / 99 mines.
    · Mines are placed after the first reveal and never under the first square opened, so the first
@@ -192,7 +192,7 @@
     var b = bestFor(diff);
     el.mines.textContent = String(minesCount - flagsPlaced);
     el.time.textContent = UP.fmt.time(secs);
-    el.best.textContent = b < 0 ? '—' : UP.fmt.time(b);
+    el.best.textContent = b < 0 ? '–' : UP.fmt.time(b);
     el.flagBtn.setAttribute('aria-pressed', flagMode ? 'true' : 'false');
     for (var k = 0; k < KEYS.length; k++) {
       var btn = el.modes.querySelector('[data-diff="' + KEYS[k] + '"]');
@@ -206,7 +206,7 @@
   }
   function setFace() {
     el.face.dataset.state = over ? (won ? 'won' : 'lost') : 'playing';
-    el.face.setAttribute('aria-label', over ? 'New game — ' + (won ? 'board cleared' : 'mine hit') : 'New game');
+    el.face.setAttribute('aria-label', over ? 'New game: ' + (won ? 'board cleared' : 'mine hit') : 'New game');
   }
   function checkPan() {
     var can = el.wrap.scrollWidth > el.wrap.clientWidth + 1;
@@ -338,7 +338,7 @@
 
   function showResult() {
     var tok = ++resultToken, cfg = DIFFS[diff], t = UP.fmt.time(secs);
-    var b = bestFor(diff), bt = b < 0 ? '—' : UP.fmt.time(b);
+    var b = bestFor(diff), bt = b < 0 ? '–' : UP.fmt.time(b);
     var text = won
       ? 'Cleared in ' + t + '. ' + (newBest ? 'New best for ' + cfg.label + '.' : 'Best for ' + cfg.label + ' is ' + bt + '.')
       : 'You hit a mine at ' + t + '. ' + (b < 0 ? 'No best time for ' + cfg.label + ' yet.' : 'Best for ' + cfg.label + ' is ' + bt + '.');

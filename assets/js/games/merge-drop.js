@@ -1,4 +1,4 @@
-/* Merge Drop — 1UP physics merge puzzle. No dependencies; talks only to window.UP + its own root.
+/* Merge Drop · 1UP physics merge puzzle. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (container 360 x 480 logical units, open top, walls left/right, floor at y = 480):
  * - 11 tiers of circular tokens, radii 12 16 21 27 34 41 48 56 65 75 86 (units), one look per tier

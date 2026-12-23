@@ -1,4 +1,4 @@
-/* Hangman — 1UP word game (category: word).
+/* Hangman · 1UP word game (category: word).
    Rules implemented: one hidden word with a clue per round. Guessing letters from the physical or
    on-screen A–Z keyboard fills every matching blank; each wrong letter adds one stroke to the
    gallows drawing. Five wrong letters are allowed ("five lives"); the sixth wrong letter completes

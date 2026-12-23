@@ -1,4 +1,4 @@
-/* Daily Word (wordle) — five-letter deduction game in the Wordle format.
+/* Daily Word (wordle): five-letter deduction game in the Wordle format.
    Rules implemented: one five-letter secret, six guesses; exact two-pass scoring
    (greens first, then amber from the answer's leftover letter counts); only
    listed five-letter words are accepted and a rejected guess never uses a row;

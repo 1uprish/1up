@@ -1,4 +1,4 @@
-/* Typing Speed Test — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Typing Speed Test · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (Monkeytype-style timed test):
  * - Modes: 15 / 30 / 60 seconds (default 30). The countdown starts on the first letter typed.
@@ -117,7 +117,7 @@
   }
   function paintBest() {
     el.bestLabel.textContent = 'Best · ' + mode + 's';
-    el.best.textContent = best[mode] ? best[mode] + ' WPM' : '—';
+    el.best.textContent = best[mode] ? best[mode] + ' WPM' : '–';
     for (var i = 0; i < modeBtns.length; i++) {
       var on = Number(modeBtns[i].getAttribute('data-mode')) === mode;
       modeBtns[i].setAttribute('aria-pressed', String(on));
@@ -278,7 +278,7 @@
         ['Accuracy', acc + '%'],
         ['Correct characters', String(t.c)],
         ['Incorrect characters', String(t.w)],
-        ['Best · ' + mode + 's', best[mode] ? best[mode] + ' WPM' : '—']
+        ['Best · ' + mode + 's', best[mode] ? best[mode] + ' WPM' : '–']
       ],
       actions: [
         { id: 'again', label: 'Try again', kind: 'primary' },

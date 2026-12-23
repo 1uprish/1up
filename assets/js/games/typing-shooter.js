@@ -1,4 +1,4 @@
-/* Typing Shooter — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Typing Shooter · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (ZType-style arcade typing shooter; see zty.pe):
  * - Enemy ships carry lowercase words (3–9 letters from a curated common-word list) and descend
@@ -126,7 +126,7 @@
   function paintHud() {
     el.score.textContent = UP.fmt.num(score);
     el.wave.textContent = String(wave);
-    el.best.textContent = best > 0 ? UP.fmt.num(best) : '—';
+    el.best.textContent = best > 0 ? UP.fmt.num(best) : '–';
     for (var i = 0; i < lifePips.length; i++) lifePips[i].classList.toggle('is-lost', i >= lives);
     el.lives.setAttribute('aria-label', lives + (lives === 1 ? ' life' : ' lives'));
   }

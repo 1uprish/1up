@@ -1,4 +1,4 @@
-/* Spelling Bee — 1UP word game (category: word). An original honeycomb word game in the
+/* Spelling Bee · 1UP word game (category: word). An original honeycomb word game in the
    Spelling Bee style; not affiliated with any newspaper puzzle.
    Rules implemented: every puzzle is a hive of seven distinct letters with one centre letter
    and a hidden curated word list. A word is accepted when it has 4–10 letters, uses only the
@@ -9,13 +9,13 @@
    so a seven-letter pangram is 14. Ranks are percentages of the puzzle's maximum score:
    Beginner 0, Good Start 2, Moving Up 5, Good 10, Great 15, Amazing 25, Genius 40, Brilliant
    50, Prodigy 60, Queen Bee 100 (all words found). Only the current rank, the next rank and a
-   progress bar are shown — the total number of words stays hidden until Queen Bee, when the
+   progress bar are shown. The total number of words stays hidden until Queen Bee, when the
    result overlay appears. Two modes: Daily (puzzle index hashed from the local date, so the
    same day gives the same hive) and Practice (random hive, New puzzle draws another).
    Shuffle permutes the six outer letters. Input: tap the hex buttons, or type A–Z; Enter
    submits, Backspace deletes, Esc clears. Progress in both modes and stats (puzzles started,
    Genius+ reached, Queen Bee completions, best single-puzzle score) persist in UP.store.
-   Data: assets/data/spelling-bee.json — 43 puzzles built from ENABLE1 (4–10 letters, only the
+   Data: assets/data/spelling-bee.json: 43 puzzles built from ENABLE1 (4–10 letters, only the
    hive's letters, centre included, filtered to common words via a subtitle frequency list,
    blocklist applied, at least one pangram each), sorted by maximum score.
    References: https://www.nytimes.com/2021/07/26/crosswords/spelling-bee-forum-introduction.html ;

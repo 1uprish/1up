@@ -1,4 +1,4 @@
-/* Chess — 1UP board game. Full standard rules vs a three-level computer or pass-and-play.
+/* Chess · 1UP board game. Full standard rules vs a three-level computer or pass-and-play.
    Rules implemented (FIDE Laws of Chess):
    - Every piece move on an 8x8 0x88 board; check, checkmate and stalemate detection.
    - Castling both sides: king and rook unmoved, squares between empty, king not in check and

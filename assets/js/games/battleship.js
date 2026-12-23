@@ -1,4 +1,4 @@
-/* Battleship — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Battleship · 1UP. No dependencies; talks only to window.UP + its own root.
    Rules implemented (classic Milton Bradley 1990 / Hasbro rules):
    - 10x10 grids, columns A–J, rows 1–10. Fleet per side: Carrier 5, Battleship 4, Cruiser 3,
      Submarine 3, Destroyer 2 (17 cells). Ships are straight horizontal/vertical lines, never
@@ -54,7 +54,7 @@
   function zeros() { var a = [], i; for (i = 0; i < 100; i++) a.push(0); return a; }
   function coord(i) { return COLS.charAt(i % 10) + (Math.floor(i / 10) + 1); }
   function inb(r, c) { return r >= 0 && r < 10 && c >= 0 && c < 10; }
-  function accText(hits, shots) { return shots > 0 ? Math.round(hits / shots * 100) + '%' : '—'; }
+  function accText(hits, shots) { return shots > 0 ? Math.round(hits / shots * 100) + '%' : '–'; }
   function makeRng(seed) {
     return {
       s: (seed >>> 0) || 1,
@@ -418,7 +418,7 @@
     UP.sfx(res.hit ? 'ok' : 'move');
     if (sunkCount(state.eg, state.e) === 5) { finish('won', 'You sank all five enemy ships in ' + state.shots + ' shots.'); return; }
     state.turn = 'c'; save(); render();
-    say(coord(idx) + ': ' + (res.sunk >= 0 ? 'hit — you sank the enemy ' + FLEET[res.sunk][0] + '. Computer is aiming…' : res.hit ? 'hit. Computer is aiming…' : 'miss. Computer is aiming…'));
+    say(coord(idx) + ': ' + (res.sunk >= 0 ? 'hit. You sank the enemy ' + FLEET[res.sunk][0] + '. Computer is aiming…' : res.hit ? 'hit. Computer is aiming…' : 'miss. Computer is aiming…'));
     scheduleAI();
   }
   function aiTurn() {
@@ -433,7 +433,7 @@
       return;
     }
     state.turn = 'p'; save(); render();
-    say('Computer fired at ' + coord(idx) + ': ' + (res.sunk >= 0 ? 'hit — your ' + FLEET[res.sunk][0] + ' is sunk.' : res.hit ? 'hit on your fleet.' : 'miss.') + ' Your turn.');
+    say('Computer fired at ' + coord(idx) + ': ' + (res.sunk >= 0 ? 'hit. Your ' + FLEET[res.sunk][0] + ' is sunk.' : res.hit ? 'hit on your fleet.' : 'miss.') + ' Your turn.');
   }
   function newGame(msg) {
     gen++; clearTimeout(timer); clearResult();

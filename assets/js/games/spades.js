@@ -1,4 +1,4 @@
-/* Spades — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Spades · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Four-player partnership Spades. Seats clockwise: 0 You, 1 West (partner), 2 North,
  * 3 East; You + West are "Us", North + East are "Them". The dealer starts at East and
@@ -510,7 +510,7 @@
     el.broken.classList.toggle('is-broken', !!st.spadesBroken);
     el.brokenText.textContent = st.spadesBroken ? 'Spades broken' : 'Spades intact';
     var allBid = st.bids.indexOf(null) < 0, c0 = contractOf(0), c1 = contractOf(1);
-    el.bidFlag.textContent = allBid ? 'Contract ' + c0 + '–' + c1 : 'Contract —';
+    el.bidFlag.textContent = allBid ? 'Contract ' + c0 + '–' + c1 : 'Contract –';
     el.bidFlag.title = allBid ? 'Team contracts: Us ' + c0 + ', Them ' + c1 : 'Contracts appear when all four bids are in';
     el.you.textContent = (st.bids[0] === null ? 'Bid pending' : 'Bid ' + bidText(st.bids[0])) + ' · ' + st.tricks[0] + (st.tricks[0] === 1 ? ' trick' : ' tricks');
 

@@ -1,4 +1,4 @@
-/* Dominoes — 1UP board game (double-six draw dominoes). Talks only to window.UP + its own root.
+/* Dominoes · 1UP board game (double-six draw dominoes). Talks only to window.UP + its own root.
    Rules implemented:
    - Standard double-six set: 28 tiles (0-0 to 6-6), pips 0-6. Two players take 7 tiles each; the
      other 14 wait face down in the boneyard.

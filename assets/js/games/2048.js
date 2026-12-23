@@ -1,4 +1,4 @@
-/* 2048 — 1UP reference game. No dependencies; talks only to window.UP + its own root. */
+/* 2048 · 1UP reference game. No dependencies; talks only to window.UP + its own root. */
 (function () {
   'use strict';
 

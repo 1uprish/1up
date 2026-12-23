@@ -107,7 +107,7 @@
   function hint() {
     if (!ready) return; var s = cur(); if (s.done) return;
     var last = s.chain[s.chain.length - 1], path = bfs(last, s.target);
-    if (!path || path.length < 2) { setMsg('No route found from here — try Undo.'); return; }
+    if (!path || path.length < 2) { setMsg('No route found from here. Try Undo.'); return; }
     s.hints++; if (!s.started) { s.started = true; runSince = now(); }
     el.input.value = path[1]; save(); paint(); setMsg('Hint: the next step is ' + path[1] + '. Press Enter or Add to use it.');
     el.input.focus();

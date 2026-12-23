@@ -1,4 +1,4 @@
-/* Typing Race — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Typing Race · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (TypeRacer-style race against a paced bot; see typeracer.com):
  * - Three bot paces: Rookie 25 WPM, Commuter 40 WPM, Pro 65 WPM. 1 WPM = 5 characters per minute,
@@ -168,7 +168,7 @@
     el.botNote.textContent = pace + ' WPM';
   }
   function paintBest() {
-    el.best.textContent = best[diff] ? String(best[diff]) : '—';
+    el.best.textContent = best[diff] ? String(best[diff]) : '–';
   }
   function paintRec() { el.rec.textContent = record.wins + '/' + record.played; }
   function paintLive(t) {
@@ -346,7 +346,7 @@
         ['Accuracy', acc + '%'],
         ['Progress', pct + '%'],
         ['Bot time', finalT.toFixed(1) + 's'],
-        ['Best · ' + label, best[diff] ? best[diff] + ' WPM' : '—']
+        ['Best · ' + label, best[diff] ? best[diff] + ' WPM' : '–']
       ];
     }
     el.status.textContent = (win ? 'You win. ' : 'Bot wins. ') + wpm + ' words per minute, ' + acc + ' percent accuracy.';

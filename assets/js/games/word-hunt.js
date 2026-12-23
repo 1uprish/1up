@@ -1,4 +1,4 @@
-/* Word Hunt — 1UP word game (category: word). Original timed word-hunt on a 4×4 letter grid.
+/* Word Hunt · 1UP word game (category: word). Original timed word-hunt on a 4×4 letter grid.
    Rules implemented: 16 letter dice (the current standard 16-die set: AAEEGN ABBJOO ACHOPS AFFKPS
    AOOTTW CIMOTU DEILRX DELRVY DISTTY EEGHNW EEINSU EHRTVW EIOSST ELRTTY HIMNQUU HLNNRZ, where
    the HIMNQUU die has faces H I M N Qu U) are shuffled and one face is rolled per die into the
@@ -14,7 +14,7 @@
    it; a tap on a non-neighbour starts a new chain), Clear/Esc, Backspace. Keyboard-only grid
    play is supported with arrow keys + Enter on focused cells. Best score and the round in
    progress (board, found words, score, end time) persist in UP.store across reloads.
-   Dictionary: assets/data/word-hunt.json — ~80,000 lowercase 3–8 letter English words from the
+   Dictionary: assets/data/word-hunt.json, ~80,000 lowercase 3–8 letter English words from the
    public-domain ENABLE1 lexicon plus everyday tech words missing from it, with profanity and
    slurs removed; stored front-coded and bigram-tokenised, decoded at load.
    References: https://en.wikipedia.org/wiki/Boggle ; dice set
@@ -408,7 +408,7 @@
           ['Score', UP.fmt.num(st.score)],
           ['Best', UP.fmt.num(best)],
           ['Words', String(st.found.length)],
-          ['Longest', longest ? longest.toUpperCase() : '—']
+          ['Longest', longest ? longest.toUpperCase() : '–']
         ],
         actions: [{ id: 'again', label: 'Play again', kind: 'primary' }]
       }).then(function () {

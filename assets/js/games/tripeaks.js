@@ -1,4 +1,4 @@
-/* TriPeaks Solitaire — 1UP.
+/* TriPeaks Solitaire · 1UP.
    Rules implemented:
    - 28 tableau cards in 3 overlapping peaks (rows of 3, 6, 9, 10). The 18 upper cards are covered (face down)
      and flip face up once both cards directly below them are gone; the 10 base cards start face up.

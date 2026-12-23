@@ -1,4 +1,4 @@
-/* Dots & Boxes — 1UP board game. Talks only to window.UP + its own root.
+/* Dots & Boxes · 1UP board game. Talks only to window.UP + its own root.
    Rules implemented (standard pencil-and-paper game):
    - A grid of n x n boxes (n+1 x n+1 dots). Sizes 3, 4, 5 and 7 boxes; default 5. 4x4 is included
      because an even box count makes a level (draw) finish possible.

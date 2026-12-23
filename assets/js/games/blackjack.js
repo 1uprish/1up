@@ -1,4 +1,4 @@
-/* Blackjack — 1UP. No dependencies; talks only to window.UP + its own root.
+/* Blackjack · 1UP. No dependencies; talks only to window.UP + its own root.
  *
  * Rules implemented (six-deck shoe, S17):
  *  - Six decks (312 cards) dealt from a seeded, persisted shoe. Before a deal the shoe is

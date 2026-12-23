@@ -10,7 +10,7 @@
   function isRed(c) { return c[1] === 'D' || c[1] === 'H'; }
   function rankVal(c) { return RANKS.indexOf(c[0]) + 2; }
   function freshDeck() { var d = []; for (var s = 0; s < 4; s++) for (var r = 0; r < 13; r++) d.push(RANKS[r] + SUITS[s]); for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
-  /* best five-card score: [category, tiebreak ranks...] — 8 straight flush down to 0 high card */
+  /* best five-card score: [category, tiebreak ranks...]: 8 straight flush down to 0 high card */
   function eval5(cs) {
     var vs = cs.map(rankVal).sort(function (a, b) { return b - a; }), suits = cs.map(function (c) { return c[1]; });
     var flush = suits.every(function (s) { return s === suits[0]; }), uniq = [];

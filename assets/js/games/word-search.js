@@ -1,6 +1,6 @@
-/* Word Search — 1UP word game (category: word).
+/* Word Search · 1UP word game (category: word).
    Rules implemented: a 12×12 grid hides 12 theme words. Every word is placed as a straight line
-   running horizontally, vertically or diagonally — forwards or backwards (all 8 directions) —
+   running horizontally, vertically or diagonally, forwards or backwards (all 8 directions),
    allowed to overlap other words where the letters agree. Remaining cells are then filled with
    random A–Z letters, so every word on the list is always on the grid. A word is found by
    selecting from its first letter to its last: pointer drag, two taps (tap first letter, tap
@@ -253,7 +253,7 @@
     var total = state.words.length, done = state.found.length;
     el.found.textContent = done + '/' + total;
     el.left.textContent = (total - done) + ' left';
-    el.best.textContent = best[state.theme] ? UP.fmt.time(best[state.theme]) : '—';
+    el.best.textContent = best[state.theme] ? UP.fmt.time(best[state.theme]) : '–';
     syncThemes();
     renderTime(true);
   }

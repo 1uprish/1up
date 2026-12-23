@@ -1,4 +1,4 @@
-/* FreeCell — 1UP.
+/* FreeCell · 1UP.
    Rules: 8 face-up columns (4×7, 4×6) built down in alternating colours; 4 single-card free cells;
    4 foundations built up by suit (Ace→King), whose tops may return to the tableau but not to a
    free cell. Single cards or alternating-colour runs move as one unit while they fit (empty free
@@ -162,7 +162,7 @@
     e.dataset.pile = pile; e.dataset.col = c; e.dataset.i = idx;
   }
   function paintStats() {
-    var parts = ['Won ' + stats.won + '/' + stats.played, 'Best ' + (stats.bestTime ? UP.fmt.time(stats.bestTime) : '—')];
+    var parts = ['Won ' + stats.won + '/' + stats.played, 'Best ' + (stats.bestTime ? UP.fmt.time(stats.bestTime) : '–')];
     if (stats.bestMoves !== null) parts.push(stats.bestMoves + (stats.bestMoves === 1 ? ' move' : ' moves'));
     el.stats.textContent = parts.join(' · ');
   }
@@ -288,7 +288,7 @@
       var dc = cols[dst.c];
       if (dc.length) {
         var top = dc[dc.length - 1];
-        if (rankOf(top) !== rankOf(card) + 1) return { ok: false, msg: cardName(card) + ' needs a ' + (rankOf(card) < 12 ? RANKS[rankOf(card) + 1] : '—') + ', not a ' + RANKS[rankOf(top)] + '.' };
+        if (rankOf(top) !== rankOf(card) + 1) return { ok: false, msg: cardName(card) + ' needs a ' + (rankOf(card) < 12 ? RANKS[rankOf(card) + 1] : '–') + ', not a ' + RANKS[rankOf(top)] + '.' };
         if (isRed(top) === isRed(card)) return { ok: false, msg: 'Columns alternate colour: ' + cardName(card) + ' cannot sit on ' + cardName(top) + '.' };
       }
       if (len > 1) {
