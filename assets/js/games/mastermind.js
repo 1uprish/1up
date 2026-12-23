@@ -27,7 +27,7 @@
   function peg(v, cls) { var d = document.createElement('span'); d.className = 'ms-peg' + (cls ? ' ' + cls : ''); if (v >= 0) { d.style.background = COLORS[v]; d.textContent = GLYPHS[v]; d.setAttribute('aria-label', NAMES[v] + ' peg'); } else d.classList.add('is-empty'); return d; }
   function setStatus(t) { el.status.textContent = t || ''; }
   function paint() {
-    el.left.textContent = String(MAX - S.guesses.length); el.best.textContent = stats.best === null ? '\u2014' : stats.best + ' guess' + (stats.best === 1 ? '' : 'es'); el.wins.textContent = String(stats.wins);
+    el.left.textContent = String(MAX - S.guesses.length); el.best.textContent = stats.best === null ? '\u2013' : stats.best + ' guess' + (stats.best === 1 ? '' : 'es'); el.wins.textContent = String(stats.wins);
     el.history.replaceChildren();
     S.guesses.forEach(function (g, i) {
       var row = document.createElement('div'); row.className = 'ms-row';
@@ -62,7 +62,7 @@
   }
   function lose() {
     setStatus('Out of guesses. The code was ' + S.secret.map(function (v) { return GLYPHS[v]; }).join(' ') + '.'); UP.sfx('lose');
-    UP.result({ mount: el.overlay, kicker: 'Out of guesses', title: 'The code was ' + S.secret.map(function (v) { return GLYPHS[v]; }).join(' '), text: 'Ten guesses used. The hidden code is revealed on the board.', stats: [['Guesses', String(S.guesses.length)], ['Best', stats.best === null ? '\u2014' : String(stats.best)], ['Wins', String(stats.wins)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Out of guesses', title: 'The code was ' + S.secret.map(function (v) { return GLYPHS[v]; }).join(' '), text: 'Ten guesses used. The hidden code is revealed on the board.', stats: [['Guesses', String(S.guesses.length)], ['Best', stats.best === null ? '\u2013' : String(stats.best)], ['Wins', String(stats.wins)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
   }
   function newGame() { S = fresh(); el.overlay.replaceChildren(); save(); paint(); setStatus('Pick four colours and press Guess.'); }
   function buildPalette() {

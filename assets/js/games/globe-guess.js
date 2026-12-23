@@ -45,7 +45,7 @@
   function target() { return C[cur().idx]; }
   function paintHud() {
     var s = cur();
-    el.left.textContent = String(Math.max(0, MAX - s.guesses.length)); el.solved.textContent = String(stats.solved); el.streak.textContent = String(stats.streak); el.best.textContent = stats.best === null ? '\u2014' : stats.best + ' guess' + (stats.best === 1 ? '' : 'es');
+    el.left.textContent = String(Math.max(0, MAX - s.guesses.length)); el.solved.textContent = String(stats.solved); el.streak.textContent = String(stats.streak); el.best.textContent = stats.best === null ? '\u2013' : stats.best + ' guess' + (stats.best === 1 ? '' : 'es');
     el.modes.forEach(function (b) { var on = b.getAttribute('data-gg-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · find the country' : 'Practice · find the country';
     el.input.disabled = s.done || !ready; el.guess.disabled = s.done || !ready;

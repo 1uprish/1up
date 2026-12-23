@@ -562,7 +562,7 @@
       ['Win %', pct(s) + '%'],
       ['Streak', s.streak],
       ['Max streak', s.max],
-      ['Best', best ? best + '/6' : '\u2014']
+      ['Best', best ? best + '/6' : '\u2013']
     ].forEach(function (row) {
       var cell = mk('div', 'wdl__cell');
       cell.appendChild(mk('dt', 't-label', row[0]));

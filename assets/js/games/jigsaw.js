@@ -93,7 +93,7 @@
     }
     var best = getBest(S.size), inPlace = 0;
     for (var i = 0; i < S.order.length; i++) if (S.order[i] === i) inPlace++;
-    el.moves.textContent = String(S.moves); el.time.textContent = fmt(elapsed()); el.best.textContent = best === null ? '\u2014' : best + ' moves';
+    el.moves.textContent = String(S.moves); el.time.textContent = fmt(elapsed()); el.best.textContent = best === null ? '\u2013' : best + ' moves';
     el.progress.textContent = inPlace + '/' + S.order.length + ' in place';
     el.segs.forEach(function (b) { var on = Number(b.getAttribute('data-jg-size')) === S.size; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
   }

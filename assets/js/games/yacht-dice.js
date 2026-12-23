@@ -67,7 +67,7 @@
       ref.pts.className = 'yd-pts' + (!used && canScore ? '' : '');
       if (used) ref.pts.textContent = String(S.scores[c.id]);
       else if (canScore) { var p = scoreFor(c.id, S.dice); ref.pts.textContent = p > 0 ? '+' + p : '0'; }
-      else ref.pts.textContent = '\u2014';
+      else ref.pts.textContent = '\u2013';
       ref.b.setAttribute('aria-label', c.name + (used ? ', scored ' + S.scores[c.id] : canScore ? ', would score ' + scoreFor(c.id, S.dice) : ', roll first'));
     });
     el.bonus.textContent = 'Upper bonus: ' + upperTotal() + ' / 63' + (bonusPts() ? ' (+35 earned)' : '');

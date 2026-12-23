@@ -39,9 +39,9 @@
   function current() { return S.called.length ? S.called[S.called.length - 1] : 0; }
   function letterOf(n) { return LETTERS[Math.min(4, Math.floor((n - 1) / 15))]; }
   function paintHud() {
-    el.calls.textContent = String(S.calls); el.best.textContent = best ? best + ' calls' : '\u2014'; el.left.textContent = String(75 - S.called.length);
+    el.calls.textContent = String(S.calls); el.best.textContent = best ? best + ' calls' : '\u2013'; el.left.textContent = String(75 - S.called.length);
     var cur = current();
-    el.letter.textContent = cur ? letterOf(cur) : '\u2014'; el.num.textContent = cur ? String(cur) : '\u2013';
+    el.letter.textContent = cur ? letterOf(cur) : '\u2013'; el.num.textContent = cur ? String(cur) : '\u2013';
     el.ball.setAttribute('aria-label', cur ? 'Called: ' + letterOf(cur) + ' ' + cur : 'No number called yet');
     el.call.disabled = S.done || S.called.length >= 75;
     el.auto.textContent = 'Auto: ' + (S.auto ? 'on' : 'off'); el.auto.setAttribute('aria-pressed', String(S.auto)); el.auto.disabled = S.done;

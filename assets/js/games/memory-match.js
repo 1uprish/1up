@@ -39,7 +39,7 @@
   function paintTime() { el.time.textContent = fmt(elapsed()); }
   function paintHud() {
     var best = getBest(S.size);
-    el.moves.textContent = String(S.moves); el.pairs.textContent = (S.matched.length / 2) + '/' + pairsFor(S.size); el.time.textContent = fmt(elapsed()); el.best.textContent = best === null ? '\u2014' : best + ' moves';
+    el.moves.textContent = String(S.moves); el.pairs.textContent = (S.matched.length / 2) + '/' + pairsFor(S.size); el.time.textContent = fmt(elapsed()); el.best.textContent = best === null ? '\u2013' : best + ' moves';
     el.segs.forEach(function (b) { var on = Number(b.getAttribute('data-mm-size')) === S.size; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
   }
   function build() {

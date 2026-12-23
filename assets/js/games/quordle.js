@@ -326,7 +326,7 @@
       btn.setAttribute('aria-pressed', String(on));
     });
     el.streak.textContent = String(st.streak);
-    el.best.textContent = st.best ? st.best + '/9' : '\u2014';
+    el.best.textContent = st.best ? st.best + '/9' : '\u2013';
     el.newBtn.textContent = m === 'daily' ? 'Practice' : 'New';
     el.newBtn.setAttribute('aria-label', m === 'daily' ? 'Play a practice round' : 'Start a new practice round');
   }

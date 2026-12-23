@@ -62,7 +62,7 @@
   function setMsg(t) { el.msg.textContent = t || ''; }
   function paintHud() {
     var s = cur();
-    el.steps.textContent = String(s.chain.length - 1); el.hints.textContent = String(s.hints); el.time.textContent = fmt(elapsed()); el.best.textContent = stats.best === null ? '\u2014' : stats.best + ' step' + (stats.best === 1 ? '' : 's');
+    el.steps.textContent = String(s.chain.length - 1); el.hints.textContent = String(s.hints); el.time.textContent = fmt(elapsed()); el.best.textContent = stats.best === null ? '\u2013' : stats.best + ' step' + (stats.best === 1 ? '' : 's');
     el.modes.forEach(function (b) { var on = b.getAttribute('data-wl-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · change one letter per step' : 'Practice · change one letter per step';
     el.start.textContent = s.start; el.target.textContent = s.target;

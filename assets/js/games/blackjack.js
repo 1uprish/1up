@@ -472,7 +472,7 @@
       el.dealerCards.append(ghost(), ghost());
       el.dealerCards.setAttribute('aria-label', 'Dealer hand, empty');
       el.dealerTotal.className = 'bj-total is-empty';
-      el.dealerTotal.textContent = '\u2014';
+      el.dealerTotal.textContent = '\u2013';
       return;
     }
     for (i = 0; i < st.dealer.length; i++) el.dealerCards.append(cardEl(st.dealer[i], i === 1 && !reveal));

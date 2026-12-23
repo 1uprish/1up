@@ -519,11 +519,27 @@
       var p = panel.requestFullscreen();
       if (p && p.catch) p.catch(function () {});
     });
+    /* In fullscreen, scale the whole game up to use the screen, but never past the
+       viewport and never larger than the screen size calls for. */
+    function fitFullscreen() {
+      if (doc.fullscreenElement !== panel) { panel.style.removeProperty('--fs-scale'); return; }
+      var game = panel.querySelector('.game');
+      if (!game) return;
+      var w = game.offsetWidth, h = game.offsetHeight;
+      if (!w || !h) return;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var room = Math.min((vw - 48) / w, (vh - 48) / h);
+      var cap = Math.max(1.2, Math.min(1.8, Math.min(vw / 1280, vh / 800)));
+      var scale = Math.max(1, Math.min(room, cap));
+      panel.style.setProperty('--fs-scale', scale.toFixed(3));
+    }
     doc.addEventListener('fullscreenchange', function () {
       var on = doc.fullscreenElement === panel;
       if (label) label.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
       btn.setAttribute('aria-pressed', String(on));
+      fitFullscreen();
     });
+    window.addEventListener('resize', fitFullscreen);
   })();
 
   /* ---------- keyboard glyphs ---------- */

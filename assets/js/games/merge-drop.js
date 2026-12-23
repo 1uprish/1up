@@ -292,7 +292,7 @@
       kicker: 'Overflow',
       title: 'The box is full.',
       text: 'Pieces sat above the danger line for two seconds. Clear space with bigger merges next run.',
-      stats: [['Score', UP.fmt.num(score)], ['Best', UP.fmt.num(best)], ['Top tier', top ? 'Tier ' + top : '\u2014']],
+      stats: [['Score', UP.fmt.num(score)], ['Best', UP.fmt.num(best)], ['Top tier', top ? 'Tier ' + top : '\u2013']],
       actions: [{ id: 'new', label: 'Play again', kind: 'primary' }]
     }).then(function (id) {
       if (tok !== resultToken) return;

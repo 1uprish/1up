@@ -170,7 +170,7 @@
   function paintScore(bump) {
     el.score.textContent = UP.fmt.num(score);
     el.best.textContent = UP.fmt.num(best);
-    el.combo.textContent = combo > 0 ? '\u00d7' + combo : '\u2014';
+    el.combo.textContent = combo > 0 ? '\u00d7' + combo : '\u2013';
     if (bump) {
       el.score.classList.remove('is-bump');
       void el.score.offsetWidth;

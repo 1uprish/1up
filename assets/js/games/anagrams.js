@@ -57,7 +57,7 @@
   function setMsg(t) { el.msg.textContent = t || ''; }
   function paintHud() {
     var s = cur();
-    el.score.textContent = String(s.score); el.time.textContent = UP.fmt.time(Math.ceil(remaining() / 1000)); el.count.textContent = String(s.found.length); el.best.textContent = stats.best === null ? '\u2014' : String(stats.best);
+    el.score.textContent = String(s.score); el.time.textContent = UP.fmt.time(Math.ceil(remaining() / 1000)); el.count.textContent = String(s.found.length); el.best.textContent = stats.best === null ? '\u2013' : String(stats.best);
     el.modes.forEach(function (b) { var on = b.getAttribute('data-an-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · make words from these letters' : 'Practice · make words from these letters';
     el.input.disabled = s.done || !ready; el.add.disabled = s.done || !ready;

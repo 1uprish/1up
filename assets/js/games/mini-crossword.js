@@ -482,7 +482,7 @@
   function paintHud() {
     el.solved.textContent = String(stats.solved);
     el.streak.textContent = String(shownStreak());
-    el.best.textContent = stats.best === null ? '\u2014' : UP.fmt.time(stats.best);
+    el.best.textContent = stats.best === null ? '\u2013' : UP.fmt.time(stats.best);
     paintTime();
     if (mode === 'daily') {
       el.capLabel.textContent = 'Daily' + (dailyNo() >= 1 ? ' \u00B7 No. ' + dailyNo() : '');
@@ -557,7 +557,7 @@
         ['Puzzle', numTxt],
         ['Solved', String(stats.solved)],
         ['Streak', String(shownStreak())],
-        ['Best time', stats.best === null ? '\u2014' : UP.fmt.time(stats.best)]
+        ['Best time', stats.best === null ? '\u2013' : UP.fmt.time(stats.best)]
       ],
       actions: [
         { id: 'next', label: 'Next puzzle', kind: 'primary' },

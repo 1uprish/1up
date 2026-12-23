@@ -277,7 +277,7 @@
     el.archBtn.hidden = mode !== 'archive';
   }
   function paintHud() {
-    el.solved.textContent = String(stats.solved); el.streak.textContent = String(shownStreak()); el.best.textContent = stats.best === null ? '\u2014' : UP.fmt.time(stats.best);
+    el.solved.textContent = String(stats.solved); el.streak.textContent = String(shownStreak()); el.best.textContent = stats.best === null ? '\u2013' : UP.fmt.time(stats.best);
     var isDaily = mode === 'daily';
     el.puzzleLabel.textContent = isDaily ? 'Daily No. ' + dailyNo() : 'Archive';
     el.puzzle.textContent = isDaily ? '#' + (dailyIdx(todayDay()) + 1) + '/' + puzzles.length + ' · ' + dateLabel(todayDay()) : '#' + (cur.idx + 1) + '/' + puzzles.length;
@@ -475,7 +475,7 @@
       kicker: label + ' · ' + (clean ? 'Clean solve' : 'Revealed'),
       title: clean ? 'Solved.' : 'Revealed.',
       text: text,
-      stats: [['Time', UP.fmt.time(secs)], ['Puzzle', label], ['Solved', String(stats.solved)], ['Streak', String(shownStreak())], ['Best time', stats.best === null ? '\u2014' : UP.fmt.time(stats.best)]],
+      stats: [['Time', UP.fmt.time(secs)], ['Puzzle', label], ['Solved', String(stats.solved)], ['Streak', String(shownStreak())], ['Best time', stats.best === null ? '\u2013' : UP.fmt.time(stats.best)]],
       actions: [{ id: 'next', label: 'Next puzzle', kind: 'primary' }, { id: 'again', label: 'Play again', kind: 'secondary' }, { id: 'grid', label: 'Show grid', kind: 'ghost' }]
     }).then(function (id) {
       if (tok !== resultToken) return;

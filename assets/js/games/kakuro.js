@@ -79,7 +79,7 @@
   function paintHud() {
     var filled = 0, white = 0; for (var i = 0; i < CELLS; i++) if (!S.blocks[i]) { white++; if (S.vals[i]) filled++; }
     el.filled.textContent = filled + '/' + white; el.time.textContent = fmt(elapsed());
-    var b = best(); el.best.textContent = b === null ? '\u2014' : fmt(b);
+    var b = best(); el.best.textContent = b === null ? '\u2013' : fmt(b);
   }
   function paintBoard() {
     var cl = cluesFor(), bad = badCells();

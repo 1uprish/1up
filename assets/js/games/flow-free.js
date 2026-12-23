@@ -54,7 +54,7 @@
   function completeCount() { var c = 0; for (var i = 0; i < S.paths.length; i++) if (pathComplete(i)) c++; return c; }
   function paintHud() {
     el.filled.textContent = filledCount() + '/' + (S.n * S.n); el.pairs.textContent = completeCount() + '/' + S.paths.length; el.time.textContent = fmt(elapsed());
-    var b = getBest(S.n); el.best.textContent = b === null ? '\u2014' : fmt(b);
+    var b = getBest(S.n); el.best.textContent = b === null ? '\u2013' : fmt(b);
     el.segs.forEach(function (btn) { var on = Number(btn.getAttribute('data-ff-size')) === S.n; btn.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', String(on)); });
   }
   function paintBoard() {
