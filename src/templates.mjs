@@ -491,6 +491,7 @@ export function pageCatalog() {
 
   const content = `<section class="page-head">
   <div class="container">
+    ${crumbs([{ name: 'Home', href: '/' }, { name: 'All games', href: '/games/' }])}
     <h1 class="t-display page-head__title">Every game<br>on the shelf<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">${N_TOTAL} classic games to choose from.</p>
   </div>
@@ -555,21 +556,19 @@ export function pageCategory(cat) {
   const path = `/${cat.slug}/`;
 
   const liveBlock = live.length
-    ? `<div class="catalog-grid catalog-grid--live">${live.map((g) => gcard(g)).join('')}</div>`
+    ? `<div class="catalog-grid catalog-grid--live" data-catalog>${live.map((g) => gcard(g)).join('')}</div>`
     : `<div class="notice"><p class="t-title">Nothing live on this shelf yet.</p><p class="t-small">It is next in the build queue. In the meantime, 2048 is on the Puzzle shelf, or browse the full catalog.</p><p class="notice__act"><a class="btn btn--primary btn--sm" href="/games/2048/">Play 2048 ${icon('arrowRight', 15)}</a><a class="btn btn--ghost btn--sm" href="/games/">All games</a></p></div>`;
 
   const content = `<section class="page-head pig-${cat.slug}">
   <div class="container">
     ${crumbs([{ name: 'Home', href: '/' }, { name: cat.name, href: path }])}
-    <p class="kicker"><i class="dot dot--pig"></i> Shelf ${cat.prefix} / ${cat.name}</p>
     <h1 class="t-display page-head__title">${esc(cat.title)}<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">${esc(cat.intro)}</p>
-    <ul class="page-head__meta"><li><span class="t-num">${live.length}</span> <span class="t-label">${live.length === 1 ? 'game' : 'games'}</span></li>${planned.length ? `<li><span class="t-num">${planned.length}</span> <span class="t-label">on the bench</span></li>` : ''}<li><span class="t-label">Offline ready</span></li></ul>
+    <p class="page-head__lede t-body">${live.length} classic ${esc(cat.name.toLowerCase())} games to choose from.</p>
   </div>
 </section>
 <section class="sec sec--flush">
   <div class="container">
-    ${secHead('01', 'Games', 'Play now')}
+    ${live.length ? `<div class="filters"><div class="filters__tools"><label class="filter-sort"><span class="t-label">Sort</span><select data-catalog-sort aria-label="Sort games"><option value="default">Shelf order</option><option value="az">A to Z</option><option value="short">Shortest</option><option value="long">Longest</option></select></label></div></div>` : ''}
     ${liveBlock}
   </div>
 </section>
@@ -614,6 +613,7 @@ ${planned.length ? `<section class="sec sec--rule">
     path,
     active: cat.slug,
     pageId: 'shelf',
+    extraScripts: '<script defer src="/assets/js/catalog.js"></script>',
     jsonLd,
     content,
   });
@@ -773,9 +773,8 @@ export function pageScores() {
   const content = `<section class="page-head">
   <div class="container">
     ${crumbs([{ name: 'Home', href: '/' }, { name: 'My scores', href: '/scores/' }])}
-    <p class="kicker"><i class="dot dot--accent"></i> Local leaderboard · This browser only</p>
     <h1 class="t-display page-head__title">Your scores<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">Every personal best on 1UP is saved in this browser. Nothing is uploaded, there is no account and no server. This page reads your own records straight from local storage, online or offline.</p>
+    <p class="page-head__lede t-body">Every personal best on 1UP, saved in this browser only.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -862,9 +861,8 @@ export function pageAbout() {
   const content = `<section class="page-head">
   <div class="container">
     ${crumbs([{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }])}
-    <p class="kicker">About / The short version</p>
     <h1 class="t-display page-head__title">A shelf of games,<br>built light<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">1UP is a home for the games you already reach for when you have five minutes: 2048, Daily Word, Wall Go, Solitaire, Sudoku and the rest of the classics. No install, no account, no clutter. Open a page, play, close the tab.</p>
+    <p class="page-head__lede t-body">${N_TOTAL} free classic games, built to open in a blink and keep working with no Wi-Fi.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -914,9 +912,8 @@ export function pagePrivacy() {
   const content = `<section class="page-head">
   <div class="container">
     ${crumbs([{ name: 'Home', href: '/' }, { name: 'Privacy', href: '/privacy/' }])}
-    <p class="kicker">Privacy / The short version</p>
     <h1 class="t-display page-head__title">We don’t collect<br>anything<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">No accounts, no analytics, no advertising networks, no third-party scripts. 1UP is static pages and local JavaScript. Here is exactly what is stored, and where.</p>
+    <p class="page-head__lede t-body">No accounts, no analytics, no ads. Here is exactly what is stored, and where.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -975,7 +972,6 @@ export function pageRandom(urls) {
   const content = `<section class="page-head">
   <div class="container">
     ${crumbs([{ name: 'Home', href: '/' }, { name: 'Random', href: '/random/' }])}
-    <p class="kicker">Random / Shuffle</p>
     <h1 class="t-display page-head__title">Finding a game<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">Picking a game at random. If nothing happens, <a class="link" href="/games/">browse all ${N_TOTAL} games</a>.</p>
   </div>
