@@ -491,9 +491,8 @@ export function pageCatalog() {
 
   const content = `<section class="page-head">
   <div class="container">
-    ${crumbs([{ name: 'Home', href: '/' }, { name: 'All games', href: '/games/' }])}
     <h1 class="t-display page-head__title">Every game<br>on the shelf<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">All ${N_TOTAL} games in one place — from 2048 and Daily Word to Chess, Solitaire and Snake. Sort or browse below.</p>
+    <p class="page-head__lede t-body">All ${N_TOTAL} games in one place, from 2048 and Daily Word to Chess, Solitaire and Snake. Sort the list or just browse below.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -561,7 +560,6 @@ export function pageCategory(cat) {
 
   const content = `<section class="page-head pig-${cat.slug}">
   <div class="container">
-    ${crumbs([{ name: 'Home', href: '/' }, { name: cat.name, href: path }])}
     <h1 class="t-display page-head__title">${esc(cat.title).replace(' &amp; ', ' &amp;<br>')}<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">${esc(cat.lede || `${live.length} classic ${cat.name.toLowerCase()} games to choose from.`)}</p>
   </div>
@@ -757,7 +755,6 @@ export function pageScores() {
   ].join('');
   const content = `<section class="page-head">
   <div class="container">
-    ${crumbs([{ name: 'Home', href: '/' }, { name: 'My scores', href: '/scores/' }])}
     <h1 class="t-display page-head__title">Your scores<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">Every personal best on 1UP, saved in this browser only.</p>
   </div>
@@ -845,7 +842,6 @@ export function pageScores() {
 export function pageAbout() {
   const content = `<section class="page-head">
   <div class="container">
-    ${crumbs([{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }])}
     <h1 class="t-display page-head__title">A shelf of games,<br>built light<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">${N_TOTAL} free classic games, built to open in a blink and keep working with no Wi-Fi.</p>
   </div>
@@ -896,7 +892,6 @@ export function pageAbout() {
 export function pagePrivacy() {
   const content = `<section class="page-head">
   <div class="container">
-    ${crumbs([{ name: 'Home', href: '/' }, { name: 'Privacy', href: '/privacy/' }])}
     <h1 class="t-display page-head__title">We don’t collect<br>anything<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">No accounts, no analytics, no ads. Here is exactly what is stored, and where.</p>
   </div>
@@ -956,7 +951,6 @@ export function pagePrivacy() {
 export function pageRandom(urls) {
   const content = `<section class="page-head">
   <div class="container">
-    ${crumbs([{ name: 'Home', href: '/' }, { name: 'Random', href: '/random/' }])}
     <h1 class="t-display page-head__title">Finding a game<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">Picking a game at random. If nothing happens, <a class="link" href="/games/">browse all ${N_TOTAL} games</a>.</p>
   </div>
