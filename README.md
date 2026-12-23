@@ -69,7 +69,7 @@ dist/                   ← build output (deploy this folder)
 | Item | Limit | Current |
 |---|---|---|
 | Fonts | 60 KB | 51.2 KB |
-| Shared CSS (minified in dist) | 64 KB raw / 12 KB gzip | 62.3 KB / 12.0 KB |
+| Shared CSS (minified in dist) | 64 KB raw / 13 KB gzip | 62.5 KB / 12.0 KB |
 | Shared JS | 34 KB raw / 10 KB gzip | 31.6 KB / 9.2 KB |
 | Search index (games-data.js) | 40 KB raw | 30.1 KB |
 | Per-game JS + CSS | 56 KB raw / 15 KB gzip (most stay under 44 / 12) | see build report |
