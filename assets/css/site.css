@@ -2890,3 +2890,12 @@ body[data-page="game"] .play > .container { width: 100%; }
 .ftr__pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .ftr .ftr__pills .tag { padding: 6px 10px 5px; font-size: 0.625rem; background: transparent; border-color: color-mix(in srgb, var(--ui-on-accent) 36%, transparent); color: var(--ui-on-accent); }
 @media (max-width: 859px) { .ftr__pills { display: none; } }
+
+/* Home: keep the desktop header and side-by-side hero down to 900px (accounts for scrollbar at ~950px window widths) */
+@media (min-width: 900px) {
+  .nav { display: flex; margin-inline: 0 auto; }
+  .menu-btn { display: none; }
+  .hero { display: flex; align-items: center; min-height: calc(100vh - var(--hdr-h) - 199px); padding: clamp(16px, 3.5vh, 48px) 0 calc(clamp(16px, 3.5vh, 48px) + 8px); }
+  .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 56px; }
+  .hero > .hero__grid { width: 100%; }
+}
