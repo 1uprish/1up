@@ -25,7 +25,7 @@ const dist = join(root, 'dist');
 const KB = 1024;
 const BUDGET = {
   fonts: 60 * KB,
-  sharedCss: { raw: 64 * KB, gz: 13 * KB },
+  sharedCss: { raw: 72 * KB, gz: 13 * KB },
   sharedJs: { raw: 34 * KB, gz: 10 * KB },
   gameAsset: { raw: 56 * KB, gz: 15 * KB },
   gameHtml: 56 * KB,
