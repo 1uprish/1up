@@ -103,6 +103,11 @@ Publish both with one command (Cloudflare Pages first, then the GitHub mirror):
 npm run deploy      # build, deploy to Cloudflare Pages, push dist/ to the GitHub mirror
 ```
 
+Pushes to the `source` branch also trigger `.github/workflows/deploy.yml`, which builds, deploys to
+Cloudflare Pages and mirrors `dist/` to `main`. Add a repository secret named
+`CLOUDFLARE_API_TOKEN` (Cloudflare API token with Cloudflare Pages: Edit permission); the account ID is
+stored as `CLOUDFLARE_ACCOUNT_ID`. Without the token the workflow still builds and skips deploy.
+
 `npm run deploy:cf` deploys only to Cloudflare Pages (requires `npx wrangler login` once).
 
 `dist/` is a plain static folder that can be hosted anywhere (Netlify, S3 + CDN, nginx):
