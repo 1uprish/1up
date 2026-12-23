@@ -2914,3 +2914,6 @@ body[data-page="about"] .page-head__lede, body[data-page="privacy"] .page-head__
 body[data-page="about"] .sec--flush, body[data-page="privacy"] .sec--flush { padding-top: 68px; }
 .ftr__base .ftr__ver { text-transform: none; }
 .ftr__base .t-label { font-size: 0.5625rem; }
+
+/* Home: no divider line between the hero and the ticker strip at any width */
+body[data-page="home"] .hero { border-bottom: 0; }
