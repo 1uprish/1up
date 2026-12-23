@@ -777,18 +777,21 @@ export function pageGame(g) {
 function scoreCard(g) {
   const cat = CATEGORY_BY_SLUG[g.category];
   return `<article class="sc-card" data-sc-card="${g.slug}" data-cat="${cat.slug}" hidden>
-    <div class="sc-card__head">
-      <h3 class="sc-card__name t-title">${esc(g.name)}</h3>
-      <div class="sc-card__meta">
-        <span class="tag tag--pig pig-${cat.slug}"><i class="dot dot--pig"></i>${cat.name}</span>
-        <span class="t-label">${esc(g.meta.players)} · ${esc(g.meta.time)}</span>
+    <div class="sc-card__art">${artFor(g)}</div>
+    <div class="sc-card__body">
+      <div class="sc-card__head">
+        <h3 class="sc-card__name t-title">${esc(g.name)}</h3>
+        <div class="sc-card__meta">
+          <span class="tag tag--pig pig-${cat.slug}"><i class="dot dot--pig"></i>${cat.name}</span>
+          <span class="t-label">${esc(g.meta.players)} · ${esc(g.meta.time)}</span>
+        </div>
       </div>
+      <div class="sc-card__stats">
+        <div class="sc-card__stat"><span class="sc-card__v t-num" data-sc-best>–</span><span class="t-label" data-sc-bestlabel>Best score</span></div>
+        <div class="sc-card__stat"><span class="sc-card__v t-num" data-sc-time>–</span><span class="t-label">Time played</span></div>
+      </div>
+      <a class="btn btn--primary btn--sm sc-card__play" href="${g.url}" aria-label="Play ${esc(g.name)} again">Play again ${icon('arrowRight', 14)}</a>
     </div>
-    <div class="sc-card__stats">
-      <div class="sc-card__stat"><span class="sc-card__v t-num" data-sc-best>–</span><span class="t-label" data-sc-bestlabel>Best score</span></div>
-      <div class="sc-card__stat"><span class="sc-card__v t-num" data-sc-time>–</span><span class="t-label">Time played</span></div>
-    </div>
-    <a class="btn btn--primary btn--sm sc-card__play" href="${g.url}" aria-label="Play ${esc(g.name)} again">Play again ${icon('arrowRight', 14)}</a>
   </article>`;
 }
 

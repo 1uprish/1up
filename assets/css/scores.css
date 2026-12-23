@@ -1,6 +1,5 @@
 /* Local scores page (loaded only on /scores/). */
 .sc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.sc-stats + .sc-stats { margin-top: 12px; }
 .sc-stat { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 18px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-xl); min-width: 0; }
 .sc-stat .t-label { color: var(--ui-text-4); font-size: 0.625rem; }
 .sc-stat__v { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
@@ -19,7 +18,7 @@
 .sc-pop b { color: var(--ui-text); font-weight: 650; }
 
 /* Year heatmap: full-width, no labels or text */
-.sc-heat-wrap { margin-top: 14px; }
+.sc-heat-wrap { margin: 24px 0; }
 .sc-heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(0, 1fr); gap: 3px; width: 100%; }
 .sc-heat__c { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; border-radius: 2px; background: var(--ui-line); }
 .sc-heat__c[data-l="1"] { background: color-mix(in srgb, var(--ui-accent) 28%, transparent); }
@@ -28,10 +27,12 @@
 .sc-heat__c[data-l="4"] { background: var(--ui-accent); }
 
 /* Played game cards */
-.sc-catalog { margin-top: 12px; }
+.sc-catalog { margin-top: 24px; }
 .sc-catalog [data-sc-card][hidden] { display: none; }
-.sc-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-xl); min-width: 0; transition: border-color var(--dur-2) var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .sc-card:hover { border-color: var(--ui-line-strong); } }
+.sc-card { display: flex; flex-direction: column; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-xl); min-width: 0; overflow: hidden; transition: border-color var(--dur-2) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .sc-card:hover { border-color: var(--ui-line-strong); } .sc-card:hover .art { translate: 0 -2px; } }
+.sc-card__art { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--ui-inset); border-bottom: 1px solid var(--ui-line); }
+.sc-card__body { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
 .sc-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .sc-card__name { margin: 0; font-size: 1.0625rem; line-height: 1.2; }
 .sc-card__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
@@ -51,4 +52,6 @@
   .sc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sc-stat { padding: 13px 14px 15px; }
   .sc-heat { gap: 2px; }
+  .sc-heat-wrap { margin: 16px 0; }
+  .sc-catalog { margin-top: 16px; }
 }
