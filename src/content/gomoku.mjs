@@ -1,5 +1,5 @@
 export default {
-  slug: 'gomoku', status: 'live', category: 'board', order: 30, name: 'Gomoku',
+  slug: 'gomoku', status: 'live', category: 'board', order: 13, name: 'Gomoku',
   tagline: 'Five in a row on a 15×15 board.',
   blurb: 'The classic five-in-a-row game. Place stones on the grid and be the first to line up five, against the computer or a friend.',
   intro: 'Gomoku is one of the oldest board games in the world: players take turns placing a stone on an empty intersection of a 15-by-15 grid, and the first to get five of their own stones in a row (across, down or diagonally) wins. Play Black against the computer at three levels, or pass the board between two players. Stones never move once placed.',

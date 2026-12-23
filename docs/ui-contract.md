@@ -35,23 +35,12 @@ Three layers:
 | `--theme-surface` | `#fbfaf6` | `#171715` |
 | `--theme-inset` | `#e8e6df` | `#1f1f1c` |
 | `--theme-accent` | `#ff4d1a` | `#ff5a26` |
-| `--pig-number` | `#55702a` | `#9fbe63` |
+| `--pig-puzzle` | `#5d4b8c` | `#b0a1e6` |
 | `--pig-word` | `#2f5c88` | `#6fa3d6` |
 | `--pig-board` | `#8a5f10` | `#d9a642` |
-| `--pig-card` | `#a13a26` | `#e07b63` |
-| `--pig-typing` | `#256a63` | `#63b3a8` |
 | `--pig-arcade` | `#8a3a6a` | `#d58bb8` |
-| `--pig-puzzle` | `#5d4b8c` | `#b0a1e6` |
 | `--pig-racing` | `#8a3a4a` | `#e08a9a` |
-| `--pig-action` | `#8a3a2a` | `#e08c6f` |
-| `--pig-escape` | `#3a5a4a` | `#8fbfa8` |
-| `--pig-dungeon` | `#5a3a6a` | `#b79ad0` |
-| `--pig-music` | `#4a3a7a` | `#a89ae0` |
-| `--pig-tycoon` | `#7a5a3a` | `#d8b28a` |
 | `--pig-strategy` | `#3f5a6e` | `#86aec9` |
-| `--pig-sports` | `#566b1f` | `#a8c95a` |
-| `--pig-idle` | `#6e4a52` | `#d09aa6` |
-| `--pig-trivia` | `#2f6070` | `#7dbecf` |
 
 ### Surfaces, lines, text, state
 
@@ -156,10 +145,9 @@ glyphs use mono with `tabular-nums`. Sentence case everywhere except mono labels
 
 ## 7. Components
 
-- **Header:** boxed mono `1UP` wordmark + domain, primary shelf nav (Number, Word, Board, Card, Arcade)
-  plus a `More` menu for the remaining shelves (Typing, Puzzle, Racing, Action, Escape, Dungeon,
-  Music, Tycoon, Strategy, Sports, Idle, Trivia and any later shelf), search trigger (`⌘K`), theme toggle, sound toggle, Random button, mobile menu toggle.
-  Every shelf also appears in the mobile menu, the footer, the home shelf grid and the catalog chips.
+- **Header:** boxed mono `1UP` wordmark + domain, six-shelf nav (Puzzle, Word, Board, Arcade, Racing,
+  Strategy, with full merged names on hover and in the mobile menu), search trigger (`⌘K`), theme toggle, sound toggle, Random button, mobile menu toggle.
+  Every shelf also appears in the mobile menu, the footer, the home shelf grid and the catalog chips; merged old shelf URLs redirect to their new home.
 - **Buttons:** `.btn` with `--primary` (orange/ink), `--secondary` (hairline strong), `--ghost`, sizes
   `--sm` (34px) / default (40px). `.icon-btn` 36px square.
 - **Tags/chips:** mono uppercase 10–11px, radius 3px. Category tags use pigment text + dot + 8% tint.

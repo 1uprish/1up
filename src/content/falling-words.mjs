@@ -2,8 +2,8 @@
 export default {
   slug: 'falling-words',
   status: 'live',
-  category: 'typing',
-  order: 32,
+  category: 'word',
+  order: 24,
   name: 'Falling Words',
   tagline: 'Type fast. Keep the sky clear.',
   blurb: 'Words drop from the top of the field. Type each one before it hits the ground.',

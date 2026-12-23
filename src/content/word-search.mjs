@@ -3,7 +3,7 @@ export default {
   slug: 'word-search',
   status: 'live',
   category: 'word',
-  order: 22,
+  order: 18,
   name: 'Word Search',
   tagline: 'Twelve hidden words, eight directions, one clock.',
   blurb: 'Find twelve hidden words in a 12×12 grid. They run in all eight directions, backwards too.',

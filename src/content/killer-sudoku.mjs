@@ -2,8 +2,8 @@
 export default {
   slug: 'killer-sudoku',
   status: 'live',
-  category: 'number',
-  order: 24,
+  category: 'puzzle',
+  order: 6,
   name: 'Killer Sudoku',
   tagline: 'Sudoku with sums: every cage must add up.',
   blurb: 'Sudoku plus dashed cages that must hit their totals. Three difficulties, notes and conflict checks.',

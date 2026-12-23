@@ -1,8 +1,8 @@
 export default {
   slug: '8-ball-pool',
   status: 'live',
-  category: 'sports',
-  order: 1,
+  category: 'racing',
+  order: 6,
   name: '8-Ball Pool',
   tagline: 'Rack, aim, pot, and run the table.',
   blurb: 'Rack fifteen balls, pot your group, then sink the 8-ball. Play the computer or a friend.',

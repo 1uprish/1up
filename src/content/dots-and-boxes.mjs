@@ -3,7 +3,7 @@ export default {
   slug: 'dots-and-boxes',
   status: 'live',
   category: 'board',
-  order: 24,
+  order: 6,
   name: 'Dots & Boxes',
   tagline: 'Close a box, keep the turn.',
   blurb: 'Draw lines between dots, claim boxes as you close them and chain extra turns.',

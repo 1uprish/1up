@@ -2,8 +2,8 @@
 export default {
   slug: 'solitaire',
   status: 'live',
-  category: 'card',
-  order: 10,
+  category: 'board',
+  order: 18,
   name: 'Solitaire',
   tagline: 'Klondike, the way it was always dealt.',
   blurb: 'Build all four suits from Ace to King. Draw one card or three, undo up to 3 moves per deal and chase your best time.',

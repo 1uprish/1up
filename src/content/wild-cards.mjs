@@ -1,8 +1,8 @@
 export default {
   slug: 'wild-cards',
   status: 'live',
-  category: 'card',
-  order: 1,
+  category: 'board',
+  order: 14,
   name: 'Wild Cards',
   tagline: 'Match colour or symbol, shed your hand, pick a colour on Wilds.',
   blurb: 'A shedding card game against 2 or 3 bots. Match colour or symbol, play actions and pick a colour on Wilds.',

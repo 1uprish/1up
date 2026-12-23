@@ -3,7 +3,7 @@ export default {
   slug: 'word-scramble',
   status: 'live',
   category: 'word',
-  order: 21,
+  order: 16,
   name: 'Word Scramble',
   tagline: 'Untangle ten scrambled words and chase a high score.',
   blurb: 'Unscramble ten themed words against the clock. Speed, streaks and hints all move your score.',

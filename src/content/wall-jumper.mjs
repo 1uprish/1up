@@ -1,8 +1,8 @@
 export default {
   slug: 'wall-jumper',
   status: 'live',
-  category: 'action',
-  order: 23,
+  category: 'arcade',
+  order: 15,
   name: 'Wall Jumper',
   tagline: 'Kick off the walls and stay above the surge.',
   blurb: 'Jump between two shifting walls, climb as high as you can and keep ahead of the rising surge.',

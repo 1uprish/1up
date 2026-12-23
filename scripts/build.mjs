@@ -97,6 +97,44 @@ const pages = [
 ];
 for (const [rel, html] of pages) write(rel, html);
 
+/* 2b. Redirects for merged shelves and retired games ---------------------------- */
+const redirectHtml = (to) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${SITE.url}${to}">
+<meta http-equiv="refresh" content="0;url=${to}">
+<title>Redirecting… · ${SITE.name}</title>
+<script>location.replace(${JSON.stringify(to)});</script>
+</head>
+<body><p>This shelf moved. <a href="${to}">Continue</a>.</p></body>
+</html>`;
+const MERGED_SHELVES = {
+  number: '/puzzle/',
+  card: '/board/',
+  typing: '/word/',
+  action: '/arcade/',
+  sports: '/racing/',
+  trivia: '/strategy/',
+  dungeon: '/games/',
+  escape: '/games/',
+  music: '/games/',
+  tycoon: '/games/',
+  idle: '/games/',
+};
+const RETIRED_GAMES = [
+  'theme-park', 'coffee-shop', 'stock-trader', 'farm-tycoon', 'city-builder', 'idle-foundry', 'lemonade-stand',
+  'drum-kit', 'key-tiles', 'rhythm-tap', 'beat-maker', 'melody-repeat', 'melody-quiz',
+  'loot-keep', 'dungeon-crawl', 'deck-delve', 'dungeon-dash', 'boss-rush',
+  'room-escape', 'hidden-object', 'maze-escape', 'laser-vault', 'logic-grid',
+];
+const redirects = [
+  ...Object.entries(MERGED_SHELVES).map(([slug, to]) => [`${slug}/index.html`, to]),
+  ...RETIRED_GAMES.map((slug) => [`games/${slug}/index.html`, '/games/']),
+];
+for (const [rel, to] of redirects) write(rel, redirectHtml(to));
+
 /* 3. Search data ------------------------------------------------------------------ */
 const gamesData = LIVE_GAMES.concat(PLANNED_GAMES).map((g) => ({
   slug: g.slug,

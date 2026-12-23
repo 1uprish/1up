@@ -2,7 +2,7 @@ export default {
   slug: 'calcudoku',
   status: 'live',
   category: 'puzzle',
-  order: 2,
+  order: 17,
   name: 'Calcudoku',
   tagline: 'Cages, targets and Latin-square logic.',
   blurb: 'Fill the grid so no digit repeats in any row or column, and every cage hits its target.',

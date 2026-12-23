@@ -2,8 +2,8 @@
 export default {
   slug: 'typing-test',
   status: 'live',
-  category: 'typing',
-  order: 10,
+  category: 'word',
+  order: 20,
   name: 'Typing Speed Test',
   tagline: 'Fifteen, thirty or sixty seconds. Find your real WPM.',
   blurb: 'A clean timed typing test: common English words for 15, 30 or 60 seconds, with WPM, accuracy and errors.',

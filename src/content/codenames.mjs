@@ -1,5 +1,5 @@
 export default {
-  slug: 'codenames', status: 'live', category: 'word', order: 22, name: 'Codenames',
+  slug: 'codenames', status: 'live', category: 'word', order: 17, name: 'Codenames',
   tagline: 'Two teams, one grid of words, one secret key.',
   blurb: 'The party word game for one device. Give clues out loud, tap the codenames and avoid the assassin.',
   intro: 'Codenames is the party word game played in teams on a single screen. Twenty-five codenames are laid out in a 5×5 grid, hiding nine red agents, eight blue agents, seven bystanders and one assassin. The spymaster gives a one-word clue and a number, then the team taps the words they think match. Find all your agents to win, but tap the assassin and your team loses on the spot. Pass the device between teams and spymasters.',

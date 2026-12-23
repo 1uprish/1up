@@ -3,7 +3,7 @@ export default {
   slug: 'wordle',
   status: 'live',
   category: 'word',
-  order: 10,
+  order: 3,
   name: 'Daily Word',
   tagline: 'Five letters, six guesses, one shared puzzle a day.',
   blurb: 'Guess the five-letter word in six tries. A fresh daily puzzle for everyone, plus unlimited practice.',

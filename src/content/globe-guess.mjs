@@ -1,5 +1,5 @@
 export default {
-  slug: 'globe-guess', status: 'live', category: 'word', order: 20, name: 'Globe Guess',
+  slug: 'globe-guess', status: 'live', category: 'word', order: 13, name: 'Globe Guess',
   tagline: 'Find the country from hot-and-cold clues.',
   blurb: 'Guess the mystery country in six tries. Every guess tells you how far away it is and which way to go.',
   intro: 'Globe Guess is a daily geography game. A mystery country is chosen each day, and you have six guesses to find it. Every guess tells you how far away it is in kilometres, which compass direction to head and how close you are on a hot-or-cold bar, and pins the country on the world map with an arrow toward the target. The target stays hidden until the round ends. A fresh daily puzzle is ready every day, plus unlimited practice rounds.',

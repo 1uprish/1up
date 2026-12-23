@@ -1,5 +1,5 @@
 export default {
-  slug: 'flap-run', status: 'live', category: 'arcade', order: 5, name: 'Flap Run',
+  slug: 'flap-run', status: 'live', category: 'arcade', order: 8, name: 'Flap Run',
   tagline: 'Tap to flap. Thread the gaps.',
   blurb: 'One-button flying: tap or press Space to flap through the gaps in the towers. Simple, brutal, hard to put down.',
   intro: 'Flap Run is the one-button reflex classic. Your bird falls under gravity and every tap, click or press of Space gives it a small upward burst. Thread the gap between each pair of towers to score a point. The towers keep coming, the gaps stay the same, and the only thing standing between you and a new best is timing.',

@@ -3,7 +3,7 @@ export default {
   slug: 'othello',
   status: 'live',
   category: 'board',
-  order: 22,
+  order: 4,
   name: 'Othello',
   tagline: 'Trap, flip and hold the corners.',
   blurb: "Trap your opponent's discs between two of yours and flip them. Most discs at the end wins.",

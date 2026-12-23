@@ -2,8 +2,8 @@
 export default {
   slug: 'lights-out',
   status: 'live',
-  category: 'number',
-  order: 20,
+  category: 'puzzle',
+  order: 2,
   name: 'Lights Out',
   tagline: 'Switch every lamp off in as few presses as you can.',
   blurb: 'Press a lamp to flip it and its neighbours. Clear the whole grid in the fewest moves.',

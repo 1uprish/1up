@@ -1,8 +1,8 @@
 export default {
   slug: 'table-tennis',
   status: 'live',
-  category: 'sports',
-  order: 6,
+  category: 'racing',
+  order: 11,
   name: 'Table Tennis',
   tagline: 'Topspin, angles and a net at 10–10.',
   blurb: 'Serve, rally and spin your way past the computer. First to 11, win by two, with three difficulty levels.',

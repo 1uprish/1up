@@ -1,8 +1,8 @@
 export default {
   slug: 'jump-quest',
   status: 'live',
-  category: 'action',
-  order: 22,
+  category: 'arcade',
+  order: 14,
   name: 'Jump Quest',
   tagline: 'Twelve compact levels. One flag each.',
   blurb: 'Run, jump and climb through 12 handcrafted levels, dodging spikes and patrols to reach the flag.',

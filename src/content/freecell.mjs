@@ -2,8 +2,8 @@
 export default {
   slug: 'freecell',
   status: 'live',
-  category: 'card',
-  order: 13,
+  category: 'board',
+  order: 23,
   name: 'FreeCell',
   tagline: 'Every card face up. Every deal a puzzle.',
   blurb: 'All 52 cards face up, four free cells and pure logic. Play classic numbered deals or shuffle a new one.',

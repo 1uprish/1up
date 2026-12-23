@@ -2,8 +2,8 @@
 export default {
   slug: 'blackjack',
   status: 'live',
-  category: 'card',
-  order: 20,
+  category: 'board',
+  order: 25,
   name: 'Blackjack',
   tagline: 'Beat the dealer to 21 without going bust.',
   blurb: 'Six-deck blackjack with a 3:2 natural, double after split and a dealer who stands on all 17s.',

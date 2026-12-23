@@ -3,7 +3,7 @@ export default {
   slug: 'spelling-bee',
   status: 'live',
   category: 'word',
-  order: 15,
+  order: 8,
   name: 'Spelling Bee',
   tagline: 'Seven letters, one centre letter. Find every word you can.',
   blurb: 'Build words of four letters or more from a hive of seven. Every word must use the centre letter.',

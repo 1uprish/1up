@@ -1,8 +1,8 @@
 export default {
   slug: 'capital-quiz',
   status: 'live',
-  category: 'trivia',
-  order: 2,
+  category: 'strategy',
+  order: 8,
   name: 'Capital Quiz',
   tagline: 'Match each country to its capital city.',
   blurb: 'Ten countries, four capitals each time. Build a streak, beat your best score and review the ones you missed.',

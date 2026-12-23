@@ -3,7 +3,7 @@ export default {
   slug: 'mahjong',
   status: 'live',
   category: 'board',
-  order: 26,
+  order: 8,
   name: 'Mahjong Solitaire',
   tagline: 'Dismantle the turtle, two matching free tiles at a time.',
   blurb: 'Clear a five-layer turtle of 144 tiles by pairing free matches. Hints, undo and three shuffles included.',

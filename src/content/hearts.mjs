@@ -2,8 +2,8 @@
 export default {
   slug: 'hearts',
   status: 'live',
-  category: 'card',
-  order: 22,
+  category: 'board',
+  order: 27,
   name: 'Hearts',
   tagline: 'Dodge the queen and keep your score low.',
   blurb: 'Pass three cards, duck the queen of spades and shed every heart you can. Lowest score wins.',

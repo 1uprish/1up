@@ -1,8 +1,8 @@
 export default {
   slug: 'air-hockey',
   status: 'live',
-  category: 'sports',
-  order: 5,
+  category: 'racing',
+  order: 10,
   name: 'Air Hockey',
   tagline: 'First to seven on a slick top-down table.',
   blurb: 'Slide your mallet, slam the puck and beat the computer to seven goals. Three difficulty levels.',

@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const slug = (process.argv[2] || '').trim();
 const checkOnly = process.argv.includes('--check');
-const CATS = ['number', 'word', 'board', 'card', 'typing', 'arcade', 'puzzle', 'racing', 'action', 'escape', 'dungeon', 'music', 'tycoon', 'strategy', 'sports', 'idle', 'trivia'];
+const CATS = ['puzzle', 'word', 'board', 'arcade', 'racing', 'strategy'];
 const LIMIT = { raw: 56 * 1024, gz: 15 * 1024 };
 
 if (!slug) {

@@ -1,5 +1,5 @@
 export default {
-  slug: 'flow-free', status: 'live', category: 'number', order: 30, name: 'Flow Free',
+  slug: 'flow-free', status: 'live', category: 'puzzle', order: 12, name: 'Flow Free',
   tagline: 'Connect every pair and fill the whole grid.',
   blurb: 'Draw pipes between matching dots so every pair connects and every square is filled. Simple rules, absorbing puzzles.',
   intro: 'Flow Free is the connect-the-dots puzzle that eats spare minutes. Each grid has pairs of matching coloured dots. Draw a path between each pair so that every pair is connected and every square on the board is used. Paths cannot cross, and one missed square means the puzzle is not solved. Three board sizes, a new puzzle every time and your progress saved as you go.',

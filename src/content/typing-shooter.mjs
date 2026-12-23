@@ -2,8 +2,8 @@
 export default {
   slug: 'typing-shooter',
   status: 'live',
-  category: 'typing',
-  order: 31,
+  category: 'word',
+  order: 23,
   name: 'Typing Shooter',
   tagline: 'Type to shoot. Keep the words off the line.',
   blurb: 'An arcade typing shooter: blast descending words out of the sky before they reach your base line.',

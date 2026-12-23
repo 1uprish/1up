@@ -2,8 +2,8 @@
 export default {
   slug: 'spades',
   status: 'live',
-  category: 'card',
-  order: 23,
+  category: 'board',
+  order: 28,
   name: 'Spades',
   tagline: 'Bid your tricks, break spades and make the contract.',
   blurb: 'Bid your tricks, take them with a partner and mind the bags. First partnership to 500 wins.',

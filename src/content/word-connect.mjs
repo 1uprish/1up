@@ -3,7 +3,7 @@ export default {
   slug: 'word-connect',
   status: 'live',
   category: 'word',
-  order: 13,
+  order: 6,
   name: 'Word Connect',
   tagline: 'Link letters on the wheel and fill the crossword.',
   blurb: 'Tap the wheel to spell words and fill every slot in the grid. 24 levels, bonus words and hints.',

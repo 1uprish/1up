@@ -51,23 +51,6 @@
     }
   }
 
-  /* ---------- home: keep the subcopy margins aligned with the heading's 2nd line ---------- */
-  var altEl = $('.hero__title-alt');
-  var subEl = $('.hero__sub');
-  if (altEl && subEl) {
-    var fitSub = function () {
-      try {
-        var range = doc.createRange();
-        range.selectNodeContents(altEl);
-        var w = Math.ceil(range.getBoundingClientRect().width);
-        if (w > 0) subEl.style.maxWidth = w + 'px';
-      } catch (e) {}
-    };
-    fitSub();
-    window.addEventListener('resize', fitSub);
-    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fitSub);
-  }
-
   /* ---------- home: hero game-name ticker ---------- */
   var ticker = $('[data-game-ticker]');
   var tickerTrack = ticker ? ticker.querySelector('[data-ticker-track]') : null;

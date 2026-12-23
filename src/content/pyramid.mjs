@@ -2,8 +2,8 @@
 export default {
   slug: 'pyramid',
   status: 'live',
-  category: 'card',
-  order: 12,
+  category: 'board',
+  order: 22,
   name: 'Pyramid Solitaire',
   tagline: 'Pair cards to thirteen and take the pyramid apart.',
   blurb: 'Clear a 28-card pyramid by pairing exposed cards that add to 13. Kings go on their own.',

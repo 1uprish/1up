@@ -1,7 +1,7 @@
 /* Strands — game styles (tokens from site.css) */
 .st {
   --stage-max: 560px;
-  --st-theme: var(--pig-typing);
+  --st-theme: var(--pig-word);
   --st-span: color-mix(in srgb, var(--ui-warn) 86%, var(--ui-text));
   --st-bonus: color-mix(in srgb, var(--ui-warn) 72%, var(--ui-text));
   --st-ok: color-mix(in srgb, var(--ui-ok) 78%, var(--ui-text));

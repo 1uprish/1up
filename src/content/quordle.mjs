@@ -3,7 +3,7 @@ export default {
   slug: 'quordle',
   status: 'live',
   category: 'word',
-  order: 11,
+  order: 4,
   name: 'Quordle',
   tagline: 'Four five-letter words, nine guesses, one shared keyboard.',
   blurb: 'Four five-letter words, nine guesses, and every guess scored on all four boards at once.',

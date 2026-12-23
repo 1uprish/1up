@@ -2,8 +2,8 @@
 export default {
   slug: 'alphabet-drill',
   status: 'live',
-  category: 'typing',
-  order: 20,
+  category: 'word',
+  order: 21,
   name: 'Alphabet Drill',
   tagline: 'Race A to Z, then settle into the home row.',
   blurb: 'Two keyboard drills: race through A to Z for a best time, or practise home-row phrases at your own pace.',

@@ -3,7 +3,7 @@ export default {
   slug: 'strands',
   status: 'live',
   category: 'word',
-  order: 17,
+  order: 10,
   name: 'Strands',
   tagline: 'Six by six letters, one theme, one spangram.',
   blurb: 'Trace the theme words hidden in a 6×6 grid. Every square belongs to a word, and one spangram spans the board edge to edge.',

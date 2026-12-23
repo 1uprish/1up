@@ -1,8 +1,8 @@
 export default {
   slug: 'basketball-shootout',
   status: 'live',
-  category: 'sports',
-  order: 3,
+  category: 'racing',
+  order: 8,
   name: 'Basketball Shootout',
   tagline: 'Sixty seconds, ten shots, one arc.',
   blurb: 'Drag to set your arc and let fly. Swishes pay three, and the hoop starts moving after three shots.',

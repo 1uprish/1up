@@ -2,8 +2,8 @@
 export default {
   slug: 'minesweeper',
   status: 'live',
-  category: 'number',
-  order: 22,
+  category: 'puzzle',
+  order: 4,
   name: 'Minesweeper',
   tagline: 'Clear the field without hitting a mine.',
   blurb: 'Flag the mines, open every safe square and beat your best time on three board sizes.',

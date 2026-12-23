@@ -1,5 +1,5 @@
 export default {
-  slug: 'yacht-dice', status: 'live', category: 'card', order: 11, name: 'Yacht Dice',
+  slug: 'yacht-dice', status: 'live', category: 'board', order: 20, name: 'Yacht Dice',
   tagline: 'Five dice, thirteen boxes, three rolls a turn.',
   blurb: 'The classic five-dice scorecard. Roll up to three times, hold what you like and fill every box for the highest total.',
   intro: 'Yacht Dice is the classic five-dice scorecard game. Each turn you get up to three rolls, keeping any dice you like between them, then you must fill one empty box on the scorecard. Chase straights, full houses and five of a kind, and try to score at least 63 in the upper section for the 35-point bonus. Every box gets used once, so every turn is a trade-off.',

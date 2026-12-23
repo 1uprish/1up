@@ -1,5 +1,5 @@
 export default {
-  slug: 'memory-match', status: 'live', category: 'arcade', order: 8, name: 'Memory Match',
+  slug: 'memory-match', status: 'live', category: 'arcade', order: 11, name: 'Memory Match',
   tagline: 'Flip two, remember where they live.',
   blurb: 'Turn over pairs of cards and clear the board in as few moves as you can. A 4×4 warm-up or a 6×6 memory test.',
   intro: 'Memory Match is the card-flipping classic. Every card hides a symbol, and every symbol appears exactly twice. Turn over two cards at a time: a matching pair stays face up, a mismatch flips back. Clear the board in the fewest moves you can, on a quick 4×4 grid or a bigger 6×6 test.',

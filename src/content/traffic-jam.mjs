@@ -2,7 +2,7 @@ export default {
   slug: 'traffic-jam',
   status: 'live',
   category: 'puzzle',
-  order: 3,
+  order: 18,
   name: 'Traffic Jam',
   tagline: 'Slide the cars until the red one can leave.',
   blurb: 'Slide cars along their lanes to clear a path for the red car to reach the exit.',

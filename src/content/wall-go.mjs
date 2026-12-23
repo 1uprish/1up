@@ -3,7 +3,7 @@ export default {
   slug: 'wall-go',
   status: 'live',
   category: 'board',
-  order: 10,
+  order: 1,
   name: 'Wall Go',
   tagline: 'Move, build walls, fence off more ground.',
   blurb: 'The wall-building territory game from The Devil\u2019s Plan. Move, seal off ground and outscore the room.',

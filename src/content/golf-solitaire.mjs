@@ -1,8 +1,8 @@
 export default {
   slug: 'golf-solitaire',
   status: 'live',
-  category: 'card',
-  order: 2,
+  category: 'board',
+  order: 15,
   name: 'Golf Solitaire',
   tagline: 'Five columns, one waste pile, cards one rank apart.',
   blurb: 'Clear five columns by playing a card one rank above or below the waste. K wraps to A, one redeal per deal.',

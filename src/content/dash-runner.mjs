@@ -1,8 +1,8 @@
 export default {
   slug: 'dash-runner',
   status: 'live',
-  category: 'action',
-  order: 20,
+  category: 'arcade',
+  order: 12,
   name: 'Dash Runner',
   tagline: 'Sprint, jump, slide and chase the horizon.',
   blurb: 'Endless sprint: jump crates, slide under beams and grab coins as the pace climbs.',

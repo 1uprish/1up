@@ -3,7 +3,7 @@ export default {
   slug: 'battleship',
   status: 'live',
   category: 'board',
-  order: 27,
+  order: 9,
   name: 'Battleship',
   tagline: 'Hunt, hit and sink the enemy fleet.',
   blurb: 'Hide your fleet, call out coordinates and sink five ships before the computer finds yours.',

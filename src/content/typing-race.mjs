@@ -2,8 +2,8 @@
 export default {
   slug: 'typing-race',
   status: 'live',
-  category: 'typing',
-  order: 30,
+  category: 'word',
+  order: 22,
   name: 'Typing Race',
   tagline: 'Outrun the bot at 25, 40 or 65 WPM.',
   blurb: 'Race a paced bot across a passage of plain English. Pick 25, 40 or 65 WPM and reach the line first.',

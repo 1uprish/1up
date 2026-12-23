@@ -107,7 +107,7 @@ const ogHtml = `<!doctype html><html><head><style>${fontFaces()}
 </body></html>`;
 
 /* 3. Per-game OG cards 1200×630 --------------------------------------------------- */
-const PIG_HEX = { number: '#55702a', word: '#2f5c88', board: '#8a5f10', card: '#a13a26', typing: '#256a63', arcade: '#8a3a6a', puzzle: '#5d4b8c', racing: '#8a3a4a', action: '#8a3a2a', escape: '#3a5a4a', dungeon: '#5a3a6a', music: '#4a3a7a', tycoon: '#7a5a3a', strategy: '#3f5a6e', sports: '#566b1f', idle: '#6e4a52', trivia: '#2f6070' };
+const PIG_HEX = { puzzle: '#5d4b8c', word: '#2f5c88', board: '#8a5f10', arcade: '#8a3a6a', racing: '#8a3a4a', strategy: '#3f5a6e' };
 function escHtml(v) {
   return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }

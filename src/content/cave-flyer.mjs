@@ -1,8 +1,8 @@
 export default {
   slug: 'cave-flyer',
   status: 'live',
-  category: 'action',
-  order: 21,
+  category: 'arcade',
+  order: 13,
   name: 'Cave Flyer',
   tagline: 'Thrust, glide and thread the cave.',
   blurb: 'Hold to thrust through a narrowing cave, dodge the walls and collect gems for extra points.',

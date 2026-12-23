@@ -1,5 +1,5 @@
 export default {
-  slug: 'rummy', status: 'live', category: 'card', order: 10, name: 'Rummy',
+  slug: 'rummy', status: 'live', category: 'board', order: 17, name: 'Rummy',
   tagline: 'Gin rummy against the computer: draw, meld, knock.',
   blurb: 'The classic two-player card game. Draw, build runs and sets, then knock before your deadwood gets too heavy.',
   intro: 'Rummy is the classic draw-and-discard card game, played here as heads-up Gin Rummy. Each player gets ten cards. On your turn draw one card from the deck or the discard pile, then throw one away. Group cards into runs of three or more in one suit and sets of three or four of a kind. When your unmelded cards add up to ten points or fewer, knock to end the round. First to 100 points wins.',

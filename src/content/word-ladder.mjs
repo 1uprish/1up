@@ -1,5 +1,5 @@
 export default {
-  slug: 'word-ladder', status: 'live', category: 'word', order: 23, name: 'Word Ladder',
+  slug: 'word-ladder', status: 'live', category: 'word', order: 19, name: 'Word Ladder',
   tagline: 'Change one letter at a time to reach the target.',
   blurb: 'Turn the starting word into the target word in single-letter steps. Every rung has to be a real four-letter word.',
   intro: 'Word Ladder is the classic step-by-step word puzzle. Start with one four-letter word and turn it into the target word by changing exactly one letter at a time. Every rung in between must be a real word. There is always a shortest route of four or five steps, and a hint will show you the next rung if you get stuck. A fresh daily ladder is ready each day, plus unlimited practice.',

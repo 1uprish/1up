@@ -3,7 +3,7 @@ export default {
   slug: 'mini-crossword',
   status: 'live',
   category: 'word',
-  order: 18,
+  order: 11,
   name: 'Mini Crossword',
   tagline: 'Five by five. Ten clues. One coffee break.',
   blurb: 'Fill a 5×5 crossword of ten interlocking answers. A fresh original puzzle every day, plus free practice grids.',

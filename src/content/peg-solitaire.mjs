@@ -2,7 +2,7 @@ export default {
   slug: 'peg-solitaire',
   status: 'live',
   category: 'puzzle',
-  order: 1,
+  order: 15,
   name: 'Peg Solitaire',
   tagline: 'Jump pegs on the cross board until one is left.',
   blurb: 'Jump pegs over each other on the 33-hole cross board and finish with a single peg left.',

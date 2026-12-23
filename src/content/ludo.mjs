@@ -3,7 +3,7 @@ export default {
   slug: 'ludo',
   status: 'live',
   category: 'board',
-  order: 29,
+  order: 11,
   name: 'Ludo',
   tagline: 'Roll, race and send rivals back home.',
   blurb: 'Race four tokens around the cross-shaped track against the computer. Roll sixes, dodge captures, get home.',

@@ -3,7 +3,7 @@ export default {
   slug: 'backgammon',
   status: 'live',
   category: 'board',
-  order: 28,
+  order: 10,
   name: 'Backgammon',
   tagline: 'Race, block and bear off all fifteen checkers.',
   blurb: 'Roll two dice, hit blots and bear off first in the classic race game against the computer.',

@@ -2,7 +2,7 @@ export default {
   slug: 'tangram',
   status: 'live',
   category: 'puzzle',
-  order: 5,
+  order: 20,
   name: 'Tangram',
   tagline: 'Seven pieces, twelve silhouettes.',
   blurb: 'Drag, rotate and flip seven tangram pieces to fill each silhouette exactly.',

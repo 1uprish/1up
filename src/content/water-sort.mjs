@@ -2,7 +2,7 @@ export default {
   slug: 'water-sort',
   status: 'live',
   category: 'puzzle',
-  order: 1,
+  order: 16,
   name: 'Water Sort',
   tagline: 'Pour the colours until every tube is one colour.',
   blurb: 'Sort coloured liquid between tubes. Pour only onto the same colour or into an empty tube.',

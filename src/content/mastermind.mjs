@@ -1,5 +1,5 @@
 export default {
-  slug: 'mastermind', status: 'live', category: 'number', order: 32, name: 'Mastermind',
+  slug: 'mastermind', status: 'live', category: 'puzzle', order: 14, name: 'Mastermind',
   tagline: 'Crack the four-peg code in ten guesses.',
   blurb: 'Guess the hidden four-colour code. Every guess tells you how many pegs are exact and how many are right but misplaced.',
   intro: 'Mastermind is the original code-breaking game. A secret code of four pegs is chosen from six colours, and repeats are allowed. Each guess you make is scored with black pegs for every peg in the right place and white pegs for every peg that is the right colour in the wrong place. Use the feedback to narrow down the code in ten guesses or fewer.',

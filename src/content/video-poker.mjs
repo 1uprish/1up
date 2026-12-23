@@ -2,8 +2,8 @@
 export default {
   slug: 'video-poker',
   status: 'live',
-  category: 'card',
-  order: 21,
+  category: 'board',
+  order: 26,
   name: 'Video Poker',
   tagline: 'Jacks or Better draw poker with a hold-and-draw twist.',
   blurb: 'Full-pay 9/6 Jacks or Better: hold, draw once, and get paid from a pair of jacks up to a 4,000-credit royal.',

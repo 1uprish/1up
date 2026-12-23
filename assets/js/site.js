@@ -499,7 +499,7 @@
         var empty = doc.createElement('li');
         empty.className = 'palette__empty';
         empty.setAttribute('role', 'presentation');
-        empty.textContent = 'No game matches \u201C' + q.trim() + '\u201D. Try 2048, word, card or typing.';
+        empty.textContent = 'No game matches \u201C' + q.trim() + '\u201D. Try 2048, word, board or arcade.';
         list.appendChild(empty);
         return;
       }

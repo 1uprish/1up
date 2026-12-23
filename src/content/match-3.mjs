@@ -1,5 +1,5 @@
 export default {
-  slug: 'match-3', status: 'live', category: 'arcade', order: 2, name: 'Match-3',
+  slug: 'match-3', status: 'live', category: 'arcade', order: 3, name: 'Match-3',
   tagline: 'Swap, match three, chain a cascade.',
   blurb: 'Swap neighbouring gems to line up three or more. Every cascade multiplies your score before the moves run out.',
   intro: 'Match-3 is the swap-and-clear puzzler at its purest. Trade two neighbouring gems to line up three or more of the same kind. Matched gems vanish, new ones drop in from above, and any chain reaction scores again with a multiplier. You get 30 moves to chase the highest score you can.',

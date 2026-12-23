@@ -1,8 +1,8 @@
 export default {
   slug: 'flag-quiz',
   status: 'live',
-  category: 'trivia',
-  order: 1,
+  category: 'strategy',
+  order: 7,
   name: 'Flag Quiz',
   tagline: 'One flag, four choices, ten questions.',
   blurb: 'Name the country behind each flag. Ten multiple-choice questions, region filters and a streak to protect.',

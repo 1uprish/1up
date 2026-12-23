@@ -61,7 +61,7 @@
           if (hint) hint.textContent = 'Tap the star on any game to save it here.';
         } else {
           if (title) title.textContent = 'Nothing matches that.';
-          if (hint) hint.textContent = 'Try a shelf name like \u201Cword\u201D or \u201Ccard\u201D, or clear the filter.';
+          if (hint) hint.textContent = 'Try a shelf name like \u201Cword\u201D or \u201Cboard\u201D, or clear the filter.';
         }
         empty.hidden = shown !== 0;
       }

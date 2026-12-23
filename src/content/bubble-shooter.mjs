@@ -1,5 +1,5 @@
 export default {
-  slug: 'bubble-shooter', status: 'live', category: 'arcade', order: 3, name: 'Bubble Shooter',
+  slug: 'bubble-shooter', status: 'live', category: 'arcade', order: 5, name: 'Bubble Shooter',
   tagline: 'Aim, pop, drop the whole cluster.',
   blurb: 'Match three or more bubbles of the same colour to pop them. Cut a cluster loose from the ceiling and it all falls for bonus points.',
   intro: 'Bubble Shooter is the aim-and-pop arcade classic. Fire coloured bubbles from the launcher at the bottom and match three or more of the same kind to burst them. Any bubbles left hanging with no path to the ceiling drop away too. Every few shots a fresh row pushes down from the top, so clear the board before it reaches the launcher.',

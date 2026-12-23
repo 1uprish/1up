@@ -2,8 +2,8 @@
 export default {
   slug: 'nonogram',
   status: 'live',
-  category: 'number',
-  order: 29,
+  category: 'puzzle',
+  order: 11,
   name: 'Nonogram',
   tagline: 'Crack the number clues, reveal the pixel picture.',
   blurb: 'Fill cells to match every row and column clue and watch a small pixel picture appear.',

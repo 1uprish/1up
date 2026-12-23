@@ -3,7 +3,7 @@ export default {
   slug: 'tic-tac-toe',
   status: 'live',
   category: 'board',
-  order: 20,
+  order: 2,
   name: 'Tic-Tac-Toe',
   tagline: 'X, O, three in a row.',
   blurb: 'Play a friend or take on a computer that never blinks. Three in a row wins it.',

@@ -2,8 +2,8 @@
 export default {
   slug: 'falling-blocks',
   status: 'live',
-  category: 'number',
-  order: 27,
+  category: 'puzzle',
+  order: 9,
   name: 'Falling Blocks',
   tagline: 'Rotate the fall. Clear the lines. Stay above the stack.',
   blurb: 'Rotate and drop seven kinds of blocks into a 10×20 well. Fill rows to clear them and speed up every ten lines.',

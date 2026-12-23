@@ -2,8 +2,8 @@
 export default {
   slug: 'nerdle',
   status: 'live',
-  category: 'number',
-  order: 25,
+  category: 'puzzle',
+  order: 7,
   name: 'Nerdle',
   tagline: 'The daily equation, six guesses deep.',
   blurb: 'Guess a hidden eight-character equation in six tries. Every guess has to be real maths.',

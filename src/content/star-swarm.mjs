@@ -2,7 +2,7 @@ export default {
   slug: 'star-swarm',
   status: 'live',
   category: 'arcade',
-  order: 2,
+  order: 4,
   name: 'Star Swarm',
   tagline: 'Four rows of aliens, four bunkers, one cannon.',
   blurb: 'Defend the bottom line from four rows of marching aliens. Clear the swarm, wave after wave.',

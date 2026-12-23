@@ -1,8 +1,8 @@
 export default {
   slug: 'blade-duel',
   status: 'live',
-  category: 'action',
-  order: 24,
+  category: 'arcade',
+  order: 16,
   name: 'Blade Duel',
   tagline: 'Read the windup. Strike, block, parry.',
   blurb: 'Face five sword rivals in a row. Strike, block and time your parries to keep the streak alive.',

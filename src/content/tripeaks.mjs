@@ -2,8 +2,8 @@
 export default {
   slug: 'tripeaks',
   status: 'live',
-  category: 'card',
-  order: 11,
+  category: 'board',
+  order: 19,
   name: 'TriPeaks Solitaire',
   tagline: 'Clear three peaks, one rank at a time.',
   blurb: 'Play cards one rank higher or lower than the waste and clear all three peaks before the stock runs dry.',

@@ -3,7 +3,7 @@ export default {
   slug: 'crossword',
   status: 'live',
   category: 'word',
-  order: 19,
+  order: 12,
   name: 'Crossword',
   tagline: 'An 11×11 classic, across and down.',
   blurb: 'A full 11×11 crossword with across and down clues, a daily grid and an archive to work through.',

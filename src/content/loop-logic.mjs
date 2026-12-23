@@ -2,7 +2,7 @@ export default {
   slug: 'loop-logic',
   status: 'live',
   category: 'puzzle',
-  order: 4,
+  order: 19,
   name: 'Loop Logic',
   tagline: 'One loop, every clue counted.',
   blurb: 'Draw a single closed loop that passes every numbered square the right number of times.',

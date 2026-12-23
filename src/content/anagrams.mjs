@@ -1,5 +1,5 @@
 export default {
-  slug: 'anagrams', status: 'live', category: 'word', order: 21, name: 'Anagrams',
+  slug: 'anagrams', status: 'live', category: 'word', order: 15, name: 'Anagrams',
   tagline: 'Seven letters, ninety seconds, every word you can find.',
   blurb: 'Make as many words as you can from seven letters before the clock runs out. Longer words score more.',
   intro: 'Anagrams is a ninety-second word sprint. You get seven letters and one job: build as many valid words as you can, using each letter only as many times as it appears on the rack. Four-letter words are worth a point, five letters two, six letters three and seven letters five. Find every word to clear the rack. A fresh daily rack is ready each day, with unlimited practice racks after that.',

@@ -189,8 +189,8 @@ ok(Number(firstShort) === minT, 'sort Shortest puts a quick game first');
 await home.selectOption('[data-catalog-sort]', 'default');
 
 // Category page
-await home.goto(url + '/number/', { waitUntil: 'networkidle' });
-await home.screenshot({ path: join(shots, 'shelf-number.png'), fullPage: true });
+await home.goto(url + '/puzzle/', { waitUntil: 'networkidle' });
+await home.screenshot({ path: join(shots, 'shelf-puzzle.png'), fullPage: true });
 
 /* ------------------------------------------------------------------ */
 /* 4. 2048 gameplay                                                    */

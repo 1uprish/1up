@@ -3,7 +3,7 @@ export default {
   slug: 'checkers',
   status: 'live',
   category: 'board',
-  order: 23,
+  order: 5,
   name: 'Checkers',
   tagline: 'Jump, crown and clear the board.',
   blurb: 'English draughts on the dark squares: compulsory jumps, chain captures and kings.',

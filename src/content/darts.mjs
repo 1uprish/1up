@@ -1,8 +1,8 @@
 export default {
   slug: 'darts',
   status: 'live',
-  category: 'sports',
-  order: 4,
+  category: 'racing',
+  order: 9,
   name: 'Darts',
   tagline: 'Lock the angle, time the power, check out.',
   blurb: 'Count down from 301 or 501 by timing the swing and the power meter. Solo or against the AI.',

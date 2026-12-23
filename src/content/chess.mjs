@@ -3,7 +3,7 @@ export default {
   slug: 'chess',
   status: 'live',
   category: 'board',
-  order: 30,
+  order: 12,
   name: 'Chess',
   tagline: 'The complete game of kings, move by move.',
   blurb: 'Full-rules chess with castling, en passant and every draw, against the computer or a friend.',

@@ -2,7 +2,7 @@
 export default {
   slug: '2048',
   status: 'live',
-  category: 'number',
+  category: 'puzzle',
   order: 1,
   name: '2048',
   tagline: 'Slide, merge and chase the 2048 tile.',

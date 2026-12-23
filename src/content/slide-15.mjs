@@ -2,8 +2,8 @@
 export default {
   slug: 'slide-15',
   status: 'live',
-  category: 'number',
-  order: 21,
+  category: 'puzzle',
+  order: 3,
   name: '15-Puzzle',
   tagline: 'Slide the tiles back into order.',
   blurb: 'The classic sliding-tile puzzle. Order the tiles 1 to 15 with the gap in the bottom-right corner.',

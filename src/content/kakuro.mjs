@@ -1,5 +1,5 @@
 export default {
-  slug: 'kakuro', status: 'live', category: 'number', order: 31, name: 'Kakuro',
+  slug: 'kakuro', status: 'live', category: 'puzzle', order: 13, name: 'Kakuro',
   tagline: 'Crossword sums with digits 1 to 9.',
   blurb: 'Fill the grid with digits 1–9 so every across and down run adds up to its clue, with no repeats in a run.',
   intro: 'Kakuro is the number crossword. Each white run across or down has a clue showing the total its digits must add up to. Fill every square with a digit from 1 to 9 so each run adds up correctly and no digit repeats inside a run. Every puzzle is generated from a complete grid, so a solution always exists. It looks like arithmetic and plays like a crossword.',

@@ -2,8 +2,8 @@
 export default {
   slug: 'spider-solitaire',
   status: 'live',
-  category: 'card',
-  order: 14,
+  category: 'board',
+  order: 24,
   name: 'Spider Solitaire',
   tagline: 'Two decks, ten columns, eight runs to clear.',
   blurb: 'Build eight King-to-Ace runs in one suit. Play 1, 2 or 4 suits with classic scoring and 3 undos per deal.',

@@ -1,5 +1,5 @@
 export default {
-  slug: 'breakout', status: 'live', category: 'arcade', order: 4, name: 'Breakout',
+  slug: 'breakout', status: 'live', category: 'arcade', order: 7, name: 'Breakout',
   tagline: 'Bounce, smash, clear the wall.',
   blurb: 'The brick-breaking classic: bounce the ball off your paddle and clear every brick without losing your three lives.',
   intro: 'Breakout is the original brick breaker. Slide a paddle along the bottom, keep the ball in play and smash every brick in the wall. Each paddle hit speeds the ball up a little, and when a wall is cleared a fresh one appears faster than the last. You get three lives to chase a high score.',

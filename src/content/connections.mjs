@@ -3,7 +3,7 @@ export default {
   slug: 'connections',
   status: 'live',
   category: 'word',
-  order: 16,
+  order: 9,
   name: 'Connections',
   tagline: 'Sixteen words, four hidden groups, four lives.',
   blurb: 'Group sixteen words into four sets of four that share a theme. Four mistakes and the board is up.',

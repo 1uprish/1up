@@ -1,8 +1,8 @@
 export default {
   slug: 'mini-golf',
   status: 'live',
-  category: 'sports',
-  order: 2,
+  category: 'racing',
+  order: 7,
   name: 'Mini Golf',
   tagline: 'Nine holes, one club, no green fees.',
   blurb: 'Putt across nine built-in holes with walls, sand and water. Fewest strokes wins.',

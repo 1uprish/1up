@@ -1,5 +1,5 @@
 export default {
-  slug: 'simon-says', status: 'live', category: 'arcade', order: 7, name: 'Simon Says',
+  slug: 'simon-says', status: 'live', category: 'arcade', order: 10, name: 'Simon Says',
   tagline: 'Watch the pattern. Repeat it. Survive one more round.',
   blurb: 'Four pads, one growing sequence. Watch the lights, repeat them in order and see how many rounds you can remember.',
   intro: 'Simon Says is the memory-and-reflex classic. Four pads light up in a growing sequence, each with its own symbol and tone. Watch carefully, then repeat the pattern in order. Every round adds one more step and plays a little faster. One wrong pad ends the run, so the best score is pure concentration.',

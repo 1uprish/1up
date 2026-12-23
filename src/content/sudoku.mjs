@@ -2,8 +2,8 @@
 export default {
   slug: 'sudoku',
   status: 'live',
-  category: 'number',
-  order: 23,
+  category: 'puzzle',
+  order: 5,
   name: 'Sudoku',
   tagline: 'Nine rows, nine columns, nine digits, no repeats.',
   blurb: 'Fill a 9×9 grid so every row, column and box holds 1 to 9. Four difficulties, notes and hints.',

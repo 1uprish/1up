@@ -3,7 +3,7 @@ export default {
   slug: 'waffle',
   status: 'live',
   category: 'word',
-  order: 12,
+  order: 5,
   name: 'Waffle',
   tagline: 'Six crossing words, fifteen swaps.',
   blurb: 'Swap scrambled letters on a waffle grid until six five-letter words read across and down.',

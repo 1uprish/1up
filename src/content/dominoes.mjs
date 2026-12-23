@@ -3,7 +3,7 @@ export default {
   slug: 'dominoes',
   status: 'live',
   category: 'board',
-  order: 25,
+  order: 7,
   name: 'Dominoes',
   tagline: 'Match the ends, empty your hand.',
   blurb: 'Double-six draw dominoes: match either end, draw when stuck and shed your last tile.',

@@ -2,7 +2,7 @@ export default {
   slug: 'road-hopper',
   status: 'live',
   category: 'arcade',
-  order: 3,
+  order: 6,
   name: 'Road Hopper',
   tagline: 'Cross five lanes of traffic and five of river. Fill all five homes.',
   blurb: 'Hop across traffic and ride logs over the river to fill five homes before the timer runs out.',

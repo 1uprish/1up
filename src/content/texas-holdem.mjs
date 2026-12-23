@@ -1,5 +1,5 @@
 export default {
-  slug: 'texas-holdem', status: 'live', category: 'card', order: 9, name: 'Texas Hold’em',
+  slug: 'texas-holdem', status: 'live', category: 'board', order: 16, name: 'Texas Hold’em',
   tagline: 'Heads-up poker against the house AI.',
   blurb: 'Heads-up No-Limit-style Hold’em: blinds, four betting rounds and a showdown. Read the board, pick your spots and take the AI’s chips.',
   intro: 'Texas Hold’em is the world’s most played poker game, boiled down to a heads-up duel against the computer. You both start with 1,000 chips, post blinds, get two private cards and share five community cards dealt in three stages. Bet, call, raise or fold through each round, then show the best five-card hand at showdown. Take every chip to win the match.',

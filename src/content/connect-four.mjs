@@ -3,7 +3,7 @@ export default {
   slug: 'connect-four',
   status: 'live',
   category: 'board',
-  order: 21,
+  order: 3,
   name: 'Connect Four',
   tagline: 'Four in a row, one drop at a time.',
   blurb: 'Drop discs into a seven-by-six grid and be the first to line up four in any direction.',

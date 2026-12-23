@@ -1,5 +1,5 @@
 export default {
-  slug: 'bingo', status: 'live', category: 'card', order: 12, name: 'Bingo',
+  slug: 'bingo', status: 'live', category: 'board', order: 21, name: 'Bingo',
   tagline: 'Call the numbers, daub your card, chase a line.',
   blurb: 'A 75-ball bingo card and a caller. Daub each called number and be the first to complete a line: row, column or diagonal.',
   intro: 'Bingo puts a 75-ball card in your hand and the caller on the button. Each call draws a fresh number from B, I, N, G or O. Find it on your card and daub it. Complete any row, column or diagonal to shout bingo. The fewer calls it takes, the better your score, and the Auto button keeps the numbers coming hands-free.',

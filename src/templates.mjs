@@ -52,15 +52,9 @@ const brandMark = `<span class="brand__mark" aria-hidden="true">1UP</span>`;
 
 function header(active) {
   const cur = (key) => (active === key ? ' aria-current="page"' : '');
-  const primary = ['number', 'word', 'board', 'card', 'typing', 'arcade'];
-  const mainCats = CATEGORIES.filter((c) => primary.includes(c.slug));
-  const moreCats = CATEGORIES.filter((c) => !primary.includes(c.slug));
   const nav = [
     `<a href="/games/"${cur('games')}>All games</a>`,
-    ...mainCats.map((c) => `<a href="/${c.slug}/"${cur(c.slug)}>${c.name}</a>`),
-    moreCats.length
-      ? `<details class="navmore"><summary>More</summary><div class="navmore__menu">${moreCats.map((c) => `<a href="/${c.slug}/"${cur(c.slug)}>${c.name}</a>`).join('')}</div></details>`
-      : '',
+    ...CATEGORIES.map((c) => `<a href="/${c.slug}/"${cur(c.slug)} title="${esc(c.name)}">${esc(c.nav || c.name)}</a>`),
   ].join('');
   const mnav = [
     `<a href="/games/"${cur('games')}><span class="mnav__l">${icon('grid', 16)}All games</span><span class="t-label">${N_TOTAL}</span></a>`,
@@ -96,11 +90,8 @@ function header(active) {
 }
 
 function footer() {
-  const shelfSlugs = ['number', 'word', 'board', 'card', 'typing', 'arcade'];
-  const shelves = shelfSlugs
-    .map((slug) => CATEGORY_BY_SLUG[slug])
-    .filter(Boolean)
-    .map((c) => `<li><a href="/${c.slug}/">${c.title}</a></li>`)
+  const shelves = CATEGORIES
+    .map((c) => `<li><a href="/${c.slug}/">${esc(c.title.replace(/\s+games$/i, ''))}</a></li>`)
     .join('');
   const play = [
     ...['2048', 'wordle', 'wall-go', 'solitaire', 'typing-test']
@@ -386,7 +377,7 @@ export function pageHome() {
   <div class="container hero__grid">
     <div class="hero__copy">
       <h1 class="t-display hero__title">Play games for <span class="hero__accent">free</span>.<span class="hero__title-alt">Even without the internet<span class="hero__dot">.</span></span></h1>
-      <p class="hero__sub">All your classics, rebuilt to open in a blink and run right in your browser. No install, no accounts, no trackers.</p>
+      <p class="hero__sub">All your classics, rebuilt to open in a blink and run<br>right in your browser. No install, no accounts, no<br>trackers.</p>
       <div class="recent" data-continue hidden></div>
     </div>
     <div class="hero__stage">
@@ -515,7 +506,7 @@ export function pageCatalog() {
     <div class="catalog-grid" data-catalog>${ordered.map((g) => gcard(g)).join('')}</div>
     <div class="empty" data-catalog-empty hidden>
       <p class="t-h3">Nothing matches that.</p>
-      <p class="t-small">Try a shelf name like “word” or “card”, or clear the filter.</p>
+      <p class="t-small">Try a shelf name like “word” or “board”, or clear the filter.</p>
     </div>
   </div>
 </section>`;
@@ -565,7 +556,7 @@ export function pageCategory(cat) {
 
   const liveBlock = live.length
     ? `<div class="catalog-grid catalog-grid--live">${live.map((g) => gcard(g)).join('')}</div>`
-    : `<div class="notice"><p class="t-title">Nothing live on this shelf yet.</p><p class="t-small">It is next in the build queue. In the meantime, 2048 is on the Number shelf, or browse the full catalog.</p><p class="notice__act"><a class="btn btn--primary btn--sm" href="/games/2048/">Play 2048 ${icon('arrowRight', 15)}</a><a class="btn btn--ghost btn--sm" href="/games/">All games</a></p></div>`;
+    : `<div class="notice"><p class="t-title">Nothing live on this shelf yet.</p><p class="t-small">It is next in the build queue. In the meantime, 2048 is on the Puzzle shelf, or browse the full catalog.</p><p class="notice__act"><a class="btn btn--primary btn--sm" href="/games/2048/">Play 2048 ${icon('arrowRight', 15)}</a><a class="btn btn--ghost btn--sm" href="/games/">All games</a></p></div>`;
 
   const content = `<section class="page-head pig-${cat.slug}">
   <div class="container">
@@ -682,24 +673,22 @@ export function pageGame(g) {
 
   const content = `<section class="play-head pig-${cat.slug}">
   <div class="container">
-    ${crumbs(crumbItems)}
     <div class="play-head__row">
       <div class="play-head__titles">
-        <p class="kicker"><i class="dot dot--pig"></i> ${cat.name} shelf · ${g.code} · ${g.meta.players}</p>
+        <p class="t-label play-head__shelf"><i class="dot dot--pig"></i>${esc(cat.name)}</p>
         <h1 class="t-display play-head__title">${esc(g.name)}</h1>
-        <p class="play-head__tag">${esc(g.tagline)}</p>
+        <ul class="play-meta">
+          <li>${icon('user', 15)}<span>${esc(g.meta.players)}</span></li>
+          <li>${icon('bolt', 15)}<span>${esc(g.meta.time)}</span></li>
+          <li><i class="dot dot--accent"></i><span>Works offline</span></li>
+          <li><span>Free · no sign-up</span></li>
+        </ul>
       </div>
       <div class="play-head__act">
         <button class="btn btn--secondary btn--sm" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 15)}<span data-fav-label>Save</span></button>
         <button class="btn btn--secondary btn--sm" type="button" data-fullscreen hidden>${icon('expand', 15)}<span data-fs-label>Fullscreen</span></button>
       </div>
     </div>
-    <ul class="play-meta">
-      <li>${icon('user', 15)}<span>${esc(g.meta.players)}</span></li>
-      <li>${icon('bolt', 15)}<span>${esc(g.meta.time)}</span></li>
-      <li><i class="dot dot--accent"></i><span>Works offline</span></li>
-      <li><span>Free · no sign-up</span></li>
-    </ul>
   </div>
 </section>
 

@@ -1,5 +1,5 @@
 export default {
-  slug: 'jigsaw', status: 'live', category: 'arcade', order: 6, name: 'Jigsaw',
+  slug: 'jigsaw', status: 'live', category: 'arcade', order: 9, name: 'Jigsaw',
   tagline: 'Swap the pieces, rebuild the picture.',
   blurb: 'A picture cut into squares and shuffled. Swap any two pieces at a time and put it back together in as few moves as you can.',
   intro: 'Jigsaw is the picture puzzle without the lost corner pieces. A geometric artwork is sliced into a grid of square tiles and shuffled. Tap two tiles to swap them, study the edges and the colours, and rebuild the picture in the fewest swaps you can. Start on a quick 3×3, move up to 4×4 or test yourself on 5×5.',

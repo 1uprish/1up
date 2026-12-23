@@ -3,7 +3,7 @@ export default {
   slug: 'word-hunt',
   status: 'live',
   category: 'word',
-  order: 14,
+  order: 7,
   name: 'Word Hunt',
   tagline: 'Sixteen letter dice, ninety seconds, as many words as you can chain.',
   blurb: 'Ninety seconds and sixteen letter dice. Swipe or tap a chain of neighbouring letters to bank words.',

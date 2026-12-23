@@ -1,5 +1,5 @@
 export default {
-  slug: 'snake', status: 'live', category: 'arcade', order: 1, name: 'Snake',
+  slug: 'snake', status: 'live', category: 'arcade', order: 2, name: 'Snake',
   tagline: 'Eat, grow, do not bite your own tail.',
   blurb: 'The arcade original. Steer the snake to the food, grow longer and survive your own tail.',
   intro: 'Snake is the arcade classic. Steer a growing snake around a small grid, eat the food, and keep your tail out of your own way. Every meal makes you longer, and every two pieces of food speed the snake up a little. One wrong turn ends the run, so the only question is whether you can beat your best score.',

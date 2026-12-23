@@ -2,8 +2,8 @@
 export default {
   slug: 'block-fit',
   status: 'live',
-  category: 'number',
-  order: 26,
+  category: 'puzzle',
+  order: 8,
   name: 'Block Fit',
   tagline: 'Fit three blocks at a time. Keep the grid open.',
   blurb: 'Place every piece in the hand on an 8×8 grid. Fill a row or column to clear it and chase combos.',

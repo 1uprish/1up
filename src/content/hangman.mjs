@@ -3,7 +3,7 @@ export default {
   slug: 'hangman',
   status: 'live',
   category: 'word',
-  order: 20,
+  order: 14,
   name: 'Hangman',
   tagline: 'Five lives, one hidden word and a gallows to keep at bay.',
   blurb: 'Guess the hidden word one letter at a time. You have five lives before the drawing is finished.',

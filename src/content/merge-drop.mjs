@@ -2,8 +2,8 @@
 export default {
   slug: 'merge-drop',
   status: 'live',
-  category: 'number',
-  order: 28,
+  category: 'puzzle',
+  order: 10,
   name: 'Merge Drop',
   tagline: 'Drop, merge and keep the pile below the line.',
   blurb: 'Drop numbered tokens into a box. Matching pairs merge into a bigger tier, and overflow ends the run.',
