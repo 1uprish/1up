@@ -21,24 +21,16 @@
 .sc-sum .t-label { color: var(--ui-text-4); }
 .sc-sum__v { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.05; }
 
-/* Played game cards */
-.sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.sc-card { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-xl); min-width: 0; }
-.sc-card.has-record { border-color: var(--ui-line-strong); }
-.sc-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sc-card__code { color: var(--ui-text-4); }
-.sc-card__name { font-size: 1.0625rem; }
+/* Played game cards use the standard catalog game cards */
+.sc-catalog { margin-top: 12px; }
+.sc-catalog [data-sc-card][hidden] { display: none; }
+.sc-rows--card { margin-top: 10px; }
 .sc-rows { display: flex; flex-direction: column; gap: 3px; margin: 0; }
 .sc-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--ui-line-soft); }
 .sc-rows > div:last-child { border-bottom: 0; }
 .sc-rows dt { font-size: 0.75rem; color: var(--ui-text-3); }
 .sc-rows dd { margin: 0; font-size: 0.8125rem; font-weight: 650; color: var(--ui-text); text-align: right; }
-.sc-card__foot { margin-top: auto; padding-top: 4px; }
-.sc-card__play { display: inline-flex; align-items: center; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ui-accent-text); transition: scale var(--dur-1) var(--ease-out); }
-.sc-card__play:active { scale: 0.97; }
-@media (hover: hover) and (pointer: fine) {
-  .sc-card__play:hover { text-decoration: underline; }
-}
+
 .sc-empty { padding: 28px 16px; text-align: center; border: 1px dashed var(--ui-line-strong); border-radius: var(--radius-xl); }
 .sc-empty[hidden] { display: none; }
 .sc-empty .t-h3 { margin-bottom: 6px; }
@@ -60,11 +52,6 @@
   .sc-heat { gap: 2px; }
 }
 @media (max-width: 640px) {
-  .sc-grid { grid-template-columns: 1fr; }
   .sc-summary { gap: 8px; }
   .sc-sum { padding: 12px 13px; }
-}
-@media (pointer: coarse) {
-  .sc-card__play { min-height: 44px; padding: 0 2px; }
-  .sc-card__foot { padding-top: 0; }
 }

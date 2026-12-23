@@ -19,7 +19,13 @@ const P = {
   off: '<path d="M12 3v8"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0"/>',
   bolt: '<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8Z"/>',
   user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>',
-  profile: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="3"/><path d="M6.6 19c1.1-2.6 3-3.8 5.4-3.8s4.3 1.2 5.4 3.8"/>',
+  account: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="3"/><path d="M6.6 19c1.1-2.6 3-3.8 5.4-3.8s4.3 1.2 5.4 3.8"/>',
+  shelfPuzzle: '<path d="M9 3h6v4.2a2 2 0 1 0 0 4v5.8h-4.2a2 2 0 1 0-4 0H3V9h4.2a2 2 0 1 1 0-4H9Z"/>',
+  shelfWord: '<path d="m5 19 7-14 7 14M8.2 13.5h7.6"/>',
+  shelfBoard: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  shelfArcade: '<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18.5" cy="13.5" r="1"/>',
+  shelfRacing: '<path d="M5 21V4M5 5h13l-2.6 4L18 13H5"/>',
+  shelfStrategy: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
 };
 

@@ -2885,3 +2885,8 @@ body[data-page="game"] .play > .container { width: 100%; }
   .ftr__base span:nth-of-type(2) { margin-left: auto; }
   .ftr__base span:last-child { margin-left: 0; }
 }
+
+/* Footer facts: shown as pills on desktop, omitted on smaller screens */
+.ftr__pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ftr .ftr__pills .tag { padding: 6px 10px 5px; font-size: 0.625rem; background: transparent; border-color: color-mix(in srgb, var(--ui-on-accent) 36%, transparent); color: var(--ui-on-accent); }
+@media (max-width: 859px) { .ftr__pills { display: none; } }

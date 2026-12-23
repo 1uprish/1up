@@ -291,7 +291,8 @@
   }
 
   function render() {
-    var all = computeAll(), ts = timeStats();
+    var all = computeAll(), ts = timeStats(), bySlug = {};
+    all.forEach(function (x) { bySlug[x.g.slug] = x; });
     paintTime(ts); paintHeat(ts.days);
     var secondsFor = function (x) { return Number(ts.games && ts.games[x.g.slug]) || 0; };
     var withRecord = all.filter(function (x) { return x.has; });
@@ -299,28 +300,17 @@
     var wins = 0;
     withRecord.forEach(function (x) { wins += x.wins; });
     tick(sumEl.played, withRecord.length, String); tick(sumEl.wins, wins, fmtN);
-    played.sort(function (a, b) {
-      var at = secondsFor(a), bt = secondsFor(b);
-      if (bt !== at) return bt - at;
-      return GAMES.indexOf(a.g) - GAMES.indexOf(b.g);
-    });
-    grid.replaceChildren();
-    played.forEach(function (x) {
-      var card = document.createElement('article'); card.className = 'sc-card' + (x.has ? ' has-record' : '');
-      card.setAttribute('data-sc-card', x.g.slug); card.setAttribute('data-cat', x.g.cat);
-      var top = document.createElement('div'); top.className = 'sc-card__top';
-      var tag = document.createElement('span'); tag.className = 'tag tag--pig pig-' + x.g.cat; var dot = document.createElement('i'); dot.className = 'dot dot--pig'; tag.appendChild(dot); tag.appendChild(document.createTextNode(CATNAME[x.g.cat] || x.g.cat)); top.appendChild(tag);
-      var code = document.createElement('span'); code.className = 't-label sc-card__code'; code.textContent = x.g.code; top.appendChild(code); card.appendChild(top);
-      var h = document.createElement('h3'); h.className = 't-title sc-card__name'; h.textContent = x.g.name; card.appendChild(h);
-      var dl = document.createElement('dl'); dl.className = 'sc-rows';
-      var rows = x.rows.slice();
-      var secs = secondsFor(x);
-      if (secs > 0) rows.push({ label: 'Time played', value: fmtSpan(secs) });
-      rows.forEach(function (r) { var row = document.createElement('div'); var dt = document.createElement('dt'); dt.textContent = r.label; var dd = document.createElement('dd'); dd.className = 't-num'; dd.textContent = r.value; row.appendChild(dt); row.appendChild(dd); dl.appendChild(row); });
-      card.appendChild(dl);
-      var foot = document.createElement('div'); foot.className = 'sc-card__foot';
-      var link = document.createElement('a'); link.className = 'sc-card__play'; link.href = x.g.url || ('/games/' + x.g.slug + '/'); link.appendChild(document.createTextNode('Play again')); link.appendChild(document.createTextNode(' →')); foot.appendChild(link); card.appendChild(foot);
-      grid.appendChild(card);
+    grid.querySelectorAll('[data-sc-card]').forEach(function (card) {
+      var x = bySlug[card.getAttribute('data-sc-card')];
+      if (!x) { card.hidden = true; return; }
+      var secs = secondsFor(x), on = x.has || secs > 0;
+      card.hidden = !on;
+      if (!on) return;
+      var top = x.rows && x.rows[0] || null;
+      var labelEl = card.querySelector('[data-sc-bestlabel]'), bestEl = card.querySelector('[data-sc-best]'), timeEl = card.querySelector('[data-sc-time]');
+      if (labelEl) labelEl.textContent = top ? top.label : 'Best score';
+      if (bestEl) bestEl.textContent = top ? top.value : '–';
+      if (timeEl) timeEl.textContent = secs > 0 ? fmtSpan(secs) : '–';
     });
     emptyBox.hidden = played.length !== 0;
   }

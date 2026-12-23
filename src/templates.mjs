@@ -49,6 +49,7 @@ function clip(text, max) {
 // ---------------------------------------------------------------------------
 
 const brandMark = `<span class="brand__mark" aria-hidden="true">1UP</span>`;
+const SHELF_ICON = { puzzle: 'shelfPuzzle', word: 'shelfWord', board: 'shelfBoard', arcade: 'shelfArcade', racing: 'shelfRacing', strategy: 'shelfStrategy' };
 
 function header(active) {
   const cur = (key) => (active === key ? ' aria-current="page"' : '');
@@ -60,10 +61,10 @@ function header(active) {
     `<a href="/games/"${cur('games')}><span class="mnav__l">${icon('grid', 16)}All games</span><span class="t-label">${N_TOTAL}</span></a>`,
     ...CATEGORIES.map(
       (c) =>
-        `<a href="/${c.slug}/"${cur(c.slug)}>${c.name}<span class="t-label">${gamesInCategory(c.slug).length}</span></a>`,
+        `<a href="/${c.slug}/"${cur(c.slug)}><span class="mnav__l">${icon(SHELF_ICON[c.slug] || 'grid', 16)}${c.name}</span><span class="t-label">${gamesInCategory(c.slug).length}</span></a>`,
     ),
     `<a href="/random/"><span class="mnav__l">${icon('shuffle', 16)}Random game</span></a>`,
-    `<a href="/scores/"${cur('scores')}><span class="mnav__l">${icon('profile', 16)}Profile</span><span class="t-label">Saved</span></a>`,
+    `<a href="/scores/"${cur('scores')}><span class="mnav__l">${icon('account', 16)}My scores</span><span class="t-label">Saved</span></a>`,
   ].join('');
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
@@ -75,7 +76,7 @@ function header(active) {
         ${icon('search', 17)}<span class="srch__txt">Search games</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
       </button>
       <a class="icon-btn hdr__rnd" href="/random/" aria-label="Random game">${icon('shuffle', 18)}</a>
-      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Profile: saved games, scores and stats" title="Profile: saved games, scores and stats"${cur('scores')}>${icon('profile', 18)}</a>
+      <a class="icon-btn hdr__scores" href="/scores/" aria-label="My scores: saved games, stats and scores" title="My scores: saved games, stats and scores"${cur('scores')}>${icon('account', 18)}</a>
       <button class="icon-btn" type="button" data-sound-toggle aria-label="Mute sounds" aria-pressed="true">
         <span class="i-snd-on">${icon('volume', 18)}</span><span class="i-snd-off">${icon('mute', 18)}</span>
       </button>
@@ -106,10 +107,11 @@ function footer() {
       <div class="ftr__brand">
         <a class="brand ftr__logo" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span></a>
         <p class="t-small ftr__tag">Play all your favourite classic games for free.</p>
+        <p class="ftr__pills"><span class="tag">No need to sign up</span><span class="tag">Works without internet</span><span class="tag">100% free</span><span class="tag">Runs locally on your device</span></p>
       </div>
       <nav aria-label="Shelves"><h2 class="t-label ftr__h">Shelves</h2><ul class="ftr__list">${shelves}</ul></nav>
       <nav aria-label="Play"><h2 class="t-label ftr__h">Play</h2><ul class="ftr__list">${play}</ul></nav>
-      <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">Profile &amp; scores</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${SITE.email}">Contact</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li></ul></nav>
+      <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">My scores</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${SITE.email}">Contact</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li></ul></nav>
     </div>
     <div class="ftr__base">
       <span>© ${SITE.year} ${SITE.name} Games</span>
@@ -773,6 +775,20 @@ export function pageGame(g) {
 // About, privacy, random, 404
 // ---------------------------------------------------------------------------
 
+function scoreCard(g) {
+  const cat = CATEGORY_BY_SLUG[g.category];
+  return `<article class="gcard gcard--live pig-${cat.slug}" data-sc-card="${g.slug}" data-cat="${cat.slug}" hidden>
+    <a class="gcard__link" href="${g.url}" aria-label="Play ${esc(g.name)} again"></a>
+    <div class="gcard__art">${artFor(g)}</div>
+    <div class="gcard__body">
+      <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>${cat.name}</span><span class="t-label gcard__spec">${esc(g.meta.players)} · ${esc(g.meta.time)}</span></div>
+      <h3 class="gcard__title t-title">${esc(g.name)}</h3>
+      <dl class="sc-rows sc-rows--card"><div><dt data-sc-bestlabel>Best score</dt><dd class="t-num" data-sc-best>–</dd></div><div><dt>Time played</dt><dd class="t-num" data-sc-time>–</dd></div></dl>
+      <div class="gcard__foot"><span class="gcard__play">Play again ${icon('arrowRight', 16)}</span><span class="t-label gcard__code">${g.code}</span></div>
+    </div>
+  </article>`;
+}
+
 export function pageScores() {
   const content = `<section class="page-head">
   <div class="container">
@@ -796,7 +812,7 @@ export function pageScores() {
       <div class="sc-sum"><span class="t-label">Games with a record</span><span class="sc-sum__v t-num" data-sc-played>0</span></div>
       <div class="sc-sum"><span class="t-label">Wins &amp; solves</span><span class="sc-sum__v t-num" data-sc-wins>0</span></div>
     </div>
-    <div class="sc-grid" data-sc-grid></div>
+    <div class="catalog-grid sc-catalog" data-sc-grid>${LIVE_GAMES.map((g) => scoreCard(g)).join('')}</div>
     <div class="sc-empty" data-sc-empty hidden>
       <p class="t-h3">No games played yet.</p>
       <p class="t-small">Play any game and your time and best records will show up here. <a class="link" href="/games/">Browse all games</a></p>
