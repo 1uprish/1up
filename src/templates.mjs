@@ -624,6 +624,22 @@ ${planned.length ? `<section class="sec sec--rule">
 
 
 
+function headerScoreFields(view) {
+  const re = /<div class="stat[^"]*">\s*<span class="t-label"[^>]*>([\s\S]*?)<\/span>\s*<(?:output|span)[^>]*class="stat__v[^"]*"[^>]*>([\s\S]*?)<\/(?:output|span)>/g;
+  const strip = (x) => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const stats = [];
+  let m;
+  while ((m = re.exec(view))) stats.push({ label: strip(m[1]), value: strip(m[2]) });
+  let scoreIdx = stats.findIndex((s) => /^score\b/i.test(s.label));
+  let bestIdx = stats.findIndex((s, i) => i !== scoreIdx && /^best\b/i.test(s.label));
+  if (scoreIdx === -1 && stats.length) scoreIdx = 0;
+  if (bestIdx === -1) bestIdx = stats.findIndex((s, i) => i !== scoreIdx);
+  return [
+    scoreIdx >= 0 ? { label: stats[scoreIdx].label || 'Score', value: stats[scoreIdx].value, hide: /^score\b/i.test(stats[scoreIdx].label) } : { label: 'Score', value: '–', hide: false },
+    bestIdx >= 0 ? { label: stats[bestIdx].label || 'Best', value: stats[bestIdx].value, hide: /^best\b/i.test(stats[bestIdx].label) } : { label: 'Best', value: '–', hide: false },
+  ];
+}
+
 export function pageGame(g) {
   const cat = CATEGORY_BY_SLUG[g.category];
   const path = g.url;
@@ -631,6 +647,7 @@ export function pageGame(g) {
   const otherShelf = LIVE_GAMES.filter((x) => x.category !== g.category);
   const nextGame = otherShelf.length ? otherShelf[(LIVE_GAMES.indexOf(g) * 7 + 3) % otherShelf.length] : null;
   const view = typeof viewFn === 'function' ? viewFn(g) : '';
+  const scoreFields = headerScoreFields(view);
   const related = gamesInCategory(g.category)
     .filter((x) => x.slug !== g.slug)
     .sort((a, b) => Number(b.live) - Number(a.live))
@@ -651,6 +668,9 @@ export function pageGame(g) {
           <li>${icon('user', 15)}<span>${esc(g.meta.players)}</span></li>
           <li>${icon('bolt', 15)}<span>${esc(g.meta.time)}</span></li>
         </ul>
+      </div>
+      <div class="play-head__score" data-ph-score aria-label="Score">
+        ${scoreFields.map((f, i) => `<div class="ph-stat" data-ph-stat="${i}"><span class="t-label" data-ph-label>${esc(f.label)}</span><span class="ph-stat__v t-num" data-ph-val>${esc(f.value)}</span></div>`).join('')}
       </div>
       <div class="play-head__controls" aria-label="Controls">
         <span class="t-label">Controls</span>

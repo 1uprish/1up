@@ -2957,26 +2957,14 @@ body[data-page="catalog"] .page-head, body[data-page="shelf"] .page-head { borde
 body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__lede { min-height: 3.2em; }
 
 /* Game page controls: compact cheat-code keycaps in the header */
-.play-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; }
-.play-controls > .t-label { color: var(--ui-text-4); font-size: 0.625rem; }
-.play-controls__keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.play-controls__keys .kbd { height: 24px; min-width: 24px; padding: 0 7px; font-size: 0.6875rem; }
-.play-controls__keys .keys-sep { color: var(--ui-text-4); font-family: var(--font-mono); font-size: 0.75rem; }
 @media (max-width: 560px) { .play-head .play-meta li:last-child { display: inline-flex; } }
 
 /* Game page: full-width game panel and How to play / Tips / Questions side by side in three columns */
 .play-grid { display: block; }
 .play { padding-bottom: 24px; }
-.guide-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
-@media (min-width: 900px) { .guide-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.guide-grid .panel { min-width: 0; }
-.guide-grid .side__faq .faq__item:first-child { border-top: 0; }
 .page-head__title { margin-top: 0; }
 
 /* Game guide panels: compact height, inner scroll for long How to play text */
-.guide-grid .panel { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.guide-grid .panel__h { position: sticky; top: 0; z-index: 1; background: var(--ui-surface); }
-@media (max-width: 899px) { .guide-grid .panel { max-height: 260px; } }
 
 /* Game header: three columns, vertically centred: info | controls + meanings | actions */
 .play-head__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: 20px 32px; margin-top: 0; }
@@ -3008,3 +2996,13 @@ body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__
 /* Game pages: no horizontal divider lines (header and section rules); other pages keep theirs */
 body[data-page="game"] .play-head { border-bottom: 0; }
 body[data-page="game"] .sec--rule { border-top: 0; }
+
+/* Game header: four columns: info | score and best | controls | Save/Fullscreen (left aligned) */
+.play-head__row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr) auto; gap: 20px 28px; }
+.play-head__score { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.ph-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ph-stat > .t-label { color: var(--ui-text-4); font-size: 0.625rem; white-space: nowrap; }
+.ph-stat__v { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.play-head__act { justify-self: start; align-items: flex-start; }
+.play-head__act .btn { justify-content: flex-start; min-width: 132px; }
+.game__panel .stat.is-in-header { display: none !important; }

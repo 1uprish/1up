@@ -723,4 +723,35 @@
       }).catch(giveUp);
     });
   })();
+
+  /* ---------- game page: mirror live score and best into the 4-column header ---------- */
+  (function headerScore() {
+    var panel = $('[data-game-panel]');
+    var head = $('[data-ph-score]');
+    if (!panel || !head) return;
+    var stats = $$('.stat', panel);
+    function labelOf(st) { var l = $('.t-label', st); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    function valueOf(st) { var v = $('.stat__v', st); return v ? v.textContent.trim() : ''; }
+    var scoreIdx = -1, bestIdx = -1;
+    stats.forEach(function (st, i) { if (scoreIdx < 0 && /^score\b/i.test(labelOf(st))) scoreIdx = i; });
+    stats.forEach(function (st, i) { if (bestIdx < 0 && i !== scoreIdx && /^best\b/i.test(labelOf(st))) bestIdx = i; });
+    if (scoreIdx < 0) scoreIdx = 0;
+    if (bestIdx < 0) bestIdx = stats.findIndex(function (_, i) { return i !== scoreIdx; });
+    var picks = [stats[scoreIdx] || null, stats[bestIdx] || null];
+    picks.forEach(function (st) { if (st) st.classList.add('is-in-header'); });
+    var fields = $$('[data-ph-stat]', head);
+    function sync() {
+      fields.forEach(function (f, i) {
+        var st = picks[i]; if (!st) return;
+        var lab = $('[data-ph-label]', f), val = $('[data-ph-val]', f);
+        var l = labelOf(st), v = valueOf(st);
+        if (lab && lab.textContent !== l) lab.textContent = l;
+        if (val && val.textContent !== v) val.textContent = v;
+      });
+    }
+    sync();
+    try {
+      new MutationObserver(sync).observe(panel, { subtree: true, childList: true, characterData: true });
+    } catch (e) { setInterval(sync, 400); }
+  })();
 })();
