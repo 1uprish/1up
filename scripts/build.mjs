@@ -212,16 +212,18 @@ if (missingIcons.length) console.warn(`! Missing images (run "npm run icons"): $
 const skipUrls = new Set(['/404.html', '/_headers', '/assets/img/og.png']);
 files0.forEach((f) => { if (f.rel.startsWith('assets/img/og/') || f.rel.startsWith('assets/img/games/')) skipUrls.add(urlFor(f.rel)); });
 const allUrls = files0.map((f) => urlFor(f.rel)).filter((u) => !skipUrls.has(u));
+const assetQ = '?v=' + SITE.version;
 const coreWanted = [
   '/', '/games/', ...CATEGORIES.map((c) => `/${c.slug}/`), '/scores/', '/about/', '/privacy/',
   '/manifest.webmanifest',
-  '/assets/css/site.css', '/assets/css/scores.css', '/assets/js/site.js', '/assets/js/games-data.js', '/assets/js/home.js', '/assets/js/catalog.js',
+  '/assets/css/site.css' + assetQ, '/assets/css/scores.css' + assetQ, '/assets/js/site.js' + assetQ, '/assets/js/games-data.js' + assetQ, '/assets/js/home.js' + assetQ, '/assets/js/catalog.js' + assetQ,
   '/assets/fonts/geist.woff2', '/assets/fonts/geist-mono.woff2',
   '/assets/img/favicon.svg', '/assets/img/favicon-32.png', '/assets/img/apple-touch-icon.png', '/assets/img/icon-192.png',
-  '/games/2048/', '/assets/css/games/2048.css', '/assets/js/games/2048.js',
+  '/games/2048/', '/assets/css/games/2048.css' + assetQ, '/assets/js/games/2048.js' + assetQ,
 ];
-const coreSet = new Set(coreWanted.filter((u) => allUrls.includes(u)));
-const core = allUrls.filter((u) => coreSet.has(u));
+const allUrlSet = new Set(allUrls);
+const coreSet = new Set(coreWanted.filter((u) => allUrlSet.has(u) || allUrlSet.has(u.split('?')[0])));
+const core = coreWanted.filter((u) => coreSet.has(u));
 const hash = createHash('sha1');
 for (const f of files0) hash.update(f.rel).update(readFileSync(f.file));
 const version = hash.digest('hex').slice(0, 10);
@@ -385,7 +387,9 @@ for (const f of files.filter((x) => x.rel.startsWith('assets/data/'))) check(`${
 const precachedFiles = files.filter((f) => allUrls.includes(urlFor(f.rel)));
 const totalPrecache = precachedFiles.reduce((a, f) => a + f.size, 0);
 check(`${GAMES.length}-game offline total`, totalPrecache, BUDGET.precache, `${precachedFiles.length} files`);
-const coreFiles = files.filter((f) => coreSet.has(urlFor(f.rel)));
+const pageRel = (u) => { const p = u.split('?')[0].replace(/^\//, ''); return p === '' || p.endsWith('/') ? p + 'index.html' : p; };
+const coreFileSet = new Set(core.map(pageRel));
+const coreFiles = files.filter((f) => coreFileSet.has(f.rel));
 const coreRaw = coreFiles.reduce((a, f) => a + f.size, 0);
 const coreGz = coreFiles.reduce((a, f) => a + gzOf(f.rel), 0);
 check('First-visit core precache raw', coreRaw, BUDGET.corePrecache.raw, `${coreFiles.length} files, gz ${fmtKB(coreGz)}`);

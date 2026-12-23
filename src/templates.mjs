@@ -290,11 +290,11 @@ ${robots ? `<meta name="robots" content="${robots}">` : ''}
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(){try{var t=JSON.parse(localStorage.getItem('1up:theme')||'null');if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})();</script>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=${SITE.version}">
 ${extraHead}
 ${ldScripts(jsonLd)}
-<script defer src="/assets/js/games-data.js"></script>
-<script defer src="/assets/js/site.js"></script>
+<script defer src="/assets/js/games-data.js?v=${SITE.version}"></script>
+<script defer src="/assets/js/site.js?v=${SITE.version}"></script>
 ${extraScripts}
 </head>
 <body class="${bodyClass}" data-page="${pageId}">
@@ -467,7 +467,7 @@ ${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
     active: 'home',
     pageId: 'home',
     ogTitle: `${SITE.name}: ${SITE.tagline}`,
-    extraScripts: '<script defer src="/assets/js/home.js"></script>',
+    extraScripts: `<script defer src="/assets/js/home.js?v=${SITE.version}"></script>`,
     jsonLd,
     content,
   });
@@ -539,7 +539,7 @@ export function pageCatalog() {
     path: '/games/',
     active: 'games',
     pageId: 'catalog',
-    extraScripts: '<script defer src="/assets/js/catalog.js"></script>',
+    extraScripts: `<script defer src="/assets/js/catalog.js?v=${SITE.version}"></script>`,
     jsonLd,
     content,
   });
@@ -612,7 +612,7 @@ ${planned.length ? `<section class="sec sec--rule">
     path,
     active: cat.slug,
     pageId: 'shelf',
-    extraScripts: '<script defer src="/assets/js/catalog.js"></script>',
+    extraScripts: `<script defer src="/assets/js/catalog.js?v=${SITE.version}"></script>`,
     jsonLd,
     content,
   });
@@ -750,8 +750,8 @@ export function pageGame(g) {
     faqLd(g.faq),
   ];
 
-  const extraHead = `<link rel="stylesheet" href="/assets/css/${g.css}">`;
-  const extraScripts = `<script defer src="/assets/js/${g.js}"></script>`;
+  const extraHead = `<link rel="stylesheet" href="/assets/css/${g.css}?v=${SITE.version}">`;
+  const extraScripts = `<script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
 
   return layout({
     title: `${g.name} · play free online, no download`,
@@ -836,8 +836,8 @@ export function pageScores() {
     path: '/scores/',
     active: 'scores',
     pageId: 'scores',
-    extraHead: '<link rel="stylesheet" href="/assets/css/scores.css">',
-    extraScripts: '<script defer src="/assets/js/scores.js"></script>',
+    extraHead: `<link rel="stylesheet" href="/assets/css/scores.css?v=${SITE.version}">`,
+    extraScripts: `<script defer src="/assets/js/scores.js?v=${SITE.version}"></script>`,
     jsonLd: [
       { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Your scores · 1UP Games', url: SITE.url + '/scores/' },
       crumbsLd([{ name: 'Home', href: '/' }, { name: 'My scores', href: '/scores/' }]),
