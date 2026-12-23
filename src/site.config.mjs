@@ -23,6 +23,7 @@ export const CATEGORIES = [
     name: 'Puzzle',
     nav: 'Puzzle',
     title: 'Puzzle & logic games',
+    lede: 'Number tiles, deduction grids and spatial puzzles — 20 brain-teasers, from 2048 and Sudoku to Water Sort.',
     short: 'Number tiles, deduction grids and spatial puzzles. Rules in ten seconds, solutions in twenty minutes.',
     intro:
       'Puzzle games are best when the rules take ten seconds and the solutions take a while. This shelf holds the modern classics and brain teasers: 2048, Sudoku, Minesweeper, Nonogram, Flow Free, Water Sort, Tangram and friends, 20 games in all. Every one saves your best score on your device and keeps working with no Wi-Fi.',
@@ -47,6 +48,7 @@ export const CATEGORIES = [
     name: 'Word & Typing',
     nav: 'Word',
     title: 'Word & typing games',
+    lede: 'Daily word puzzles, crosswords and typing tests — 24 word & typing games, from Daily Word to Typing Shooter.',
     short: 'Daily word puzzles, crosswords and typing speed tests. Quick rounds for word people and fast fingers.',
     intro:
       'Word and typing games fit into a coffee break better than anything else. Guess a five-letter word, group sixteen into four, work through a themed crossword, then test your speed with live WPM. This shelf brings together 24 games, from Daily Word and Connections to Typing Speed Test and Typing Shooter, all with a real keyboard or on-screen keys and stats kept in your browser. No account, no leaderboard pressure.',
@@ -71,6 +73,7 @@ export const CATEGORIES = [
     name: 'Board & Card',
     nav: 'Board',
     title: 'Board, card & solitaire games',
+    lede: 'Board and card classics for one or two players — 28 games, from Chess and Wall Go to Solitaire and Hearts.',
     short: 'Chess, checkers, Wall Go, Klondike, Spider, FreeCell and trick-taking classics.',
     intro:
       'Board and card games for one player or a group on the same device. Pass the phone for a two-player match, take on the computer at three levels, or settle in with Klondike, Spider, FreeCell, TriPeaks and friends. This shelf gathers 28 games, from Wall Go and Chess to Solitaire, Hearts, Spades, Blackjack and Video Poker, all with drag or tap controls and a saved win record.',
@@ -95,6 +98,7 @@ export const CATEGORIES = [
     name: 'Arcade & Action',
     nav: 'Arcade',
     title: 'Arcade & action games',
+    lede: 'Snake, brick breakers, bubble poppers and reflex runs — 16 arcade & action games, from Snake to Match-3.',
     short: 'Snake, brick breakers, bubble poppers, reflex runs and platformers. One more go, every time.',
     intro:
       'Arcade and action games are the oldest habit on the web: simple rules, instant feedback and a score worth beating. This shelf holds 16 games, from Snake, Match-3, Bubble Shooter and Breakout to Dash Runner, Cave Flyer, Jump Quest and Blade Duel. Every one plays with keyboard or touch, saves your best score locally and keeps working with no Wi-Fi.',
@@ -115,6 +119,7 @@ export const CATEGORIES = [
     name: 'Racing & Sports',
     nav: 'Racing',
     title: 'Racing & sports games',
+    lede: 'Endless traffic, drag strips, hill climbs, pool, darts and mini golf — 11 racing & sports games to beat.',
     short: 'Endless traffic, drag strips, hill climbs, pool, darts, mini golf and table classics.',
     intro:
       'Racing and sports games on 1UP are arcade first: simple controls, short runs and a score worth beating. Swerve through traffic, launch cleanly off the line, climb a hill without flipping, then line up a pool shot, putt nine holes or return a fast ball. This shelf has 11 games with keyboard and touch controls, local best scores and no installs.',
@@ -130,6 +135,7 @@ export const CATEGORIES = [
     name: 'Strategy & Trivia',
     nav: 'Strategy',
     title: 'Strategy & trivia games',
+    lede: 'Tower defense, territory games, classic board races and quick quizzes — 8 strategy & trivia games to outsmart.',
     short: 'Tower defense, territory games, classic board races and quick quizzes. Plan ahead or test what you know.',
     intro:
       'Strategy and trivia games on 1UP are turn-based or pause-friendly, with a quick quiz break when you want one. Defend a lane, claim territory, race tokens home, then test yourself on flags and capitals. This shelf brings together 8 games to play against a local computer opponent, pass between friends, or replay for a better score, with no timer pushing you.',

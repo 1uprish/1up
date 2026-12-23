@@ -493,7 +493,7 @@ export function pageCatalog() {
   <div class="container">
     ${crumbs([{ name: 'Home', href: '/' }, { name: 'All games', href: '/games/' }])}
     <h1 class="t-display page-head__title">Every game<br>on the shelf<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">${N_TOTAL} classic games to choose from.</p>
+    <p class="page-head__lede t-body">All ${N_TOTAL} games in one place — from 2048 and Daily Word to Chess, Solitaire and Snake. Sort or browse below.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -562,8 +562,8 @@ export function pageCategory(cat) {
   const content = `<section class="page-head pig-${cat.slug}">
   <div class="container">
     ${crumbs([{ name: 'Home', href: '/' }, { name: cat.name, href: path }])}
-    <h1 class="t-display page-head__title">${esc(cat.title)}<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">${live.length} classic ${esc(cat.name.toLowerCase())} games to choose from.</p>
+    <h1 class="t-display page-head__title">${esc(cat.title).replace(' &amp; ', ' &amp;<br>')}<span class="hero__dot">.</span></h1>
+    <p class="page-head__lede t-body">${esc(cat.lede || `${live.length} classic ${cat.name.toLowerCase()} games to choose from.`)}</p>
   </div>
 </section>
 <section class="sec sec--flush">

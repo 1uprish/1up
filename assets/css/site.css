@@ -2951,3 +2951,7 @@ body[data-page="catalog"] .page-head{padding-bottom:24px}
 body[data-page="catalog"] .page-head, body[data-page="shelf"] .page-head { border-bottom: 1px solid var(--ui-line); padding-bottom: 24px; }
 body[data-page="catalog"] .sec--flush, body[data-page="shelf"] .sec--flush { padding-top: 16px; }
 body[data-page="catalog"] .filters, body[data-page="shelf"] .filters { justify-content: flex-end; margin-bottom: 16px; }
+
+/* Listing pages (All games + shelves): no divider line under the header, uniform header height so the game grid starts on the same line everywhere */
+body[data-page="catalog"] .page-head, body[data-page="shelf"] .page-head { border-bottom: 0; padding-bottom: 16px; }
+body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__lede { min-height: 3.2em; }
