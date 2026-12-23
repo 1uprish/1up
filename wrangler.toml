@@ -1,3 +1,8 @@
 name = "1up"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "1up-analytics"
+database_id = "32f08fab-2079-4ffe-8879-8201a3909024"

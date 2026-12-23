@@ -294,6 +294,7 @@ ${robots ? `<meta name="robots" content="${robots}">` : ''}
 ${extraHead}
 ${ldScripts(jsonLd)}
 <script defer src="/assets/js/games-data.js?v=${SITE.version}"></script>
+<script defer src="/assets/js/counts.js?v=${SITE.version}"></script>
 <script defer src="/assets/js/site.js?v=${SITE.version}"></script>
 ${extraScripts}
 </head>
@@ -433,9 +434,9 @@ ${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
   <div class="container">
     ${secHead(PLANNED_GAMES.length ? '04' : '03', 'Spec', 'What every game gets.')}
     <div class="why-grid">
-      <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser only. There is nothing to sign into and nothing sent to a server.</p></div>
+      <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser only. There is nothing to sign into; only aggregate visit and game-start counts are sent, with no cookies or personal data.</p></div>
       <div class="why"><span class="t-label">B / Offline</span><h3 class="t-h3">Works with no Wi-Fi.</h3><p class="t-body">Games you open stay cached on your device. Play on the plane, on the bus, in the basement.</p></div>
-      <div class="why"><span class="t-label">C / Light</span><h3 class="t-h3">Small on purpose.</h3><p class="t-body">Two font files, no frameworks, no image files. Every page is static HTML and loads fast, even on a slow connection.</p></div>
+      <div class="why"><span class="t-label">C / Light</span><h3 class="t-h3">Small on purpose.</h3><p class="t-body">Two font files, no frameworks and lightweight thumbnails. Every page is static HTML and loads fast, even on a slow connection.</p></div>
       <div class="why"><span class="t-label">D / Consistent</span><h3 class="t-h3">One spec for every game.</h3><p class="t-body">Keyboard and touch parity, dark mode, undo where it makes sense, saved best scores and a board that fits your screen.</p></div>
     </div>
   </div>
@@ -861,7 +862,7 @@ export function pageAbout() {
       <h2 class="t-h3">Built to a spec, not a template</h2>
       <p class="t-body">Every game on 1UP Games follows the same contract: keyboard and touch controls, dark mode, clear best scores saved on your device, a board that fits your screen, and no colour-only feedback. If a game needs a framework to run, it does not go on the shelf.</p>
       <h2 class="t-h3">The numbers</h2>
-      <p class="t-body">Two font files, about 52 KB. No images on any page. No analytics, no advertising networks, no third-party scripts. Scores and settings stay in your browser’s local storage. Games you open keep working offline, and one button saves the whole shelf for offline.</p>
+      <p class="t-body">Two font files, about 52 KB. No third-party analytics, no advertising networks and no third-party scripts. Scores and settings stay in your browser’s local storage; visits and game starts are counted in aggregate without cookies. Games you open keep working offline.</p>
       <h2 class="t-h3">Built one at a time</h2>
       <p class="t-body">${PLANNED_GAMES.length ? `2048 is live. The other ${N_TOTAL - 1} games are queued on the bench and arrive in the open, each built to the same standard. If you want to see the road map, the <a class="link" href="/games/">catalog</a> shows every game and which shelf it belongs to.` : `All ${N_TOTAL} games are on the shelf, built one at a time to the same standard. The <a class="link" href="/games/">catalog</a> shows every game and which shelf it belongs to.`}</p>
       <h2 class="t-h3">Contact</h2>
@@ -899,8 +900,8 @@ export function pageAbout() {
 export function pagePrivacy() {
   const content = `<section class="page-head">
   <div class="container">
-    <h1 class="t-display page-head__title">We don’t collect<br>anything<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">No accounts, no analytics, no ads. Here is exactly what is stored, and where.</p>
+    <h1 class="t-display page-head__title">We keep it<br>minimal<span class="hero__dot">.</span></h1>
+    <p class="page-head__lede t-body">No accounts, no ads, no third-party trackers. Here is exactly what is stored, and where.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -919,19 +920,21 @@ export function pagePrivacy() {
       </ul>
       <h2 class="t-h3">Offline cache</h2>
       <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. The cache lives in your browser and is updated when you return to the site.</p>
+      <h2 class="t-h3">Aggregate counts</h2>
+      <p class="t-body">We count two things on our own server, without cookies or any personal identifier: one visit per browser tab session, and one play per game when you first interact with it. Only running totals are stored, a daily visit count and a per-game play count. We do not store IP addresses, user agents, locations or game results with these counts, and there is no third-party analytics service.</p>
       <h2 class="t-h3">Server logs</h2>
-      <p class="t-body">Like any website, the host that serves these static files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
+      <p class="t-body">Like any website, the host that serves these files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
       <h2 class="t-h3">No tracking, no ads</h2>
-      <p class="t-body">There are no cookies for tracking, no pixels, no third-party embeds and no ad networks on 1UP Games. If that ever changes, this page will say so before anything is added.</p>
+      <p class="t-body">There are no cookies for tracking, no pixels, no third-party embeds and no ad networks on 1UP Games. The aggregate counts above are the only analytics. If that changes, this page will say so before anything is added.</p>
       <h2 class="t-h3">Contact</h2>
       <p class="t-body">Questions about privacy? Write to <a class="link" href="mailto:${SITE.email}">${SITE.email}</a>.</p>
       <p class="t-small">Last updated: December ${SITE.year}.</p>
     </div>
     <aside class="panel spec-card">
-      <div class="panel__bar"><span class="t-label">At a glance</span><span class="t-label">Local only</span></div>
+      <div class="panel__bar"><span class="t-label">At a glance</span><span class="t-label">Cookie-free</span></div>
       <dl class="spec-rows">
         <div><dt>Accounts</dt><dd class="t-num">None</dd></div>
-        <div><dt>Analytics</dt><dd class="t-num">None</dd></div>
+        <div><dt>Analytics</dt><dd class="t-num">Aggregate only</dd></div>
         <div><dt>Third-party scripts</dt><dd class="t-num">0</dd></div>
         <div><dt>Advertising</dt><dd class="t-num">None</dd></div>
         <div><dt>Local storage</dt><dd class="t-num">Prefs + scores</dd></div>
@@ -944,7 +947,7 @@ export function pagePrivacy() {
 
   return layout({
     title: 'Privacy',
-    desc: '1UP Games privacy: no accounts, no analytics, no tracking. Preferences and scores are stored in your browser only.',
+    desc: '1UP Games privacy: no accounts, no third-party analytics or tracking. Scores stay in your browser; aggregate visit and play counts are cookie-free.',
     path: '/privacy/',
     pageId: 'privacy',
     jsonLd: [
