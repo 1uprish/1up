@@ -623,27 +623,6 @@ ${planned.length ? `<section class="sec sec--rule">
 
 
 
-function guide(g) {
-  return `<section class="sec sec--rule" id="guide">
-  <div class="container">
-    <div class="guide-grid">
-      <section class="panel guide-col">
-        <h2 class="t-label panel__h">How to play</h2>
-        <ol class="steps">${g.howTo.map((s, i) => `<li><span class="t-num steps__n">${pad2(i + 1)}</span><p>${esc(s)}</p></li>`).join('')}</ol>
-      </section>
-      <section class="panel guide-col">
-        <h2 class="t-label panel__h">Tips</h2>
-        <ul class="ticks">${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-      </section>
-      <section class="panel guide-col">
-        <h2 class="t-label panel__h">Questions</h2>
-        <div class="side__faq">${faqBlock(g.faq)}</div>
-      </section>
-    </div>
-  </div>
-</section>`;
-}
-
 export function pageGame(g) {
   const cat = CATEGORY_BY_SLUG[g.category];
   const path = g.url;
@@ -692,18 +671,31 @@ export function pageGame(g) {
   </div>
 </section>
 
-${guide(g)}
-
 <section class="sec sec--rule" id="about-game">
-  <div class="container about-game">
-    <div>
+  <div class="container game-intro-grid">
+    <div class="about-game__copy">
       <p class="kicker">About ${esc(g.name)}</p>
       <h2 class="t-h2">${esc(g.tagline)}</h2>
-    </div>
-    <div class="about-game__copy">
       <p class="t-body">${esc(g.intro)}</p>
       ${nextGame ? `<p class="t-small">Play next: <a class="link" href="${nextGame.url}">${esc(nextGame.name)} ${icon('arrowRight', 14)}</a></p>` : ''}
     </div>
+    <section class="panel howto-panel" aria-label="How to play ${esc(g.name)}">
+      <h2 class="t-label panel__h">How to play</h2>
+      <ol class="steps">${g.howTo.map((s, i) => `<li><span class="t-num steps__n">${pad2(i + 1)}</span><p>${esc(s)}</p></li>`).join('')}</ol>
+    </section>
+  </div>
+</section>
+
+<section class="sec sec--rule" id="tips-questions">
+  <div class="container tips-faq-grid">
+    <section class="panel">
+      <h2 class="t-label panel__h">Tips</h2>
+      <ul class="ticks">${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    </section>
+    <section class="panel">
+      <h2 class="t-label panel__h">Questions</h2>
+      <div class="side__faq">${faqBlock(g.faq)}</div>
+    </section>
   </div>
 </section>`;
 
