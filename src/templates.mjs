@@ -633,15 +633,6 @@ function sidebar(g, next) {
     <ol class="steps">${g.howTo.map((s, i) => `<li><span class="t-num steps__n">${pad2(i + 1)}</span><p>${esc(s)}</p></li>`).join('')}</ol>
   </section>
   <section class="panel">
-    <h2 class="t-label panel__h">Controls</h2>
-    <dl class="keys">${g.controls
-      .map(
-        ([what, keys, note]) =>
-          `<div class="keys__row"><dt>${esc(what)}</dt><dd>${keys.map((k) => `<kbd class="kbd">${esc(k)}</kbd>`).join(' ')}${note ? `<span class="keys__note t-small">${esc(note)}</span>` : ''}</dd></div>`,
-      )
-      .join('')}</dl>
-  </section>
-  <section class="panel">
     <h2 class="t-label panel__h">Tips</h2>
     <ul class="ticks">${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
   </section>
@@ -680,9 +671,8 @@ export function pageGame(g) {
         <ul class="play-meta">
           <li>${icon('user', 15)}<span>${esc(g.meta.players)}</span></li>
           <li>${icon('bolt', 15)}<span>${esc(g.meta.time)}</span></li>
-          <li><i class="dot dot--accent"></i><span>Works offline</span></li>
-          <li><span>Free · no sign-up</span></li>
         </ul>
+        <div class="play-controls" aria-label="Controls"><span class="t-label">Controls</span><span class="play-controls__keys">${(g.controls || []).flatMap(([, keys]) => keys).filter((k, i, a) => a.indexOf(k) === i).map((k) => k === '–' ? '<span class="keys-sep" aria-hidden="true">–</span>' : `<kbd class="kbd">${esc(k)}</kbd>`).join('')}</span></div>
       </div>
       <div class="play-head__act">
         <button class="btn btn--secondary btn--sm" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 15)}<span data-fav-label>Save</span></button>
