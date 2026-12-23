@@ -29,15 +29,21 @@
 .sc-heat__c[data-l="3"] { background: color-mix(in srgb, var(--ui-accent) 74%, transparent); }
 .sc-heat__c[data-l="4"] { background: var(--ui-accent); }
 
-/* Played game cards use the standard catalog game cards */
+/* Played game cards */
 .sc-catalog { margin-top: 12px; }
 .sc-catalog [data-sc-card][hidden] { display: none; }
-.sc-rows { display: flex; flex-direction: column; gap: 3px; margin: 0; }
-.sc-rows--card { margin-top: 10px; }
-.sc-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--ui-line-soft); }
-.sc-rows > div:last-child { border-bottom: 0; }
-.sc-rows dt { font-size: 0.75rem; color: var(--ui-text-3); }
-.sc-rows dd { margin: 0; font-size: 0.8125rem; font-weight: 650; color: var(--ui-text); text-align: right; }
+.sc-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-xl); min-width: 0; transition: border-color var(--dur-2) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .sc-card:hover { border-color: var(--ui-line-strong); } }
+.sc-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sc-card__name { margin: 0; font-size: 1.0625rem; line-height: 1.2; }
+.sc-card__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.sc-card__meta .tag { font-size: 0.5625rem; padding: 4px 6px; }
+.sc-card__meta .t-label { font-size: 0.5625rem; color: var(--ui-text-4); white-space: nowrap; }
+.sc-card__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 10px; border-top: 1px solid var(--ui-line-soft); }
+.sc-card__stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sc-card__v { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-card__stat .t-label { font-size: 0.5625rem; color: var(--ui-text-4); }
+.sc-card__play { align-self: flex-start; border-radius: 999px; }
 
 .sc-empty { padding: 28px 16px; text-align: center; border: 1px dashed var(--ui-line-strong); border-radius: var(--radius-xl); }
 .sc-empty[hidden] { display: none; }
