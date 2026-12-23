@@ -172,7 +172,7 @@ if (missingIcons.length) console.warn(`! Missing images (run "npm run icons"): $
 /* First visit downloads only the shell + one starter game (about 200 KB gzipped).
    Every game you open is cached as you go; the footer button can save the whole shelf on demand. */
 const skipUrls = new Set(['/404.html', '/_headers', '/assets/img/og.png']);
-files0.forEach((f) => { if (f.rel.startsWith('assets/img/og/')) skipUrls.add(urlFor(f.rel)); });
+files0.forEach((f) => { if (f.rel.startsWith('assets/img/og/') || f.rel.startsWith('assets/img/games/')) skipUrls.add(urlFor(f.rel)); });
 const allUrls = files0.map((f) => urlFor(f.rel)).filter((u) => !skipUrls.has(u));
 const coreWanted = [
   '/', '/games/', ...CATEGORIES.map((c) => `/${c.slug}/`), '/scores/', '/about/', '/privacy/',

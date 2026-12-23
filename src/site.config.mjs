@@ -11,7 +11,7 @@ export const SITE = {
   tagline: 'Play anything. Install nothing.',
   description:
     'Free browser games that open in a blink and work offline. 2048, Daily Word, Wall Go, Solitaire and more. No install, no sign-up, no tracking.',
-  email: 'hello@1uprish.space',
+  email: 'hello@1upgames.xyz',
   year: 2026,
   version: '1.2.0',
 };

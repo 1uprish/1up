@@ -52,7 +52,7 @@ const brandMark = `<span class="brand__mark" aria-hidden="true">1UP</span>`;
 
 function header(active) {
   const cur = (key) => (active === key ? ' aria-current="page"' : '');
-  const primary = ['number', 'word', 'board', 'card', 'arcade'];
+  const primary = ['number', 'word', 'board', 'card', 'typing', 'arcade'];
   const mainCats = CATEGORIES.filter((c) => primary.includes(c.slug));
   const moreCats = CATEGORIES.filter((c) => !primary.includes(c.slug));
   const nav = [
@@ -74,20 +74,20 @@ function header(active) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
   <div class="container hdr__in">
-    <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">${SITE.domain}</span></a>
+    <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span></a>
     <nav class="nav" aria-label="Primary">${nav}</nav>
     <div class="hdr__act">
       <button class="srch" type="button" data-search-open aria-label="Search games">
         ${icon('search', 17)}<span class="srch__txt">Search games</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
-        <span class="i-sun">${icon('sun', 18)}</span><span class="i-moon">${icon('moon', 18)}</span>
-      </button>
+      <a class="icon-btn hdr__rnd" href="/random/" aria-label="Random game">${icon('shuffle', 18)}</a>
+      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Your local scores"${cur('scores')}>${icon('star', 18)}</a>
       <button class="icon-btn" type="button" data-sound-toggle aria-label="Mute sounds" aria-pressed="true">
         <span class="i-snd-on">${icon('volume', 18)}</span><span class="i-snd-off">${icon('mute', 18)}</span>
       </button>
-      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Your local scores"${cur('scores')}>${icon('star', 18)}</a>
-      <a class="btn btn--secondary btn--sm hdr__rand" href="/random/" aria-label="Play a random game">${icon('shuffle', 15)}<span>Random</span></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false">
+        <span class="i-sun">${icon('sun', 18)}</span><span class="i-moon">${icon('moon', 18)}</span>
+      </button>
       <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span class="i-menu">${icon('menu', 18)}</span><span class="i-close">${icon('close', 18)}</span></button>
     </div>
   </div>
@@ -96,32 +96,33 @@ function header(active) {
 }
 
 function footer() {
-  const shelves = CATEGORIES.map(
-    (c) => `<li><a href="/${c.slug}/">${c.title}</a></li>`,
-  ).join('');
+  const shelfSlugs = ['number', 'word', 'board', 'card', 'typing', 'arcade'];
+  const shelves = shelfSlugs
+    .map((slug) => CATEGORY_BY_SLUG[slug])
+    .filter(Boolean)
+    .map((c) => `<li><a href="/${c.slug}/">${c.title}</a></li>`)
+    .join('');
   const play = [
-    ...['2048', 'wordle', 'wall-go', 'solitaire', 'typing-test', 'snake']
+    ...['2048', 'wordle', 'wall-go', 'solitaire', 'typing-test']
       .map((slug) => GAME_BY_SLUG[slug])
       .filter((g) => g && g.live)
       .map((g) => `<li><a href="${g.url}">${g.name}</a></li>`),
-    `<li class="ftr__more"><a href="/games/">All ${N_TOTAL} games ${icon('arrowRight', 13)}</a></li>`,
-    `<li><a href="/random/">Random game</a></li>`,
+    `<li><a href="/games/">All ${N_TOTAL} games ${icon('arrowRight', 13)}</a></li>`,
   ].join('');
   return `<footer class="ftr">
   <div class="container">
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span><span class="brand__domain">${SITE.domain}</span></a>
-        <p class="t-small ftr__tag">${SITE.tagline} A shelf of small, fast browser games that stay out of your way.</p>
-        <p class="ftr__pills"><span class="tag">${icon('off', 12)} Offline <span data-offline hidden>ready</span><span data-offline-wait>caching…</span></span><span class="tag">No accounts</span><button class="tag ftr__save" type="button" data-save-all hidden>Save all games for offline</button></p>
-        <p class="ftr__time"><span class="t-label">Time on 1UP</span><span class="t-num" data-time-here>0:00</span><span class="ftr__time-total" data-time-total></span></p>
+        <a class="brand ftr__logo" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span></a>
+        <p class="t-small ftr__tag">Play all your favourite classic games for free.</p>
+        <p class="ftr__pills"><span class="tag">No need to sign up</span><span class="tag">Works without internet</span><span class="tag">100% free</span><span class="tag">Runs locally on your device</span><button class="tag ftr__save" type="button" data-save-all hidden>Save all games for offline</button></p>
       </div>
       <nav aria-label="Shelves"><h2 class="t-label ftr__h">Shelves</h2><ul class="ftr__list">${shelves}</ul></nav>
       <nav aria-label="Play"><h2 class="t-label ftr__h">Play</h2><ul class="ftr__list">${play}</ul></nav>
       <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">My scores</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${SITE.email}">Contact</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li></ul></nav>
     </div>
     <div class="ftr__base">
-      <span>© ${SITE.year} ${SITE.domain}</span>
+      <span>© ${SITE.year} ${SITE.name} Games</span>
       <span class="t-label">Built light · Runs local</span>
       <span class="t-label">v${SITE.version}</span>
     </div>
@@ -321,8 +322,8 @@ ${overlays()}
 
 const HOME_FAQ = [
   {
-    q: 'What is 1UP?',
-    a: `1UP is a shelf of free browser games on ${SITE.domain}: 2048, a daily word game, Wall Go, Solitaire, Sudoku and more. Every game opens in your browser with no install and no sign-up, and keeps working offline once loaded.`,
+    q: 'What is 1UP Games?',
+    a: `1UP Games is a shelf of free browser games on ${SITE.domain}: 2048, a daily word game, Wall Go, Solitaire, Sudoku and more. Every game opens in your browser with no install and no sign-up, and keeps working offline once loaded.`,
   },
   {
     q: 'Are the games really free?',
@@ -334,7 +335,7 @@ const HOME_FAQ = [
   },
   {
     q: 'Do the games work offline?',
-    a: 'Yes. Every game you open is saved on your device, so it keeps working with no connection. To take the whole shelf offline, press Save all games for offline in the footer. You can also install 1UP as an app from your browser menu.',
+    a: 'Yes. Every game you open is saved on your device, so it keeps working with no connection. To take the whole shelf offline, press Save all games for offline in the footer. You can also install 1UP Games as an app from your browser menu.',
   },
   {
     q: 'Which games are coming next?',
@@ -360,6 +361,8 @@ function shelfTile(cat) {
 export function pageHome() {
   const live = GAME_BY_SLUG['2048'];
   const next = UP_NEXT.slice(0, 4);
+  const START_SLUGS = ['2048', 'wordle', 'chess', 'solitaire', 'typing-test', 'snake', 'minesweeper', 'crossword', 'connect-four', 'blackjack', 'alphabet-drill', 'breakout'];
+  const start = START_SLUGS.map((slug) => GAME_BY_SLUG[slug]).filter((g) => g && g.live);
   const tickets = [GAME_BY_SLUG.wordle, GAME_BY_SLUG['wall-go'], GAME_BY_SLUG.solitaire].filter((g) => g && !g.live);
   const benchPanel = next.length
     ? `<aside class="panel bench" aria-label="On the bench">
@@ -368,10 +371,7 @@ export function pageHome() {
         <p class="t-small bench__note">One at a time, to the same spec. <a class="link" href="#bench">See the full bench</a></p>
       </aside>`
     : '';
-  const liveSection =
-    LIVE_GAMES.length >= 4
-      ? `<div class="catalog-grid">${LIVE_GAMES.slice(0, 8).map((g) => gcard(g)).join('')}</div>`
-      : `<div class="live-grid">${gcard(LIVE_GAMES[0], { wide: true })}${benchPanel}</div>`;
+  const liveSection = `<div class="catalog-grid">${start.map((g) => gcard(g)).join('')}</div>`;
   const benchCols = CATEGORIES.map((cat) => {
     const list = plannedInCategory(cat.slug);
     return `<div class="bench-col pig-${cat.slug}">
@@ -380,41 +380,36 @@ export function pageHome() {
     </div>`;
   }).join('');
 
+  const liveMeta = `${live.categoryName} · ${live.meta.players} · ${live.meta.time}`;
+  const fallbackPills = start.slice(0, 6).map((g) => `<a class="game-pill pig-${g.category}" href="${g.url}"><i class="dot dot--pig"></i>${esc(g.name)}</a>`).join('');
   const content = `<section class="hero">
   <div class="container hero__grid">
     <div class="hero__copy">
-      <p class="kicker"><i class="dot dot--accent"></i> Free browser games · No install · Works offline</p>
-      <h1 class="t-display hero__title">Play anything.<br>Install nothing<span class="hero__dot">.</span></h1>
-      <p class="hero__sub">2048, Daily Word, Wall Go, Solitaire and the rest of the classics, rebuilt to open in a blink, run in your browser and keep working with no Wi-Fi. No accounts. No trackers. No “download our app”.</p>
-      <button class="searchbar" type="button" data-search-open>
-        ${icon('search', 19)}<span class="searchbar__ph">Search ${N_TOTAL} games, try “Wall Go”</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
-      </button>
-      <div class="hero__chips"><span class="t-label hero__chips-h">Browse</span>${CATEGORIES.map((c) => `<a class="chip pig-${c.slug}" href="/${c.slug}/"><i class="dot dot--pig"></i>${c.name}</a>`).join('')}</div>
+      <h1 class="t-display hero__title">Play games for <span class="hero__accent">free</span>.<span class="hero__title-alt">Even without the internet<span class="hero__dot">.</span></span></h1>
+      <p class="hero__sub">All your classics, rebuilt to open in a blink and run right in your browser. No install, no accounts, no trackers.</p>
       <div class="recent" data-continue hidden></div>
-      <div class="recent" data-recent hidden></div>
     </div>
     <div class="hero__stage">
-      <div class="console pig-${CATEGORY_BY_SLUG[live.category].slug}">
-        <div class="console__bar"><span class="t-label">1UP // Shelf ${live.code}</span></div>
+      <div class="console pig-${live.category}">
+        <div class="console__bar"><span class="tag tag--pig console__shelf"><i class="dot dot--pig"></i><span data-console-cat>${esc(live.categoryName)}</span></span></div>
         <div class="console__art">${artFor(live)}</div>
         <div class="console__foot">
-          <div><div class="t-label">${live.categoryName} · ${live.meta.players} · ${live.meta.time}</div><div class="console__name">${esc(live.name)}</div></div>
-          <a class="btn btn--primary" href="${live.url}">Play ${esc(live.name)} ${icon('arrowRight', 16)}</a>
+          <div class="console__meta">${esc(liveMeta)}</div>
+          <a class="btn btn--primary console__play" href="${live.url}">Play ${esc(live.name)} ${icon('arrowRight', 16)}</a>
         </div>
       </div>
-      ${tickets.length ? `<div class="tickets">
-        <span class="t-label tickets__h">Next on the bench</span>
-        ${tickets.map((g) => `<div class="ticket pig-${g.category}"><i class="dot dot--pig"></i><span class="ticket__name">${esc(g.name)}</span><span class="t-label ticket__code">${g.code}</span></div>`).join('')}
-      </div>` : ''}
     </div>
   </div>
 </section>
 
-<section class="specs" aria-label="1UP at a glance">
+<div class="gticker gticker--strip" data-game-ticker>
+  <div class="gticker__track" data-ticker-track><div class="gticker__group">${fallbackPills}</div></div>
+</div>
+<section class="specs" aria-label="1UP Games at a glance">
   <div class="container specs__grid">
     <div class="spec"><span class="t-label">Sign-ups</span><span class="spec__v t-num">0</span><span class="t-small">Open a game, start playing.</span></div>
-    <div class="spec"><span class="t-label">Fonts loaded</span><span class="spec__v t-num">52<span class="spec__u">KB</span></span><span class="t-small">No framework, no bloat.</span></div>
-    <div class="spec"><span class="t-label">Works offline</span><span class="spec__v t-num">100<span class="spec__u">%</span></span><span class="t-small">Open once, keep playing offline.</span></div>
+    <div class="spec"><span class="t-label">Classic games</span><span class="spec__v t-num">${N_TOTAL}</span><span class="t-small">All the classics, ready to play.</span></div>
+    <div class="spec"><span class="t-label">Works offline</span><span class="spec__v t-num">100<span class="spec__u">%</span></span><span class="t-small">Open once, play offline.</span></div>
     <div class="spec"><span class="t-label">Price</span><span class="spec__v t-num">$0</span><span class="t-small">Free forever, no paywall.</span></div>
   </div>
 </section>
@@ -455,7 +450,7 @@ ${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
 
 <section class="sec sec--rule" id="faq">
   <div class="container faq-wrap">
-    ${secHead(PLANNED_GAMES.length ? '05' : '04', 'Questions', 'Good questions')}
+    <div class="sec__head"><div class="sec__titles"><h2 class="t-h2">Answers to some questions</h2></div></div>
     ${faqBlock(HOME_FAQ)}
   </div>
 </section>`;
@@ -504,22 +499,17 @@ export function pageCatalog() {
 
   const content = `<section class="page-head">
   <div class="container">
-    ${crumbs([{ name: 'Home', href: '/' }, { name: 'All games', href: '/games/' }])}
-    <p class="kicker">Catalog / ${N_TOTAL} games</p>
     <h1 class="t-display page-head__title">Every game<br>on the shelf<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">${PLANNED_GAMES.length ? `${N_LIVE} live right now, ${PLANNED_GAMES.length} on the bench. Playable games come first; queued ones show the shelf they will land on.` : `${N_TOTAL} games across ${shelfCount.toLowerCase()} shelves. One spec, nothing to install.`} Filter by shelf or search by name.</p>
+    <p class="page-head__lede t-body">${N_TOTAL} classic games to choose from.</p>
   </div>
 </section>
 <section class="sec sec--flush">
   <div class="container">
     <div class="filters">
-      <div class="chips" role="group" aria-label="Filter games">${chips}</div>
       <div class="filters__tools">
-        <label class="filter-search">${icon('search', 16)}<input type="search" placeholder="Filter by name…" aria-label="Filter games by name" data-catalog-filter autocomplete="off" spellcheck="false"></label>
         <label class="filter-sort"><span class="t-label">Sort</span><select data-catalog-sort aria-label="Sort games"><option value="default">Shelf order</option><option value="az">A to Z</option><option value="short">Shortest</option><option value="long">Longest</option></select></label>
       </div>
     </div>
-    <p class="t-label filters__count" data-catalog-count aria-live="polite">${N_TOTAL} games</p>
     <h2 class="sr-only">All ${N_TOTAL} games</h2>
     <div class="catalog-grid" data-catalog>${ordered.map((g) => gcard(g)).join('')}</div>
     <div class="empty" data-catalog-empty hidden>
@@ -597,16 +587,10 @@ ${planned.length ? `<section class="sec sec--rule">
     <ul class="queue">${planned.map((g) => `<li class="pig-${cat.slug}"><span class="t-num queue__n">${g.code}</span><div class="queue__txt"><span class="t-title">${esc(g.name)}</span><span class="t-small">${esc(g.blurb)}</span></div><span class="tag tag--soon">Soon</span></li>`).join('')}</ul>
   </div>
 </section>` : ''}
-<section class="sec sec--rule">
+<section class="sec sec--rule" id="faq">
   <div class="container faq-wrap">
-    ${secHead(planned.length ? '03' : '02', 'Questions', `${cat.name} FAQ`)}
+    <div class="sec__head"><div class="sec__titles"><h2 class="t-h2">Answers to some questions</h2></div></div>
     ${faqBlock(cat.faq)}
-  </div>
-</section>
-<section class="sec sec--rule">
-  <div class="container">
-    ${secHead(planned.length ? '04' : '03', 'Other shelves', 'Keep browsing')}
-    <div class="shelves shelves--more">${others.map(shelfTile).join('')}</div>
   </div>
 </section>`;
 
