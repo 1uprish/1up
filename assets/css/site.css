@@ -2903,7 +2903,10 @@ body[data-page="game"] .play > .container { width: 100%; }
 }
 
 /* Recent game thumbnails follow the active theme mode (dark thumbnails in dark mode) */
-html.dark .resume-card__snap img { filter: invert(1) hue-rotate(180deg) brightness(0.94) contrast(1.04); }
+html.dark .resume-card { background: #000; }
+html.dark .resume-card__snap { background: #000; }
+html.dark .resume-card__snap::after { background: #000; }
+html.dark .resume-card__snap img { filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(1.06); }
 
 /* About and Privacy: same header as the All games page (no divider, same spacing) */
 body[data-page="about"] .page-head, body[data-page="privacy"] .page-head { border-bottom: 0; padding-bottom: 16px; }
