@@ -411,6 +411,7 @@ export function pageHome() {
     <div class="spec"><span class="t-label">Classic games</span><span class="spec__v t-num">${N_TOTAL}</span><span class="t-small">All the classics, ready to play.</span></div>
     <div class="spec"><span class="t-label">Works offline</span><span class="spec__v t-num">100<span class="spec__u">%</span></span><span class="t-small">Open once, play offline.</span></div>
     <div class="spec"><span class="t-label">Price</span><span class="spec__v t-num">$0</span><span class="t-small">Free forever, no paywall.</span></div>
+    <div class="spec spec--time"><span class="t-label">Total time on 1UP Games</span><span class="spec__v t-num spec__time" data-time-here>0:00</span><span class="t-small" data-time-total>All time 0m</span></div>
   </div>
 </section>
 

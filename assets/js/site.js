@@ -325,7 +325,7 @@
       var delta = activeSince ? Math.floor((Date.now() - activeSince) / 1000) : 0;
       var here = fmtClock(session + delta);
       var all = total + delta;
-      var allTxt = all >= 60 ? 'All time ' + fmtAll(all) : '';
+      var allTxt = 'All time ' + fmtAll(all);
       $$('[data-time-here]').forEach(function (el) { if (el.textContent !== here) el.textContent = here; });
       $$('[data-time-total]').forEach(function (el) { if (el.textContent !== allTxt) el.textContent = allTxt; });
     }
