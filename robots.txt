@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://1uprish.space/sitemap.xml
+Sitemap: https://1upgames.xyz/sitemap.xml

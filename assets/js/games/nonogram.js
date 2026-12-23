@@ -586,6 +586,8 @@
   window.addEventListener('pagehide', function () {
     cancelHide();
     if (stroke) endStroke();
+    var stored = store.get('state', null);
+    if (!stored || stored.p !== idx || stored.cells !== state.join('')) return;
     if (started && !done && puzzles.length) save();
   });
   /* A hidden tab pauses the clock. The save is delayed by a second so a page reload (which also

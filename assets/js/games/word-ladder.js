@@ -139,7 +139,7 @@
   fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) {
     if (!d || typeof d.w !== 'string') throw new Error('bad');
     decode(d.w).forEach(function (w) { if (w.length !== 4) return; var u = w.toUpperCase(); W4.add(u); for (var i = 0; i < 4; i++) { var k = u.slice(0, i) + '_' + u.slice(i + 1), arr = PAT.get(k); if (!arr) { arr = []; PAT.set(k, arr); } arr.push(u); } });
-    ready = true; load(); paint(); setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.');
+    ready = true; load(); if (cur().started && !cur().done) runSince = now(); paint(); setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.');
     if (cur().done) setTimeout(showAgain, 0);
   }).catch(function () { setMsg('Could not load the word list.'); el.add.disabled = true; });
 })();
