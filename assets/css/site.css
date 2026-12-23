@@ -2972,3 +2972,8 @@ body[data-page="catalog"] .page-head__lede, body[data-page="shelf"] .page-head__
 .guide-grid .panel { min-width: 0; }
 .guide-grid .side__faq .faq__item:first-child { border-top: 0; }
 .page-head__title { margin-top: 0; }
+
+/* Game guide panels: compact height, inner scroll for long How to play text */
+.guide-grid .panel { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.guide-grid .panel__h { position: sticky; top: 0; z-index: 1; background: var(--ui-surface); }
+@media (max-width: 899px) { .guide-grid .panel { max-height: 260px; } }
