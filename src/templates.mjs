@@ -378,7 +378,7 @@ export function pageHome() {
   <div class="container hero__grid">
     <div class="hero__copy">
       <h1 class="t-display hero__title">Play games<br>for <span class="hero__accent">free</span>.<span class="hero__title-alt">Even without the internet<span class="hero__dot">.</span></span></h1>
-      <p class="hero__sub">All your classics, rebuilt to open in a blink and run<br>right in your browser. No install, no accounts, no<br>trackers.</p>
+      <p class="hero__sub">All your classics, rebuilt to open in a blink and run<br>right in your browser. No install, no accounts.</p>
       <div class="recent" data-continue hidden></div>
     </div>
     <div class="hero__stage">
