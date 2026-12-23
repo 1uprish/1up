@@ -43,7 +43,7 @@ assets/
   img/                  ← favicon.svg + generated icons / og.png
 scripts/
   build.mjs             ← static build, sitemap, robots, manifest, sw.js, budget gate
-  deploy.mjs            ← build + push dist/ to the GitHub Pages repo (npm run deploy)
+  deploy.mjs            ← build + deploy to Cloudflare Pages (npm run deploy)
   serve.mjs             ← tiny static server for dist/
   icons.mjs             ← headless-Chrome renderer for PNG icons + OG card
   test.mjs              ← page audit + auto-runs every scripts/tests/<slug>.mjs
@@ -94,19 +94,21 @@ Live at **https://1upgames.xyz**. The old domain `1uprish.space` (and `www`) red
   rule ("Redirect to 1upgames.xyz") that sends every path and query to the new domain. Browser Cache
   TTL is "Respect Existing Headers" on both zones so `/sw.js` stays `no-cache`.
 - **GitHub Pages** (mirror, repo `1uprish/1up`): GitHub Pages has a 100 GB/month soft bandwidth limit,
-  so it is a fallback rather than the host for a viral spike. `npm run deploy` writes `CNAME`
-  `1upgames.xyz` to the mirror branch.
+  so it is a fallback rather than the host for a viral spike. It is deployed from `main` by
+  `.github/workflows/deploy.yml` using GitHub's Pages artifact deploy, not from a built branch.
 
-Publish both with one command (Cloudflare Pages first, then the GitHub mirror):
+There is one branch, `main`, holding the source. Pushing to `main` triggers
+`.github/workflows/deploy.yml`, which builds `dist/`, deploys it to GitHub Pages, and (when
+`CLOUDFLARE_API_TOKEN` is set) deploys it to Cloudflare Pages. Add a repository secret named
+`CLOUDFLARE_API_TOKEN` (Cloudflare API token with Cloudflare Pages: Edit permission); the account ID is
+stored as `CLOUDFLARE_ACCOUNT_ID`. Without the token the workflow still builds and deploys GitHub
+Pages, and skips the Cloudflare step.
+
+To deploy Cloudflare Pages immediately from your machine (using `npx wrangler login`):
 
 ```bash
-npm run deploy      # build, deploy to Cloudflare Pages, push dist/ to the GitHub mirror
+npm run deploy      # build, deploy to Cloudflare Pages
 ```
-
-Pushes to the `source` branch also trigger `.github/workflows/deploy.yml`, which builds, deploys to
-Cloudflare Pages and mirrors `dist/` to `main`. Add a repository secret named
-`CLOUDFLARE_API_TOKEN` (Cloudflare API token with Cloudflare Pages: Edit permission); the account ID is
-stored as `CLOUDFLARE_ACCOUNT_ID`. Without the token the workflow still builds and skips deploy.
 
 `npm run deploy:cf` deploys only to Cloudflare Pages (requires `npx wrangler login` once).
 

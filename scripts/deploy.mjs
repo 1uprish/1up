@@ -1,17 +1,12 @@
-// Build dist/, publish it to Cloudflare Pages (the live host), then mirror it to GitHub Pages.
+// Build dist/ and publish it to Cloudflare Pages (the live host).
+// GitHub Pages is deployed from main by .github/workflows/deploy.yml on push.
 // Usage: npm run deploy
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tmpdir } from 'node:os';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CF_PROJECT = '1up';
-const REPO = '1uprish/1up';
-const REMOTE = `https://github.com/${REPO}.git`;
-const DIST = join(root, 'dist');
-const WORK = join(tmpdir(), '1up-pages-deploy');
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', ...opts });
 
@@ -24,26 +19,4 @@ run('npx', ['--yes', 'wrangler@4', 'pages', 'deploy', 'dist', '--project-name=' 
   env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' },
 });
 
-console.log('› mirror to GitHub Pages (' + REPO + ')');
-rmSync(WORK, { recursive: true, force: true });
-mkdirSync(WORK, { recursive: true });
-run('git', ['clone', '--depth', '1', REMOTE, WORK], { stdio: 'pipe' });
-
-// Replace everything except .git with the fresh build.
-for (const name of readdirSync(WORK)) {
-  if (name !== '.git') rmSync(join(WORK, name), { recursive: true, force: true });
-}
-for (const name of readdirSync(DIST)) cpSync(join(DIST, name), join(WORK, name), { recursive: true });
-writeFileSync(join(WORK, '.nojekyll'), '');
-writeFileSync(join(WORK, 'CNAME'), '1upgames.xyz\n');
-
-run('git', ['add', '-A'], { cwd: WORK });
-const status = execFileSync('git', ['status', '--porcelain'], { cwd: WORK, encoding: 'utf8' });
-if (!status.trim()) {
-  console.log('✓ GitHub mirror already matches dist');
-} else {
-  const stamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  run('git', ['-c', 'user.name=1UP deploy', '-c', 'user.email=deploy@1upgames.xyz', 'commit', '-m', 'Deploy ' + stamp], { cwd: WORK });
-  run('git', ['push', 'origin', 'main'], { cwd: WORK });
-}
-console.log('✓ live at https://1upgames.xyz (Cloudflare Pages) and mirrored to GitHub Pages');
+console.log('✓ deployed to Cloudflare Pages. Push main to update GitHub Pages and trigger CI deploys.');
