@@ -800,16 +800,21 @@ export function pageScores() {
     <div class="sc-stats" aria-label="Your time on 1UP Games">
       <div class="sc-stat"><span class="t-label">Today</span><span class="sc-stat__v t-num" data-sc-today>0:00</span></div>
       <div class="sc-stat"><span class="t-label">Total time</span><span class="sc-stat__v t-num" data-sc-total>0:00</span></div>
-      <div class="sc-stat"><span class="t-label">Visit streak</span><span class="sc-stat__v t-num" data-sc-vstreak>0 days</span></div>
       <div class="sc-stat"><span class="t-label">Most played game</span><span class="sc-stat__v sc-stat__name" data-sc-topgame>–</span></div>
       <div class="sc-stat"><span class="t-label">Most played shelf</span><span class="sc-stat__v sc-stat__name" data-sc-topshelf>–</span></div>
     </div>
     <div class="sc-heat-wrap">
       <div class="sc-heat" data-sc-heat role="img" aria-label="Time on 1UP Games over the last year"></div>
     </div>
-    <div class="sc-summary">
-      <div class="sc-sum"><span class="t-label">Games with a record</span><span class="sc-sum__v t-num" data-sc-played>0</span></div>
-      <div class="sc-sum"><span class="t-label">Wins &amp; solves</span><span class="sc-sum__v t-num" data-sc-wins>0</span></div>
+    <div class="sc-stats sc-stats--records" aria-label="Your records">
+      <div class="sc-stat"><span class="t-label">Games with a record</span><span class="sc-stat__v t-num" data-sc-played>0</span></div>
+      <div class="sc-stat"><span class="t-label">Wins &amp; solves</span><span class="sc-stat__v t-num" data-sc-wins>0</span></div>
+      <div class="sc-stat"><span class="t-label">Visit streak</span><span class="sc-stat__v t-num" data-sc-vstreak>0 days</span></div>
+      <div class="sc-stat sc-stat--info">
+        <span class="t-label sc-stat__lbl">Win streak<button class="sc-info" type="button" data-sc-winstreak-info aria-label="Which games count toward your win streak?" aria-expanded="false" aria-controls="sc-winstreak-pop">i</button></span>
+        <span class="sc-stat__v t-num" data-sc-winstreak>0</span>
+        <div class="sc-pop" id="sc-winstreak-pop" data-sc-winstreak-pop hidden></div>
+      </div>
     </div>
     <div class="catalog-grid sc-catalog" data-sc-grid>${LIVE_GAMES.map((g) => scoreCard(g)).join('')}</div>
     <div class="sc-empty" data-sc-empty hidden>
