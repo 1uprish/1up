@@ -325,9 +325,9 @@
 
   function destroyWord(w) {
     dropWord(w);
+    var m = mult();
     combo++;
     cleared++;
-    var m = mult();
     var pts = w.word.length * 10 * m;
     score += pts;
     if (score > best) { best = score; store.set('best', best); }

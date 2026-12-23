@@ -73,7 +73,7 @@
   function hasHigher(who, b, i) {
     var j;
     if (who === 'p') { for (j = i + 1; j < 6; j++) if (b.pts[j] > 0) return true; }
-    else { for (j = 18; j < i; j++) if (b.pts[j] < 0) return true; }
+    else { for (j = i + 1; j < 24; j++) if (b.pts[j] < 0) return true; }
     return false;
   }
   // All single steps for one die, as [from, die, to] (from 24 = bar, to 25 = off).
@@ -207,7 +207,7 @@
     return p;
   }
   function freshState(level, seed) {
-    return { v: 1, level: level, seed: (seed >>> 0) || 1, pts: startPts(), bar: [0, 0], off: [0, 0], turn: 'p', dice: null, prefix: [], start: null, phase: 'play', winner: '', scored: false };
+    return { v: 1, level: level, seed: (seed >>> 0) || 1, pts: startPts(), bar: [0, 0], off: [0, 0], turn: 'p', dice: null, prefix: [], start: null, phase: 'play', winner: '', scored: false, undos: UP.UNDO_MAX || 3 };
   }
   function validStep(s) {
     return Array.isArray(s) && s.length === 3 && s[0] % 1 === 0 && s[2] % 1 === 0 && s[0] >= 0 && s[0] <= 24 && isDie(s[1]) && s[2] >= 0 && s[2] <= 25;
@@ -230,7 +230,8 @@
     if ((s.turn !== 'p' && s.turn !== 'c') || (s.phase !== 'play' && s.phase !== 'over')) return null;
     var out = {
       v: 1, level: s.level, seed: (Number(s.seed) >>> 0) || 1, pts: s.pts.slice(), bar: s.bar.slice(), off: s.off.slice(),
-      turn: s.turn, dice: null, prefix: [], start: null, phase: s.phase, winner: s.winner === 'p' || s.winner === 'c' ? s.winner : '', scored: !!s.scored
+      turn: s.turn, dice: null, prefix: [], start: null, phase: s.phase, winner: s.winner === 'p' || s.winner === 'c' ? s.winner : '', scored: !!s.scored,
+      undos: typeof s.undos === 'number' && s.undos >= 0 && s.undos <= 3 ? Math.floor(s.undos) : (UP.UNDO_MAX || 3)
     };
     if (Array.isArray(s.dice) && s.dice.length === 2 && isDie(s.dice[0]) && isDie(s.dice[1]) && validBoard(s.start)) {
       out.dice = s.dice.slice();
@@ -355,6 +356,8 @@
     if (state.phase !== 'play' || state.turn !== 'p' || !state.dice || !state.start || !state.prefix.length) return;
     var ctx = computeNext();
     if (state.prefix.length >= ctx.len) return;
+    if (state.undos <= 0) { say('No undos left this game (max 3).'); return; }
+    state.undos--;
     restoreStart(); sel = null;
     save(); render(); UP.sfx('tap');
     say('Turn reset. Dice still show ' + fmtDice(state.dice) + '. Pick a checker to move.');
@@ -512,7 +515,7 @@
     dom.dbl.hidden = !(d && d[0] === d[1]);
     dom.diceWrap.setAttribute('aria-label', d ? 'Dice: ' + d[0] + ' and ' + d[1] + (d[0] === d[1] ? ', doubles' : '') : 'Dice not rolled');
     dom.roll.disabled = !(state.phase === 'play' && state.turn === 'p' && !state.dice);
-    dom.undo.disabled = !(state.phase === 'play' && state.turn === 'p' && !!state.dice && state.prefix.length > 0 && state.prefix.length < ctx.len);
+    UP.undoUi(dom.undo, state.undos, state.phase === 'play' && state.turn === 'p' && !!state.dice && state.prefix.length > 0 && state.prefix.length < ctx.len, false);
   }
 
     dom.roll.addEventListener('click', roll);

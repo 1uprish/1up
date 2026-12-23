@@ -44,6 +44,7 @@
   var found = [0, 0, 0, 0];                // foundation count per suit (index = suit); next rank = count
   var cols = [[], [], [], [], [], [], [], []]; // 8 tableau columns, bottom -> top, all face up
   var deal = 1, moves = 0, hist = [], sel = null, won = false, started = false, counted = false, autoOn = true;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var stats = normStats(store.get('stats', null));
   var ms = 0, t0 = 0, running = false, timerId = 0;
   var resultToken = 0, noAnim = true;
@@ -209,7 +210,7 @@
     }
     el.dealV.textContent = String(deal);
     el.movesV.textContent = UP.fmt.num(moves);
-    el.undo.disabled = !hist.length || won;
+    UP.undoUi(el.undo, undosLeft, hist.length > 0, won);
     el.autoBtn.setAttribute('aria-pressed', String(autoOn));
     el.autoBtn.classList.toggle('is-on', autoOn);
     el.autoBtn.setAttribute('aria-label', autoOn ? 'Auto-play safe cards: on' : 'Auto-play safe cards: off');
@@ -388,7 +389,7 @@
     store.set('state', {
       v: 1, deal: deal, free: free.slice(), found: found.slice(), cols: cols.map(function (a) { return a.slice(); }),
       moves: moves, ms: Math.round(elapsed()), started: started, won: won, counted: counted,
-      at: started && !won ? Date.now() : 0
+      at: started && !won ? Date.now() : 0, u: undosLeft
     });
   }
   function markPlayed() {
@@ -441,6 +442,8 @@
   }
   function undo() {
     if (!hist.length || won) return;
+    if (undosLeft <= 0) { announce('No undos left for this deal (max 3).'); return; }
+    undosLeft--;
     clearResult();
     var snap = hist.pop();
     free = snap.free; found = snap.found; cols = snap.cols; moves = snap.moves;
@@ -528,7 +531,7 @@
     cols = dealCards(num);
     free = [null, null, null, null]; found = [0, 0, 0, 0];
     moves = 0; ms = 0; started = false; running = false; won = false; counted = false;
-    hist = []; store.set('hist', hist);
+    hist = []; store.set('hist', hist); undosLeft = UNDO_MAX;
     sel = null; drag = null; ptr = null; lastTap = null;
     el.msg.textContent = '';
     el.input.removeAttribute('aria-invalid');
@@ -552,6 +555,7 @@
       if (started && !won && savedAt > 0) ms += Math.max(0, Math.min(Date.now() - savedAt, 43200000));
       var h = store.get('hist', []);
       hist = Array.isArray(h) ? h.filter(validSnap).slice(-MAX_HIST) : [];
+      undosLeft = typeof saved.u === 'number' && saved.u >= 0 && saved.u <= UNDO_MAX ? Math.floor(saved.u) : UNDO_MAX;
       sel = null; noAnim = true; el.input.removeAttribute('aria-invalid');
       if (won && !wonNow()) won = false;
       if (won) { el.input.value = String(deal); render(); paintTime(); showWin(); return; }

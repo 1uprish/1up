@@ -5,7 +5,7 @@
   var UP = window.UP, store = UP.store('simon-says');
   var el = { level: root.querySelector('[data-ss-level]'), best: root.querySelector('[data-ss-best]'), step: root.querySelector('[data-ss-step]'), start: root.querySelector('[data-ss-start]'), pads: Array.prototype.slice.call(root.querySelectorAll('[data-ss-pad]')), overlay: root.querySelector('[data-ss-overlay]'), status: root.querySelector('[data-ss-status]') };
   var best = Number(store.get('best', 0)) || 0;
-  var S = { seq: [], level: 0, phase: 'idle', flash: -1, inputIdx: 0 };
+  var S = { seq: [], level: 0, completed: 0, phase: 'idle', flash: -1, inputIdx: 0 };
   var timers = [], audio = null;
   function setStatus(t) { el.status.textContent = t || ''; }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
@@ -49,8 +49,8 @@
     if (S.seq[S.inputIdx] === i) {
       S.inputIdx++; UP.sfx('tap');
       if (S.inputIdx >= S.seq.length) {
-        S.phase = 'between'; S.level++; if (S.level > best) { best = S.level; store.set('best', best); }
-        paint(); setStatus('Correct! Level ' + S.level + '. Get ready…');
+        S.phase = 'between'; S.completed = S.level; if (S.completed > best) { best = S.completed; store.set('best', best); } S.level++;
+        paint(); setStatus('Correct! ' + S.completed + ' round' + (S.completed === 1 ? '' : 's') + ' cleared. Get ready…');
         timers.push(setTimeout(function () { S.seq.push(Math.floor(Math.random() * 4)); showSequence(); }, UP.reducedMotion() ? 60 : 620));
       } else { paint(); setStatus('Step ' + S.inputIdx + ' of ' + S.seq.length + ' correct.'); }
     } else {
@@ -61,11 +61,11 @@
   }
   function showEnd() {
     paint();
-    UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Level ' + S.level, text: 'You remembered ' + S.level + ' round' + (S.level === 1 ? '' : 's') + '. Best ' + best + '.', stats: [['Level', String(S.level)], ['Best', String(best)], ['Sequence', S.seq.length + ' steps']], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View pads', kind: 'ghost' }] }).then(function (id) { if (id === 'again') start(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Level ' + S.level, text: 'You remembered ' + S.completed + ' round' + (S.completed === 1 ? '' : 's') + '. Best ' + best + '.', stats: [['Level', String(S.level)], ['Best', String(best)], ['Sequence', S.seq.length + ' steps']], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View pads', kind: 'ghost' }] }).then(function (id) { if (id === 'again') start(); else el.overlay.replaceChildren(); });
   }
   function start() {
     clearTimers(); el.overlay.replaceChildren();
-    S.seq = [Math.floor(Math.random() * 4)]; S.level = 1; S.flash = -1; S.inputIdx = 0;
+    S.seq = [Math.floor(Math.random() * 4)]; S.level = 1; S.completed = 0; S.flash = -1; S.inputIdx = 0;
     UP.sfx('ok'); showSequence(); paint();
   }
   el.start.addEventListener('click', function () { start(); });
@@ -79,7 +79,7 @@
     else if (k === 'ArrowUp') { e.preventDefault(); press(1); }
     else if (k === 'ArrowDown') { e.preventDefault(); press(2); }
     else if (k === 'ArrowRight') { e.preventDefault(); press(3); }
-    else if (k === ' ' && S.phase === 'idle') { e.preventDefault(); start(); }
+    else if (k === ' ' && (S.phase === 'idle' || S.phase === 'over')) { e.preventDefault(); start(); }
   });
   window.__ss = { get state() { return S; }, start: start, press: press };
   paint(); setStatus('Press Start and watch the pads.');

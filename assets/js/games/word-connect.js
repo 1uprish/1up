@@ -27,30 +27,30 @@
 
   var HINTS = 3, PT = 10, PB = 2, GAP = 2;
   var LEVELS = [
-    {"l":"TRAIN","c":"A","w":["TRAIN","RAIN","AIR","ANT","ART","RAN","RAT","TAN","TAR"],"b":["ANTI","RANT","TARN"],"rows":7,"cols":5,"pos":[[4,0,0],[6,0,0],[2,1,1],[3,4,1],[1,2,0],[0,2,1],[0,0,1],[2,0,0],[4,0,1]]},
-    {"l":"PLANT","c":"A","w":["PLANT","PLAN","ANT","APT","LAP","NAP","PAL","PAN","PAT","TAP"],"b":["PANT","PLAT"],"rows":5,"cols":8,"pos":[[0,3,0],[2,0,0],[4,5,0],[0,5,1],[2,1,1],[0,0,1],[4,1,0],[0,3,1],[2,7,1],[2,5,0]]},
-    {"l":"STONE","c":"O","w":["ONSET","STONE","NOSE","NOTE","TONE","ONE","SON","TON","TOE","NOT"],"b":["EON","SOT","TONS"],"rows":5,"cols":7,"pos":[[2,2,0],[0,2,1],[0,4,1],[0,6,1],[1,2,1],[0,0,1],[0,2,0],[1,2,1],[4,0,0],[1,0,0]]},
-    {"l":"SMILE","c":"I","w":["LIMES","SLIME","SMILE","ISLE","LIME","MILE","SEMI","SLIM","LIE"],"b":["ISM","LEI","MILES"],"rows":4,"cols":9,"pos":[[2,4,0],[0,2,0],[3,0,0],[0,4,1],[2,4,0],[3,1,0],[0,2,1],[0,2,0],[1,0,0]]},
-    {"l":"WATER","c":"A","w":["WATER","RATE","TEAR","WEAR","ARE","ART","ATE","EAR","EAT","RAT","TEA","WAR"],"b":["AWE","ERA","RAW","TARE","WARE","WART"],"rows":5,"cols":9,"pos":[[0,4,1],[1,3,0],[4,1,0],[0,6,1],[2,2,1],[2,6,0],[0,1,1],[3,4,0],[0,0,0],[0,8,1],[2,0,0],[0,6,0]]},
-    {"l":"HOUSE","c":"E","w":["HOUSE","SHOE","HOSE","HOES","HUES","SHE","USE","SUE","HOE","HUE"],"b":[],"rows":4,"cols":10,"pos":[[2,0,0],[0,1,1],[0,3,1],[1,6,0],[0,3,0],[0,6,1],[3,7,0],[1,9,1],[1,6,0],[0,3,0]]},
-    {"l":"ISLAND","c":"A","w":["ISLAND","SNAIL","DIAL","LAID","LAND","NAIL","SAIL","SAND","AID","AND","LAD","SAD"],"b":["AIL","LAIN","SLAIN","NAILS","DIALS"],"rows":6,"cols":9,"pos":[[2,3,0],[4,4,0],[0,5,0],[0,3,1],[2,5,1],[2,7,1],[0,0,0],[3,0,0],[1,3,1],[3,1,0],[0,8,1],[3,0,1]]},
-    {"l":"BRIDGE","c":"D","w":["BRIDGE","BRIDE","RIDGE","BIRD","DIRE","GRID","RIDE","BED","BID","DIE","RED","RID"],"b":["BRED","DIRGE","GIRD"],"rows":6,"cols":10,"pos":[[0,1,0],[1,7,1],[0,2,1],[2,4,1],[5,4,0],[3,2,0],[2,7,1],[2,0,0],[2,0,1],[4,0,0],[2,7,0],[0,9,1]]},
-    {"l":"SILVER","c":"I","w":["SLIVER","SILVER","LIVER","LIVES","EVIL","LIVE","RISE","VEIL","VILE","IRE","LIE"],"b":["LEI","SIRE","RIVE","RILES"],"rows":6,"cols":9,"pos":[[0,7,1],[4,3,0],[1,7,1],[0,3,1],[0,0,1],[3,0,0],[0,5,0],[2,5,0],[2,5,1],[3,1,1],[1,2,0]]},
-    {"l":"CASTLE","c":"C","w":["CLEATS","CASTLE","SCALE","LACES","CLEAT","CASE","CAST","CATS","LACE","ACT","CAT","ACE"],"b":["ACTS","TALC","SECT","CASTE"],"rows":6,"cols":10,"pos":[[0,8,1],[1,4,0],[3,1,0],[0,5,1],[0,8,1],[5,0,0],[5,6,0],[0,1,1],[2,3,1],[0,0,0],[3,7,0],[3,3,1]]},
-    {"l":"PIRATE","c":"A","w":["PIRATE","PAIR","TEAR","PEAR","ARE","ART","ATE","EAR","EAT","PAT","RAT","TEA"],"b":["AIR","APE","PEA","RAP","TAPE","TRAP","REAP","TARP","IRATE","TAPIR"],"rows":6,"cols":8,"pos":[[1,0,0],[0,3,1],[3,0,0],[0,5,1],[3,6,1],[3,2,1],[5,1,0],[1,5,1],[1,7,1],[1,0,1],[3,5,0],[5,5,0]]},
-    {"l":"FOREST","c":"O","w":["FOREST","FOSTER","STORE","FROST","FORT","ROSE","SOFT","SORE","SORT","FOR","ROT","TOE"],"b":["FOE","ORE","ROE","TOES","TORE","FORE","FORTE","FORTS","SOFTER"],"rows":7,"cols":10,"pos":[[6,0,0],[1,2,1],[5,5,0],[2,5,1],[2,5,0],[3,0,0],[1,0,0],[0,6,0],[1,0,1],[4,7,1],[0,8,1],[3,9,1]]},
-    {"l":"ANGLES","c":"L","w":["ANGLES","ANGEL","ANGLE","GLEAN","SALE","SEAL","LEAN","GLEN","ALE","GEL","LAG","LEG"],"b":["GAL","LEGS","LANES","GLENS","SLANG","ANGELS"],"rows":7,"cols":8,"pos":[[0,5,1],[2,3,1],[2,3,0],[4,3,0],[6,1,0],[0,1,1],[1,7,1],[3,0,0],[6,2,0],[3,0,1],[0,4,0],[1,0,0]]},
-    {"l":"PLANET","c":"A","w":["PLANET","PLANT","PLATE","LATE","PLAN","ANT","APE","ATE","EAT","PAN","PAT","TAP"],"b":["TEA","TAN","LANE","LEAN","PALE","TALE","PLEA","LEAP","NEAT","PANT","PANEL","PETAL","PLAT","PLANE"],"rows":7,"cols":7,"pos":[[2,1,0],[0,3,1],[4,0,0],[4,1,0],[0,3,0],[5,4,0],[0,5,1],[4,6,1],[4,4,1],[4,0,1],[6,2,0],[0,1,1]]},
-    {"l":"CANDLE","c":"L","w":["CANDLE","CLEAN","LANCE","CLAN","DEAL","LACE","LAND","LEAD","LEAN","LEND","LAD","LED"],"b":["ALE","DALE","CLAD","LACED","LADEN","DECAL"],"rows":7,"cols":10,"pos":[[5,3,0],[1,5,1],[2,3,1],[0,6,0],[2,0,0],[6,0,0],[2,5,0],[0,0,0],[4,0,0],[0,7,1],[0,0,1],[4,8,1]]},
-    {"l":"GARDEN","c":"E","w":["GARDEN","GRADE","RANGE","ANGER","DEAR","NEAR","READ","AGE","ARE","EAR","END","RED"],"b":["ERA","GEAR","RAGE","AGED","NERD","DEAN","DANGER","GANDER","RANGED"],"rows":6,"cols":10,"pos":[[0,2,1],[2,1,0],[5,0,0],[0,0,0],[0,8,1],[3,5,0],[5,6,0],[3,7,1],[1,6,0],[3,0,1],[2,5,1],[0,4,1]]},
-    {"l":"MOTHER","c":"O","w":["MOTHER","OTHER","HOME","HERO","MORE","MOTH","TORE","HOT","ROT","TOE","ORE","HOE"],"b":["TOM","ROE","TOME","ROTE","HOMER","METRO","THROE"],"rows":6,"cols":10,"pos":[[0,4,0],[0,5,1],[0,2,1],[0,7,1],[4,3,0],[2,2,0],[2,9,1],[3,0,1],[2,7,0],[5,0,0],[5,7,0],[3,0,0]]},
-    {"l":"SPIDER","c":"P","w":["SPIDER","PRIDE","PIER","RIPE","PIES","DRIP","RIPS","PER","PIE","RIP","DIP","SIP"],"b":["REP","PIED","SPED","PIERS","DRIPS","SPIRE","PRIED","PRIDES"],"rows":6,"cols":9,"pos":[[3,0,0],[1,2,1],[5,5,0],[0,7,1],[5,0,0],[2,5,1],[1,0,0],[0,5,0],[5,5,0],[0,7,1],[2,5,0],[3,0,1]]},
-    {"l":"THUNDER","c":"E","w":["THUNDER","HUNTER","UNDER","TREND","TRUE","RENT","TUNE","THE","HER","END","RED","TEN"],"b":["DEN","DUE","HUE","NUDE","HERD","TEND","DENT","DUET","DUNE","RUNE","TUNED","TUNER","TURNED","HUNTED"],"rows":7,"cols":10,"pos":[[0,6,1],[3,4,0],[0,8,1],[6,5,0],[1,0,0],[0,3,0],[4,1,0],[4,1,1],[3,4,1],[6,1,0],[0,3,1],[1,0,1]]},
-    {"l":"PICTURE","c":"E","w":["PICTURE","PRICE","TRUCE","TRUE","PURE","RICE","CURE","TIRE","EPIC","PIER","ICE","PET"],"b":["PIE","RIPE","RITE","TIER","CITE","CUTE","CUTER","ERUPT","CREPT","TRIPE"],"rows":7,"cols":10,"pos":[[4,0,0],[2,1,1],[0,6,1],[0,9,1],[3,4,1],[3,8,1],[3,6,0],[1,4,0],[2,0,0],[6,6,0],[0,0,1],[6,0,0]]},
-    {"l":"TROUBLE","c":"E","w":["TROUBLE","BUTLER","ROUTE","TRUE","BLUE","RULE","BELT","TUBE","BORE","TORE","ROBE","LET"],"b":["BET","TOE","RUE","ORE","EURO","LOBE","LUBE","LORE","LURE","LUTE","ROTE","OUTER","BRUTE","RUBLE","REBUT","TUBER"],"rows":7,"cols":10,"pos":[[5,3,0],[1,9,1],[2,3,1],[0,0,0],[3,6,1],[0,7,1],[3,6,0],[6,0,0],[2,1,0],[0,5,0],[0,1,1],[4,0,1]]},
-    {"l":"BLANKET","c":"E","w":["BLANKET","TABLE","ANKLE","TAKE","LATE","ABLE","BEAT","LAKE","BELT","EAT","TEN","TEA"],"b":["ATE","BET","NET","LEAN","LEAK","NEAT","BENT","BEAN","BAKE","TEAL","BEAK","BALE","BLEAK","BLEAT","KNELT","TAKEN","ANKLET"],"rows":7,"cols":9,"pos":[[2,2,0],[6,0,0],[2,4,1],[0,6,1],[0,8,1],[1,2,1],[3,0,1],[5,4,0],[0,3,0],[4,0,1],[4,7,1],[1,0,0]]},
-    {"l":"CABINET","c":"N","w":["CABINET","CABIN","ENACT","NICE","NEAT","CENT","CANT","ANTE","CAN","BIN","TAN","ANT"],"b":["BAN","NAB","NIT","BANE","ACNE","NITE","TINE","ANTI","BENT","BEAN","CANE","TEN","NET","TIN","TENIA","TINEA"],"rows":7,"cols":9,"pos":[[4,2,0],[1,5,1],[2,3,1],[1,7,1],[6,0,0],[1,5,0],[0,1,0],[2,0,0],[0,1,1],[6,6,0],[4,8,1],[2,0,1]]},
-    {"l":"PROBLEM","c":"O","w":["PROBLEM","PROBE","MORE","ROLE","ROPE","POLE","POEM","MOLE","ROBE","LOBE","PRO","ORE"],"b":["ROB","MOB","MOP","ORB","PROM","MOPE","PORE","LOPE","MOREL","OMBRE"],"rows":7,"cols":10,"pos":[[1,0,0],[4,0,0],[1,6,1],[3,2,1],[3,6,0],[3,8,1],[6,0,0],[0,9,1],[4,1,0],[1,4,1],[0,1,1],[6,6,0]]}
+    {"l":"TRAIN","c":"A","w":["TRAIN","RAIN","AIR","ANT","ART","RAN","RAT","TAN","TAR"],"b":["AIN","AIRN","AIRT","AIT","ANI","ANTI","RANI","RANT","RIA","RIANT","TAIN","TARN"],"rows":7,"cols":5,"pos":[[4,0,0],[6,0,0],[2,1,1],[3,4,1],[1,2,0],[0,2,1],[0,0,1],[2,0,0],[4,0,1]]},
+    {"l":"PLANT","c":"A","w":["PLANT","PLAN","ANT","APT","LAP","NAP","PAL","PAN","PAT","TAP"],"b":["ALP","ALT","LAT","PANT","PLAT","TAN"],"rows":5,"cols":8,"pos":[[0,3,0],[2,0,0],[4,5,0],[0,5,1],[2,1,1],[0,0,1],[4,1,0],[0,3,1],[2,7,1],[2,5,0]]},
+    {"l":"STONE","c":"O","w":["ONSET","STONE","NOSE","NOTE","TONE","ONE","SON","TON","TOE","NOT"],"b":["EON","EONS","NOES","NOS","NOTES","OES","ONES","ONS","OSE","SETON","SNOT","SONE","SOT","STENO","TOES","TONES","TONS"],"rows":5,"cols":7,"pos":[[2,2,0],[0,2,1],[0,4,1],[0,6,1],[1,2,1],[0,0,1],[0,2,0],[1,2,1],[4,0,0],[1,0,0]]},
+    {"l":"SMILE","c":"I","w":["LIMES","SLIME","SMILE","ISLE","LIME","MILE","SEMI","SLIM","LIE"],"b":["ISM","LEI","LEIS","LIES","LIS","MIL","MILES","MILS","MIS","MISE","SEI","SIM"],"rows":4,"cols":9,"pos":[[2,4,0],[0,2,0],[3,0,0],[0,4,1],[2,4,0],[3,1,0],[0,2,1],[0,2,0],[1,0,0]]},
+    {"l":"WATER","c":"A","w":["WATER","RATE","TEAR","WEAR","ARE","ART","ATE","EAR","EAT","RAT","TEA","WAR"],"b":["AWE","ERA","ETA","RAW","TAE","TAR","TARE","TAW","TAWER","TWA","TWAE","WAE","WARE","WART","WAT"],"rows":5,"cols":9,"pos":[[0,4,1],[1,3,0],[4,1,0],[0,6,1],[2,2,1],[2,6,0],[0,1,1],[3,4,0],[0,0,0],[0,8,1],[2,0,0],[0,6,0]]},
+    {"l":"HOUSE","c":"E","w":["HOUSE","SHOE","HOSE","HOES","HUES","SHE","USE","SUE","HOE","HUE"],"b":["HES","OES","OSE"],"rows":4,"cols":10,"pos":[[2,0,0],[0,1,1],[0,3,1],[1,6,0],[0,3,0],[0,6,1],[3,7,0],[1,9,1],[1,6,0],[0,3,0]]},
+    {"l":"ISLAND","c":"A","w":["ISLAND","SNAIL","DIAL","LAID","LAND","NAIL","SAIL","SAND","AID","AND","LAD","SAD"],"b":["ADS","AIDS","AIL","AILS","AIN","AINS","AIS","ALS","ANDS","ANI","ANIL","ANILS","ANIS","DAIS","DAL","DALS","DIALS","LADS","LAIN","LANDS","LAS","NAILS","NIDAL","SADI","SAID","SAIN","SAL","SIAL","SLAIN"],"rows":6,"cols":9,"pos":[[2,3,0],[4,4,0],[0,5,0],[0,3,1],[2,5,1],[2,7,1],[0,0,0],[3,0,0],[1,3,1],[3,1,0],[0,8,1],[3,0,1]]},
+    {"l":"BRIDGE","c":"D","w":["BRIDGE","BRIDE","RIDGE","BIRD","DIRE","GRID","RIDE","BED","BID","DIE","RED","RID"],"b":["BEGIRD","BIDE","BIDER","BRED","DEB","DIB","DIG","DIRGE","DREG","DRIB","GED","GIBED","GID","GIED","GIRD","GRIDE","IRED","REBID"],"rows":6,"cols":10,"pos":[[0,1,0],[1,7,1],[0,2,1],[2,4,1],[5,4,0],[3,2,0],[2,7,1],[2,0,0],[2,0,1],[4,0,0],[2,7,0],[0,9,1]]},
+    {"l":"SILVER","c":"I","w":["SLIVER","SILVER","LIVER","LIVES","EVIL","LIVE","RISE","VEIL","VILE","IRE","LIE"],"b":["ERVIL","ERVILS","EVILS","IRES","ISLE","LEI","LEIS","LIER","LIERS","LIES","LIRE","LIS","LIVERS","LIVRE","LIVRES","REI","REIS","RIEL","RIELS","RILE","RILES","RIVE","RIVES","SEI","SIR","SIRE","SIVER","SLIER","SRI","VEILS","VIE","VIER","VIERS","VIES","VILER","VIRES","VIRL","VIRLS","VIS","VISE"],"rows":6,"cols":9,"pos":[[0,7,1],[4,3,0],[1,7,1],[0,3,1],[0,0,1],[3,0,0],[0,5,0],[2,5,0],[2,5,1],[3,1,1],[1,2,0]]},
+    {"l":"CASTLE","c":"C","w":["CLEATS","CASTLE","SCALE","LACES","CLEAT","CASE","CAST","CATS","LACE","ACT","CAT","ACE"],"b":["ACES","ACTS","ALEC","ALECS","CASTE","CATE","CATES","CEL","CELS","CELT","CELTS","CESTA","CLAST","ECLAT","ECLATS","LAC","LACS","SAC","SCAT","SEC","SECT","TACE","TACES","TALC","TALCS"],"rows":6,"cols":10,"pos":[[0,8,1],[1,4,0],[3,1,0],[0,5,1],[0,8,1],[5,0,0],[5,6,0],[0,1,1],[2,3,1],[0,0,0],[3,7,0],[3,3,1]]},
+    {"l":"PIRATE","c":"A","w":["PIRATE","PAIR","TEAR","PEAR","ARE","ART","ATE","EAR","EAT","PAT","RAT","TEA"],"b":["AIR","AIRT","AIT","APE","APER","APT","APTER","ATRIP","ERA","ETA","IRATE","PAR","PARE","PART","PATE","PATER","PEA","PEART","PEAT","PIA","PIETA","PITA","PRAT","PRATE","RAP","RAPT","RATE","REAP","RETIA","RIA","TAE","TAP","TAPE","TAPER","TAPIR","TAR","TARE","TARP","TEPA","TERAI","TRAP"],"rows":6,"cols":8,"pos":[[1,0,0],[0,3,1],[3,0,0],[0,5,1],[3,6,1],[3,2,1],[5,1,0],[1,5,1],[1,7,1],[1,0,1],[3,5,0],[5,5,0]]},
+    {"l":"FOREST","c":"O","w":["FOREST","FOSTER","STORE","FROST","FORT","ROSE","SOFT","SORE","SORT","FOR","ROT","TOE"],"b":["EROS","FETOR","FETORS","FOE","FOES","FORE","FORES","FORTE","FORTES","FORTS","FRO","FROE","FROES","OES","OFT","OFTER","ORE","ORES","ORS","ORT","ORTS","OSE","ROE","ROES","ROSET","ROTE","ROTES","ROTS","SOFTER","SOT","TOES","TOR","TORE","TORES","TORS","TORSE"],"rows":7,"cols":10,"pos":[[6,0,0],[1,2,1],[5,5,0],[2,5,1],[2,5,0],[3,0,0],[1,0,0],[0,6,0],[1,0,1],[4,7,1],[0,8,1],[3,9,1]]},
+    {"l":"ANGLES","c":"L","w":["ANGLES","ANGEL","ANGLE","GLEAN","SALE","SEAL","LEAN","GLEN","ALE","GEL","LAG","LEG"],"b":["ALES","ALS","ANGELS","EGAL","ELAN","ELANS","ELS","GAL","GALE","GALES","GALS","GELS","GLANS","GLEANS","GLENS","LAGS","LANE","LANES","LANG","LAS","LASE","LEA","LEANS","LEAS","LEGS","LENS","SAL","SEL","SLAG","SLANG"],"rows":7,"cols":8,"pos":[[0,5,1],[2,3,1],[2,3,0],[4,3,0],[6,1,0],[0,1,1],[1,7,1],[3,0,0],[6,2,0],[3,0,1],[0,4,0],[1,0,0]]},
+    {"l":"PLANET","c":"A","w":["PLANET","PLANT","PLATE","LATE","PLAN","ANT","APE","ATE","EAT","PAN","PAT","TAP"],"b":["ALE","ALP","ALT","ANE","ANTE","APT","ELAN","ETA","ETNA","LANE","LAP","LAT","LATEN","LEA","LEAN","LEANT","LEAP","LEAPT","LEPTA","NAE","NAP","NAPE","NEAP","NEAT","PAL","PALE","PALET","PANE","PANEL","PANT","PATE","PATEN","PEA","PEAL","PEAN","PEAT","PENAL","PETAL","PLANE","PLAT","PLATEN","PLEA","PLEAT","PLENA","TAE","TAEL","TALE","TAN","TAPE","TEA","TEAL","TELA","TEPA","TEPAL"],"rows":7,"cols":7,"pos":[[2,1,0],[0,3,1],[4,0,0],[4,1,0],[0,3,0],[5,4,0],[0,5,1],[4,6,1],[4,4,1],[4,0,1],[6,2,0],[0,1,1]]},
+    {"l":"CANDLE","c":"L","w":["CANDLE","CLEAN","LANCE","CLAN","DEAL","LACE","LAND","LEAD","LEAN","LEND","LAD","LED"],"b":["ALE","ALEC","CEL","CLAD","CLADE","DAL","DALE","DECAL","DEL","ELAN","ELAND","ELD","LAC","LACED","LADE","LADEN","LANCED","LANE","LEA","NALED"],"rows":7,"cols":10,"pos":[[5,3,0],[1,5,1],[2,3,1],[0,6,0],[2,0,0],[6,0,0],[2,5,0],[0,0,0],[4,0,0],[0,7,1],[0,0,1],[4,8,1]]},
+    {"l":"GARDEN","c":"E","w":["GARDEN","GRADE","RANGE","ANGER","DEAR","NEAR","READ","AGE","ARE","EAR","END","RED"],"b":["AGED","AGER","ANE","DANGER","DARE","DEAN","DEN","DREG","EARN","EGAD","ENG","ERA","ERG","ERN","GAE","GAED","GAEN","GANDER","GANE","GEAR","GED","GEN","NAE","NERD","RAGE","RAGED","RANGED","REDAN","REG","REGNA","REND"],"rows":6,"cols":10,"pos":[[0,2,1],[2,1,0],[5,0,0],[0,0,0],[0,8,1],[3,5,0],[5,6,0],[3,7,1],[1,6,0],[3,0,1],[2,5,1],[0,4,1]]},
+    {"l":"MOTHER","c":"O","w":["MOTHER","OTHER","HOME","HERO","MORE","MOTH","TORE","HOT","ROT","TOE","ORE","HOE"],"b":["HOER","HOMER","METRO","MHO","MOR","MORT","MOT","MOTE","OHM","OMER","ORT","RHO","ROE","ROM","ROTE","THO","THRO","THROE","TOM","TOME","TOR"],"rows":6,"cols":10,"pos":[[0,4,0],[0,5,1],[0,2,1],[0,7,1],[4,3,0],[2,2,0],[2,9,1],[3,0,1],[2,7,0],[5,0,0],[5,7,0],[3,0,0]]},
+    {"l":"SPIDER","c":"P","w":["SPIDER","PRIDE","PIER","RIPE","PIES","DRIP","RIPS","PER","PIE","RIP","DIP","SIP"],"b":["DIPS","DRIPS","PED","PEDS","PERI","PERIS","PES","PIED","PIERS","PIS","PRIDES","PRIED","PRIES","PRISE","PRISED","PSI","REDIP","REDIPS","REP","REPS","RIPED","RIPES","SIPE","SIPED","SPED","SPEIR","SPIED","SPIER","SPIRE","SPIRED"],"rows":6,"cols":9,"pos":[[3,0,0],[1,2,1],[5,5,0],[0,7,1],[5,0,0],[2,5,1],[1,0,0],[0,5,0],[5,5,0],[0,7,1],[2,5,0],[3,0,1]]},
+    {"l":"THUNDER","c":"E","w":["THUNDER","HUNTER","UNDER","TREND","TRUE","RENT","TUNE","THE","HER","END","RED","TEN"],"b":["DEN","DENT","DUE","DUET","DUNE","DURE","EDH","ERN","ETH","HEN","HENT","HERD","HERN","HET","HUE","HUED","HUNTED","NERD","NET","NUDE","NUDER","REND","RET","RUDE","RUE","RUED","RUNE","TED","TEND","TERN","THEN","TRUED","TUNED","TUNER","TURNED","UNDE"],"rows":7,"cols":10,"pos":[[0,6,1],[3,4,0],[0,8,1],[6,5,0],[1,0,0],[0,3,0],[4,1,0],[4,1,1],[3,4,1],[6,1,0],[0,3,1],[1,0,1]]},
+    {"l":"PICTURE","c":"E","w":["PICTURE","PRICE","TRUCE","TRUE","PURE","RICE","CURE","TIRE","EPIC","PIER","ICE","PET"],"b":["CEP","CIRE","CITE","CITER","CREPT","CRIPE","CRUET","CUE","CUPRITE","CURET","CURIE","CURITE","CUTE","CUTER","CUTIE","ECRU","ECU","ERUCT","ERUPT","ETIC","ETUI","IRE","PEC","PER","PERI","PERT","PICE","PIE","PRECUT","PUCE","REC","RECTI","RECUT","REI","REP","RET","RIPE","RITE","RUE","TIE","TIER","TRICE","TRIPE","UREIC","URETIC","UTERI"],"rows":7,"cols":10,"pos":[[4,0,0],[2,1,1],[0,6,1],[0,9,1],[3,4,1],[3,8,1],[3,6,0],[1,4,0],[2,0,0],[6,6,0],[0,0,1],[6,0,0]]},
+    {"l":"TROUBLE","c":"E","w":["TROUBLE","BUTLER","ROUTE","TRUE","BLUE","RULE","BELT","TUBE","BORE","TORE","ROBE","LET"],"b":["BEL","BET","BLET","BLUER","BLUET","BOLE","BOLTER","BOTEL","BOULE","BRUTE","BURET","BUTE","BUTEO","BUTLE","EURO","LEU","LOBE","LORE","LUBE","LURE","LUTE","OBE","OLE","ORE","ORLE","OUTER","OUTRE","REB","REBUT","RET","ROBLE","ROE","ROLE","ROTE","ROUBLE","ROUE","RUBE","RUBLE","RUE","TEL","TOE","TOLE","TUBER","TULE"],"rows":7,"cols":10,"pos":[[5,3,0],[1,9,1],[2,3,1],[0,0,0],[3,6,1],[0,7,1],[3,6,0],[6,0,0],[2,1,0],[0,5,0],[0,1,1],[4,0,1]]},
+    {"l":"BLANKET","c":"E","w":["BLANKET","TABLE","ANKLE","TAKE","LATE","ABLE","BEAT","LAKE","BELT","EAT","TEN","TEA"],"b":["ABET","ALE","ANE","ANKLET","ANTE","ATE","BAKE","BALE","BANE","BATE","BEAK","BEAN","BEL","BEN","BENT","BET","BETA","BLAE","BLATE","BLEAK","BLEAT","BLENT","BLET","ELAN","ELK","ETA","ETNA","KAE","KALE","KANE","KEA","KEN","KENT","KNELT","LANE","LATEN","LATKE","LEA","LEAK","LEAN","LEANT","LEK","LENT","LET","NABE","NAE","NEAT","NEB","NET","TAE","TAEL","TAKEN","TALE","TEAK","TEAL","TEL","TELA"],"rows":7,"cols":9,"pos":[[2,2,0],[6,0,0],[2,4,1],[0,6,1],[0,8,1],[1,2,1],[3,0,1],[5,4,0],[0,3,0],[4,0,1],[4,7,1],[1,0,0]]},
+    {"l":"CABINET","c":"N","w":["CABINET","CABIN","ENACT","NICE","NEAT","CENT","CANT","ANTE","CAN","BIN","TAN","ANT"],"b":["ACETIN","ACNE","ACTIN","AIN","ANE","ANI","ANTI","ANTIC","BAN","BANE","BANI","BEAN","BEN","BENT","BINATE","BINE","BINT","CAIN","CANE","CINE","ENATIC","ENTIA","ETNA","NAB","NABE","NAE","NEB","NET","NIB","NIT","NITE","TAIN","TEN","TENIA","TIN","TINE","TINEA"],"rows":7,"cols":9,"pos":[[4,2,0],[1,5,1],[2,3,1],[1,7,1],[6,0,0],[1,5,0],[0,1,0],[2,0,0],[0,1,1],[6,6,0],[4,8,1],[2,0,1]]},
+    {"l":"PROBLEM","c":"O","w":["PROBLEM","PROBE","MORE","ROLE","ROPE","POLE","POEM","MOLE","ROBE","LOBE","PRO","ORE"],"b":["BOLE","BOP","BORE","BRO","BROME","LOB","LOP","LOPE","LOPER","LORE","MOB","MOL","MOP","MOPE","MOPER","MOR","MOREL","OBE","OLE","OMBER","OMBRE","OMER","OPE","ORB","ORLE","POL","POLER","POM","POME","PORE","PROEM","PROLE","PROM","REBOP","REPO","ROB","ROBLE","ROE","ROM","ROMP"],"rows":7,"cols":10,"pos":[[1,0,0],[4,0,0],[1,6,1],[3,2,1],[3,6,0],[3,8,1],[6,0,0],[0,9,1],[4,1,0],[1,4,1],[0,1,1],[6,6,0]]}
   ];
 
   var el = {
@@ -243,6 +243,27 @@
   }
 
   /* ---------- state + rendering ---------- */
+  function hintTarget() {
+    if (!st) return null;
+    var lv = level(), shown = {}, ci, j, i, k;
+    for (ci = 0; ci < cells.length; ci++) {
+      for (j = 0; j < cells[ci].words.length; j++) {
+        var ref = cells[ci].words[j];
+        if (foundSet[lv.w[ref.wi]] || st.rev[ref.wi].indexOf(ref.k) !== -1) { shown[ci] = 1; break; }
+      }
+    }
+    var wi = -1, open = [];
+    for (i = 0; i < lv.w.length; i++) {
+      if (st.found.indexOf(lv.w[i]) !== -1) continue;
+      var pos = lv.pos[i], cand = [];
+      for (k = 0; k < lv.w[i].length; k++) {
+        var at = (pos[0] + (pos[2] ? k : 0)) * lv.cols + pos[1] + (pos[2] ? 0 : k);
+        if (!shown[at] && st.rev[i].indexOf(k) === -1) cand.push(k);
+      }
+      if (cand.length && (wi === -1 || lv.w[i].length > lv.w[wi].length)) { wi = i; open = cand; }
+    }
+    return wi === -1 ? null : { wi: wi, open: open };
+  }
   function renderHud() {
     var lv = level();
     el.level.textContent = String(st.level + 1);
@@ -251,7 +272,7 @@
     el.best.textContent = UP.fmt.num(best);
     var left = Math.max(0, HINTS - st.hints);
     el.hints.textContent = String(left);
-    el.hintBtn.disabled = left <= 0 || st.found.length >= lv.w.length;
+    el.hintBtn.disabled = left <= 0 || st.found.length >= lv.w.length || !hintTarget();
     el.hintBtn.setAttribute('aria-label', 'Hint, ' + left + ' left');
     el.board.setAttribute('aria-label', 'Crossword grid, ' + st.found.length + ' of ' + lv.w.length + ' words filled');
   }
@@ -408,26 +429,9 @@
     if (!st || busy || overlayOpen()) return;
     var lv = level();
     if (st.hints >= HINTS) return;
-    // Cells already visible through found words or earlier hints.
-    var shown = {}, ci, j, i, k;
-    for (ci = 0; ci < cells.length; ci++) {
-      for (j = 0; j < cells[ci].words.length; j++) {
-        var ref = cells[ci].words[j];
-        if (foundSet[lv.w[ref.wi]] || st.rev[ref.wi].indexOf(ref.k) !== -1) { shown[ci] = 1; break; }
-      }
-    }
-    // Longest unfound word that still has a hidden, unrevealed letter.
-    var wi = -1, open = [];
-    for (i = 0; i < lv.w.length; i++) {
-      if (st.found.indexOf(lv.w[i]) !== -1) continue;
-      var pos = lv.pos[i], cand = [];
-      for (k = 0; k < lv.w[i].length; k++) {
-        var at = (pos[0] + (pos[2] ? k : 0)) * lv.cols + pos[1] + (pos[2] ? 0 : k);
-        if (!shown[at] && st.rev[i].indexOf(k) === -1) cand.push(k);
-      }
-      if (cand.length && (wi === -1 || lv.w[i].length > lv.w[wi].length)) { wi = i; open = cand; }
-    }
-    if (wi === -1) return;
+    var target = hintTarget();
+    if (!target) { setMsg('Every remaining letter is already visible.', 'hint'); renderHud(); return; }
+    var wi = target.wi, open = target.open;
     st.rev[wi].push(open[Math.floor(Math.random() * open.length)]);
     st.hints += 1;
     paintCells();

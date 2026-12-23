@@ -221,7 +221,7 @@
       if (flag[i]) flags.push(i);
       revS += rev[i] ? '1' : '0';
     }
-    store.set('state', { diff: diff, mines: mines, flags: flags, rev: revS, secs: secs, over: over, won: won, hit: hit });
+    store.set('state', { diff: diff, mines: mines, flags: flags, rev: revS, secs: secs, over: over, won: won, hit: hit, nb: newBest });
   }
 
   /* ---------- game flow ---------- */
@@ -407,9 +407,8 @@
     won = over && !!s.won;
     hit = over && !won && s.hit >= 0 ? s.hit : -1;
     cur = Math.floor(rows / 2) * cols + Math.floor(cols / 2);
-    newBest = false;
-    if (won && (bestFor(diff) < 0 || secs < bestFor(diff))) { bests[diff] = secs; newBest = true; store.set('best', bests); }
-    if (won) newBest = bestFor(diff) === secs;
+    newBest = won && !!s.nb;
+    if (won && (bestFor(diff) < 0 || secs < bestFor(diff))) { bests[diff] = secs; store.set('best', bests); }
     started = placed && !over;
     root.dataset.diff = diff;
     build();
@@ -451,6 +450,7 @@
 
   el.board.addEventListener('contextmenu', function (e) {
     e.preventDefault();
+    if (Date.now() < suppressClickUntil) return;
     var b = cellFrom(e.target);
     if (!b || over || overlayOpen()) return;
     cancelPress();

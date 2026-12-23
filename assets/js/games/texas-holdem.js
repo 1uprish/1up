@@ -80,6 +80,41 @@
     else if (S.street === 2) { S.board.push(S.deck.pop()); S.street = 3; S.message = 'River dealt.'; }
     else { return showdown(); }
     S.turn = S.dealer === 0 ? 1 : 0; S.phase = 'play';
+    if (S.turn === 0) S.message += ' Your turn: check or bet.';
+    save(); paint();
+    if (S.turn === 1) setTimeout(aiAct, UP.reducedMotion() ? 20 : 420);
+  }
+  function chipsOf(who) { return who === 0 ? S.chips : S.aiChips; }
+  function betOf(who) { return who === 0 ? S.pBet : S.aBet; }
+  function toCallFor(who) { return Math.max(0, S.bet - betOf(who)); }
+  /* Heads-up all-in: return any unmatched excess to the player who still has chips. */
+  function settleAllIn() {
+    var ex;
+    if (S.chips === 0 && S.aiChips > 0 && S.aBet > S.pBet) { ex = S.aBet - S.pBet; S.aiChips += ex; S.aBet -= ex; S.pot -= ex; }
+    else if (S.aiChips === 0 && S.chips > 0 && S.pBet > S.aBet) { ex = S.pBet - S.aBet; S.chips += ex; S.pBet -= ex; S.pot -= ex; }
+  }
+  function runOut() {
+    while (S.board.length < 5) S.board.push(S.deck.pop());
+    S.street = 3; S.turn = -1; S.phase = 'runout';
+    S.message = 'All in. Running out the board.';
+    save(); paint();
+    setTimeout(showdown, UP.reducedMotion() ? 0 : 500);
+  }
+  function finishAction(actor, msg) {
+    S.message = msg;
+    settleAllIn();
+    var allIn = S.chips === 0 || S.aiChips === 0;
+    if (S.pBet === S.aBet && ((S.acted[0] && S.acted[1]) || allIn)) {
+      save(); paint();
+      if (allIn) return runOut();
+      return nextStreet();
+    }
+    S.turn = 1 - actor;
+    if (chipsOf(S.turn) === 0) { save(); paint(); return runOut(); }
+    if (S.turn === 0) {
+      var tc = toCallFor(0);
+      S.message = tc > 0 ? 'Your turn: call ' + tc + ', raise or fold.' : 'Your turn: check or bet.';
+    }
     save(); paint();
     if (S.turn === 1) setTimeout(aiAct, UP.reducedMotion() ? 20 : 420);
   }
@@ -93,35 +128,30 @@
   }
   function aiAct() {
     if (!S || S.phase !== 'play' || S.turn !== 1) return;
-    var toCall = Math.max(0, S.bet - S.aBet), st = aiStrength(), canRaise = S.raises < 4 && S.aiChips > toCall + RAISE;
+    var toCall = toCallFor(1), st = aiStrength(), canRaise = S.raises < 4 && S.aiChips > toCall + RAISE;
     if (toCall === 0) {
       if (st >= 2 && canRaise) return doRaise(1);
-      S.acted[1] = true; S.message = 'AI checks.'; save(); paint(); return maybeAdvance();
+      S.acted[1] = true; UP.sfx('tap'); return finishAction(1, 'AI checks.');
     }
     if (st >= 2 && canRaise) return doRaise(1);
     var callAmt = Math.min(toCall, S.aiChips), threshold = S.board.length === 0 ? (toCall <= BB ? 1 : 2) : 1;
     if (st >= threshold || (st === 0 && toCall <= SB && S.board.length === 0)) {
       S.aiChips -= callAmt; S.aBet += callAmt; S.pot += callAmt; S.acted[1] = true;
-      S.message = callAmt >= toCall ? 'AI calls ' + callAmt + '.' : 'AI is all in for ' + callAmt + '.';
-      UP.sfx('tap'); save(); paint(); return maybeAdvance();
+      UP.sfx('tap');
+      return finishAction(1, callAmt >= toCall ? 'AI calls ' + callAmt + '.' : 'AI is all in for ' + callAmt + '.');
     }
     return fold(1);
   }
   function doRaise(who) {
-    var toCall = Math.max(0, S.bet - (who === 0 ? S.pBet : S.aBet)), target = S.bet + RAISE, add = Math.min(target - (who === 0 ? S.pBet : S.aBet), who === 0 ? S.chips : S.aiChips);
-    if (add <= 0) { S.acted[who] = true; return maybeAdvance(); }
+    var toCall = toCallFor(who), target = S.bet + RAISE, need = target - betOf(who), add = Math.min(need, chipsOf(who));
+    if (add <= 0) { S.acted[who] = true; return finishAction(who, who === 0 ? 'You check.' : 'AI checks.'); }
     if (who === 0) { S.chips -= add; S.pBet += add; } else { S.aiChips -= add; S.aBet += add; }
-    S.pot += add; S.bet = Math.max(S.bet, who === 0 ? S.pBet : S.aBet); S.raises++; S.acted[who] = true; S.acted[1 - who] = false; S.turn = 1 - who;
-    S.message = who === 0 ? (toCall === 0 ? 'You bet ' + RAISE + '.' : 'You raise to ' + S.bet + '.') : (toCall === 0 ? 'AI bets ' + RAISE + '.' : 'AI raises to ' + S.bet + '.');
-    UP.sfx('tap'); save(); paint();
-    if (S.turn === 1) setTimeout(aiAct, UP.reducedMotion() ? 20 : 420);
-  }
-  function maybeAdvance() {
-    var toCall0 = Math.max(0, S.bet - S.pBet), toCall1 = Math.max(0, S.bet - S.aBet);
-    if (S.acted[0] && S.acted[1] && toCall0 === 0 && toCall1 === 0) return nextStreet();
-    if (S.turn === 1 && !S.acted[1]) { save(); paint(); setTimeout(aiAct, UP.reducedMotion() ? 20 : 420); return; }
-    if (S.turn === 0) S.message = toCall0 > 0 ? 'Your turn: call ' + toCall0 + ', raise or fold.' : 'Your turn: check or bet.';
-    save(); paint();
+    S.pot += add; S.bet = Math.max(S.bet, betOf(who)); S.raises++; S.acted[who] = true; S.acted[1 - who] = false;
+    var msg;
+    if (add < need) msg = (who === 0 ? 'You are all in for ' : 'AI is all in for ') + add + '.';
+    else msg = who === 0 ? (toCall === 0 ? 'You bet ' + RAISE + '.' : 'You raise to ' + S.bet + '.') : (toCall === 0 ? 'AI bets ' + RAISE + '.' : 'AI raises to ' + S.bet + '.');
+    UP.sfx('tap');
+    return finishAction(who, msg);
   }
   function fold(who) {
     S.result = { winner: 1 - who, reason: 'fold', text: (who === 0 ? 'You folded.' : 'AI folded.') };
@@ -146,14 +176,12 @@
   }
   function playerAct(kind) {
     if (!S || S.phase !== 'play' || S.turn !== 0) return;
-    var toCall = Math.max(0, S.bet - S.pBet);
+    var toCall = toCallFor(0);
     if (kind === 'fold') return fold(0);
     if (kind === 'call') {
       var amt = Math.min(toCall, S.chips); S.chips -= amt; S.pBet += amt; S.pot += amt; S.acted[0] = true;
-      S.message = toCall === 0 ? 'You check.' : amt < toCall ? 'You call all in for ' + amt + '.' : 'You call ' + amt + '.';
-      UP.sfx('tap'); save(); paint();
-      if (S.turn === 1 && !S.acted[1]) setTimeout(aiAct, UP.reducedMotion() ? 20 : 420); else maybeAdvance();
-      return;
+      UP.sfx('tap');
+      return finishAction(0, toCall === 0 ? 'You check.' : amt < toCall ? 'You call all in for ' + amt + '.' : 'You call ' + amt + '.');
     }
     if (kind === 'raise') { doRaise(0); return; }
   }
@@ -179,5 +207,6 @@
   window.__th = { get state() { return S; }, act: playerAct, next: nextHand, newGame: newGame, eval5: eval5, best7: best7, cmp: cmp, freshHand: freshHand, set: function (s) { S = s; paint(); } };
   load(); paint();
   if (S.phase === 'play' && S.turn === 1) setTimeout(aiAct, UP.reducedMotion() ? 20 : 420);
+  if (S.phase === 'runout') setTimeout(showdown, UP.reducedMotion() ? 0 : 500);
   if (S.phase === 'over') checkMatchEnd();
 })();

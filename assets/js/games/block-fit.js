@@ -463,7 +463,7 @@
       if (m) {
         /* measure before selecting: the selected state lifts the mini by 2px */
         var r = m.getBoundingClientRect();
-        var mg = 2;
+        var mg = parseFloat(getComputedStyle(root).getPropertyValue('--bfit-mgap')) || 2;
         var cw = (r.width - mg * (shape.w - 1)) / shape.w;
         var ch = (r.height - mg * (shape.h - 1)) / shape.h;
         grabC = Math.max(0, Math.min(shape.w - 1, Math.floor((e.clientX - r.left) / (cw + mg))));
@@ -514,6 +514,7 @@
       /* keyboard activation only: pointer selection happens on pointerdown/up */
       if (e.detail !== 0) return;
       selectPiece(+btn.getAttribute('data-slot'), true);
+      focusBoard();
     });
   });
 
@@ -580,6 +581,7 @@
       return;
     }
     if (k === 'Enter' || k === ' ') {
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || tag === 'SELECT') return;
       e.preventDefault();
       if (e.repeat) return;
       place(sel, cur.r, cur.c);

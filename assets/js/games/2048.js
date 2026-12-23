@@ -26,6 +26,7 @@
   var score = 0, won = false, keepGoing = false, over = false;
   var nextId = 1, history = [], lock = false, queued = null, gen = 0, resultToken = 0;
   var cell = 0, gap = 10;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
 
   /* ---------- helpers ---------- */
   function inside(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
@@ -117,9 +118,9 @@
   }
   function save() {
     store.set('best', best);
-    store.set('state', { cells: cells(), score: score, won: won, keepGoing: keepGoing, over: over });
+    store.set('state', { cells: cells(), score: score, won: won, keepGoing: keepGoing, over: over, undos: undosLeft });
   }
-  function updateUndo() { el.undo.disabled = history.length === 0; }
+  function updateUndo() { UP.undoUi(el.undo, undosLeft, history.length > 0, false); }
 
   /* ---------- game flow ---------- */
   function spawn() {
@@ -144,9 +145,9 @@
   }
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
 
-  function showWin() {
+  function showWin(silent) {
     var tok = ++resultToken;
-    UP.sfx('win');
+    if (!silent) UP.sfx('win');
     UP.result({
       mount: el.overlay,
       kicker: '2048 unlocked',
@@ -163,6 +164,7 @@
       if (id === 'new') { newGame(true); return; }
       keepGoing = true;
       over = false;
+      if (!movesLeft()) { showLose(false); return; }
       save();
       focusBoard();
     });
@@ -172,16 +174,16 @@
     over = true;
     if (!silent) UP.sfx('lose');
     var tok = ++resultToken;
+    var acts = [{ id: 'new', label: 'Try again', kind: 'primary' }];
+    var canUndo = history.length > 0 && undosLeft > 0;
+    if (canUndo) acts.push({ id: 'undo', label: 'Undo move', kind: 'secondary' });
     UP.result({
       mount: el.overlay,
       kicker: 'No moves left',
       title: 'Board full.',
-      text: 'Undo still works, or start a fresh board.',
+      text: canUndo ? 'Undo still works (' + undosLeft + ' left), or start a fresh board.' : 'Start a fresh board.',
       stats: [['Score', UP.fmt.num(score)], ['Best', UP.fmt.num(best)]],
-      actions: [
-        { id: 'new', label: 'Try again', kind: 'primary' },
-        { id: 'undo', label: 'Undo move', kind: 'secondary' }
-      ]
+      actions: acts
     }).then(function (id) {
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
@@ -319,6 +321,8 @@
 
   function undo() {
     if (!history.length) return;
+    if (undosLeft <= 0) { el.status.textContent = 'No undos left this game (max 3).'; return; }
+    undosLeft--;
     clearResult();
     gen++;
     lock = false;
@@ -337,6 +341,7 @@
     lock = false;
     queued = null;
     history = [];
+    undosLeft = UNDO_MAX;
     updateUndo();
     el.tiles.replaceChildren();
     grid = emptyGrid();
@@ -370,8 +375,11 @@
     var saved = store.get('state', null);
     if (validState(saved)) {
       restore(saved, !!saved.over);
+      undosLeft = typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX ? Math.floor(saved.undos) : UNDO_MAX;
+      updateUndo();
       el.status.textContent = 'Score ' + UP.fmt.num(score) + '. Best ' + UP.fmt.num(best) + '.';
       if (saved.over) evaluate(true);
+      else if (saved.won && !saved.keepGoing) showWin(true);
       return;
     }
     newGame(false);

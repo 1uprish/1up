@@ -29,7 +29,7 @@
     shuffle: root.querySelector('[data-shuffle]')
   };
 
-  var size = 4, tiles = [], blank = 15, moves = 0, secs = 0, started = false, solved = false;
+  var size = 4, tiles = [], blank = 15, moves = 0, secs = 0, started = false, solved = false, lastNewBest = false;
   var tileEls = {}, cell = 0, gap = 8, resultToken = 0;
   var bests = loadBests();
 
@@ -163,7 +163,7 @@
   function save() {
     store.set('size', size);
     store.set('best', bests);
-    store.set('state', { size: size, tiles: tiles.slice(), moves: moves, secs: secs });
+    store.set('state', { size: size, tiles: tiles.slice(), moves: moves, secs: secs, nb: lastNewBest });
   }
   function overlayOpen() { return el.overlay.childElementCount > 0; }
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
@@ -229,6 +229,7 @@
       solved = true;
       started = false;
       var prev = bestFor(size), nb = !prev || moves < prev;
+      lastNewBest = nb;
       if (nb) bests[size] = moves;
       paintHud(false);
       save();
@@ -278,13 +279,14 @@
       moves = saved.moves;
       secs = Math.floor(saved.secs);
       solved = isSolvedArr(tiles);
+      lastNewBest = solved && !!saved.nb;
       started = moves > 0 && !solved;
       build();
       paintHud(false);
       el.status.textContent = size + '×' + size + ' puzzle. ' + plural(moves, 'move') + ', ' + UP.fmt.time(secs) + '.';
       if (solved) {
         if (!bestFor(size) || moves < bestFor(size)) { bests[size] = moves; store.set('best', bests); }
-        showWin(true, bestFor(size) === moves);
+        showWin(true, lastNewBest);
       }
       return;
     }

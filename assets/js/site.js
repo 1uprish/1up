@@ -73,15 +73,17 @@
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  /* ---------- sound: tiny WebAudio synth, no files ---------- */
-  var ac = null;
+  /* ---------- sound: tiny WebAudio mallet synth, no files ---------- */
+  var ac = null, audioOut = null, lastSfx = {};
+  /* Each tone: [startHz, endHz|null, delaySec, durSec, wave, level]. Soft sine and triangle
+     mallet shapes with short decays, gentle brightness and no harsh waveforms. */
   var PRESETS = {
-    tap: [[620, 0, 0.035, 'square', 0.4]],
-    move: [[210, 0, 0.045, 'triangle', 0.5]],
-    ok: [[520, 0, 0.05, 'sine', 0.7], [780, 0.055, 0.07, 'sine', 0.7]],
-    bad: [[200, 0, 0.11, 'sawtooth', 0.3, 110]],
-    win: [[523, 0, 0.09, 'triangle', 0.8], [659, 0.09, 0.09, 'triangle', 0.8], [784, 0.18, 0.09, 'triangle', 0.8], [1047, 0.27, 0.18, 'triangle', 0.9]],
-    lose: [[392, 0, 0.11, 'triangle', 0.8], [330, 0.11, 0.11, 'triangle', 0.8], [262, 0.22, 0.22, 'triangle', 0.8]]
+    tap: [[880, null, 0, 0.05, 'sine', 0.5], [440, null, 0, 0.04, 'triangle', 0.24]],
+    move: [[392, 294, 0, 0.08, 'triangle', 0.42], [196, 147, 0, 0.06, 'sine', 0.2]],
+    ok: [[659, null, 0, 0.09, 'sine', 0.5], [988, null, 0.075, 0.14, 'sine', 0.46], [1319, null, 0.075, 0.09, 'triangle', 0.14]],
+    bad: [[196, 147, 0, 0.11, 'triangle', 0.42], [147, 110, 0.09, 0.17, 'sine', 0.3]],
+    win: [[523, null, 0, 0.16, 'sine', 0.46], [659, null, 0.09, 0.16, 'sine', 0.46], [784, null, 0.18, 0.2, 'sine', 0.46], [1047, null, 0.27, 0.34, 'sine', 0.42], [1568, null, 0.27, 0.22, 'triangle', 0.16]],
+    lose: [[392, null, 0, 0.16, 'sine', 0.42], [330, null, 0.12, 0.18, 'sine', 0.4], [262, null, 0.24, 0.34, 'triangle', 0.4]]
   };
 
   function sfx(name) {
@@ -91,20 +93,37 @@
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      var t0 = ac.currentTime + 0.005;
-      for (var i = 0; i < p.length; i++) {
-        var f = p[i][0], at = p[i][1], dur = p[i][2], type = p[i][3], vol = p[i][4], to = p[i][5];
-        var o = ac.createOscillator(), g = ac.createGain();
-        o.type = type;
+      if (!ac) {
+        ac = new AC();
+        audioOut = ac.createGain();
+        audioOut.gain.value = 0.8;
+        var lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 4800;
+        lp.Q.value = 0.3;
+        audioOut.connect(lp);
+        lp.connect(ac.destination);
+      }
+      if (ac.state === 'suspended' && ac.resume) ac.resume();
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (lastSfx[name] && now - lastSfx[name] < 28) return;
+      lastSfx[name] = now;
+      var t0 = ac.currentTime + 0.006, i, t, f, to, at, dur, wave, level, o, g;
+      for (i = 0; i < p.length; i++) {
+        f = p[i][0]; to = p[i][1]; at = p[i][2]; dur = p[i][3]; wave = p[i][4]; level = p[i][5];
+        o = ac.createOscillator();
+        g = ac.createGain();
+        o.type = wave === 'triangle' ? 'triangle' : 'sine';
         o.frequency.setValueAtTime(f, t0 + at);
         if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + at + dur);
-        g.gain.setValueAtTime(0.0001, t0 + at);
-        g.gain.exponentialRampToValueAtTime(0.05 * vol, t0 + at + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
-        o.connect(g); g.connect(ac.destination);
-        o.start(t0 + at); o.stop(t0 + at + dur + 0.02);
+        t = t0 + at;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.065 * level, t + 0.007);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g);
+        g.connect(audioOut);
+        o.start(t);
+        o.stop(t + dur + 0.03);
       }
     } catch (e) {}
   }
@@ -225,22 +244,6 @@
         actions.appendChild(b);
       });
       panel.appendChild(actions);
-      if (navigator.share) {
-        var shareBtn = doc.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'result__share';
-        shareBtn.textContent = 'Share result';
-        shareBtn.addEventListener('click', function () {
-          var slug = gameEl && gameEl.getAttribute('data-game'), game = null;
-          (window.__UP_GAMES || []).forEach(function (x) { if (x.slug === slug) game = x; });
-          var lines = [];
-          if (opts.title) lines.push(opts.title);
-          (opts.stats || []).forEach(function (row) { lines.push(row[0] + ': ' + row[1]); });
-          var text = (game ? game.name + ' on 1UP. ' : '1UP. ') + lines.join(' · ');
-          try { navigator.share({ title: (game ? game.name : '1UP') + ' · 1UP', text: text, url: location.href }).catch(function () {}); } catch (e) {}
-        });
-        panel.appendChild(shareBtn);
-      }
       wrap.appendChild(panel);
       mount.appendChild(wrap);
       doc.addEventListener('keydown', onKey);
@@ -255,7 +258,18 @@
     result: result,
     toast: toast,
     fmt: fmt,
-    reducedMotion: reducedMotion
+    reducedMotion: reducedMotion,
+    UNDO_MAX: 3,
+    undoUi: function (btn, left, hasHistory, blocked) {
+      if (!btn) return;
+      var n = Math.max(0, Math.min(3, Number(left) || 0));
+      var base = btn.getAttribute('data-undo-label');
+      if (!base) { base = btn.getAttribute('aria-label') || 'Undo'; btn.setAttribute('data-undo-label', base); }
+      btn.disabled = !!blocked || !hasHistory || n <= 0;
+      btn.setAttribute('data-undo-left', String(n));
+      btn.setAttribute('aria-label', n > 0 ? base + ' (' + n + ' left this game)' : base + ' (no undos left)');
+      btn.title = n > 0 ? base + ' · ' + n + ' left this game' : 'No undos left (max 3 per game)';
+    }
   };
 
   /* ---------- time on 1UP: total, per day, per shelf, visit streak ---------- */

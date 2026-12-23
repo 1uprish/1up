@@ -106,7 +106,7 @@
   var best = 0;
   var stats = { games: 0, lines: 0 };
   var rngState = 0x2545f491;
-  var over = false, paused = false;
+  var over = false, autoPaused = false, paused = false;
   var dropAcc = 0, lockAcc = 0, lockResets = 0;
   var dasT = 0, arrT = 0, prevDir = 0;
   var held = { left: false, right: false, soft: false };
@@ -510,7 +510,6 @@
     save();
     paintHud();
     draw(now());
-    UP.sfx('lose');
     status('Game over. Score ' + UP.fmt.num(score) + '. Best ' + UP.fmt.num(best) + '.');
     showResult(false);
   }
@@ -522,7 +521,7 @@
       mount: el.overlay,
       kicker: 'Game over',
       title: 'Stack topped out.',
-      text: 'There was no room to spawn the next piece. Clear a little earlier next run.',
+      text: 'The stack reached the top. Clear a little earlier next run.',
       stats: [['Score', UP.fmt.num(score)], ['Best', UP.fmt.num(best)], ['Lines', String(lines)], ['Level', String(level)]],
       actions: [{ id: 'new', label: 'Play again', kind: 'primary' }]
     }).then(function (id) {
@@ -534,6 +533,7 @@
 
   function togglePause() {
     if (over || !cur) return;
+    autoPaused = false;
     paused = !paused;
     if (paused) stopLoop(); else ensureLoop();
     updatePauseUI();
@@ -703,8 +703,10 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
-      if (!paused && !over && cur) { paused = true; updatePauseUI(); }
+      if (!paused && !over && cur) { paused = true; autoPaused = true; updatePauseUI(); }
       stopLoop();
+    } else if (autoPaused && paused && !over) {
+      paused = false; autoPaused = false; updatePauseUI(); ensureLoop();
     } else if (!paused && !over) {
       ensureLoop();
     }

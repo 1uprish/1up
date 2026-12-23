@@ -489,6 +489,7 @@
   function onModeClick(m) {
     if (!ready) return;
     if (m === state.mode) {
+      if (m === 'daily') refreshDaily();
       if (statsOpen) { closeStats(); return; }
       if (overlayOpen()) {
         closeOverlays();
@@ -503,7 +504,7 @@
 
   /* ---------- statistics panel ---------- */
   function openStats() {
-    if (!ready || statsOpen || overlayOpen()) return;
+    if (!ready || statsOpen || overlayOpen() || busy) return;
     statsOpen = true;
     statsTab = state.mode;
     paintStats('[data-stats-close]');
@@ -514,6 +515,11 @@
     statsOpen = false;
     el.overlay.replaceChildren();
     focusEl(el.statsBtn);
+    maybeShowResult();
+  }
+  function refreshDaily() {
+    if (!ready || state.mode !== 'daily') return;
+    if (!state.daily || state.daily.d !== todayKey()) { ensureDaily(); saveState(); renderAll(); maybeShowResult(); }
   }
   function paintStats(focusSel) {
     var m = statsTab, s = stats[m];
@@ -521,7 +527,6 @@
     var wrap = mk('div', 'wdl__modal');
     var panel = mk('div', 'wdl__statspanel');
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Statistics');
 
     var head = mk('div', 'wdl__statshead');
@@ -724,5 +729,7 @@
     }
   });
 
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDaily(); });
+  window.addEventListener('focus', refreshDaily);
   loadData();
 })();

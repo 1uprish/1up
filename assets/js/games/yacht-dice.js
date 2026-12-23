@@ -93,12 +93,12 @@
     if (S.over || S.rolls === 3 || typeof S.scores[cat] === 'number') return;
     var p = scoreFor(cat, S.dice); S.scores[cat] = p; S.held = [false, false, false, false, false]; S.rolls = 3; UP.sfx('ok');
     var name = CATS.find(function (c) { return c.id === cat; }).name;
-    if (Object.keys(S.scores).length === 13) { S.over = true; var tot = grandTotal(); if (tot > best) { best = tot; store.set('best', best); } save(); paint(); win(tot); return; }
+    if (Object.keys(S.scores).length === 13) { S.over = true; var tot = grandTotal(), isBest = tot > best; if (isBest) { best = tot; store.set('best', best); } save(); paint(); win(tot, isBest); return; }
     save(); paint(); setMsg('Scored ' + name + ' for ' + p + '. Roll the dice for the next turn.');
   }
-  function win(tot) {
+  function win(tot, isBest) {
     UP.sfx('win'); setMsg('Game complete: ' + tot + ' points.');
-    UP.result({ mount: el.overlay, kicker: 'Scorecard complete', title: tot + ' points', text: (tot === best ? 'New best score! ' : 'Best ' + best + '. ') + 'Upper section ' + upperTotal() + (bonusPts() ? ' (+35 bonus)' : '') + '.', stats: [['Total', String(tot)], ['Upper', String(upperTotal())], ['Bonus', String(bonusPts())], ['Best', String(best)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View card', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Scorecard complete', title: tot + ' points', text: (isBest ? 'New best score! ' : 'Best ' + best + '. ') + 'Upper section ' + upperTotal() + (bonusPts() ? ' (+35 bonus)' : '') + '.', stats: [['Total', String(tot)], ['Upper', String(upperTotal())], ['Bonus', String(bonusPts())], ['Best', String(best)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View card', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
   }
   function newGame() { S = fresh(); el.overlay.replaceChildren(); save(); paint(); setMsg('Roll the dice to begin.'); }
   el.roll.addEventListener('click', rollDice);
