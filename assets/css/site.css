@@ -2844,15 +2844,13 @@ body[data-page="game"] .sec--rule { border-top: 0; }
 @media (max-width: 899px) { body[data-page="game"] .play-head { padding-bottom: 18px; } body[data-page="game"] .play { padding-top: 20px; } }
 
 /* Game header: four columns: info | score and best | controls | Save/Fullscreen (left aligned) */
-.play-head__row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; }
-.play-head__score { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; min-width: 0; }
+.play-head__row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 24px; }
 .ph-stat { display: flex; flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; }
 .ph-stat > .t-label { color: var(--ui-text-4); font-size: 0.625rem; white-space: nowrap; }
 .ph-stat__v { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .play-head__act { justify-self: end; align-items: flex-end; }
 .play-head__act .btn { justify-content: flex-start; min-width: 132px; }
 @media (max-width: 899px) { .play-head__row { grid-template-columns: 1fr; gap: 16px; } .play-head__act { justify-self: start; align-items: flex-start; } }
-.game__panel .stat.is-in-header { display: none !important; }
 
 /* Fullscreen: clean overlay with game name + controls top-left, score/best bottom-left, minimize top-right */
 .game__panel { position: relative; }
@@ -2895,6 +2893,8 @@ body[data-page="game"] .play > .container { width: 100%; }
   .ftr__grid nav[aria-label="Play"] { grid-column: 1; grid-row: 2; }
   .ftr__grid nav[aria-label="Site"] { grid-column: 2; grid-row: 2; }
   .ftr__brand .ftr__tag { margin-top: 10px; font-size: 0.8125rem; line-height: 1.45; max-width: none; }
-  .ftr__brand .ftr__pills { margin-top: 12px; gap: 5px; max-width: none; }
-  .ftr__brand .ftr__pills .tag { font-size: 0.5625rem; padding: 5px 6px 4px; letter-spacing: 0.05em; white-space: normal; line-height: 1.25; max-width: 100%; }
+  .ftr__brand .ftr__pills { margin-top: 12px; gap: 5px; max-width: none; flex-direction: column; align-items: flex-start; }
+  .ftr__brand .ftr__pills .tag:not(.ftr__save) { display: inline-flex; gap: 7px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 0.75rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.4; white-space: normal; color: var(--ui-on-accent); }
+  .ftr__brand .ftr__pills .tag:not(.ftr__save)::before { content: '\2022'; flex: none; font-size: 0.9rem; line-height: 1.1; }
+  .ftr__brand .ftr__pills .ftr__save { margin-top: 2px; font-size: 0.5625rem; padding: 5px 6px 4px; letter-spacing: 0.05em; }
 }

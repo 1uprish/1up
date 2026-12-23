@@ -672,9 +672,6 @@ export function pageGame(g) {
           <li>${icon('bolt', 15)}<span>${esc(g.meta.time)}</span></li>
         </ul>
       </div>
-      <div class="play-head__score" data-ph-score aria-label="Score">
-        ${scoreHtml}
-      </div>
       <div class="play-head__controls" aria-label="Controls">
         <span class="t-label">Controls</span>
         ${ctrlList}

@@ -740,7 +740,6 @@
     if (a < 0) a = 0;
     if (b < 0) b = s.findIndex(function (_, i) { return i !== a; });
     var k = [s[a], s[b]];
-    k.forEach(function (x) { if (x) x.classList.add('is-in-header'); });
     function sync() {
       f.forEach(function (el, i) {
         var x = k[i]; if (!x) return;
