@@ -5,7 +5,7 @@
 All 107 games are live across 6 shelves: 20 puzzle, 24 word & typing, 28 board & card, 16 arcade & action, 11 racing & sports and 8 strategy & trivia games. No framework, no runtime
 dependencies, no raster images on pages, no third-party requests. Two self-hosted fonts (Geist + Geist
 Mono, ≈51 KB). Every page is static HTML; each game loads only its own JS and CSS on its own page.
-A generated service worker precaches only the shell and 2048 on first visit (about 200 KB gzipped). Every game you open is cached as you go, and a button in the footer saves the whole shelf for offline.
+A generated service worker precaches only the shell and 2048 on first visit (about 200 KB gzipped). Every game you open is cached as you go, and the whole shelf works offline.
 
 ## Commands
 

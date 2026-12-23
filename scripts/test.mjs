@@ -428,7 +428,7 @@ await op.evaluate(async () => { await navigator.serviceWorker.ready; });
 await op.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 }).catch(() => {});
 ok(await op.evaluate(() => !!navigator.serviceWorker.controller), 'service worker takes control');
 await op.waitForTimeout(300);
-ok(await op.locator('[data-save-all]').isVisible(), 'footer shows Save all games when offline cache is ready');
+ok(await op.locator('footer .ftr__pills .tag').first().isVisible(), 'footer shows offline facts row');
 // Make sure the catalog and fonts are cached too: visit them once.
 await op.goto(url + '/games/', { waitUntil: 'networkidle' });
 await op.goto(url + '/games/2048/', { waitUntil: 'networkidle' });

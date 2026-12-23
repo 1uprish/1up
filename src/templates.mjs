@@ -75,7 +75,7 @@ function header(active) {
         ${icon('search', 17)}<span class="srch__txt">Search games</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
       </button>
       <a class="icon-btn hdr__rnd" href="/random/" aria-label="Random game">${icon('shuffle', 18)}</a>
-      <a class="icon-btn hdr__scores" href="/scores/" aria-label="Your scores" title="Your scores"${cur('scores')}>${icon('account', 18)}</a>
+      <a class="icon-btn hdr__scores" href="/scores/" aria-label="My scores: saved games, stats and scores" title="My scores: saved games, stats and scores"${cur('scores')}>${icon('account', 18)}</a>
       <button class="icon-btn" type="button" data-sound-toggle aria-label="Mute sounds" aria-pressed="true">
         <span class="i-snd-on">${icon('volume', 18)}</span><span class="i-snd-off">${icon('mute', 18)}</span>
       </button>
@@ -327,7 +327,7 @@ const HOME_FAQ = [
   },
   {
     q: 'Do the games work offline?',
-    a: 'Yes. Every game you open is saved on your device, so it keeps working with no connection. To take the whole shelf offline, press Save all games for offline in the footer. You can also install 1UP Games as an app from your browser menu.',
+    a: 'Yes. Every game you open is saved on your device, so it keeps working with no connection. Games are cached as you open them, and you can install 1UP Games as an app from your browser menu.',
   },
   {
     q: 'Which games are coming next?',
@@ -378,7 +378,7 @@ export function pageHome() {
   <div class="container hero__grid">
     <div class="hero__copy">
       <h1 class="t-display hero__title">Play games<br>for <span class="hero__accent">free</span>.<span class="hero__title-alt">Even without the internet<span class="hero__dot">.</span></span></h1>
-      <p class="hero__sub">All your classics, rebuilt to open in a blink and run<br>right in your browser. No install, no accounts.</p>
+      <p class="hero__sub">All your classics, rebuilt to open in a blink and run<br>right in your browser. No install, no accounts, no<br>trackers.</p>
       <div class="recent" data-continue hidden></div>
     </div>
     <div class="hero__stage">
@@ -434,7 +434,7 @@ ${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
     ${secHead(PLANNED_GAMES.length ? '04' : '03', 'Spec', 'What every game gets.')}
     <div class="why-grid">
       <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser only. There is nothing to sign into and nothing sent to a server.</p></div>
-      <div class="why"><span class="t-label">B / Offline</span><h3 class="t-h3">Works with no Wi-Fi.</h3><p class="t-body">Games you open stay cached on your device, and one button in the footer saves the whole shelf for offline. Play on the plane, on the bus, in the basement.</p></div>
+      <div class="why"><span class="t-label">B / Offline</span><h3 class="t-h3">Works with no Wi-Fi.</h3><p class="t-body">Games you open stay cached on your device. Play on the plane, on the bus, in the basement.</p></div>
       <div class="why"><span class="t-label">C / Light</span><h3 class="t-h3">Small on purpose.</h3><p class="t-body">Two font files, no frameworks, no image files. Every page is static HTML and loads fast, even on a slow connection.</p></div>
       <div class="why"><span class="t-label">D / Consistent</span><h3 class="t-h3">One spec for every game.</h3><p class="t-body">Keyboard and touch parity, dark mode, undo where it makes sense, saved best scores and a board that fits your screen.</p></div>
     </div>
@@ -918,7 +918,7 @@ export function pagePrivacy() {
         <li><code>1up:v1:&lt;game&gt;:*</code>: each game’s best scores, stats and, where useful, your game in progress.</li>
       </ul>
       <h2 class="t-h3">Offline cache</h2>
-      <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. Press Save all games for offline in the footer to store the whole shelf. The cache lives in your browser and is updated when you return to the site.</p>
+      <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. The cache lives in your browser and is updated when you return to the site.</p>
       <h2 class="t-h3">Server logs</h2>
       <p class="t-body">Like any website, the host that serves these static files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
       <h2 class="t-h3">No tracking, no ads</h2>
