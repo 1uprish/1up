@@ -1,9 +1,7 @@
 /* Local scores page (loaded only on /scores/). */
-.sc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-2xl); overflow: hidden; }
-.sc-stats + .sc-stats { margin-top: 14px; }
-.sc-stats--records { overflow: visible; }
-.sc-stat { display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 20px; border-left: 1px solid var(--ui-line); min-width: 0; }
-.sc-stat:first-child { border-left: 0; }
+.sc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sc-stats + .sc-stats { margin-top: 12px; }
+.sc-stat { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 18px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-xl); min-width: 0; }
 .sc-stat .t-label { color: var(--ui-text-4); font-size: 0.625rem; }
 .sc-stat__v { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
 .sc-stat__name { font-size: clamp(1rem, 1.45vw, 1.25rem); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; }
@@ -50,10 +48,7 @@
 .sc-empty .t-h3 { margin-bottom: 6px; }
 
 @media (max-width: 860px) {
-  .sc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sc-stat { padding: 13px 14px 15px; }
-  .sc-stat:nth-child(odd) { border-left: 0; }
-  .sc-stat:nth-child(even) { border-left: 1px solid var(--ui-line); }
-  .sc-stat:nth-child(n+3) { border-top: 1px solid var(--ui-line); }
   .sc-heat { gap: 2px; }
 }
