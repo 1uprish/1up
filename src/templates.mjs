@@ -658,6 +658,9 @@ export function pageGame(g) {
     { name: g.name, href: path },
   ];
 
+  const ctrlList = `<ul class="ctrl-list">${(g.controls || []).map(([what, keys]) => `<li class="ctrl"><span class="ctrl__what">${esc(what)}</span><span class="ctrl__keys">${keys.map((k) => k === '–' ? '<span class="keys-sep" aria-hidden="true">–</span>' : `<kbd class="kbd">${esc(k)}</kbd>`).join('')}</span></li>`).join('')}</ul>`;
+  const scoreHtml = scoreFields.map((f, i) => `<div class="ph-stat" data-ph-stat="${i}"><span class="t-label" data-ph-label>${esc(f.label)}</span><span class="ph-stat__v t-num" data-ph-val>${esc(f.value)}</span></div>`).join('');
+
   const content = `<section class="play-head pig-${cat.slug}">
   <div class="container">
     <div class="play-head__row">
@@ -670,11 +673,11 @@ export function pageGame(g) {
         </ul>
       </div>
       <div class="play-head__score" data-ph-score aria-label="Score">
-        ${scoreFields.map((f, i) => `<div class="ph-stat" data-ph-stat="${i}"><span class="t-label" data-ph-label>${esc(f.label)}</span><span class="ph-stat__v t-num" data-ph-val>${esc(f.value)}</span></div>`).join('')}
+        ${scoreHtml}
       </div>
       <div class="play-head__controls" aria-label="Controls">
         <span class="t-label">Controls</span>
-        <ul class="ctrl-list">${(g.controls || []).map(([what, keys]) => `<li class="ctrl"><span class="ctrl__what">${esc(what)}</span><span class="ctrl__keys">${keys.map((k) => k === '–' ? '<span class="keys-sep" aria-hidden="true">–</span>' : `<kbd class="kbd">${esc(k)}</kbd>`).join('')}</span></li>`).join('')}</ul>
+        ${ctrlList}
       </div>
       <div class="play-head__act">
         <button class="btn btn--secondary btn--sm" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 15)}<span data-fav-label>Save</span></button>
@@ -687,7 +690,17 @@ export function pageGame(g) {
 <section class="play" aria-label="Play ${esc(g.name)}">
   <div class="container">
     <div class="play-grid">
-      <div class="game__panel" data-game-panel>${view}</div>
+      <div class="game__panel" data-game-panel>${view}
+        <div class="fs-ui" aria-hidden="true">
+          <div class="fs-ui__head">
+            <p class="t-label fs-ui__shelf"><i class="dot dot--pig"></i>${esc(cat.name)}</p>
+            <p class="fs-ui__title">${esc(g.name)}</p>
+            <div class="fs-ui__controls" aria-label="Controls"><span class="t-label">Controls</span>${ctrlList}</div>
+          </div>
+          <div class="fs-ui__score" aria-label="Score">${scoreHtml}</div>
+          <button class="btn btn--secondary btn--sm fs-ui__min" type="button" data-fs-exit>${icon('close', 15)}<span>Minimize</span></button>
+        </div>
+      </div>
     </div>
   </div>
 </section>

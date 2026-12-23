@@ -2097,11 +2097,6 @@ code {
   font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
   line-height: 0.95;
 }
-.play-head__tag {
-  margin-top: 8px;
-  font-size: 1rem;
-  color: var(--ui-text-2);
-}
 .play-head__act {
   display: flex;
   flex-wrap: wrap;
@@ -2210,12 +2205,6 @@ code {
   gap: 6px;
   margin-left: auto;
 }
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
 .steps {
   display: flex;
   flex-direction: column;
@@ -2234,38 +2223,6 @@ code {
   padding-top: 3px;
   font-size: 0.625rem;
   font-weight: 500;
-  color: var(--ui-text-4);
-}
-.keys {
-  padding: 6px 16px 10px;
-}
-.keys__row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 0;
-  font-size: 0.8125rem;
-  border-bottom: 1px solid var(--ui-line-soft);
-}
-.keys__row:last-child {
-  border-bottom: 0;
-}
-.keys dt {
-  padding-top: 2px;
-  color: var(--ui-text-2);
-}
-.keys dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  text-align: right;
-}
-.keys__note {
-  flex-basis: 100%;
-  font-size: 0.75rem;
   color: var(--ui-text-4);
 }
 .ticks {
@@ -2313,40 +2270,6 @@ code {
 .side__faq .faq__a {
   padding: 0 16px 14px;
   font-size: 0.8125rem;
-}
-.side__note {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 2px 4px;
-  line-height: 1.5;
-  color: var(--ui-text-3);
-}
-.side__note .dot {
-  margin-top: 5px;
-}
-.about-game {
-  display: grid;
-  gap: 18px;
-}
-@media (min-width: 860px) {
-  .about-game { grid-template-columns: 1fr 1.15fr; gap: 48px; }
-}
-.about-game .kicker {
-  margin-bottom: 12px;
-}
-.about-game__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.about-game__copy p:first-child {
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: var(--ui-text-2);
-}
-.about-game__copy .t-small {
-  color: var(--ui-text-3);
 }
 
 /* 15. Result overlay (rendered by UP.result) ------------------------------ */
@@ -2904,14 +2827,6 @@ code {
   cursor: pointer;
 }
 .toast__act:active { scale: 0.96; }
-.side__next {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  color: var(--ui-text-3);
-}
-.side__next .t-label { color: var(--ui-text-4); }
 
 /* ==========================================================================
    Local design overrides (ported from main): ticker, snapshot cards, spec strip, orange footer, landing layout
@@ -3006,3 +2921,27 @@ body[data-page="game"] .sec--rule { border-top: 0; }
 .play-head__act { justify-self: start; align-items: flex-start; }
 .play-head__act .btn { justify-content: flex-start; min-width: 132px; }
 .game__panel .stat.is-in-header { display: none !important; }
+
+/* Fullscreen: clean overlay with game name + controls top-left, score/best bottom-left, minimize top-right */
+.game__panel { position: relative; }
+.fs-ui { display: none; }
+.game__panel:fullscreen { padding: 28px 28px 28px 300px; }
+.game__panel:fullscreen .fs-ui { display: flex; position: absolute; inset: 0; pointer-events: none; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 24px 28px; color: var(--ui-text); }
+.fs-ui > * { pointer-events: auto; }
+.fs-ui__head { display: flex; flex-direction: column; gap: 8px; max-width: 236px; }
+.fs-ui__shelf { display: inline-flex; align-items: center; gap: 6px; color: var(--pig); margin: 0; }
+.fs-ui__title { font-size: 1.75rem; font-weight: 650; letter-spacing: -.03em; line-height: 1.05; }
+.fs-ui__controls { display: flex; flex-direction: column; gap: 6px; }
+.fs-ui__controls > .t-label { color: var(--ui-text-4); font-size: .625rem; }
+.fs-ui .ctrl-list { margin: 0; max-height: 46vh; overflow-y: auto; scrollbar-width: thin; }
+.fs-ui__score { display: flex; gap: 24px; }
+.fs-ui__min { position: absolute; top: 24px; right: 28px; justify-content: flex-start; }
+@media (max-width: 760px) {
+  .game__panel:fullscreen { padding: 150px 14px 20px; }
+  .game__panel:fullscreen .fs-ui { padding: 14px; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 10px; max-height: 150px; }
+  .fs-ui__head { max-width: calc(100% - 130px); }
+  .fs-ui .ctrl-list { max-height: 64px; }
+  .fs-ui__score { gap: 16px; align-items: flex-end; }
+  .fs-ui__title { font-size: 1.25rem; }
+  .fs-ui__min { top: 14px; right: 14px; }
+}

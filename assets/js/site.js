@@ -609,6 +609,7 @@
     if (!btn || !panel || !doc.fullscreenEnabled || !panel.requestFullscreen) return;
     btn.hidden = false;
     var label = $('[data-fs-label]', btn);
+    $$('[data-fs-exit]').forEach(function (x) { x.addEventListener('click', function () { if (doc.fullscreenElement) doc.exitFullscreen(); }); });
     btn.addEventListener('click', function () {
       if (doc.fullscreenElement) { doc.exitFullscreen(); return; }
       var p = panel.requestFullscreen();
@@ -621,7 +622,8 @@
       var w = game.offsetWidth, h = game.offsetHeight;
       if (!w || !h) return;
       var vw = window.innerWidth, vh = window.innerHeight;
-      var room = Math.min((vw - 48) / w, (vh - 48) / h);
+      var side = vw >= 761 ? 300 : 0;
+      var room = Math.min((vw - side - 48) / w, (vh - 48) / h);
       var cap = Math.max(1.2, Math.min(1.8, Math.min(vw / 1280, vh / 800)));
       var scale = Math.max(1, Math.min(room, cap));
       panel.style.setProperty('--fs-scale', scale.toFixed(3));
@@ -630,6 +632,7 @@
       var on = doc.fullscreenElement === panel;
       if (label) label.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
       btn.setAttribute('aria-pressed', String(on));
+      $$('.fs-ui').forEach(function (x) { x.setAttribute('aria-hidden', String(!on)); });
       fitFullscreen();
     });
     window.addEventListener('resize', fitFullscreen);
@@ -739,7 +742,7 @@
     if (bestIdx < 0) bestIdx = stats.findIndex(function (_, i) { return i !== scoreIdx; });
     var picks = [stats[scoreIdx] || null, stats[bestIdx] || null];
     picks.forEach(function (st) { if (st) st.classList.add('is-in-header'); });
-    var fields = $$('[data-ph-stat]', head);
+    var fields = $$('[data-ph-stat]');
     function sync() {
       fields.forEach(function (f, i) {
         var st = picks[i]; if (!st) return;
