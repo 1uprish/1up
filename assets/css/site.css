@@ -2882,6 +2882,8 @@ body[data-page="game"] .play > .container { width: 100%; }
 
 /* Footer base: push the tagline to the right on smaller screens */
 @media (max-width: 859px) {
+  .ftr__base { flex-wrap: nowrap; gap: 6px 10px; font-size: 0.625rem; white-space: nowrap; }
+  .ftr__base .t-label { font-size: 0.5rem; letter-spacing: 0.02em; }
   .ftr__base span:nth-of-type(2) { margin-left: auto; }
   .ftr__base span:last-child { margin-left: 0; }
 }
