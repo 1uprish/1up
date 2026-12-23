@@ -2953,3 +2953,7 @@ body[data-page="game"] .sec--rule { border-top: 0; }
 body[data-page="game"] #about-game { padding-bottom: 24px; }
 body[data-page="game"] #tips-questions { padding-top: 16px; }
 @media (max-width: 859px) { body[data-page="game"] #about-game { padding-bottom: 16px; } body[data-page="game"] #tips-questions { padding-top: 10px; } }
+
+/* Game page: play area fills the rest of the first screen so the game is centred and How to play sits below the fold */
+body[data-page="game"] .play { display: flex; align-items: center; }
+body[data-page="game"] .play > .container { width: 100%; }

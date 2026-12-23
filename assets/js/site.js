@@ -728,33 +728,35 @@
   })();
 
   /* ---------- game page: mirror live score and best into the 4-column header ---------- */
-  (function headerScore() {
-    var panel = $('[data-game-panel]');
-    var head = $('[data-ph-score]');
-    if (!panel || !head) return;
-    var stats = $$('.stat', panel);
-    function labelOf(st) { var l = $('.t-label', st); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; }
-    function valueOf(st) { var v = $('.stat__v', st); return v ? v.textContent.trim() : ''; }
-    var scoreIdx = -1, bestIdx = -1;
-    stats.forEach(function (st, i) { if (scoreIdx < 0 && /^score\b/i.test(labelOf(st))) scoreIdx = i; });
-    stats.forEach(function (st, i) { if (bestIdx < 0 && i !== scoreIdx && /^best\b/i.test(labelOf(st))) bestIdx = i; });
-    if (scoreIdx < 0) scoreIdx = 0;
-    if (bestIdx < 0) bestIdx = stats.findIndex(function (_, i) { return i !== scoreIdx; });
-    var picks = [stats[scoreIdx] || null, stats[bestIdx] || null];
-    picks.forEach(function (st) { if (st) st.classList.add('is-in-header'); });
-    var fields = $$('[data-ph-stat]');
+  (function () {
+    var p = $('[data-game-panel]'), f = $$('[data-ph-stat]');
+    if (!p || !f.length) return;
+    var s = $$('.stat', p);
+    function lab(x) { var l = $('.t-label', x); return l ? l.textContent.trim() : ''; }
+    function val(x) { var v = $('.stat__v', x); return v ? v.textContent.trim() : ''; }
+    var a = -1, b = -1;
+    s.forEach(function (x, i) { if (a < 0 && /^score/i.test(lab(x))) a = i; });
+    s.forEach(function (x, i) { if (b < 0 && i !== a && /^best/i.test(lab(x))) b = i; });
+    if (a < 0) a = 0;
+    if (b < 0) b = s.findIndex(function (_, i) { return i !== a; });
+    var k = [s[a], s[b]];
+    k.forEach(function (x) { if (x) x.classList.add('is-in-header'); });
     function sync() {
-      fields.forEach(function (f, i) {
-        var st = picks[i]; if (!st) return;
-        var lab = $('[data-ph-label]', f), val = $('[data-ph-val]', f);
-        var l = labelOf(st), v = valueOf(st);
-        if (lab && lab.textContent !== l) lab.textContent = l;
-        if (val && val.textContent !== v) val.textContent = v;
+      f.forEach(function (el, i) {
+        var x = k[i]; if (!x) return;
+        var L = $('[data-ph-label]', el), V = $('[data-ph-val]', el), l = lab(x), v = val(x);
+        if (L && L.textContent !== l) L.textContent = l;
+        if (V && V.textContent !== v) V.textContent = v;
       });
     }
     sync();
-    try {
-      new MutationObserver(sync).observe(panel, { subtree: true, childList: true, characterData: true });
-    } catch (e) { setInterval(sync, 400); }
+    try { new MutationObserver(sync).observe(p, { subtree: true, childList: true, characterData: true }); } catch (e) { setInterval(sync, 400); }
+  })();
+
+  /* ---------- game page: fit the play area to the rest of the first screen ---------- */
+  (function () {
+    var p = $('.play'); if (!p) return;
+    function fit() { p.style.minHeight = Math.max(0, Math.round(innerHeight - p.getBoundingClientRect().top - (scrollY || 0))) + 'px'; }
+    fit(); addEventListener('resize', fit); addEventListener('load', fit);
   })();
 })();
