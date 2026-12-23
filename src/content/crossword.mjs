@@ -26,7 +26,7 @@ export default {
   faq: [
     {
       q: 'Are the crosswords original?',
-      a: 'Yes. All ten grids and every clue were written for 1UP. Each grid has 180-degree rotational symmetry, every white square is checked by both an across and a down answer, and no answer is repeated inside a puzzle.',
+      a: 'Yes. All ten grids and every clue were written for 1UP Games. Each grid has 180-degree rotational symmetry, every white square is checked by both an across and a down answer, and no answer is repeated inside a puzzle.',
     },
     {
       q: 'How does the daily puzzle work?',

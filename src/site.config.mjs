@@ -122,7 +122,7 @@ export const CATEGORIES = [
     lede: 'Endless traffic, drag strips, hill climbs, pool, darts and mini golf. 11 racing and sports games to choose from and beat.',
     short: 'Endless traffic, drag strips, hill climbs, pool, darts, mini golf and table classics.',
     intro:
-      'Racing and sports games on 1UP are arcade first: simple controls, short runs and a score worth beating. Swerve through traffic, launch cleanly off the line, climb a hill without flipping, then line up a pool shot, putt nine holes or return a fast ball. This shelf has 11 games with keyboard and touch controls, local best scores and no installs.',
+      'Racing and sports games on 1UP Games are arcade first: simple controls, short runs and a score worth beating. Swerve through traffic, launch cleanly off the line, climb a hill without flipping, then line up a pool shot, putt nine holes or return a fast ball. This shelf has 11 games with keyboard and touch controls, local best scores and no installs.',
     faq: [
       { q: 'Can I play on a phone?', a: 'Yes. Swipe or tap the on-screen controls, and every game fits the screen without scrolling.' },
       { q: 'Are the races against other people?', a: 'No online play. You race the computer or your own best distance and time.' },
@@ -138,7 +138,7 @@ export const CATEGORIES = [
     lede: 'Tower defense, territory games, classic board races and quick quizzes. 8 strategy and trivia games to outsmart.',
     short: 'Tower defense, territory games, classic board races and quick quizzes. Plan ahead or test what you know.',
     intro:
-      'Strategy and trivia games on 1UP are turn-based or pause-friendly, with a quick quiz break when you want one. Defend a lane, claim territory, race tokens home, then test yourself on flags and capitals. This shelf brings together 8 games to play against a local computer opponent, pass between friends, or replay for a better score, with no timer pushing you.',
+      'Strategy and trivia games on 1UP Games are turn-based or pause-friendly, with a quick quiz break when you want one. Defend a lane, claim territory, race tokens home, then test yourself on flags and capitals. This shelf brings together 8 games to play against a local computer opponent, pass between friends, or replay for a better score, with no timer pushing you.',
     faq: [
       { q: 'Can I play against a friend on the same device?', a: 'Yes. Pass-and-play modes swap turns on one screen, and solo modes face a local computer opponent.' },
       { q: 'Does the computer cheat?', a: 'No. The computer uses the same moves and resources you do.' },

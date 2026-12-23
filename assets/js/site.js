@@ -274,7 +274,7 @@
 
   /* ---------- time on 1UP: total, per day, per shelf, visit streak ---------- */
   (function timeOnSite() {
-    var KEY = '1up:time', DAYS = '1up:time:days', SHELF = '1up:time:shelf', STREAK = '1up:streak';
+    var KEY = '1up:time', DAYS = '1up:time:days', SHELF = '1up:time:shelf', GAMESKEY = '1up:time:games', STREAK = '1up:streak';
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
     function shiftDay(n) { var d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); }
@@ -282,13 +282,14 @@
     var total = Math.max(0, Math.floor(Number(raw.get(KEY, 0)) || 0));
     var days = raw.get(DAYS, {}); if (!days || typeof days !== 'object' || Array.isArray(days)) days = {};
     var shelf = raw.get(SHELF, {}); if (!shelf || typeof shelf !== 'object' || Array.isArray(shelf)) shelf = {};
+    var games = raw.get(GAMESKEY, {}); if (!games || typeof games !== 'object' || Array.isArray(games)) games = {};
     var streak = raw.get(STREAK, null); if (!streak || typeof streak !== 'object') streak = { last: '', count: 0 };
-    var shelfKey = null;
+    var shelfKey = null, gameKey = null;
     try {
       var gm = doc.querySelector('[data-game]');
       if (gm) {
         var gslug = gm.getAttribute('data-game');
-        (window.__UP_GAMES || []).forEach(function (g) { if (g.slug === gslug && g.cat) shelfKey = g.cat; });
+        (window.__UP_GAMES || []).forEach(function (g) { if (g.slug === gslug && g.cat) { shelfKey = g.cat; gameKey = g.slug; } });
       }
     } catch (e) {}
     if (streak.last !== today) {
@@ -314,13 +315,14 @@
       session += d; total += d;
       days[today] = (Number(days[today]) || 0) + d;
       if (shelfKey) shelf[shelfKey] = (Number(shelf[shelfKey]) || 0) + d;
+      if (gameKey) games[gameKey] = (Number(games[gameKey]) || 0) + d;
       activeSince += d * 1000;
     }
     function prune() {
-      var min = shiftDay(-120);
+      var min = shiftDay(-365);
       Object.keys(days).forEach(function (k) { if (k < min) delete days[k]; });
     }
-    function persist() { prune(); raw.set(KEY, Math.floor(total)); raw.set(DAYS, days); raw.set(SHELF, shelf); raw.set(STREAK, streak); savedAt = Date.now(); }
+    function persist() { prune(); raw.set(KEY, Math.floor(total)); raw.set(DAYS, days); raw.set(SHELF, shelf); raw.set(GAMESKEY, games); raw.set(STREAK, streak); savedAt = Date.now(); }
     function paint() {
       var delta = activeSince ? Math.floor((Date.now() - activeSince) / 1000) : 0;
       var here = fmtClock(session + delta);
@@ -345,11 +347,13 @@
       var delta = activeSince ? Math.floor((Date.now() - activeSince) / 1000) : 0;
       var dcopy = {}; Object.keys(days).forEach(function (k) { dcopy[k] = Number(days[k]) || 0; });
       var scopy = {}; Object.keys(shelf).forEach(function (k) { scopy[k] = Number(shelf[k]) || 0; });
+      var gcopy = {}; Object.keys(games).forEach(function (k) { gcopy[k] = Number(games[k]) || 0; });
+      if (gameKey) gcopy[gameKey] = (gcopy[gameKey] || 0) + delta;
       dcopy[today] = (dcopy[today] || 0) + delta;
       if (shelfKey) scopy[shelfKey] = (scopy[shelfKey] || 0) + delta;
-      return { session: session + delta, total: total + delta, today: dcopy[today] || 0, days: dcopy, shelf: scopy, streak: Number(streak.count) || 0 };
+      return { session: session + delta, total: total + delta, today: dcopy[today] || 0, days: dcopy, shelf: scopy, games: gcopy, streak: Number(streak.count) || 0 };
     };
-    window.UP.resetTime = function () { commit(); total = 0; days = {}; shelf = {}; streak = { last: '', count: 0 }; persist(); paint(); };
+    window.UP.resetTime = function () { commit(); total = 0; days = {}; shelf = {}; games = {}; streak = { last: '', count: 0 }; persist(); paint(); };
   })();
 
   /* ---------- theme ---------- */

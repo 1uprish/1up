@@ -10,7 +10,7 @@ export default {
     'Word Tiles gives you a rack of five to seven letters and a clue. Tap the tiles, or type on your keyboard, to build each word the clue describes. Every word must come from the 1UP word list and use only the tiles on the rack. Clear all the words for a round to move on. There are 30 rounds, and any other valid word you spot counts as a bonus.',
   howTo: [
     'Tap the tiles, or type letters, to build a word. Tap a used tile or press Backspace to take a letter back, and Enter word or Enter to check it.',
-    'A word is accepted when it is in the built-in 1UP word list and uses only the tiles on the rack, each no more often than it appears.',
+    'A word is accepted when it is in the built-in 1UP Games word list and uses only the tiles on the rack, each no more often than it appears.',
     'Find every word the clue describes to clear the round. An extra valid word that is not one of the clue answers is kept as a bonus and does not clear the round on its own.',
     'Shuffle reorders the rack. Hint reveals one more letter of the next answer, and pressing Hint on a fully revealed answer fills it in. Undo takes back your last accepted word, up to 3 times per run.',
     'Example: with the tiles A E L S T and the clue about taking what is not yours or a flat rock for writing, build and check STEAL, then build SLATE for the second answer.',
@@ -27,7 +27,7 @@ export default {
     },
     {
       q: 'Which words count as valid?',
-      a: 'Any word of three to seven letters in the built-in 1UP word list that can be built from the rack. That list has about 80,000 English words, so very obscure words and proper nouns are not accepted. A valid word that is not one of the clue answers is kept as a bonus word.',
+      a: 'Any word of three to seven letters in the built-in 1UP Games word list that can be built from the rack. That list has about 80,000 English words, so very obscure words and proper nouns are not accepted. A valid word that is not one of the clue answers is kept as a bonus word.',
     },
     {
       q: 'How do hints and undo work?',

@@ -26,7 +26,7 @@ export default {
   faq: [
     {
       q: 'Are the puzzles original?',
-      a: 'Yes. Every grid and clue was written for 1UP and checked for rotational symmetry, fair crossings and common words. No puzzle or clue is copied from another crossword.',
+      a: 'Yes. Every grid and clue was written for 1UP Games and checked for rotational symmetry, fair crossings and common words. No puzzle or clue is copied from another crossword.',
     },
     {
       q: 'How does the daily puzzle work?',

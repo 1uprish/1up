@@ -25,7 +25,7 @@ export default {
   faq: [
     {
       q: 'Is Falling Blocks an original game?',
-      a: 'Yes. Falling Blocks is an original falling-block stacker made for 1UP, with its own code, art and palette. It follows the familiar genre conventions (seven piece shapes, rotation with wall kicks, a hold slot and a next queue) under its own name.',
+      a: 'Yes. Falling Blocks is an original falling-block stacker made for 1UP Games, with its own code, art and palette. It follows the familiar genre conventions (seven piece shapes, rotation with wall kicks, a hold slot and a next queue) under its own name.',
     },
     {
       q: 'How does scoring work?',

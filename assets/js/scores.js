@@ -8,12 +8,10 @@
   GAMES.forEach(function (g) { if (CATS.indexOf(g.cat) < 0) CATS.push(g.cat); });
   var CATNAME = {};
   GAMES.forEach(function (g) { CATNAME[g.cat] = g.catName; });
-  var grid = document.querySelector('[data-sc-grid]'), emptyBox = document.querySelector('[data-sc-empty]'), countEl = document.querySelector('[data-sc-count]');
-  var filtersEl = document.querySelector('[data-sc-filters]'), shareBtn = document.querySelector('[data-sc-share]'), resetBtn = document.querySelector('[data-sc-reset]');
-  var sumEl = { played: document.querySelector('[data-sc-played]'), shelves: document.querySelector('[data-sc-shelves]'), wins: document.querySelector('[data-sc-wins]'), streak: document.querySelector('[data-sc-streak]'), rank: document.querySelector('[data-sc-rank]'), next: document.querySelector('[data-sc-next]'), prog: document.querySelector('[data-sc-prog]'), progFill: document.querySelector('[data-sc-prog-fill]') };
-  var filter = 'all', resetArmed = 0, toastTimer = 0, lastRankIdx = -1;
-  var nshareBtn = document.querySelector('[data-sc-nshare]');
-  var timeEl = { today: document.querySelector('[data-sc-today]'), total: document.querySelector('[data-sc-total]'), streak: document.querySelector('[data-sc-vstreak]'), shelf: document.querySelector('[data-sc-topshelf]'), heat: document.querySelector('[data-sc-heat]'), badges: document.querySelector('[data-sc-badges]'), storage: document.querySelector('[data-sc-storage]') };
+  var grid = document.querySelector('[data-sc-grid]'), emptyBox = document.querySelector('[data-sc-empty]');
+  var sumEl = { played: document.querySelector('[data-sc-played]'), wins: document.querySelector('[data-sc-wins]') };
+  var toastTimer = 0;
+  var timeEl = { today: document.querySelector('[data-sc-today]'), total: document.querySelector('[data-sc-total]'), streak: document.querySelector('[data-sc-vstreak]'), game: document.querySelector('[data-sc-topgame]'), shelf: document.querySelector('[data-sc-topshelf]'), heat: document.querySelector('[data-sc-heat]') };
 
   function get(slug, key) { try { var raw = localStorage.getItem(PREFIX + slug + ':' + key); return raw === null ? null : JSON.parse(raw); } catch (e) { return null; } }
   function has(slug, key) { try { return localStorage.getItem(PREFIX + slug + ':' + key) !== null; } catch (e) { return false; } }
@@ -29,67 +27,48 @@
   }
   function dayKey(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function timeStats() {
-    var out = { total: 0, today: 0, days: {}, shelf: {}, streak: 0 };
+    var out = { total: 0, today: 0, days: {}, shelf: {}, games: {}, streak: 0 };
     try {
       if (window.UP && UP.timeSpent) {
         var t = UP.timeSpent();
-        out.total = t.total || 0; out.today = t.today || 0; out.days = t.days || {}; out.shelf = t.shelf || {}; out.streak = t.streak || 0;
+        out.total = t.total || 0; out.today = t.today || 0; out.days = t.days || {}; out.shelf = t.shelf || {}; out.games = t.games || {}; out.streak = t.streak || 0;
       }
     } catch (e) {}
     return out;
+  }
+  function topKey(map) {
+    var keys = Object.keys(map || {});
+    keys.sort(function (a, b) { return (Number(map[b]) || 0) - (Number(map[a]) || 0); });
+    var k = keys[0];
+    return k && Number(map[k]) > 0 ? k : null;
   }
   function paintTime(t) {
     t = t || timeStats();
     if (timeEl.today) timeEl.today.textContent = fmtSpan(t.today);
     if (timeEl.total) timeEl.total.textContent = fmtSpan(t.total);
     if (timeEl.streak) timeEl.streak.textContent = t.streak + (t.streak === 1 ? ' day' : ' days');
+    if (timeEl.game) {
+      var gk = topKey(t.games), gname = '–';
+      GAMES.forEach(function (g) { if (g.slug === gk) gname = g.name; });
+      timeEl.game.textContent = gname;
+    }
     if (timeEl.shelf) {
-      var top = Object.keys(t.shelf).sort(function (a, b) { return t.shelf[b] - t.shelf[a]; })[0];
-      timeEl.shelf.textContent = top && t.shelf[top] > 0 ? (CATNAME[top] || top) : '–';
+      var top = topKey(t.shelf);
+      timeEl.shelf.textContent = top ? (CATNAME[top] || top) : '–';
     }
   }
   function paintHeat(days) {
     if (!timeEl.heat) return;
     var html = '', d = new Date();
     d.setHours(12, 0, 0, 0);
-    d.setDate(d.getDate() - 83);
-    for (var i = 0; i < 84; i++) {
+    d.setDate(d.getDate() - 370);
+    for (var i = 0; i < 371; i++) {
       var k = dayKey(d), secs = Number(days[k]) || 0;
       var lvl = !secs ? 0 : secs < 300 ? 1 : secs < 1800 ? 2 : secs < 3600 ? 3 : 4;
-      html += '<i class="sc-heat__c" data-l="' + lvl + '" title="' + k + ': ' + (secs ? fmtSpan(secs) : 'no time') + '"></i>';
+      html += '<i class="sc-heat__c" data-l="' + lvl + '"></i>';
       d.setDate(d.getDate() + 1);
     }
     timeEl.heat.innerHTML = html;
-  }
-  function paintBadges(played, rk, t) {
-    if (!timeEl.badges) return;
-    var shelves = {};
-    played.forEach(function (x) { shelves[x.g.cat] = 1; });
-    var defs = [
-      { name: 'First record', ok: played.length >= 1, note: 'Save one personal best.' },
-      { name: 'Shelf explorer', ok: Object.keys(shelves).length >= CATS.length, note: 'Set a record on every shelf.' },
-      { name: 'Ten bests', ok: played.length >= 10, note: 'Set records in 10 games.' },
-      { name: 'Three-day streak', ok: t.streak >= 3, note: 'Visit 1UP three days in a row.' },
-      { name: 'One hour in', ok: t.total >= 3600, note: 'Spend an hour on 1UP.' },
-      { name: '1UP legend', ok: rk.idx >= 5, note: 'Set records in 50 games.' },
-    ];
-    timeEl.badges.replaceChildren();
-    defs.forEach(function (b) {
-      var li = document.createElement('li');
-      li.className = 'sc-badge' + (b.ok ? ' is-on' : '');
-      li.title = b.ok ? b.name + ': earned' : b.name + ': ' + b.note;
-      var dot = document.createElement('i'); dot.className = 'dot'; li.appendChild(dot);
-      var name = document.createElement('span'); name.textContent = b.name; li.appendChild(name);
-      var sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = b.ok ? ' (earned)' : ' (locked: ' + b.note + ')'; li.appendChild(sr);
-      timeEl.badges.appendChild(li);
-    });
-  }
-  function paintStorage() {
-    if (!timeEl.storage || !navigator.storage || !navigator.storage.estimate) return;
-    navigator.storage.estimate().then(function (e) {
-      var bytes = Number(e.usage) || 0;
-      timeEl.storage.textContent = bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
-    }).catch(function () {});
   }
   function push(rows, label, value) { if (value !== null && value !== undefined && value !== '' && value !== '–') rows.push({ label: label, value: String(value) }); }
   function fmtObj(rows, obj, fmt, label) {
@@ -312,89 +291,42 @@
   }
 
   function render() {
-    var all = computeAll(), played = all.filter(function (x) { return x.has; });
-    var wins = 0, streak = 0, shelfCount = {};
-    played.forEach(function (x) { wins += x.wins; if (x.streak > streak) streak = x.streak; shelfCount[x.g.cat] = (shelfCount[x.g.cat] || 0) + 1; });
-    tick(sumEl.played, played.length, String); tick(sumEl.wins, wins, fmtN); tick(sumEl.streak, streak, String);
-    var topShelf = Object.keys(shelfCount).sort(function (a, b) { return shelfCount[b] - shelfCount[a]; })[0];
-    sumEl.shelves.textContent = played.length ? (played.length + ' of ' + GAMES.length + ' games have a record' + (topShelf ? ' · favourite shelf: ' + CATNAME[topShelf] : '') + '.') : 'Start any game to put a score on the board.';
-    var rk = rankFor(played.length); sumEl.rank.textContent = rk.name; sumEl.next.textContent = rk.next;
-    var ts = timeStats();
-    paintTime(ts); paintHeat(ts.days); paintBadges(played, rk, ts);
-    if (sumEl.prog) sumEl.prog.setAttribute('aria-valuenow', String(rk.pct));
-    if (sumEl.progFill) sumEl.progFill.style.transform = 'scaleX(' + (rk.pct / 100) + ')';
-    if (lastRankIdx >= 0 && rk.idx > lastRankIdx) {
-      sumEl.rank.classList.remove('is-up');
-      void sumEl.rank.offsetWidth;
-      sumEl.rank.classList.add('is-up');
-      toast('New shelf rank: ' + rk.name);
-    }
-    lastRankIdx = rk.idx;
-
-    var list = all.filter(function (x) { return filter === 'all' || x.g.cat === filter; });
-    list.sort(function (a, b) { if (a.has !== b.has) return a.has ? -1 : 1; var ai = GAMES.indexOf(a.g), bi = GAMES.indexOf(b.g); return ai - bi; });
+    var all = computeAll(), ts = timeStats();
+    paintTime(ts); paintHeat(ts.days);
+    var secondsFor = function (x) { return Number(ts.games && ts.games[x.g.slug]) || 0; };
+    var withRecord = all.filter(function (x) { return x.has; });
+    var played = all.filter(function (x) { return x.has || secondsFor(x) > 0; });
+    var wins = 0;
+    withRecord.forEach(function (x) { wins += x.wins; });
+    tick(sumEl.played, withRecord.length, String); tick(sumEl.wins, wins, fmtN);
+    played.sort(function (a, b) {
+      var at = secondsFor(a), bt = secondsFor(b);
+      if (bt !== at) return bt - at;
+      return GAMES.indexOf(a.g) - GAMES.indexOf(b.g);
+    });
     grid.replaceChildren();
-    list.forEach(function (x) {
+    played.forEach(function (x) {
       var card = document.createElement('article'); card.className = 'sc-card' + (x.has ? ' has-record' : '');
       card.setAttribute('data-sc-card', x.g.slug); card.setAttribute('data-cat', x.g.cat);
       var top = document.createElement('div'); top.className = 'sc-card__top';
       var tag = document.createElement('span'); tag.className = 'tag tag--pig pig-' + x.g.cat; var dot = document.createElement('i'); dot.className = 'dot dot--pig'; tag.appendChild(dot); tag.appendChild(document.createTextNode(CATNAME[x.g.cat] || x.g.cat)); top.appendChild(tag);
       var code = document.createElement('span'); code.className = 't-label sc-card__code'; code.textContent = x.g.code; top.appendChild(code); card.appendChild(top);
       var h = document.createElement('h3'); h.className = 't-title sc-card__name'; h.textContent = x.g.name; card.appendChild(h);
-      if (x.has) {
-        var dl = document.createElement('dl'); dl.className = 'sc-rows';
-        x.rows.forEach(function (r) { var row = document.createElement('div'); var dt = document.createElement('dt'); dt.textContent = r.label; var dd = document.createElement('dd'); dd.className = 't-num'; dd.textContent = r.value; row.appendChild(dt); row.appendChild(dd); dl.appendChild(row); });
-        card.appendChild(dl);
-      } else {
-        var none = document.createElement('p'); none.className = 't-small sc-card__none'; none.textContent = 'No record yet.'; card.appendChild(none);
-      }
+      var dl = document.createElement('dl'); dl.className = 'sc-rows';
+      var rows = x.rows.slice();
+      var secs = secondsFor(x);
+      if (secs > 0) rows.push({ label: 'Time played', value: fmtSpan(secs) });
+      rows.forEach(function (r) { var row = document.createElement('div'); var dt = document.createElement('dt'); dt.textContent = r.label; var dd = document.createElement('dd'); dd.className = 't-num'; dd.textContent = r.value; row.appendChild(dt); row.appendChild(dd); dl.appendChild(row); });
+      card.appendChild(dl);
       var foot = document.createElement('div'); foot.className = 'sc-card__foot';
-      var link = document.createElement('a'); link.className = 'sc-card__play'; link.href = x.g.url || ('/games/' + x.g.slug + '/'); link.appendChild(document.createTextNode(x.has ? 'Play again' : 'Play')); link.appendChild(document.createTextNode(' →')); foot.appendChild(link); card.appendChild(foot);
+      var link = document.createElement('a'); link.className = 'sc-card__play'; link.href = x.g.url || ('/games/' + x.g.slug + '/'); link.appendChild(document.createTextNode('Play again')); link.appendChild(document.createTextNode(' →')); foot.appendChild(link); card.appendChild(foot);
       grid.appendChild(card);
     });
-    countEl.textContent = 'Showing ' + list.length + ' game' + (list.length === 1 ? '' : 's') + ' · ' + played.length + ' with a record';
-    emptyBox.hidden = list.length !== 0;
+    emptyBox.hidden = played.length !== 0;
   }
 
-  function setFilter(f) {
-    filter = f;
-    Array.prototype.forEach.call(filtersEl.querySelectorAll('[data-sc-filter]'), function (b) { var on = b.getAttribute('data-sc-filter') === f; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-    render();
-  }
-  filtersEl.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-sc-filter]') : null; if (b) setFilter(b.getAttribute('data-sc-filter')); });
-
-  function buildCardText() {
-    var all = computeAll(), played = all.filter(function (x) { return x.has; }), wins = 0, streak = 0;
-    played.forEach(function (x) { wins += x.wins; if (x.streak > streak) streak = x.streak; });
-    var rk = rankFor(played.length), lines = ['1UP local score card', 'Games with a record: ' + played.length + ' / ' + GAMES.length, 'Wins & solves: ' + wins, 'Best streak: ' + streak, 'Rank: ' + rk.name];
-    var ts = timeStats();
-    if (ts.total >= 60) lines.push('Time on 1UP: ' + fmtSpan(ts.total));
-    played.slice(0, 6).forEach(function (x) { lines.push('- ' + x.g.name + ': ' + x.rows.map(function (r) { return r.label + ' ' + r.value; }).join(', ')); });
-    return lines.join('\n');
-  }
-  function copyCard() {
-    var text = buildCardText();
-    function fallback() { try { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); toast(ok ? 'Score card copied' : 'Could not copy'); } catch (e) { toast('Could not copy'); } }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Score card copied'); }, fallback); else fallback();
-  }
-  shareBtn.addEventListener('click', copyCard);
-  if (nshareBtn && navigator.share) {
-    nshareBtn.hidden = false;
-    nshareBtn.addEventListener('click', function () {
-      try { navigator.share({ title: '1UP local score card', text: buildCardText() }).catch(function () {}); } catch (e) {}
-    });
-  }
-  resetBtn.addEventListener('click', function () {
-    var now = Date.now();
-    if (!resetArmed || now - resetArmed > 4000) { resetArmed = now; resetBtn.textContent = 'Tap again to erase everything'; resetBtn.classList.add('is-armed'); setTimeout(function () { if (resetArmed) { resetArmed = 0; resetBtn.textContent = 'Erase local data'; resetBtn.classList.remove('is-armed'); } }, 4000); return; }
-    resetArmed = 0; resetBtn.textContent = 'Erase local data'; resetBtn.classList.remove('is-armed');
-    try { Object.keys(localStorage).filter(function (k) { return k.indexOf(PREFIX) === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
-    try { if (window.UP && window.UP.resetTime) window.UP.resetTime(); } catch (e) {}
-    toast('Local game data erased'); render();
-  });
   window.addEventListener('storage', function (e) { if (!e.key || e.key.indexOf(PREFIX) === 0 || e.key.indexOf('1up:') === 0) render(); });
   window.addEventListener('pageshow', render);
-  paintStorage();
   render();
   setInterval(function () { paintTime(); }, 1000);
 })();

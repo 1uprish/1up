@@ -257,9 +257,10 @@ function layout({
   content,
 }) {
   const canonical = SITE.url + path;
-  const fullTitle = title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
+  const BRAND = '1UP Games';
+  const fullTitle = title.includes(BRAND) ? title : `${title} · ${BRAND}`;
   const ogImg = ogImage || `${SITE.url}/assets/img/og.png`;
-  const ogAlt = ogImageAlt || `1UP: ${SITE.tagline}`;
+  const ogAlt = ogImageAlt || `1UP Games: ${SITE.tagline}`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -273,7 +274,7 @@ ${robots ? `<meta name="robots" content="${robots}">` : ''}
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f0e">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="${ogType}">
-<meta property="og:site_name" content="${SITE.name}">
+<meta property="og:site_name" content="1UP Games">
 <meta property="og:title" content="${esc(ogTitle)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
@@ -460,7 +461,7 @@ ${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
   ];
 
   return layout({
-    title: `${SITE.name}: ${SITE.tagline} Free browser games, offline`,
+    title: `1UP Games: ${SITE.tagline} Free browser games, offline`,
     desc: SITE.description,
     path: '/',
     active: 'home',
@@ -517,7 +518,7 @@ export function pageCatalog() {
       '@type': 'CollectionPage',
       name: `All ${N_TOTAL} games`,
       url: SITE.url + '/games/',
-      description: `The full 1UP catalog: ${N_TOTAL} free browser games across ${CATEGORIES.map((c) => c.name.toLowerCase()).join(', ')} shelves.`,
+      description: `The full 1UP Games catalog: ${N_TOTAL} free browser games across ${CATEGORIES.map((c) => c.name.toLowerCase()).join(', ')} shelves.`,
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: N_TOTAL,
@@ -534,7 +535,7 @@ export function pageCatalog() {
 
   return layout({
     title: `All ${N_TOTAL} games: ${CATEGORIES.map((c) => c.name).join(', ')}`,
-    desc: clip(`Browse all ${N_TOTAL} free browser games on 1UP: 2048, Daily Word, Wall Go, Solitaire, Sudoku, Chess and more. No install, works offline.`, 158),
+    desc: clip(`Browse all ${N_TOTAL} free browser games on 1UP Games: 2048, Daily Word, Wall Go, Solitaire, Sudoku, Chess and more. No install, works offline.`, 158),
     path: '/games/',
     active: 'games',
     pageId: 'catalog',
@@ -607,7 +608,7 @@ ${planned.length ? `<section class="sec sec--rule">
 
   return layout({
     title: `${cat.title} · free online, no install`,
-    desc: clip(`${cat.short} ${live.length} ${live.length === 1 ? 'game' : 'games'} on 1UP. Free, no sign-up, works offline.`, 158),
+    desc: clip(`${cat.short} ${live.length} ${live.length === 1 ? 'game' : 'games'} on 1UP Games. Free, no sign-up, works offline.`, 158),
     path,
     active: cat.slug,
     pageId: 'shelf',
@@ -744,90 +745,45 @@ export function pageGame(g) {
 // ---------------------------------------------------------------------------
 
 export function pageScores() {
-  const filters = [
-    `<button class="chip chip--btn is-on" type="button" data-sc-filter="all" aria-pressed="true">All<span class="chip__n">${N_LIVE}</span></button>`,
-    ...CATEGORIES.map((c) => `<button class="chip chip--btn pig-${c.slug}" type="button" data-sc-filter="${c.slug}" aria-pressed="false"><i class="dot dot--pig"></i>${c.name}<span class="chip__n">${liveInCategory(c.slug).length}</span></button>`),
-  ].join('');
   const content = `<section class="page-head">
   <div class="container">
     <h1 class="t-display page-head__title">Your scores<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">Every personal best on 1UP, saved in this browser only.</p>
+    <p class="page-head__lede t-body">Time spent and best records on 1UP Games, kept in this browser only.</p>
   </div>
 </section>
 <section class="sec sec--flush">
   <div class="container">
-    <div class="sc-summary" data-sc-summary>
-      <div class="sc-stat"><span class="t-label">Games with a record</span><span class="sc-stat__v t-num"><span data-sc-played>0</span><span class="sc-stat__of">/${N_LIVE}</span></span><span class="t-small sc-stat__note" data-sc-shelves>Start any game to put a score on the board.</span></div>
-      <div class="sc-stat"><span class="t-label">Wins &amp; solves</span><span class="sc-stat__v t-num" data-sc-wins>0</span><span class="t-small sc-stat__note">Across every game that tracks wins or puzzles.</span></div>
-      <div class="sc-stat"><span class="t-label">Best streak</span><span class="sc-stat__v t-num" data-sc-streak>0</span><span class="t-small sc-stat__note">Longest run of wins or daily solves.</span></div>
-      <div class="sc-stat"><span class="t-label">Shelf rank</span><span class="sc-stat__v sc-stat__rank" data-sc-rank>Fresh save</span><span class="sc-prog" role="progressbar" aria-label="Progress to next rank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-sc-prog><i data-sc-prog-fill></i></span><span class="t-small sc-stat__note" data-sc-next>Play one game to start your record.</span></div>
+    <div class="sc-stats" aria-label="Your time on 1UP Games">
+      <div class="sc-stat"><span class="t-label">Today</span><span class="sc-stat__v t-num" data-sc-today>0:00</span></div>
+      <div class="sc-stat"><span class="t-label">Total time</span><span class="sc-stat__v t-num" data-sc-total>0:00</span></div>
+      <div class="sc-stat"><span class="t-label">Visit streak</span><span class="sc-stat__v t-num" data-sc-vstreak>0 days</span></div>
+      <div class="sc-stat"><span class="t-label">Most played game</span><span class="sc-stat__v sc-stat__name" data-sc-topgame>–</span></div>
+      <div class="sc-stat"><span class="t-label">Most played shelf</span><span class="sc-stat__v sc-stat__name" data-sc-topshelf>–</span></div>
     </div>
-    <div class="sc-time" aria-label="Time on 1UP">
-      <div class="sc-time__stats">
-        <div class="sc-time__stat"><span class="t-label">Time today</span><span class="sc-time__v t-num" data-sc-today>0:00</span></div>
-        <div class="sc-time__stat"><span class="t-label">All time</span><span class="sc-time__v t-num" data-sc-total>0:00</span></div>
-        <div class="sc-time__stat"><span class="t-label">Visit streak</span><span class="sc-time__v t-num" data-sc-vstreak>0 days</span></div>
-        <div class="sc-time__stat"><span class="t-label">Most played shelf</span><span class="sc-time__v sc-time__shelf" data-sc-topshelf>–</span></div>
-      </div>
-      <div class="sc-time__heat">
-        <div class="sc-heat" data-sc-heat role="img" aria-label="Time on 1UP over the last 12 weeks"></div>
-        <span class="t-label">Last 12 weeks</span>
-      </div>
+    <div class="sc-heat-wrap">
+      <div class="sc-heat" data-sc-heat role="img" aria-label="Time on 1UP Games over the last year"></div>
     </div>
-    <div class="sc-badges">
-      <h2 class="t-label sc-badges__h">Badges</h2>
-      <ul class="sc-badge-list" data-sc-badges></ul>
+    <div class="sc-summary">
+      <div class="sc-sum"><span class="t-label">Games with a record</span><span class="sc-sum__v t-num" data-sc-played>0</span></div>
+      <div class="sc-sum"><span class="t-label">Wins &amp; solves</span><span class="sc-sum__v t-num" data-sc-wins>0</span></div>
     </div>
-    <div class="sc-toolbar">
-      <div class="chips sc-filters" role="group" aria-label="Filter scores by shelf" data-sc-filters>${filters}</div>
-      <div class="sc-tools">
-        <button class="btn btn--secondary btn--sm" type="button" data-sc-share>Copy score card</button>
-        <button class="btn btn--secondary btn--sm" type="button" data-sc-nshare hidden>Share</button>
-        <button class="btn btn--ghost btn--sm" type="button" data-sc-reset>Erase local data</button>
-      </div>
-    </div>
-    <p class="t-label sc-count" data-sc-count aria-live="polite">Showing ${N_LIVE} games</p>
-    <h2 class="sr-only">Scores by game</h2>
     <div class="sc-grid" data-sc-grid></div>
     <div class="sc-empty" data-sc-empty hidden>
-      <p class="t-h3">No scores on this shelf yet.</p>
-      <p class="t-small">Play any game on this shelf and your best score will appear here automatically. <a class="link" href="/games/">Browse all games</a></p>
+      <p class="t-h3">No games played yet.</p>
+      <p class="t-small">Play any game and your time and best records will show up here. <a class="link" href="/games/">Browse all games</a></p>
     </div>
-  </div>
-</section>
-<section class="sec sec--rule">
-  <div class="container prose-grid">
-    <div class="prose">
-      <h2 class="t-h3">How local scores work</h2>
-      <p class="t-body">Each game keeps its own best score, time, streak or win record under a <code>1up:v1:&lt;game&gt;</code> key in this browser’s local storage. This page gathers them into one local leaderboard. Clearing your browser data, using private mode or switching device starts a fresh board.</p>
-      <p class="t-body">Nothing here is sent anywhere: there is no login, no analytics and no global leaderboard. That is deliberate. Your scores are yours, they work with no Wi-Fi, and the only person you are competing with is last week’s you.</p>
-      <h2 class="t-h3">Reset or keep your data</h2>
-      <p class="t-body">“Erase local data” removes every saved score, stat and game in progress from this browser, but keeps your theme, sound and favourite games. Individual games also have their own New game or Reset buttons on their pages.</p>
-    </div>
-    <aside class="panel spec-card">
-      <div class="panel__bar"><span class="t-label">Local leaderboard</span><span class="t-label">Private by default</span></div>
-      <dl class="spec-rows">
-        <div><dt>Where scores live</dt><dd>This browser</dd></div>
-        <div><dt>Uploaded anywhere</dt><dd class="t-num">No</dd></div>
-        <div><dt>Works offline</dt><dd class="t-num">Yes</dd></div>
-        <div><dt>Accounts needed</dt><dd class="t-num">0</dd></div>
-        <div><dt>Games tracked</dt><dd class="t-num">${N_LIVE}</dd></div>
-        <div><dt>Local data used</dt><dd class="t-num" data-sc-storage>–</dd></div>
-      </dl>
-      <p class="spec-card__act"><a class="btn btn--primary btn--sm" href="/games/">Find a game ${icon('arrowRight', 15)}</a><a class="btn btn--ghost btn--sm" href="/random/">Random game</a></p>
-    </aside>
   </div>
 </section>`;
   return layout({
-    title: 'Your scores · local leaderboard',
-    desc: `Your personal bests across all ${N_TOTAL} 1UP games, saved in this browser. No account, no upload, works offline.`,
+    title: 'Your scores',
+    desc: 'Your time and personal bests on 1UP Games, saved in this browser. No account, no upload, works offline.',
     path: '/scores/',
     active: 'scores',
     pageId: 'scores',
     extraHead: '<link rel="stylesheet" href="/assets/css/scores.css">',
     extraScripts: '<script defer src="/assets/js/scores.js"></script>',
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Your scores · 1UP local leaderboard', url: SITE.url + '/scores/' },
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Your scores · 1UP Games', url: SITE.url + '/scores/' },
       crumbsLd([{ name: 'Home', href: '/' }, { name: 'My scores', href: '/scores/' }]),
     ],
     content,
@@ -847,7 +803,7 @@ export function pageAbout() {
       <h2 class="t-h3">Why another games site?</h2>
       <p class="t-body">Most free game portals are heavier than the games. They open with pop-ups, bury the board under banners and ask you to install an app before the first move. We wanted the opposite: static pages, hairline borders, one signal colour, and a game that is on screen before you finish blinking.</p>
       <h2 class="t-h3">Built to a spec, not a template</h2>
-      <p class="t-body">Every game on 1UP follows the same contract: keyboard and touch controls, dark mode, clear best scores saved on your device, a board that fits your screen, and no colour-only feedback. If a game needs a framework to run, it does not go on the shelf.</p>
+      <p class="t-body">Every game on 1UP Games follows the same contract: keyboard and touch controls, dark mode, clear best scores saved on your device, a board that fits your screen, and no colour-only feedback. If a game needs a framework to run, it does not go on the shelf.</p>
       <h2 class="t-h3">The numbers</h2>
       <p class="t-body">Two font files, about 52 KB. No images on any page. No analytics, no advertising networks, no third-party scripts. Scores and settings stay in your browser’s local storage. Games you open keep working offline, and one button saves the whole shelf for offline.</p>
       <h2 class="t-h3">Built one at a time</h2>
@@ -873,11 +829,11 @@ export function pageAbout() {
 
   return layout({
     title: 'About',
-    desc: `What 1UP is and how it is built: ${N_TOTAL} lightweight browser games, no accounts, no trackers, works offline.`,
+    desc: `What 1UP Games is and how it is built: ${N_TOTAL} lightweight browser games, no accounts, no trackers, works offline.`,
     path: '/about/',
     pageId: 'about',
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About 1UP', url: SITE.url + '/about/' },
+      { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About 1UP Games', url: SITE.url + '/about/' },
       crumbsLd([{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }]),
     ],
     content,
@@ -895,14 +851,14 @@ export function pagePrivacy() {
   <div class="container prose-grid">
     <div class="prose">
       <h2 class="t-h3">Stored in your browser</h2>
-      <p class="t-body">1UP uses <code>localStorage</code> for a small set of preferences and game saves. None of it leaves your device, and clearing site data removes all of it.</p>
+      <p class="t-body">1UP Games uses <code>localStorage</code> for a small set of preferences and game saves. None of it leaves your device, and clearing site data removes all of it.</p>
       <ul class="ticks ticks--mono">
         <li><code>1up:theme</code>: light or dark preference.</li>
         <li><code>1up:sound</code>: whether game sounds are on.</li>
         <li><code>1up:favs</code>: games you saved with the star button.</li>
         <li><code>1up:recent</code>: the last games you opened, for the “Jump back in” row.</li>
-        <li><code>1up:time</code>, <code>1up:time:days</code>, <code>1up:time:shelf</code>, <code>1up:streak</code>: total time on 1UP, daily totals for the last 120 days, time per shelf, and your consecutive-day visit streak.</li>
-        <li><code>1up:visits</code>: number of times you have opened 1UP, used to show the install hint once.</li>
+        <li><code>1up:time</code>, <code>1up:time:days</code>, <code>1up:time:shelf</code>, <code>1up:time:games</code>, <code>1up:streak</code>: total time on 1UP Games, daily totals for the last year, time per shelf and per game, and your consecutive-day visit streak.</li>
+        <li><code>1up:visits</code>: number of times you have opened 1UP Games, used to show the install hint once.</li>
         <li><code>1up:v1:&lt;game&gt;:*</code>: each game’s best scores, stats and, where useful, your game in progress.</li>
       </ul>
       <h2 class="t-h3">Offline cache</h2>
@@ -910,7 +866,7 @@ export function pagePrivacy() {
       <h2 class="t-h3">Server logs</h2>
       <p class="t-body">Like any website, the host that serves these static files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
       <h2 class="t-h3">No tracking, no ads</h2>
-      <p class="t-body">There are no cookies for tracking, no pixels, no third-party embeds and no ad networks on 1UP. If that ever changes, this page will say so before anything is added.</p>
+      <p class="t-body">There are no cookies for tracking, no pixels, no third-party embeds and no ad networks on 1UP Games. If that ever changes, this page will say so before anything is added.</p>
       <h2 class="t-h3">Contact</h2>
       <p class="t-body">Questions about privacy? Write to <a class="link" href="mailto:${SITE.email}">${SITE.email}</a>.</p>
       <p class="t-small">Last updated: December ${SITE.year}.</p>
@@ -925,14 +881,14 @@ export function pagePrivacy() {
         <div><dt>Local storage</dt><dd class="t-num">Prefs + scores</dd></div>
         <div><dt>Offline cache</dt><dd class="t-num">Pages + assets</dd></div>
       </dl>
-      <p class="spec-card__act"><a class="btn btn--secondary btn--sm" href="/about/">About 1UP</a></p>
+      <p class="spec-card__act"><a class="btn btn--secondary btn--sm" href="/about/">About 1UP Games</a></p>
     </aside>
   </div>
 </section>`;
 
   return layout({
     title: 'Privacy',
-    desc: '1UP privacy: no accounts, no analytics, no tracking. Preferences and scores are stored in your browser only.',
+    desc: '1UP Games privacy: no accounts, no analytics, no tracking. Preferences and scores are stored in your browser only.',
     path: '/privacy/',
     pageId: 'privacy',
     jsonLd: [
@@ -954,7 +910,7 @@ export function pageRandom(urls) {
   const extraHead = `<script>(function(){var u=${list};if(u.length)location.replace(u[Math.floor(Math.random()*u.length)]);})();</script>\n<noscript><meta http-equiv="refresh" content="0;url=/games/"></noscript>`;
   return layout({
     title: 'Random game',
-    desc: `A random pick from all ${N_TOTAL} free browser games on 1UP. No install, no sign-up, works offline.`,
+    desc: `A random pick from all ${N_TOTAL} free browser games on 1UP Games. No install, no sign-up, works offline.`,
     path: '/random/',
     pageId: 'random',
     robots: 'noindex, follow',
@@ -975,7 +931,7 @@ export function page404() {
 </section>`;
   return layout({
     title: 'Page not found',
-    desc: `That page is not on the shelf. Browse all ${N_TOTAL} games on 1UP instead.`,
+    desc: `That page is not on the shelf. Browse all ${N_TOTAL} games on 1UP Games instead.`,
     path: '/404.html',
     pageId: 'notfound',
     robots: 'noindex',
