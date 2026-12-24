@@ -173,6 +173,77 @@
           });
         }
       }
+
+      var geo = data.geo || {};
+      var regionNames = null, langNames = null;
+      try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+      try { langNames = new Intl.DisplayNames(['en'], { type: 'language' }); } catch (e) {}
+      function countryName(code) {
+        if (code === 'XX') return 'Unknown';
+        try { var n = regionNames && regionNames.of(code); return n && n !== code ? n + ' (' + code + ')' : code; } catch (e) { return code; }
+      }
+      function languageName(code) {
+        if (code === 'other') return 'Other';
+        try { var n = langNames && langNames.of(code); return n ? n.charAt(0).toUpperCase() + n.slice(1) + ' (' + code + ')' : code; } catch (e) { return code; }
+      }
+      function renderRanked(listSel, emptySel, items, labelFn) {
+        var list = root.querySelector(listSel);
+        if (!list) return;
+        var empty = root.querySelector(emptySel);
+        list.replaceChildren();
+        if (!items.length) { if (empty) empty.hidden = false; return; }
+        if (empty) empty.hidden = true;
+        var max = Math.max.apply(null, items.map(function (x) { return Number(x.views) || 0; })) || 1;
+        items.forEach(function (item, i) {
+          var li = el('li');
+          li.appendChild(el('span', 'stats-list__rank', String(i + 1).padStart(2, '0')));
+          var wrap = el('div', 'stats-list__name');
+          wrap.appendChild(el('span', '', labelFn(item)));
+          var track = el('span', 'stats-list__track');
+          var bar = el('span', 'stats-list__bar');
+          bar.style.width = Math.max(4, Math.round((Number(item.views) || 0) / max * 100)) + '%';
+          track.appendChild(bar);
+          wrap.appendChild(track);
+          li.appendChild(wrap);
+          li.appendChild(el('span', 'stats-list__count', fmt(item.views)));
+          list.appendChild(li);
+        });
+      }
+      renderRanked('[data-stats-countries]', '[data-stats-geo-empty]', geo.countries || [], function (x) { return countryName(x.code); });
+      renderRanked('[data-stats-referrers]', '[data-stats-ref-empty]', geo.referrers || [], function (x) { return x.host === 'direct' ? 'Direct / internal' : x.host; });
+      renderRanked('[data-stats-languages]', '[data-stats-lang-empty]', geo.languages || [], function (x) { return languageName(x.code); });
+      var techBox = root.querySelector('[data-stats-tech]');
+      var techEmpty = root.querySelector('[data-stats-tech-empty]');
+      if (techBox) {
+        techBox.replaceChildren();
+        var groups = [
+          ['Devices', (geo.devices || []).map(function (d) { return { name: d.device === 'mobile' ? 'Mobile' : 'Desktop', views: d.views }; })],
+          ['Browsers', geo.browsers || []],
+          ['Operating systems', geo.os || []],
+        ];
+        var anyTech = groups.some(function (g) { return g[1].length > 0; });
+        if (techEmpty) techEmpty.hidden = anyTech;
+        groups.forEach(function (g) {
+          if (!g[1].length) return;
+          var sec = el('div', 'stats-tech__group');
+          sec.appendChild(el('h3', 't-label stats-tech__title', g[0]));
+          var rows = el('div', 'stats-tech__rows');
+          var max = Math.max.apply(null, g[1].map(function (x) { return Number(x.views) || 0; })) || 1;
+          g[1].forEach(function (item) {
+            var row = el('div', 'stats-tech__row');
+            row.appendChild(el('span', 'stats-tech__label', item.name));
+            row.appendChild(el('span', 'stats-tech__val', fmt(item.views)));
+            var track = el('span', 'stats-tech__track');
+            var bar = el('span', 'stats-tech__bar');
+            bar.style.width = Math.max(4, Math.round((Number(item.views) || 0) / max * 100)) + '%';
+            track.appendChild(bar);
+            row.appendChild(track);
+            rows.appendChild(row);
+          });
+          sec.appendChild(rows);
+          techBox.appendChild(sec);
+        });
+      }
     })
     .catch(function () {
       fail('Live counts are not available here. Open 1upgames.xyz/stats/ on the Cloudflare site to see them.');

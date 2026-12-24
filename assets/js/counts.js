@@ -30,7 +30,9 @@
     return 'other';
   }
   var group = pageGroup(location.pathname);
-  send('/api/pageview', { path: location.pathname, device: device });
+  var refHost = '';
+  try { if (document.referrer) refHost = new URL(document.referrer).hostname; } catch (e) {}
+  send('/api/pageview', { path: location.pathname, device: device, ref: refHost, lang: navigator.language || '' });
   try {
     if (!sessionStorage.getItem('1up:session')) {
       sessionStorage.setItem('1up:session', '1');

@@ -100,3 +100,19 @@
 .chart-tip__dot--u { background: var(--ui-text-4); }
 .chart-tip__label { color: var(--ui-text-2); }
 .chart-tip__val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ui-text); }
+
+/* Visitor details: countries, tech, referrers, languages */
+.stats-list--compact { padding-top: 4px; padding-bottom: 10px; }
+.stats-list--compact li { padding: 8px 0; }
+.stats-tech { display: grid; gap: 14px; padding: 14px 18px 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats-tech__group { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.stats-tech__title { margin: 0; color: var(--ui-text-3); }
+.stats-tech__rows { display: grid; gap: 7px; }
+.stats-tech__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; }
+.stats-tech__label { font-size: 0.8125rem; color: var(--ui-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-tech__val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.75rem; color: var(--ui-text-3); }
+.stats-tech__track { grid-column: 1 / -1; height: 4px; border-radius: 999px; background: var(--ui-inset); overflow: hidden; }
+.stats-tech__bar { display: block; height: 100%; border-radius: 999px; background: var(--ui-accent); }
+@media (max-width: 620px) {
+  .stats-tech { grid-template-columns: 1fr; }
+}

@@ -921,7 +921,7 @@ export function pagePrivacy() {
       <h2 class="t-h3">Offline cache</h2>
       <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. The cache lives in your browser and is updated when you return to the site.</p>
       <h2 class="t-h3">Aggregate counts</h2>
-      <p class="t-body">We count four things on our own server, without cookies: visits, page views, daily unique visitors and games played. Visits count once per browser tab session. Page views count each page load by path. Daily unique visitors are estimated by hashing the UTC day, a random daily salt, your connection IP and browser string with SHA-256; only that day’s count is kept, and the hash and salt are deleted after 48 hours. Games played counts once per game per tab session when you first interact with it. For layout planning we also keep anonymous heatmap buckets: clicks outside games and dialogs are counted in a 20 × 20 viewport grid, and the furthest scroll depth reached is counted once per page load, grouped by page type and desktop or mobile. These are aggregate counts only, with no session replay, mouse paths or identifiers. Only aggregate totals are stored. We do not store raw IP addresses, locations, game results or personal data with these counts, and there is no third-party analytics service. You can see the live totals on the <a class="link" href="/stats/">site stats page</a> and inspect the raw numbers at <a class="link" href="/api/stats">/api/stats</a>.</p>
+      <p class="t-body">We count four things on our own server, without cookies: visits, page views, daily unique visitors and games played. Visits count once per browser tab session. Page views count each page load by path. Daily unique visitors are estimated by hashing the UTC day, a random daily salt, your connection IP and browser string with SHA-256; only that day’s count is kept, and the hash and salt are deleted after 48 hours. Games played counts once per game per tab session when you first interact with it. For layout planning we also keep anonymous heatmap buckets: clicks outside games and dialogs are counted in a 20 × 20 viewport grid, and the furthest scroll depth reached is counted once per page load, grouped by page type and desktop or mobile. These are aggregate counts only, with no session replay, mouse paths or identifiers. Only aggregate totals are stored. We do not store raw IP addresses, locations, game results or personal data with these counts, and there is no third-party analytics service. Each page view also adds aggregate totals for country code (from Cloudflare’s edge), device class, browser family, operating system family, primary language and referring host. We never store raw IP addresses, precise locations, full browser strings or full referrer URLs. You can see the live totals on the <a class="link" href="/stats/">site stats page</a> and inspect the raw numbers at <a class="link" href="/api/stats">/api/stats</a>.</p>
       <h2 class="t-h3">Server logs</h2>
       <p class="t-body">Like any website, the host that serves these files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
       <h2 class="t-h3">No tracking, no ads</h2>
@@ -1036,6 +1036,30 @@ export function pageStats() {
       <ol class="stats-list stats-list--pages" data-stats-pages></ol>
       <p class="t-small stats-empty" data-stats-pages-empty hidden>No page views recorded yet.</p>
     </section>
+    <div class="stats-grid">
+      <section class="panel stats-panel" aria-labelledby="stats-geo-h">
+        <div class="panel__bar"><h2 class="t-label" id="stats-geo-h">Top countries</h2><span class="t-label">Page views</span></div>
+        <ol class="stats-list stats-list--compact" data-stats-countries></ol>
+        <p class="t-small stats-empty" data-stats-geo-empty hidden>No country data yet.</p>
+      </section>
+      <section class="panel stats-panel" aria-labelledby="stats-tech-h">
+        <div class="panel__bar"><h2 class="t-label" id="stats-tech-h">Devices, browsers and systems</h2><span class="t-label">Page views</span></div>
+        <div class="stats-tech" data-stats-tech></div>
+        <p class="t-small stats-empty" data-stats-tech-empty hidden>No device data yet.</p>
+      </section>
+    </div>
+    <div class="stats-grid">
+      <section class="panel stats-panel" aria-labelledby="stats-ref-h">
+        <div class="panel__bar"><h2 class="t-label" id="stats-ref-h">Referrer hosts</h2><span class="t-label">Landing page views</span></div>
+        <ol class="stats-list stats-list--compact" data-stats-referrers></ol>
+        <p class="t-small stats-empty" data-stats-ref-empty hidden>No referrer data yet.</p>
+      </section>
+      <section class="panel stats-panel" aria-labelledby="stats-lang-h">
+        <div class="panel__bar"><h2 class="t-label" id="stats-lang-h">Languages</h2><span class="t-label">Page views</span></div>
+        <ol class="stats-list stats-list--compact" data-stats-languages></ol>
+        <p class="t-small stats-empty" data-stats-lang-empty hidden>No language data yet.</p>
+      </section>
+    </div>
     <section class="panel stats-panel stats-heat" aria-labelledby="stats-heat-h">
       <div class="panel__bar stats-heat__bar">
         <h2 class="t-label" id="stats-heat-h">Click and scroll heatmap</h2>
@@ -1064,6 +1088,7 @@ export function pageStats() {
         <li><strong>Unique visitors:</strong> once per UTC day, using a SHA-256 hash of the day, a random daily salt, the connection IP and browser string. Only the day's count is kept; the hashes and salts are deleted after 48 hours. No raw IP or browser string is stored.</li>
         <li><strong>Games played:</strong> one per game per tab session, on the first click, tap or key press inside that game. Stored as a total and a daily count per game.</li>
         <li><strong>Page views:</strong> one for each page load, grouped by path and daily UTC total. The stats page itself is not counted.</li>
+        <li><strong>Visitor details:</strong> each page view also adds aggregate totals for country code (from Cloudflare’s edge), device class, browser family, operating system family, primary language and referring host. We never store raw IP addresses, precise locations, full browser strings or full referrer URLs.</li>
         <li>No cookies, names, emails, locations, game results or cross-site data are collected. Counts live in Cloudflare D1 and are served only from the Cloudflare site; the GitHub Pages mirror and offline play are not counted.</li>
       </ul>
       <p class="t-small">Inspect the live totals as JSON at <a class="link" href="/api/stats">/api/stats</a>, read the <a class="link" href="/privacy/">privacy page</a>, or check the open-source counter code:
