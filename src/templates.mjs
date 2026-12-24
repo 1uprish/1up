@@ -202,7 +202,7 @@ function playerBucket(g) {
   return max <= 1 ? 'one' : max === 2 ? 'two' : 'plus';
 }
 
-const playerFilter = `<div class="filters__pills" role="group" aria-label="Filter by players"><button class="chip chip--btn" type="button" data-players-filter="one" aria-pressed="false">1 person</button><button class="chip chip--btn" type="button" data-players-filter="two" aria-pressed="false">2 person</button><button class="chip chip--btn" type="button" data-players-filter="plus" aria-pressed="false">2+</button></div>`;
+const playerFilter = `<div class="filters__pills" role="group" aria-label="Filter by players"><button class="chip chip--btn" type="button" data-players-filter="one" aria-pressed="false">Solo</button><button class="chip chip--btn" type="button" data-players-filter="two" aria-pressed="false">Duo</button><button class="chip chip--btn" type="button" data-players-filter="plus" aria-pressed="false">Party</button></div>`;
 
 function gcard(g, { wide = false } = {}) {
   const cat = CATEGORY_BY_SLUG[g.category];
