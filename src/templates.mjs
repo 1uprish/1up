@@ -194,6 +194,16 @@ function secHead(num, label, title, link) {
   </div>`;
 }
 
+function playerBucket(g) {
+  const p = String((g.meta && g.meta.players) || '');
+  if (/vs computer|vs bot|vs ai/i.test(p)) return 'one';
+  const nums = p.match(/\d+/g) || [];
+  const max = nums.length ? Math.max.apply(null, nums.map(Number)) : 1;
+  return max <= 1 ? 'one' : max === 2 ? 'two' : 'plus';
+}
+
+const playerFilter = `<div class="filters__pills" role="group" aria-label="Filter by players"><button class="chip chip--btn" type="button" data-players-filter="one" aria-pressed="false">1 person</button><button class="chip chip--btn" type="button" data-players-filter="two" aria-pressed="false">2 person</button><button class="chip chip--btn" type="button" data-players-filter="plus" aria-pressed="false">2+</button></div>`;
+
 function gcard(g, { wide = false } = {}) {
   const cat = CATEGORY_BY_SLUG[g.category];
   const timeTxt = String(g.meta.time || '');
@@ -201,7 +211,7 @@ function gcard(g, { wide = false } = {}) {
   const toMin = (v) => /sec/i.test(timeTxt) ? Math.round(Number(v) / 60 * 100) / 100 : Number(v);
   const tmin = tm ? toMin(tm[1]) : 0, tmax = tm ? toMin(tm[2] !== undefined ? tm[2] : tm[1]) : tmin;
   if (g.live) {
-    return `<article class="gcard gcard--live pig-${cat.slug}${wide ? ' gcard--wide' : ''}" data-game-card data-category="${cat.slug}" data-state="live" data-name="${esc(g.name.toLowerCase())}" data-tmin="${tmin}" data-tmax="${tmax}">
+    return `<article class="gcard gcard--live pig-${cat.slug}${wide ? ' gcard--wide' : ''}" data-game-card data-category="${cat.slug}" data-state="live" data-name="${esc(g.name.toLowerCase())}" data-players="${playerBucket(g)}" data-tmin="${tmin}" data-tmax="${tmax}">
       <a class="gcard__link" href="${g.url}" aria-label="Play ${esc(g.name)}"></a>
       <div class="gcard__art">${artFor(g)}</div>
       <div class="gcard__body">
@@ -213,7 +223,7 @@ function gcard(g, { wide = false } = {}) {
       <button class="fav" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 16)}</button>
     </article>`;
   }
-  return `<article class="gcard gcard--soon pig-${cat.slug}" data-game-card data-category="${cat.slug}" data-state="soon" data-name="${esc(g.name.toLowerCase())}">
+  return `<article class="gcard gcard--soon pig-${cat.slug}" data-game-card data-category="${cat.slug}" data-state="soon" data-name="${esc(g.name.toLowerCase())}" data-players="${playerBucket(g)}">
     <div class="gcard__art">${artFor(g)}</div>
     <div class="gcard__body">
       <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>${cat.name}</span><span class="t-label gcard__spec">Queued</span></div>
@@ -521,6 +531,7 @@ export function pageCatalog() {
 <section class="sec sec--flush">
   <div class="container">
     <div class="filters">
+      ${playerFilter}
       <div class="filters__tools">
         <label class="filter-sort"><span class="t-label">Sort</span><select data-catalog-sort aria-label="Sort games"><option value="default">Shelf order</option><option value="az">A to Z</option><option value="short">Shortest</option><option value="long">Longest</option></select></label>
       </div>
@@ -589,7 +600,7 @@ export function pageCategory(cat) {
 </section>
 <section class="sec sec--flush">
   <div class="container">
-    ${live.length ? `<div class="filters"><div class="filters__tools"><label class="filter-sort"><span class="t-label">Sort</span><select data-catalog-sort aria-label="Sort games"><option value="default">Shelf order</option><option value="az">A to Z</option><option value="short">Shortest</option><option value="long">Longest</option></select></label></div></div>` : ''}
+    ${live.length ? `<div class="filters">${playerFilter}<div class="filters__tools"><label class="filter-sort"><span class="t-label">Sort</span><select data-catalog-sort aria-label="Sort games"><option value="default">Shelf order</option><option value="az">A to Z</option><option value="short">Shortest</option><option value="long">Longest</option></select></label></div></div>` : ''}
     ${liveBlock}
   </div>
 </section>

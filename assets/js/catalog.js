@@ -17,7 +17,8 @@
     var countEl = $('[data-catalog-count]');
     var empty = $('[data-catalog-empty]');
     var favCount = $('[data-fav-count]');
-    var filter = 'all';
+    var filter = 'all', players = 'all';
+    var playerBtns = $$('[data-players-filter]');
     function favs() {
       try { var v = JSON.parse(localStorage.getItem('1up:favs') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
     }
@@ -27,6 +28,7 @@
         el: c, idx: i,
         slug: fav ? fav.getAttribute('data-fav') : '',
         name: c.getAttribute('data-name') || '',
+        players: c.getAttribute('data-players') || 'one',
         tmin: Number(c.getAttribute('data-tmin')) || 0,
         tmax: Number(c.getAttribute('data-tmax')) || 0
       };
@@ -49,7 +51,8 @@
         var c = m.el;
         var okF = filter === 'all' || (filter === 'saved' ? saved.indexOf(m.slug) !== -1 : c.getAttribute('data-category') === filter);
         var okQ = !q || m.name.indexOf(q) !== -1;
-        var show = okF && okQ;
+        var okP = players === 'all' || m.players === players;
+        var show = okF && okQ && okP;
         c.hidden = !show;
         if (show) shown++;
       });
@@ -71,6 +74,19 @@
         filter = ch.getAttribute('data-filter');
         chips.forEach(function (o) {
           var on = o === ch;
+          o.classList.toggle('is-on', on);
+          o.setAttribute('aria-pressed', String(on));
+        });
+        sfx('tap');
+        apply();
+      });
+    });
+    playerBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-players-filter');
+        players = players === v ? 'all' : v;
+        playerBtns.forEach(function (o) {
+          var on = o.getAttribute('data-players-filter') === players;
           o.classList.toggle('is-on', on);
           o.setAttribute('aria-pressed', String(on));
         });

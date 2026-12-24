@@ -2954,3 +2954,8 @@ body[data-page="home"] .hero { border-bottom: 0; }
 .gcard__meta .tag { margin-bottom: 2px; }
 /* Footer: divider between site links and social handles */
 .ftr__list li.ftr__sep { height: 1px; min-height: 1px; width: 100%; margin: 7px 0; background: color-mix(in srgb, var(--ui-on-accent) 32%, transparent); }
+
+/* Listing pages: player filter pills sit on the same row as the sort control */
+.filters__pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filters__pills .chip { height: 34px; }
+body[data-page="catalog"] .filters, body[data-page="shelf"] .filters { justify-content: space-between; }
