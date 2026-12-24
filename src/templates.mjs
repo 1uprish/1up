@@ -1045,6 +1045,7 @@ export function pageStats() {
         <a class="link" href="${GH}functions/api/visit.js">visit.js</a>,
         <a class="link" href="${GH}functions/api/play.js">play.js</a>,
         <a class="link" href="${GH}functions/api/pageview.js">pageview.js</a>,
+        <a class="link" href="${GH}functions/api/heat.js">heat.js</a>,
         <a class="link" href="${GH}functions/api/stats.js">stats.js</a> and
         <a class="link" href="${GH}scripts/analytics.sql">analytics.sql</a>.</p>
     </section>
