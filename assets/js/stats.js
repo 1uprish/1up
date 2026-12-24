@@ -30,6 +30,8 @@
   chartTip.hidden = true;
   document.body.appendChild(chartTip);
   function hideTip() { chartTip.hidden = true; }
+  window.addEventListener('scroll', hideTip, { passive: true });
+  window.addEventListener('resize', hideTip);
   function showTip(target, titleText, rows) {
     chartTip.replaceChildren();
     chartTip.appendChild(el('strong', 'chart-tip__date', titleText));
@@ -198,8 +200,17 @@
     var r = heatFrame.getBoundingClientRect();
     if (r.width) heatIframe.style.transform = 'scale(' + (r.width / vw) + ')';
   }
+  function syncHeatTheme() {
+    try {
+      var d = heatIframe && heatIframe.contentDocument;
+      if (!d) return;
+      d.documentElement.classList.toggle('dark', document.documentElement.classList.contains('dark'));
+    } catch (e) {}
+  }
   if (heatFrame && window.ResizeObserver) new ResizeObserver(fitHeat).observe(heatFrame);
   else window.addEventListener('resize', fitHeat);
+  if (heatIframe) heatIframe.addEventListener('load', syncHeatTheme);
+  if (window.MutationObserver) new MutationObserver(syncHeatTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   if (heatGrid) {
     for (var hi = 0; hi < 400; hi++) {
       (function (idx) {
@@ -259,20 +270,37 @@
     }
     if (heatEmpty) heatEmpty.hidden = !!(views || clicks.length || scroll.length);
   }
+  var heatToken = 0;
   function loadHeat() {
     var page = heatPage ? heatPage.value : 'home';
     var device = heatDevice ? heatDevice.value : 'desktop';
+    var token = ++heatToken;
     if (heatFrame) heatFrame.setAttribute('data-device', device);
     if (heatIframe) {
       var src = (heatPaths[page] || '/') + '?heatpreview=1';
-      if (heatIframe.getAttribute('src') !== src) heatIframe.src = src;
+      if (heatIframe.getAttribute('data-src') !== src) {
+        heatIframe.setAttribute('data-src', src);
+        heatIframe.removeAttribute('srcdoc');
+        fetch(src, { cache: 'no-store', credentials: 'omit' })
+          .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+          .then(function (html) {
+            if (token !== heatToken) return;
+            heatIframe.srcdoc = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+          })
+          .catch(function () {});
+      }
     }
     fitHeat();
     if (heatSummary) { heatSummary.textContent = 'Loading heatmap…'; heatSummary.classList.remove('stats-error'); }
     fetch('/api/heat?page=' + encodeURIComponent(page) + '&device=' + encodeURIComponent(device), { cache: 'no-store', credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (data) { if (!data || !data.ok) throw new Error('bad payload'); renderHeat(data); })
+      .then(function (data) {
+        if (token !== heatToken) return;
+        if (!data || !data.ok) throw new Error('bad payload');
+        renderHeat(data);
+      })
       .catch(function () {
+        if (token !== heatToken) return;
         if (heatSummary) { heatSummary.textContent = 'Heatmap data is not available here. Open 1upgames.xyz/stats/ on the Cloudflare site.'; heatSummary.classList.add('stats-error'); }
         if (heatEmpty) heatEmpty.hidden = false;
       });

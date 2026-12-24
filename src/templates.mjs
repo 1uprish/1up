@@ -1021,7 +1021,7 @@ export function pageStats() {
       </div>
       <div class="stats-heat__body">
         <div class="stats-heat__map">
-          <div class="heat-frame" data-heat-frame><iframe class="heat-bg" data-heat-iframe tabindex="-1" aria-hidden="true" loading="lazy" title="Reference page behind the heatmap"></iframe><div class="heat-grid" data-heat-grid role="img" aria-label="Click heatmap, 20 by 20 grid"></div></div>
+          <div class="heat-frame" data-heat-frame><iframe class="heat-bg" data-heat-iframe tabindex="-1" aria-hidden="true" loading="lazy" sandbox="allow-same-origin" title="Reference page behind the heatmap"></iframe><div class="heat-grid" data-heat-grid role="img" aria-label="Click heatmap, 20 by 20 grid"></div></div>
           <p class="t-small stats-heat__note" data-heat-summary>Loading heatmap…</p>
         </div>
         <div class="stats-heat__side">
