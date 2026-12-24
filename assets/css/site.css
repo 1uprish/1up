@@ -2956,6 +2956,7 @@ body[data-page="home"] .hero { border-bottom: 0; }
 .ftr__list li.ftr__sep { height: 1px; min-height: 1px; width: 100%; margin: 7px 0; background: color-mix(in srgb, var(--ui-on-accent) 32%, transparent); }
 
 /* Listing pages: player filter pills sit on the same row as the sort control */
-.filters__pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.filters__pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.filters { column-gap: 8px; }
 .filters__pills .chip { height: 36px; min-width: 68px; justify-content: center; padding: 0 12px; background: var(--ui-surface); border-color: var(--ui-line); }
 body[data-page="catalog"] .filters, body[data-page="shelf"] .filters { justify-content: flex-end; }
