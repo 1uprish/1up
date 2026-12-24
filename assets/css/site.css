@@ -2948,10 +2948,10 @@ body[data-page="home"] .hero { border-bottom: 0; }
 
 /* Footer contact row and copy button */
 
-/* Game cards: shelf tag, then players on its own line, then time on the line below — same place on every card */
-.gcard__meta { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; }
+/* Game cards: shelf tag on the left; players and time stacked on the right */
+.gcard__meta { align-items: flex-start; gap: 8px; }
+.gcard__facts { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; min-width: 0; text-align: right; }
 .gcard__spec { max-width: 100%; }
-.gcard__meta .tag { margin-bottom: 2px; }
 /* Footer: divider between site links and social handles */
 .ftr__list li.ftr__sep { height: 1px; min-height: 1px; width: 100%; margin: 7px 0; background: color-mix(in srgb, var(--ui-on-accent) 32%, transparent); }
 
