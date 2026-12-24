@@ -267,6 +267,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !/^https?:$/.test(url.protocol)) return;
+  /* API responses (stats, heat, counters) must always come from the network, never the cache. */
+  if (url.pathname.startsWith('/api/')) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(
