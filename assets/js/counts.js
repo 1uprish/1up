@@ -1,7 +1,7 @@
 /* 1UP first-party aggregate counts + anonymous heatmap buckets. No cookies, no session replay. */
 (function () {
   'use strict';
-  if (location.pathname === '/stats/' || location.pathname === '/stats') return;
+  if (location.pathname === '/stats/' || location.pathname === '/stats' || location.search.indexOf('heatpreview=1') !== -1) return;
   var device = window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
   function send(path, body, beacon) {
     try {

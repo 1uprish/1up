@@ -1021,14 +1021,14 @@ export function pageStats() {
       </div>
       <div class="stats-heat__body">
         <div class="stats-heat__map">
-          <div class="heat-grid" data-heat-grid role="img" aria-label="Click heatmap, 20 by 20 grid"></div>
+          <div class="heat-frame" data-heat-frame><iframe class="heat-bg" data-heat-iframe tabindex="-1" aria-hidden="true" loading="lazy" title="Reference page behind the heatmap"></iframe><div class="heat-grid" data-heat-grid role="img" aria-label="Click heatmap, 20 by 20 grid"></div></div>
           <p class="t-small stats-heat__note" data-heat-summary>Loading heatmap…</p>
         </div>
         <div class="stats-heat__side">
           <h3 class="t-label">Scroll depth reached</h3>
           <div class="heat-scroll" data-heat-scroll></div>
           <p class="t-small stats-empty" data-heat-empty hidden>No heatmap data yet for this page and device.</p>
-          <p class="t-small stats-heat__method">Clicks outside games and dialogs, bucketed into a 20 × 20 viewport grid. Scroll depth is the furthest point reached in a tab session. Aggregate counts only: no session replay, no mouse paths, no identifiers.</p>
+          <p class="t-small stats-heat__method">The grid sits over the live page at the standard 1280×800 desktop or 390×844 mobile viewport. Clicks are bucketed where they land in the visible viewport, so use scroll depth for how far people read. Aggregate counts only: no session replay, no mouse paths, no identifiers.</p>
         </div>
       </div>
     </section>

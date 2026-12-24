@@ -142,12 +142,26 @@
   var heatPage = root.querySelector('[data-heat-page]');
   var heatDevice = root.querySelector('[data-heat-device]');
   var heatGrid = root.querySelector('[data-heat-grid]');
+  var heatFrame = root.querySelector('[data-heat-frame]');
+  var heatIframe = root.querySelector('[data-heat-iframe]');
   var heatSummary = root.querySelector('[data-heat-summary]');
   var heatScroll = root.querySelector('[data-heat-scroll]');
   var heatEmpty = root.querySelector('[data-heat-empty]');
   var heatCells = [];
   var heatLabels = { home: 'Home', catalog: 'All games', game: 'Game pages', scores: 'My scores', about: 'About', privacy: 'Privacy' };
   var deviceLabels = { desktop: 'Desktop', mobile: 'Mobile' };
+  var heatPaths = { home: '/', catalog: '/games/', game: '/games/2048/', scores: '/scores/', about: '/about/', privacy: '/privacy/' };
+  function fitHeat() {
+    if (!heatFrame || !heatIframe) return;
+    var mobile = heatFrame.getAttribute('data-device') === 'mobile';
+    var vw = mobile ? 390 : 1280, vh = mobile ? 844 : 800;
+    heatIframe.style.width = vw + 'px';
+    heatIframe.style.height = vh + 'px';
+    var r = heatFrame.getBoundingClientRect();
+    if (r.width) heatIframe.style.transform = 'scale(' + (r.width / vw) + ')';
+  }
+  if (heatFrame && window.ResizeObserver) new ResizeObserver(fitHeat).observe(heatFrame);
+  else window.addEventListener('resize', fitHeat);
   if (heatGrid) {
     for (var hi = 0; hi < 400; hi++) {
       var hc = el('span', 'heat-grid__cell');
@@ -200,6 +214,12 @@
   function loadHeat() {
     var page = heatPage ? heatPage.value : 'home';
     var device = heatDevice ? heatDevice.value : 'desktop';
+    if (heatFrame) heatFrame.setAttribute('data-device', device);
+    if (heatIframe) {
+      var src = (heatPaths[page] || '/') + '?heatpreview=1';
+      if (heatIframe.getAttribute('src') !== src) heatIframe.src = src;
+    }
+    fitHeat();
     if (heatSummary) { heatSummary.textContent = 'Loading heatmap…'; heatSummary.classList.remove('stats-error'); }
     fetch('/api/heat?page=' + encodeURIComponent(page) + '&device=' + encodeURIComponent(device), { cache: 'no-store', credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })

@@ -65,8 +65,11 @@
 .stats-heat__sel select { height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--ui-line-strong); border-radius: var(--radius-md); background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: 0.8125rem; }
 .stats-heat__body { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; padding: 18px; }
 .stats-heat__map { display: grid; gap: 10px; align-content: start; }
-.heat-grid { display: grid; grid-template-columns: repeat(20, 1fr); grid-template-rows: repeat(20, 1fr); width: 100%; aspect-ratio: 16 / 10; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-md); overflow: hidden; }
-.heat-grid__cell { position: relative; border-right: 1px solid color-mix(in srgb, var(--ui-bg) 42%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--ui-bg) 42%, transparent); background: transparent; }
+.heat-frame { position: relative; width: 100%; aspect-ratio: 16 / 10; border: 1px solid var(--ui-line-strong); border-radius: var(--radius-md); overflow: hidden; background: var(--ui-bg); }
+.heat-frame.is-mobile { aspect-ratio: 390 / 844; max-width: 290px; margin-inline: auto; }
+.heat-bg { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--ui-bg); display: block; }
+.heat-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(20, 1fr); grid-template-rows: repeat(20, 1fr); width: 100%; height: 100%; background: transparent; }
+.heat-grid__cell { position: relative; border-right: 1px solid color-mix(in srgb, var(--ui-text) 12%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--ui-text) 12%, transparent); background: transparent; }
 .heat-grid__cell:nth-child(20n) { border-right: 0; }
 .heat-grid__cell:nth-last-child(-n + 20) { border-bottom: 0; }
 .heat-grid__cell.is-hot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 60%, transparent); }
