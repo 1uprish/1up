@@ -1,7 +1,8 @@
-/* 1UP first-party aggregate counts. No cookies, no personal data. */
+/* 1UP first-party aggregate counts + anonymous heatmap buckets. No cookies, no session replay. */
 (function () {
   'use strict';
   if (location.pathname === '/stats/' || location.pathname === '/stats') return;
+  var device = window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
   function send(path, body, beacon) {
     try {
       var payload = JSON.stringify(body || {});
@@ -19,13 +20,56 @@
       }).catch(function () {});
     } catch (e) {}
   }
-  send('/api/pageview', { path: location.pathname });
+  function pageGroup(p) {
+    if (p === '/') return 'home';
+    if (p === '/games/') return 'catalog';
+    if (p.indexOf('/games/') === 0) return 'game';
+    if (p.indexOf('/scores') === 0) return 'scores';
+    if (p.indexOf('/about') === 0) return 'about';
+    if (p.indexOf('/privacy') === 0) return 'privacy';
+    return 'other';
+  }
+  var group = pageGroup(location.pathname);
+  send('/api/pageview', { path: location.pathname, device: device });
   try {
     if (!sessionStorage.getItem('1up:session')) {
       sessionStorage.setItem('1up:session', '1');
       send('/api/visit');
     }
   } catch (e) {}
+
+  /* Anonymous heat buckets: viewport clicks outside games/dialogs + max scroll depth. */
+  if (group !== 'other') {
+    var clicks = {}, sent = false, maxDepth = 0;
+    function depth() {
+      var d = document.documentElement;
+      var max = d.scrollHeight - window.innerHeight;
+      return max <= 0 ? 100 : Math.max(0, Math.min(100, Math.round((window.scrollY || d.scrollTop) / max * 100)));
+    }
+    function onScroll() { maxDepth = Math.max(maxDepth, depth()); }
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('[data-game], dialog, [data-palette]')) return;
+      var x = Math.max(0, Math.min(19, Math.floor(e.clientX / Math.max(1, window.innerWidth) * 20)));
+      var y = Math.max(0, Math.min(19, Math.floor(e.clientY / Math.max(1, window.innerHeight) * 20)));
+      var k = x + ',' + y;
+      clicks[k] = (clicks[k] || 0) + 1;
+    }, true);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    function flush() {
+      if (sent) return;
+      onScroll();
+      var keys = Object.keys(clicks);
+      if (!keys.length && maxDepth <= 0) return;
+      sent = true;
+      var arr = keys.slice(0, 40).map(function (k) { var p = k.split(','); return [+p[0], +p[1], clicks[k]]; });
+      send('/api/heat', { page: group, device: device, depth: maxDepth, clicks: arr }, true);
+    }
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+  }
+
   var game = document.querySelector('[data-game]');
   if (!game) return;
   var slug = game.getAttribute('data-game');

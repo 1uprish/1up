@@ -127,7 +127,9 @@ npm run deploy      # build, deploy to Cloudflare Pages
   the `DB` D1 binding (`1up-analytics`, tables in `scripts/analytics.sql`) to count visits per tab
   session, page views by path, daily unique visitors (SHA-256 of UTC day, random salt, IP and UA with
   hashes/salts deleted after 48 hours) and plays per game on first interaction. No cookies, raw IPs
-  or personal data are stored. Live totals: `https://1upgames.xyz/stats` (JSON at `/api/stats`).
+  or personal data are stored. Anonymous heatmap buckets (20 × 20 viewport clicks outside games/dialogs and
+  max scroll depth per page type and device) are also aggregated in D1; no session replay or mouse paths.
+  Live totals and heatmap: `https://1upgames.xyz/stats` (JSON at `/api/stats`, `/api/heat`).
 - `/scores/` is the local leaderboard: it reads every game’s `1up:v1:<slug>:*` records in the browser
   to show personal bests, totals, streaks and a shelf rank with a progress bar. “Erase local data”
   removes all `1up:v1:*` keys (scores, stats and games in progress) but keeps theme, sound and favourites.

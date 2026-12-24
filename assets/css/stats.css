@@ -57,3 +57,30 @@
   .stats-bars__axis span { visibility: hidden; }
   .stats-bars__axis span:nth-child(5n) { visibility: visible; }
 }
+
+/* Heatmap and scroll depth */
+.stats-heat__bar { flex-wrap: wrap; }
+.stats-heat__controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stats-heat__sel { display: inline-flex; align-items: center; gap: 6px; }
+.stats-heat__sel select { height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--ui-line-strong); border-radius: var(--radius-md); background: var(--ui-surface); color: var(--ui-text); font: inherit; font-size: 0.8125rem; }
+.stats-heat__body { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; padding: 18px; }
+.stats-heat__map { display: grid; gap: 10px; align-content: start; }
+.heat-grid { display: grid; grid-template-columns: repeat(20, 1fr); grid-template-rows: repeat(20, 1fr); width: 100%; aspect-ratio: 16 / 10; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-md); overflow: hidden; }
+.heat-grid__cell { position: relative; border-right: 1px solid color-mix(in srgb, var(--ui-bg) 42%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--ui-bg) 42%, transparent); background: transparent; }
+.heat-grid__cell:nth-child(20n) { border-right: 0; }
+.heat-grid__cell:nth-last-child(-n + 20) { border-bottom: 0; }
+.heat-grid__cell.is-hot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 60%, transparent); }
+.stats-heat__note { color: var(--ui-text-3); margin: 0; }
+.stats-heat__side { display: grid; gap: 12px; align-content: start; }
+.stats-heat__side h3 { margin: 0; color: var(--ui-text-3); }
+.heat-scroll { display: grid; gap: 10px; }
+.heat-scroll__row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 46px; align-items: center; gap: 8px; }
+.heat-scroll__label, .heat-scroll__pct { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ui-text-3); }
+.heat-scroll__pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--ui-text); }
+.heat-scroll__track { height: 8px; border-radius: 999px; background: var(--ui-inset); overflow: hidden; }
+.heat-scroll__bar { display: block; height: 100%; border-radius: 999px; background: var(--ui-accent); }
+.stats-heat__method { color: var(--ui-text-4); margin: 0; line-height: 1.5; }
+.stats-heat .stats-empty { padding: 0; }
+@media (max-width: 900px) {
+  .stats-heat__body { grid-template-columns: 1fr; }
+}

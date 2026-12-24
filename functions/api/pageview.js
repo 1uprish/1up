@@ -11,15 +11,28 @@ function cleanPath(raw) {
   if (p.length > 1 && p.endsWith('/')) p = p.replace(/\/+$/, '') + '/';
   return p;
 }
+function pageGroup(path) {
+  if (path === '/') return 'home';
+  if (path === '/games/') return 'catalog';
+  if (path.startsWith('/games/')) return 'game';
+  if (path.startsWith('/scores')) return 'scores';
+  if (path.startsWith('/about')) return 'about';
+  if (path.startsWith('/privacy')) return 'privacy';
+  return 'other';
+}
 export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json().catch(() => ({}));
     const path = cleanPath(body && body.path);
+    const device = body && body.device === 'mobile' ? 'mobile' : 'desktop';
+    const group = pageGroup(path);
     const day = new Date().toISOString().slice(0, 10);
-    await env.DB.batch([
+    const stmts = [
       env.DB.prepare('INSERT INTO pageviews (path, count) VALUES (?, 1) ON CONFLICT(path) DO UPDATE SET count = count + 1').bind(path),
       env.DB.prepare('INSERT INTO pageviews_daily (day, path, count) VALUES (?, ?, 1) ON CONFLICT(day, path) DO UPDATE SET count = count + 1').bind(day, path),
-    ]);
+    ];
+    if (group !== 'other') stmts.push(env.DB.prepare('INSERT INTO pageviews_device (page, device, count) VALUES (?, ?, 1) ON CONFLICT(page, device) DO UPDATE SET count = count + 1').bind(group, device));
+    await env.DB.batch(stmts);
     return json({ ok: true });
   } catch (e) {
     return json({ ok: false }, 500);

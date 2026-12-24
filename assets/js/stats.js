@@ -137,4 +137,81 @@
     .catch(function () {
       fail('Live counts are not available here. Open 1upgames.xyz/stats/ on the Cloudflare site to see them.');
     });
+
+  /* ---------- click heatmap + scroll depth ---------- */
+  var heatPage = root.querySelector('[data-heat-page]');
+  var heatDevice = root.querySelector('[data-heat-device]');
+  var heatGrid = root.querySelector('[data-heat-grid]');
+  var heatSummary = root.querySelector('[data-heat-summary]');
+  var heatScroll = root.querySelector('[data-heat-scroll]');
+  var heatEmpty = root.querySelector('[data-heat-empty]');
+  var heatCells = [];
+  var heatLabels = { home: 'Home', catalog: 'All games', game: 'Game pages', scores: 'My scores', about: 'About', privacy: 'Privacy' };
+  var deviceLabels = { desktop: 'Desktop', mobile: 'Mobile' };
+  if (heatGrid) {
+    for (var hi = 0; hi < 400; hi++) {
+      var hc = el('span', 'heat-grid__cell');
+      heatGrid.appendChild(hc);
+      heatCells.push(hc);
+    }
+  }
+  function renderHeat(data) {
+    var page = data.page || (heatPage && heatPage.value) || 'home';
+    var device = data.device || (heatDevice && heatDevice.value) || 'desktop';
+    var clicks = Array.isArray(data.clicks) ? data.clicks : [];
+    var scroll = Array.isArray(data.scroll) ? data.scroll : [];
+    var views = Number(data.views) || 0;
+    var max = clicks.reduce(function (a, c) { return Math.max(a, Number(c.count) || 0); }, 0);
+    var byCell = {};
+    clicks.forEach(function (c) { if (c.x >= 0 && c.x < 20 && c.y >= 0 && c.y < 20) byCell[c.y * 20 + c.x] = Number(c.count) || 0; });
+    heatCells.forEach(function (cell, i) {
+      var n = byCell[i] || 0;
+      var pct = n && max ? 14 + Math.round(n / max * 86) : 0;
+      cell.style.background = pct ? 'color-mix(in srgb, var(--ui-accent) ' + pct + '%, transparent)' : '';
+      cell.classList.toggle('is-hot', pct >= 70);
+      cell.title = n ? n + ' click' + (n === 1 ? '' : 's') + ' in this bucket' : '';
+    });
+    if (heatGrid) heatGrid.setAttribute('aria-label', 'Click heatmap for ' + (heatLabels[page] || page) + ' on ' + (deviceLabels[device] || device) + ': ' + (Number(data.totalClicks) || 0) + ' clicks');
+    if (heatSummary) {
+      if (!views && !clicks.length) heatSummary.textContent = 'No data yet for ' + (heatLabels[page] || page) + ' on ' + (deviceLabels[device] || device) + '.';
+      else {
+        var rate = views ? ((Number(data.totalClicks) || 0) / views).toFixed(1) : '0.0';
+        heatSummary.textContent = (Number(data.totalClicks) || 0).toLocaleString('en-GB') + ' tracked clicks across ' + views.toLocaleString('en-GB') + ' page views (' + rate + ' clicks per view) · ' + (heatLabels[page] || page) + ' · ' + (deviceLabels[device] || device) + '. Top of page is at the top; left is the left edge of the viewport.';
+      }
+    }
+    if (heatScroll) {
+      heatScroll.replaceChildren();
+      [25, 50, 75, 100].forEach(function (th) {
+        var reached = scroll.reduce(function (a, r) { return a + (Number(r.bucket) >= th ? Number(r.count) || 0 : 0); }, 0);
+        var pct = views ? Math.min(100, Math.round(reached / views * 100)) : 0;
+        var row = el('div', 'heat-scroll__row');
+        row.appendChild(el('span', 'heat-scroll__label', th + '%'));
+        var track = el('span', 'heat-scroll__track');
+        var bar = el('span', 'heat-scroll__bar');
+        bar.style.width = pct > 0 ? Math.max(2, pct) + '%' : '0%';
+        track.appendChild(bar);
+        row.appendChild(track);
+        row.appendChild(el('span', 'heat-scroll__pct', pct + '%'));
+        heatScroll.appendChild(row);
+      });
+    }
+    if (heatEmpty) heatEmpty.hidden = !!(views || clicks.length || scroll.length);
+  }
+  function loadHeat() {
+    var page = heatPage ? heatPage.value : 'home';
+    var device = heatDevice ? heatDevice.value : 'desktop';
+    if (heatSummary) { heatSummary.textContent = 'Loading heatmap…'; heatSummary.classList.remove('stats-error'); }
+    fetch('/api/heat?page=' + encodeURIComponent(page) + '&device=' + encodeURIComponent(device), { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (data) { if (!data || !data.ok) throw new Error('bad payload'); renderHeat(data); })
+      .catch(function () {
+        if (heatSummary) { heatSummary.textContent = 'Heatmap data is not available here. Open 1upgames.xyz/stats/ on the Cloudflare site.'; heatSummary.classList.add('stats-error'); }
+        if (heatEmpty) heatEmpty.hidden = false;
+      });
+  }
+  if (heatPage || heatDevice) {
+    if (heatPage) heatPage.addEventListener('change', loadHeat);
+    if (heatDevice) heatDevice.addEventListener('change', loadHeat);
+    loadHeat();
+  }
 })();

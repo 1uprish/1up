@@ -896,7 +896,7 @@ export function pagePrivacy() {
       <h2 class="t-h3">Offline cache</h2>
       <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. The cache lives in your browser and is updated when you return to the site.</p>
       <h2 class="t-h3">Aggregate counts</h2>
-      <p class="t-body">We count four things on our own server, without cookies: visits, page views, daily unique visitors and games played. Visits count once per browser tab session. Page views count each page load by path. Daily unique visitors are estimated by hashing the UTC day, a random daily salt, your connection IP and browser string with SHA-256; only that day’s count is kept, and the hash and salt are deleted after 48 hours. Games played counts once per game per tab session when you first interact with it. Only aggregate totals are stored. We do not store raw IP addresses, locations, game results or personal data with these counts, and there is no third-party analytics service. You can see the live totals on the <a class="link" href="/stats/">site stats page</a> and inspect the raw numbers at <a class="link" href="/api/stats">/api/stats</a>.</p>
+      <p class="t-body">We count four things on our own server, without cookies: visits, page views, daily unique visitors and games played. Visits count once per browser tab session. Page views count each page load by path. Daily unique visitors are estimated by hashing the UTC day, a random daily salt, your connection IP and browser string with SHA-256; only that day’s count is kept, and the hash and salt are deleted after 48 hours. Games played counts once per game per tab session when you first interact with it. For layout planning we also keep anonymous heatmap buckets: clicks outside games and dialogs are counted in a 20 × 20 viewport grid, and the furthest scroll depth reached is counted once per page load, grouped by page type and desktop or mobile. These are aggregate counts only, with no session replay, mouse paths or identifiers. Only aggregate totals are stored. We do not store raw IP addresses, locations, game results or personal data with these counts, and there is no third-party analytics service. You can see the live totals on the <a class="link" href="/stats/">site stats page</a> and inspect the raw numbers at <a class="link" href="/api/stats">/api/stats</a>.</p>
       <h2 class="t-h3">Server logs</h2>
       <p class="t-body">Like any website, the host that serves these files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
       <h2 class="t-h3">No tracking, no ads</h2>
@@ -1010,6 +1010,27 @@ export function pageStats() {
       <div class="panel__bar"><h2 class="t-label" id="stats-pages-h">Most viewed pages</h2><span class="t-label">Page views</span></div>
       <ol class="stats-list stats-list--pages" data-stats-pages></ol>
       <p class="t-small stats-empty" data-stats-pages-empty hidden>No page views recorded yet.</p>
+    </section>
+    <section class="panel stats-panel stats-heat" aria-labelledby="stats-heat-h">
+      <div class="panel__bar stats-heat__bar">
+        <h2 class="t-label" id="stats-heat-h">Click and scroll heatmap</h2>
+        <div class="stats-heat__controls">
+          <label class="stats-heat__sel"><span class="t-label">Page</span><select data-heat-page aria-label="Heatmap page"><option value="home">Home</option><option value="catalog">All games</option><option value="game">Game pages</option><option value="scores">My scores</option><option value="about">About</option><option value="privacy">Privacy</option></select></label>
+          <label class="stats-heat__sel"><span class="t-label">Device</span><select data-heat-device aria-label="Heatmap device"><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select></label>
+        </div>
+      </div>
+      <div class="stats-heat__body">
+        <div class="stats-heat__map">
+          <div class="heat-grid" data-heat-grid role="img" aria-label="Click heatmap, 20 by 20 grid"></div>
+          <p class="t-small stats-heat__note" data-heat-summary>Loading heatmap…</p>
+        </div>
+        <div class="stats-heat__side">
+          <h3 class="t-label">Scroll depth reached</h3>
+          <div class="heat-scroll" data-heat-scroll></div>
+          <p class="t-small stats-empty" data-heat-empty hidden>No heatmap data yet for this page and device.</p>
+          <p class="t-small stats-heat__method">Clicks outside games and dialogs, bucketed into a 20 × 20 viewport grid. Scroll depth is the furthest point reached in a tab session. Aggregate counts only: no session replay, no mouse paths, no identifiers.</p>
+        </div>
+      </div>
     </section>
     <section class="panel stats-about" aria-labelledby="stats-about-h">
       <h2 class="t-label panel__h" id="stats-about-h">How these numbers are counted</h2>

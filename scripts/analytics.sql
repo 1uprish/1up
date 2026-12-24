@@ -35,3 +35,24 @@ CREATE TABLE IF NOT EXISTS pageviews_daily (
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, path)
 );
+CREATE TABLE IF NOT EXISTS heat_clicks (
+  page TEXT NOT NULL,
+  device TEXT NOT NULL,
+  x INTEGER NOT NULL,
+  y INTEGER NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (page, device, x, y)
+);
+CREATE TABLE IF NOT EXISTS scroll_depth (
+  page TEXT NOT NULL,
+  device TEXT NOT NULL,
+  bucket INTEGER NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (page, device, bucket)
+);
+CREATE TABLE IF NOT EXISTS pageviews_device (
+  page TEXT NOT NULL,
+  device TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (page, device)
+);
