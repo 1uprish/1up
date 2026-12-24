@@ -111,7 +111,16 @@ function footer() {
       </div>
       <nav aria-label="Shelves"><h2 class="t-label ftr__h">Shelves</h2><ul class="ftr__list">${shelves}</ul></nav>
       <nav aria-label="Play"><h2 class="t-label ftr__h">Play</h2><ul class="ftr__list">${play}</ul></nav>
-      <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list"><li><a href="/scores/">My scores</a></li><li><a href="/stats/">Site stats</a></li><li><a href="/about/">About</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="mailto:${SITE.email}">Contact</a></li><li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li></ul></nav>
+      <nav aria-label="Site"><h2 class="t-label ftr__h">Site</h2><ul class="ftr__list">
+        <li><a href="/scores/">My scores</a></li>
+        <li><a href="/stats/">Site stats</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li class="ftr__contact"><a href="mailto:${SITE.email}">${SITE.email}</a><button class="ftr__copy" type="button" data-copy-email="${SITE.email}" aria-label="Copy email address ${SITE.email}" title="Copy email address"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span data-copy-label>Copy</span></button></li>
+        <li class="ftr__social"><a href="https://x.com/1uprish" target="_blank" rel="noopener noreferrer" aria-label="1uprish on X"><span class="ftr__x" aria-hidden="true">X</span><span>@1uprish</span></a></li>
+        <li class="ftr__social"><a href="https://x.com/annunjaya" target="_blank" rel="noopener noreferrer" aria-label="annunjaya on X"><span class="ftr__x" aria-hidden="true">X</span><span>@annunjaya</span></a></li>
+        <li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li>
+      </ul></nav>
     </div>
     <div class="ftr__base">
       <span>© ${SITE.year} ${SITE.name} Games.</span>
@@ -298,6 +307,7 @@ ${ldScripts(jsonLd)}
 <script defer src="/assets/js/counts.js?v=${SITE.version}"></script>
 <script defer src="/assets/js/presence.js?v=${SITE.version}"></script>
 <script defer src="/assets/js/site.js?v=${SITE.version}"></script>
+<script defer src="/assets/js/footer.js?v=${SITE.version}"></script>
 ${extraScripts}
 </head>
 <body class="${bodyClass}" data-page="${pageId}">

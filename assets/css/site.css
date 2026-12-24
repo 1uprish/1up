@@ -2945,3 +2945,14 @@ body[data-page="home"] .hero { border-bottom: 0; }
   .play-live { margin-top: 7px; }
   .live-badge { min-height: 26px; padding: 4px 10px 4px 8px; }
 }
+
+/* Footer contact row, copy button and X links */
+.ftr__list li.ftr__contact { height: auto; min-height: 30px; flex-wrap: wrap; gap: 4px 6px; padding: 1px 0; }
+.ftr__contact > a { font-size: 0.8125rem; }
+.ftr__copy { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 7px; border: 1px solid color-mix(in srgb, var(--ui-on-accent) 44%, transparent); border-radius: var(--radius-sm); background: transparent; color: var(--ui-on-accent); font-family: var(--font-mono); font-size: 0.5625rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; line-height: 1; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .ftr__copy:hover { background: var(--ui-on-accent); color: var(--ui-accent); } }
+.ftr__copy:focus-visible { outline: 2px solid var(--ui-on-accent); outline-offset: 2px; }
+.ftr__copy.is-copied { background: var(--ui-on-accent); color: var(--ui-accent); }
+.ftr__social > a { gap: 6px; }
+.ftr__x { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 4px; font-family: var(--font-mono); font-size: 0.5625rem; font-weight: 700; }
+@media (pointer: coarse) { .ftr__copy { min-height: 32px; } }
