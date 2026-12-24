@@ -95,6 +95,7 @@
       delete set[i]; var pl = []; for (var key in set) pl.push(Number(key)); peerList.push(pl);
     }
     el.board.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+    el.board.style.gridTemplateRows = 'repeat(' + n + ', minmax(0, 1fr))';
     el.board.style.setProperty('--cd-nc', n <= 4 ? '2' : '3');
     el.board.setAttribute('aria-label', 'Calcudoku grid, ' + n + ' by ' + n + ' squares');
     el.board.replaceChildren(); cells = []; baseClass = [];
