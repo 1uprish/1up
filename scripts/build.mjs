@@ -219,7 +219,7 @@ const assetQ = '?v=' + SITE.version;
 const coreWanted = [
   '/', '/games/', ...CATEGORIES.map((c) => `/${c.slug}/`), '/scores/', '/about/', '/privacy/',
   '/manifest.webmanifest',
-  '/assets/css/site.css' + assetQ, '/assets/css/scores.css' + assetQ, '/assets/js/site.js' + assetQ, '/assets/js/counts.js' + assetQ, '/assets/js/games-data.js' + assetQ, '/assets/js/home.js' + assetQ, '/assets/js/catalog.js' + assetQ,
+  '/assets/css/site.css' + assetQ, '/assets/css/scores.css' + assetQ, '/assets/js/site.js' + assetQ, '/assets/js/counts.js' + assetQ, '/assets/js/presence.js' + assetQ, '/assets/js/games-data.js' + assetQ, '/assets/js/home.js' + assetQ, '/assets/js/catalog.js' + assetQ,
   '/assets/fonts/geist.woff2', '/assets/fonts/geist-mono.woff2',
   '/assets/img/favicon.svg', '/assets/img/favicon-32.png', '/assets/img/apple-touch-icon.png', '/assets/img/icon-192.png',
   '/games/2048/', '/assets/css/games/2048.css' + assetQ, '/assets/js/games/2048.js' + assetQ,

@@ -29,6 +29,7 @@ if (existsSync(viewsDir)) {
 
 const N_TOTAL = GAMES.length;
 const N_LIVE = LIVE_GAMES.length;
+const liveBadge = () => `<span class="live-badge" data-live-badge hidden><i class="dot dot--accent" aria-hidden="true"></i><span data-live-text>1 playing now</span></span>`;
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -295,6 +296,7 @@ ${extraHead}
 ${ldScripts(jsonLd)}
 <script defer src="/assets/js/games-data.js?v=${SITE.version}"></script>
 <script defer src="/assets/js/counts.js?v=${SITE.version}"></script>
+<script defer src="/assets/js/presence.js?v=${SITE.version}"></script>
 <script defer src="/assets/js/site.js?v=${SITE.version}"></script>
 ${extraScripts}
 </head>
@@ -380,6 +382,7 @@ export function pageHome() {
     <div class="hero__copy">
       <h1 class="t-display hero__title">Play games<br>for <span class="hero__accent">free</span>.<span class="hero__title-alt">Even without the internet<span class="hero__dot">.</span></span></h1>
       <p class="hero__sub">All your classics, rebuilt to open in a blink and run<br>right in your browser. No install, no accounts.</p>
+      <div class="hero__live">${liveBadge()}</div>
       <div class="recent" data-continue hidden></div>
     </div>
     <div class="hero__stage">
@@ -672,6 +675,7 @@ export function pageGame(g) {
           <li>${icon('user', 15)}<span>${esc(g.meta.players)}</span></li>
           <li>${icon('bolt', 15)}<span>${esc(g.meta.time)}</span></li>
         </ul>
+        <div class="play-live">${liveBadge()}</div>
       </div>
       <div class="play-head__controls" aria-label="Controls">
         <span class="t-label">Controls</span>
@@ -921,7 +925,7 @@ export function pagePrivacy() {
       <h2 class="t-h3">Offline cache</h2>
       <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. The cache lives in your browser and is updated when you return to the site.</p>
       <h2 class="t-h3">Aggregate counts</h2>
-      <p class="t-body">We count four things on our own server, without cookies: visits, page views, daily unique visitors and games played. Visits count once per browser tab session. Page views count each page load by path. Daily unique visitors are estimated by hashing the UTC day, a random daily salt, your connection IP and browser string with SHA-256; only that day’s count is kept, and the hash and salt are deleted after 48 hours. Games played counts once per game per tab session when you first interact with it. For layout planning we also keep anonymous heatmap buckets: clicks outside games and dialogs are counted in a 20 × 20 viewport grid, and the furthest scroll depth reached is counted once per page load, grouped by page type and desktop or mobile. These are aggregate counts only, with no session replay, mouse paths or identifiers. Only aggregate totals are stored. We do not store raw IP addresses, locations, game results or personal data with these counts, and there is no third-party analytics service. Each page view also adds aggregate totals for country code (from Cloudflare’s edge), device class, browser family, operating system family, primary language and referring host. We never store raw IP addresses, precise locations, full browser strings or full referrer URLs. You can see the live totals on the <a class="link" href="/stats/">site stats page</a> and inspect the raw numbers at <a class="link" href="/api/stats">/api/stats</a>.</p>
+      <p class="t-body">We count four things on our own server, without cookies: visits, page views, daily unique visitors and games played. Visits count once per browser tab session. Page views count each page load by path. Daily unique visitors are estimated by hashing the UTC day, a random daily salt, your connection IP and browser string with SHA-256; only that day’s count is kept, and the hash and salt are deleted after 48 hours. Games played counts once per game per tab session when you first interact with it. For layout planning we also keep anonymous heatmap buckets: clicks outside games and dialogs are counted in a 20 × 20 viewport grid, and the furthest scroll depth reached is counted once per page load, grouped by page type and desktop or mobile. These are aggregate counts only, with no session replay, mouse paths or identifiers. Only aggregate totals are stored. We do not store raw IP addresses, locations, game results or personal data with these counts, and there is no third-party analytics service. Each page view also adds aggregate totals for country code (from Cloudflare’s edge), device class, browser family, operating system family, primary language and referring host. We never store raw IP addresses, precise locations, full browser strings or full referrer URLs. The “playing now” badge uses a random temporary tab ID stored only in <code>sessionStorage</code>; while a game page is open and visible it sends a heartbeat every 4 seconds with the game slug, and that row is deleted when the tab leaves or hidden for more than 10 seconds. No IP address or personal data is stored with it. You can see the live totals on the <a class="link" href="/stats/">site stats page</a> and inspect the raw numbers at <a class="link" href="/api/stats">/api/stats</a>.</p>
       <h2 class="t-h3">Server logs</h2>
       <p class="t-body">Like any website, the host that serves these files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
       <h2 class="t-h3">No tracking, no ads</h2>

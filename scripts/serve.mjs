@@ -24,6 +24,11 @@ export function startServer(port = 4173) {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       if (pathname.includes('..') || pathname.includes('\0')) throw new Error('bad path');
+      if (pathname === '/api/presence') {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+        res.end('{"ok":true,"playing":0}');
+        return;
+      }
       if (pathname === '/api/visit' || pathname === '/api/play' || pathname === '/api/pageview' || pathname === '/api/heat') {
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
         res.end(pathname === '/api/heat' && req.method === 'GET' ? '{"ok":true,"views":0,"totalClicks":0,"clicks":[],"scroll":[]}' : '{"ok":true}');

@@ -76,3 +76,9 @@ CREATE TABLE IF NOT EXISTS language_stats (
   lang TEXT PRIMARY KEY,
   count INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS presence (
+  sid TEXT PRIMARY KEY,
+  slug TEXT NOT NULL,
+  seen INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS presence_seen ON presence(seen);
