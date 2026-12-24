@@ -40,7 +40,7 @@ export default function view() {
     </div>
   </div>
   <div class="chk-board" data-board>
-    <div class="chk-grid" data-grid role="group" aria-label="Checkers board. Only dark squares are playable. Red is at the bottom and moves up. Use the arrow keys to move between dark squares and Enter to select or move.">${squares()}</div>
+    <div class="chk-grid" data-grid role="group" aria-label="Checkers board. Only shaded squares are playable. Red is at the bottom and moves up. Use the arrow keys to move between shaded squares and Enter to select or move.">${squares()}</div>
   </div>
   <div class="chk-foot">
     <p class="chk-status" data-status aria-live="polite">Your turn. Move a red piece.</p>

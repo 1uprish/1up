@@ -158,7 +158,7 @@
     lvl = Math.max(0, Math.min(data.p.length - 1, lvl));
     P = data.p[lvl]; G = geom(P.n);
     var edges = []; for (var i = 0; i < G.E; i++) edges.push(0);
-    S = { v: 1, lvl: lvl, edges: edges, hist: [], undos: UNDO_MAX, elapsed: 0, done: false, started: false };
+    S = { v: 1, lvl: lvl, edges: edges, hist: [], undos: UNDO_MAX, elapsed: 0, done: false, started: false, dismissed: false };
     runSince = 0; cur = 0;
     buildBoard(); syncLevelSelect(); save(); paint();
     setStatus('Puzzle ' + (lvl + 1) + ': ' + P.n + ' by ' + P.n + ' grid. Click an edge to draw a line.');
@@ -171,10 +171,11 @@
     if (!loaded) {
       solved[lvl] = 1; store.set('solved', Object.keys(solved).map(Number));
       if (best[lvl] === undefined || secs < best[lvl]) { best[lvl] = secs; isBest = true; store.set('best', best); }
-      save(); paint(); UP.sfx('win');
+      S.dismissed = false; save(); paint(); UP.sfx('win');
     }
     var b = best[lvl] === undefined ? secs : best[lvl], last = lvl >= data.p.length - 1;
     setStatus('Loop complete in ' + fmt(secs) + '.');
+    if (loaded && S.dismissed) return;
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
@@ -191,7 +192,7 @@
       el.overlay.replaceChildren();
       if (id === 'next') newPuzzle(lvl + 1);
       else if (id === 'first') newPuzzle(0);
-      else focusEdge(cur);
+      else { S.dismissed = true; save(); focusEdge(cur); }
     });
   }
 
@@ -226,7 +227,7 @@
     if (!S.hist.length) return;
     clearResult();
     S.undos--;
-    S.edges = S.hist.pop().slice(); S.done = false;
+    S.edges = S.hist.pop().slice(); S.done = false; S.dismissed = false;
     if (!runSince) runSince = now();
     UP.sfx('tap'); save(); paint();
     setStatus('Change undone. ' + S.undos + ' undo' + (S.undos === 1 ? '' : 's') + ' left for this puzzle.');
@@ -267,12 +268,17 @@
     var s = store.get('state', null);
     if (validState(s)) {
       P = data.p[s.lvl]; G = geom(P.n);
-      S = { v: 1, lvl: s.lvl, edges: s.edges.slice(), hist: [], undos: Math.floor(s.undos), elapsed: Math.min(28800 * 4, s.elapsed), done: !!s.done, started: !!s.started };
+      S = { v: 1, lvl: s.lvl, edges: s.edges.slice(), hist: [], undos: Math.floor(s.undos), elapsed: Math.min(28800 * 4, s.elapsed), done: !!s.done, started: !!s.started, dismissed: !!s.dismissed };
       for (var k = 0; k < s.hist.length; k++) if (validEdges(s.hist[k], G.E)) S.hist.push(s.hist[k].slice());
       if (S.hist.length > 12) S.hist = S.hist.slice(-12);
       cur = 0; buildBoard(); syncLevelSelect();
       if (S.done && !analyze().win) S.done = false;
-      if (S.done) { runSince = 0; paint(); finish(true); return; }
+      if (S.done) {
+        runSince = 0; paint();
+        if (!S.dismissed) finish(true);
+        else setStatus('Loop complete. View board or pick another puzzle.');
+        return;
+      }
       if (S.started) runSince = now();
       paint();
       setStatus('Puzzle ' + (S.lvl + 1) + ' restored. ' + (S.started ? 'Timer running.' : 'Click an edge to draw a line.'));

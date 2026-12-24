@@ -172,7 +172,7 @@
     lvl = Math.max(0, Math.min(data.p.length - 1, lvl));
     P = data.p[lvl];
     var N = P.n * P.n;
-    S = { v: 1, lvl: lvl, vals: zeros(N), notes: zeros(N), hist: [], undos: UNDO_MAX, elapsed: 0, done: false, started: false };
+    S = { v: 1, lvl: lvl, vals: zeros(N), notes: zeros(N), hist: [], undos: UNDO_MAX, elapsed: 0, done: false, started: false, dismissed: false };
     runSince = 0; sel = 0; cur = 0;
     buildBoard(); syncLevelSelect(); save(); paint();
     setStatus('Puzzle ' + (lvl + 1) + ': ' + P.n + ' by ' + P.n + ' grid. Select a square and enter a digit.');
@@ -205,7 +205,7 @@
       el.overlay.replaceChildren();
       if (id === 'next') newPuzzle(lvl + 1);
       else if (id === 'first') newPuzzle(0);
-      else focusCell(cur);
+      else { S.dismissed = true; save(); focusCell(cur); }
     });
   }
 
@@ -258,7 +258,7 @@
     clearResult();
     S.undos--;
     var sn = S.hist.pop();
-    S.vals = sn.vals.slice(); S.notes = sn.notes.slice(); S.done = false;
+    S.vals = sn.vals.slice(); S.notes = sn.notes.slice(); S.done = false; S.dismissed = false;
     if (!runSince) runSince = now();
     UP.sfx('tap'); save(); paint();
     setStatus('Change undone. ' + S.undos + ' undo' + (S.undos === 1 ? '' : 's') + ' left for this puzzle.');
@@ -282,13 +282,18 @@
     var s = store.get('state', null);
     if (validState(s)) {
       var n = data.p[s.lvl].n;
-      S = { v: 1, lvl: s.lvl, vals: s.vals.slice(), notes: s.notes.slice(), hist: [], undos: Math.floor(s.undos), elapsed: Math.min(28800 * 4, s.elapsed), done: !!s.done, started: !!s.started };
+      S = { v: 1, lvl: s.lvl, vals: s.vals.slice(), notes: s.notes.slice(), hist: [], undos: Math.floor(s.undos), elapsed: Math.min(28800 * 4, s.elapsed), done: !!s.done, started: !!s.started, dismissed: !!s.dismissed };
       for (var k = 0; k < s.hist.length; k++) if (validSnap(s.hist[k], n)) S.hist.push({ vals: s.hist[k].vals.slice(), notes: s.hist[k].notes.slice() });
       if (S.hist.length > 12) S.hist = S.hist.slice(-12);
       P = data.p[S.lvl]; sel = 0; cur = 0;
       buildBoard(); syncLevelSelect();
       if (S.done && !analyze().win) S.done = false;
-      if (S.done) { runSince = 0; paint(); finish(true); return; }
+      if (S.done) {
+        runSince = 0; paint();
+        if (!S.dismissed) finish(true);
+        else setStatus('Puzzle solved. View grid or pick another puzzle.');
+        return;
+      }
       if (S.started) runSince = now();
       paint();
       setStatus('Puzzle ' + (S.lvl + 1) + ' restored. ' + (S.started ? 'Timer running.' : 'Select a square and enter a digit.'));

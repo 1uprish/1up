@@ -30,8 +30,8 @@
   margin-bottom: 10px;
 }
 .hng-pack {
-  height: 32px;
-  padding: 0 10px;
+  height: 44px;
+  padding: 0 12px;
   font-size: 0.75rem;
   font-family: var(--font-mono);
   letter-spacing: 0.01em;
@@ -240,7 +240,7 @@
 @media (max-width: 560px) {
   .hng .stat { padding: 0 9px; }
   .hng .stat__v { font-size: 1.0625rem; }
-  .hng-pack { height: 32px; padding: 0 9px; }
+  .hng-pack { height: 44px; padding: 0 10px; }
   .hng-stage {
     grid-template-columns: 82px minmax(0, 1fr);
     gap: 10px;

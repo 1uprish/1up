@@ -430,7 +430,7 @@ mount: el.overlay,
 kicker: label + ' \u00B7 ' + (won ? 'solved' : 'out of lives'),
 title: won ? (b.mistakes === 0 ? 'Flawless.' : b.mistakes === 1 ? 'Sharp solve.' : 'Solved it.') : 'Out of lives.',
 text: won
-? (b.mistakes === 0 ? 'All four groups, no wrong sets.' : 'Solved with ' + b.mistakes + ' wrong ' + (b.mistakes === 1 ? 'set' : 'sets') + ' to spare.')
+? (b.mistakes === 0 ? 'All four groups, no wrong sets.' : 'Solved with ' + b.mistakes + ' wrong ' + (b.mistakes === 1 ? 'set' : 'sets') + '. ' + (MAX_MISTAKES - b.mistakes) + ' ' + (MAX_MISTAKES - b.mistakes === 1 ? 'life' : 'lives') + ' to spare.')
 : 'Four mistakes used. Every group is revealed on the board.',
 stats: [['Puzzle', label], ['Mistakes', b.mistakes + ' / ' + MAX_MISTAKES], ['Streak', String(st.streak)], ['Win rate', pct(st) + '%']],
 actions: won ? [share, next, look] : [look, share, next]

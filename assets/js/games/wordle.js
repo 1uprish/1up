@@ -50,6 +50,7 @@
   var state = null, stats = null;
   var resultToken = 0, revealToken = 0, revealTimer = 0, msgTimer = 0, shakeTimer = 0;
   var msg = '';
+  var pending = [], flushing = false;
 
   /* ---------- pure helpers ---------- */
   function score(guess, answer) {
@@ -92,6 +93,27 @@
   function overlayOpen() { return el.overlay.childElementCount > 0; }
   function canInput() {
     return ready && !busy && !statsOpen && !overlayOpen() && activeBoard().done === 'play';
+  }
+  function canQueue() {
+    return ready && busy && !statsOpen && !overlayOpen() && activeBoard().done === 'play';
+  }
+  function doAction(a) {
+    if (a === 'back') delLetter();
+    else if (a === 'enter') submit();
+    else typeLetter(a);
+  }
+  function dispatch(a) {
+    if (canInput()) { doAction(a); return; }
+    if (canQueue() && pending.length < 32) pending.push(a);
+  }
+  function flushPending() {
+    if (flushing) return;
+    flushing = true;
+    while (pending.length && canInput()) {
+      var a = pending.shift();
+      doAction(a);
+    }
+    flushing = false;
   }
 
   /* ---------- persisted state + stats ---------- */
@@ -357,8 +379,11 @@
       updateKeyboard(board);
       announceGuess(b.g[row], board.done === 'play' ? MAX - b.g.length : 0);
       if (b.done !== 'play') {
+        pending = [];
         UP.sfx(b.done === 'win' ? 'win' : 'lose');
         showResult(false);
+      } else {
+        flushPending();
       }
     };
     if (still()) { finish(); return; }
@@ -473,6 +498,7 @@
     el.rows.forEach(function (r) { r.classList.remove('is-shake'); });
     el.tiles.forEach(function (t) { t.classList.remove('is-flip', 'is-pop'); t.style.removeProperty('--i'); });
     el.overlay.replaceChildren();
+    pending = [];
     msg = '';
   }
   function switchTo(m) {
@@ -688,9 +714,7 @@
     var btn = e.target.closest ? e.target.closest('button[data-key]') : null;
     if (!btn) return;
     var k = btn.getAttribute('data-key');
-    if (k === 'enter') submit();
-    else if (k === 'back') delLetter();
-    else typeLetter(k);
+    dispatch(k === 'enter' ? 'enter' : k === 'back' ? 'back' : k);
   });
   root.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
@@ -708,23 +732,23 @@
       if (k === 'Escape') { e.preventDefault(); closeStats(); }
       return;
     }
-    if (overlayOpen() || busy) return;
+    if (overlayOpen()) return;
     if (k === 'Enter') {
       if (t && t.closest && t.closest('button, a, summary')) return;
       e.preventDefault();
-      if (!e.repeat) submit();
+      if (!e.repeat) dispatch('enter');
       return;
     }
     if (k === 'Backspace') {
       e.preventDefault();
-      delLetter();
+      dispatch('back');
       return;
     }
     if (k.length === 1) {
       var ch = k.toLowerCase();
       if (ch >= 'a' && ch <= 'z') {
         e.preventDefault();
-        typeLetter(ch);
+        dispatch(ch);
       }
     }
   });

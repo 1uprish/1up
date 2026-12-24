@@ -267,7 +267,7 @@
   function serialize() {
     var cg = [];
     for (var i = 0; i < S.cages.length; i++) cg.push({ c: S.cages[i].cells, s: S.cages[i].sum });
-    return { d: S.d, s: S.sol, cg: cg, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel };
+    return { d: S.d, s: S.sol, cg: cg, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel, u: undosLeft };
   }
   function save() { if (S.cages.length) store.set('state', serialize()); }
 
@@ -410,9 +410,7 @@
       if (an.sumBad[i]) cls += ' is-sumbad';
       if (S.top[i]) cls += ' has-sum';
       if (r > 0 && S.owner[i - 9] !== own) cls += ' bd-t';
-      if (r < 8 && S.owner[i + 9] !== own) cls += ' bd-b';
       if (col > 0 && S.owner[i - 1] !== own) cls += ' bd-l';
-      if (col < 8 && S.owner[i + 1] !== own) cls += ' bd-r';
       if (c.b.className !== cls) c.b.className = cls;
       c.v.textContent = v ? String(v) : '';
       var showNotes = !v && S.notes[i] !== 0;
@@ -639,7 +637,7 @@
       timeBase = Math.max(0, Math.floor(Number(saved.t) || 0));
       runSince = 0; shownSecs = -1;
       history = [];
-      undosLeft = UNDO_MAX;
+      undosLeft = typeof saved.u === 'number' && isFinite(saved.u) && saved.u >= 0 ? Math.min(UNDO_MAX, Math.floor(saved.u)) : UNDO_MAX;
       if (S.solved) {
         var an = analyze();
         if (!(an.filled === 81 && !an.badCells && an.cageDone === S.cages.length)) S.solved = false;

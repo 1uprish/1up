@@ -1,7 +1,7 @@
 /* Mini Crossword · 1UP word game (category: word).
    Rules implemented (standard 5x5 mini crossword):
    - A 5x5 grid with 180-degree rotational symmetry, blocks (when present) and ten entries: five
-     across and five down, each 3-5 letters, every white square checked by both an across and a
+     across and five down, each 3-5 letters, every answer square checked by both an across and a
      down answer. Across answers read left to right, down answers top to bottom.
    - Numbering: a square gets a number when an across or down answer starts there; across answers
      are clued first, then down. Every answer is unique within its puzzle.

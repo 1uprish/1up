@@ -86,6 +86,7 @@
     var rg = aimRange();
     dropX = clamp(dropX, rg[0], rg[1]);
   }
+  function focusCanvas() { try { el.canvas.focus({ preventScroll: true }); } catch (e) { el.canvas.focus(); } }
 
   /* ---------- persistence ---------- */
   function save() {
@@ -321,7 +322,7 @@
     draw(nowMs());
     startLoop();
     status('New game. Score 0.');
-    if (focus) UP.sfx('tap');
+    if (focus) { UP.sfx('tap'); focusCanvas(); }
   }
 
   function load() {

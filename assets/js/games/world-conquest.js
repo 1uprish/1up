@@ -76,9 +76,10 @@
     if (!d) { var idle = document.createElement('span'); idle.className = 'wc-dice__idle'; idle.textContent = 'Battle dice appear here'; el.dice.appendChild(idle); return; }
     var atk = d.by === 1 ? 'You' : 'Computer', def = d.by === 1 ? 'Computer' : 'You', k;
     function label(t) { var s = document.createElement('span'); s.className = 'wc-dice__who'; s.textContent = t; return s; }
-    function die(v, owner, lost) {
+    function die(v, side, lost) {
       var b = document.createElement('span');
-      b.className = 'wc-die ' + (owner === 'a' ? 'wc-die--a' : 'wc-die--d') + (lost ? ' is-lost' : '');
+      var isPlayer = (side === 'a') === (d.by === 1);
+      b.className = 'wc-die ' + (isPlayer ? 'wc-die--p' : 'wc-die--ai') + (lost ? ' is-lost' : '');
       b.textContent = String(v);
       b.setAttribute('aria-label', v + (lost ? ', lost' : ', won'));
       return b;
@@ -167,7 +168,7 @@
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
       if (id === 'new') newGame();
-      else say('Map under review. Press New game to play again.');
+      else { say('Map under review. Press New game to play again.'); save(); paint(); }
     });
   }
   function checkEnd() {

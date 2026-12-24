@@ -6,8 +6,8 @@ const ICO = [
 ];
 const TOWERS = [
   { key: 'dart', name: 'Dart', cost: 40, note: 'fast single target' },
-  { key: 'cannon', name: 'Cannon', cost: 75, note: 'slow splash damage' },
-  { key: 'frost', name: 'Frost', cost: 55, note: 'slows enemies' },
+  { key: 'cannon', name: 'Cannon', cost: 70, note: 'slow splash damage' },
+  { key: 'frost', name: 'Frost', cost: 50, note: 'slows enemies' },
 ];
 
 export default function view() {

@@ -20,7 +20,7 @@
 .kk-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; border-radius: var(--radius-xl); }
 .kk-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 88%, transparent); }
 .kk-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
-@media (max-width: 560px) { .g-kakuro .stat { padding: 0 6px; } .kk-cell { font-size: 0.9rem; } .kk-clue { font-size: 0.5rem; } .kk-key { height: 38px; } .kk-hint { display: none; } }
+@media (max-width: 560px) { .g-kakuro .stat { padding: 0 6px; } .kk-cell { font-size: 0.9rem; } .kk-clue { font-size: 0.625rem; } .kk-key { height: 38px; } .kk-hint { display: none; } }
 .g-kakuro .hud { gap: 4px 6px; flex-wrap: nowrap; margin-bottom: 6px; }
 .g-kakuro .stat { padding: 0 5px; gap: 2px; }
 .g-kakuro .stat:first-child { padding-left: 2px; }

@@ -29,7 +29,14 @@
   var bestDist = nonNeg(store.get('bestDist', 0)), bestCoins = nonNeg(store.get('bestCoins', 0));
   var vehIdx = intIn(store.get('vehicle', 0), 0, VEHICLES.length - 1, 0);
   var S = null, acc = 0, lastT = 0, raf = 0, resultToken = 0, chips = [], camY = -200;
+  var startBestDist = bestDist, startBestCoins = bestCoins;
   var held = { keyGas: false, keyBrake: false, ptrGas: false, ptrBrake: false };
+  function liveBest() {
+    if (!S) return;
+    var dist = Math.max(0, Math.floor(S.x / 3));
+    if (dist > bestDist) { bestDist = dist; store.set('bestDist', bestDist); }
+    if (S.coins > bestCoins) { bestCoins = S.coins; store.set('bestCoins', bestCoins); }
+  }
 
   /* ---------- terrain ---------- */
   function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
@@ -64,6 +71,7 @@
 
   function newRun() {
     clearResult();
+    startBestDist = bestDist; startBestCoins = bestCoins;
     S = fresh(); acc = 0; lastT = 0; camY = S.y - 175;
     held.keyGas = held.keyBrake = held.ptrGas = held.ptrBrake = false;
     el.gas.setAttribute('data-held', 'false'); el.brake.setAttribute('data-held', 'false');
@@ -190,15 +198,16 @@
     var n = 0;
     while (acc >= SUB && n < 10) { acc -= SUB; sub(SUB, thr, brk); n++; if (S.over) break; }
     if (acc > SUB * 4) acc = 0;
+    liveBest();
     paintHud();
   }
 
   function finish(reason) {
     if (S.over) return;
     S.over = true; S.paused = false;
-    var dist = Math.max(0, Math.floor(S.x / 3)), newDist = dist > bestDist, newCoins = S.coins > bestCoins;
-    if (newDist) { bestDist = dist; store.set('bestDist', bestDist); }
-    if (newCoins) { bestCoins = S.coins; store.set('bestCoins', bestCoins); }
+    var dist = Math.max(0, Math.floor(S.x / 3)), newDist = dist > startBestDist, newCoins = S.coins > startBestCoins;
+    if (dist > bestDist) { bestDist = dist; store.set('bestDist', bestDist); }
+    if (S.coins > bestCoins) { bestCoins = S.coins; store.set('bestCoins', bestCoins); }
     paintHud(); draw(); UP.sfx('lose');
     var title = reason === 'fuel' ? 'Out of fuel.' : 'Flipped.';
     var kicker = reason === 'fuel' ? 'Tank empty' : 'Roof landing';

@@ -93,7 +93,7 @@
 .conn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--conn-row); gap: var(--conn-gap); }
 .conn-word {
   position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
-  min-width: 0; padding: 4px 5px; overflow-wrap: anywhere; font-family: var(--font-sans); font-size: 0.9375rem;
+  min-width: 0; padding: 4px 5px; overflow-wrap: normal; word-break: normal; font-family: var(--font-sans); font-size: 0.9375rem;
   font-weight: 600; letter-spacing: -0.005em; line-height: 1.12; text-align: center; color: var(--ui-text);
   background: var(--conn-tile); border: 1px solid var(--ui-line); border-radius: var(--radius-lg); cursor: pointer;
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
@@ -209,8 +209,8 @@
   .conn-hud__streak, .conn-keys { display: none; }
   .conn-word { font-size: 0.875rem; border-radius: var(--radius-md); }
   .conn-word[data-len="9"] { font-size: 0.75rem; }
-  .conn-word[data-len="10"] { font-size: 0.6875rem; }
-  .conn-word[data-len="11"] { font-size: 0.6875rem; letter-spacing: -0.02em; }
+  .conn-word[data-len="10"] { font-size: 0.6875rem; letter-spacing: -0.015em; }
+  .conn-word[data-len="11"] { font-size: 0.625rem; letter-spacing: -0.025em; }
   .conn-controls .btn { height: 42px; }
   .conn-panel { padding: 12px 12px 10px; }
   .conn-arch { gap: 4px; }

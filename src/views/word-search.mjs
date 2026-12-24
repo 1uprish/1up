@@ -13,9 +13,11 @@ export default function view() {
   </div>
   <div class="wsr-themes" data-themes role="group" aria-label="Word theme"></div>
   <div class="wsr-body">
-    <div class="wsr-board" data-board>
-      <div class="wsr-grid" data-grid role="grid" aria-label="Word search grid, 12 by 12. Words run in all eight directions, including backwards. Drag or tap from the first letter to the last."></div>
-      <svg class="wsr-lines" data-lines aria-hidden="true" focusable="false"></svg>
+    <div class="wsr-scroll">
+      <div class="wsr-board" data-board>
+        <div class="wsr-grid" data-grid role="grid" aria-label="Word search grid, 12 by 12. Words run in all eight directions, including backwards. Drag or tap from the first letter to the last."></div>
+        <svg class="wsr-lines" data-lines aria-hidden="true" focusable="false"></svg>
+      </div>
     </div>
     <div class="wsr-side">
       <div class="wsr-listhead"><span class="t-label">Words</span><span class="t-label" data-left>12 left</span></div>

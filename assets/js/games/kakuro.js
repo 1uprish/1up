@@ -114,6 +114,7 @@
     var bad = badCells();
     if (bad[sel]) { UP.sfx('bad'); setStatus('Conflict: that digit repeats or breaks a run.'); return; }
     if (d === 0) { setStatus('Square cleared.'); return; }
+    setStatus('Digit ' + d + ' placed in row ' + (Math.floor(sel / N) + 1) + ', column ' + (sel % N + 1) + '.');
     checkWin();
   }
   function checkWin() {
@@ -128,7 +129,7 @@
     UP.result({ mount: el.overlay, kicker: 'Kakuro solved', title: 'Every sum works.', text: (isBest ? 'New best time! ' : 'Best: ' + fmt(prev) + '. ') + 'All ' + white + ' squares filled and every run adds up.', stats: [['Time', secs], ['Best time', isBest ? secs : fmt(prev)], ['Squares', String(white)], ['Grid', '7×7']], actions: [{ id: 'again', label: 'New puzzle', kind: 'primary' }, { id: 'close', label: 'View grid', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newPuzzle(); else el.overlay.replaceChildren(); });
     return true;
   }
-  function newPuzzle() { S = fresh(Math.floor(Math.random() * 1e9) + 1); sel = -1; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setStatus('Select a white square and enter a digit.'); }
+  function newPuzzle() { S = fresh(Math.floor(Math.random() * 1e9) + 1); sel = -1; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setStatus('Select an answer square and enter a digit.'); }
   function buildPad() {
     el.pad.replaceChildren();
     for (var d = 1; d <= 9; d++) { (function (v) { var b = document.createElement('button'); b.type = 'button'; b.className = 'kk-key'; b.textContent = String(v); b.setAttribute('data-kk-key', String(v)); b.addEventListener('click', function () { put(v); }); el.pad.appendChild(b); })(d); }
@@ -150,5 +151,5 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && runSince) { S.elapsed = elapsed(); runSince = 0; save(); } else if (!document.hidden && S && S.started && !S.done && !runSince) runSince = now(); });
   setInterval(function () { if (S && runSince) el.time.textContent = fmt(elapsed()); }, 500);
   window.__kk = { get state() { return S; }, put: put, select: select, newPuzzle: newPuzzle, runs: function () { return runsFor(S.blocks); } };
-  load(); buildPad(); paint(); if (S.started && !S.done) runSince = now(); setStatus(S.done ? 'Solved!' : 'Select a white square and enter a digit.');
+  load(); buildPad(); paint(); if (S.started && !S.done) runSince = now(); setStatus(S.done ? 'Solved!' : 'Select an answer square and enter a digit.');
 })();

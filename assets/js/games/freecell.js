@@ -141,8 +141,8 @@
     L.ch = Math.round(L.cw * 1.34);
     L.rowGap = mobile ? 6 : 8;
     L.tabY = L.pad + L.ch + L.rowGap;
-    L.baseOv = Math.max(5, Math.round(L.ch * 0.175));
-    L.minOv = Math.max(4, Math.round(L.ch * 0.125));
+    L.baseOv = Math.max(14, Math.round(L.ch * 0.25));
+    L.minOv = L.baseOv;
     L.baseColH = L.ch + 6 * L.baseOv;
     var st = el.board.style;
     st.setProperty('--cw', L.cw.toFixed(2) + 'px');

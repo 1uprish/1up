@@ -54,8 +54,9 @@
       UP.sfx('ok');
       setStatus('Correct. ' + teamName(S.turn) + ' agent. ' + teamName(S.turn) + ' keeps guessing, or say pass and switch teams.');
     } else {
+      var tappedColor = c;
       S.turn = 1 - S.turn; UP.sfx('bad');
-      setStatus((c === 2 ? 'Bystander.' : 'That was a ' + teamName(1 - S.turn) + ' agent.') + ' Turn passes to ' + teamName(S.turn) + '.');
+      setStatus((c === 2 ? 'Bystander.' : 'That was a ' + teamName(tappedColor) + ' agent.') + ' Turn passes to ' + teamName(S.turn) + '.');
     }
     save(); paint();
   }

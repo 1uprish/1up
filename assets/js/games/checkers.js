@@ -1,6 +1,6 @@
 /* Checkers (English draughts) · 1UP board game. Talks only to window.UP + its own root.
    Rules implemented:
-   - 8x8 board, dark squares only; Red (bottom, rows 5-7) moves first; Black (top, rows 0-2) second.
+   - 8x8 board, shaded squares only; Red (bottom, rows 5-7) moves first; Black (top, rows 0-2) second.
    - A man steps one square diagonally forward. Kings step one square diagonally in any direction.
    - Captures are compulsory. A man or king jumps an adjacent enemy to the empty square beyond.
      House rule (per the 1UP brief): men may jump forwards OR backwards; steps stay forward-only.

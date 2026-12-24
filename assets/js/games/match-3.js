@@ -68,7 +68,7 @@
   function saveBest() { if (S.score > best) { best = S.score; store.set('best', best); } }
   function pop(ids) { ids.forEach(function (i) { btns[i].classList.add('is-pop'); }); }
   function resolve(swapIds) {
-    var cascade = 0, total = 0, guard = 0, lastCleared = [], popIds = {};
+    var cascade = 0, total = 0, guard = 0, lastCleared = [], popIds = {}, reshuffled = false;
     while (guard++ < 40) {
       var m = findMatches(S.board); if (!m.length) break;
       cascade++; total += m.length * 10 * cascade; lastCleared = m;
@@ -80,8 +80,8 @@
         for (var r2 = N - 1; r2 >= 0; r2--) S.board[idx(r2, c)] = col[N - 1 - r2] !== undefined ? col[N - 1 - r2] : Math.floor(Math.random() * KINDS);
       }
     }
-    if (!hasMove(S.board)) S.board = makeBoard();
-    return { total: total, cascade: cascade, cleared: lastCleared.length, popIds: popIds };
+    if (!hasMove(S.board)) { S.board = makeBoard(); reshuffled = true; }
+    return { total: total, cascade: cascade, cleared: lastCleared.length, popIds: popIds, reshuffled: reshuffled };
   }
   function swap(i, j) {
     var t = S.board[i]; S.board[i] = S.board[j]; S.board[j] = t;
@@ -99,7 +99,7 @@
     saveBest();
     if (S.moves <= 0) { S.over = true; save(); paintHud(); paint(); setStatus('Out of moves. Score ' + S.score + '.'); showEnd(); return true; }
     save(); paintHud(); paint(res.popIds); UP.sfx('ok');
-    setStatus((res.cascade > 1 ? 'Cascade ×' + res.cascade + '! ' : 'Match! ') + '+' + res.total + ' points. ' + S.moves + ' moves left.');
+    setStatus((res.reshuffled ? 'No moves left — board reshuffled. ' : '') + (res.cascade > 1 ? 'Cascade ×' + res.cascade + '! ' : 'Match! ') + '+' + res.total + ' points. ' + S.moves + ' moves left.');
     return true;
   }
   function click(i) {

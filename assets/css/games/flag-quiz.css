@@ -96,14 +96,14 @@
 
 @media (pointer: coarse) {
   .fq-next { height: 42px; }
-  .fq-chip { min-height: 36px; }
+  .fq-chip { min-height: 44px; height: 44px; min-width: 44px; }
 }
 @media (max-width: 560px) {
   .g-flag-quiz .stat { padding: 0 10px; }
   .g-flag-quiz .stat__v { font-size: 1.125rem; }
   .g-flag-quiz .hud { margin-bottom: 8px; }
   .fq-chips { gap: 3px; margin-bottom: 8px; }
-  .fq-chip { height: 34px; padding: 0 7px; font-size: 0.7rem; }
+  .fq-chip { height: 44px; min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 0.75rem; }
   .fq-quiz { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .fq-flag { justify-self: center; min-height: 0; padding: 8px; }
   .fq-flag__card { width: 156px; max-width: none; }

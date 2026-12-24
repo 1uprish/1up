@@ -60,7 +60,7 @@
   }
   function fresh(seed) {
     var g = shuffleTubes(seed || ((Math.random() * 0xffffffff) >>> 0));
-    return { v: 1, start: cloneTubes(g.tubes), tubes: cloneTubes(g.tubes), moves: 0, hist: [], undos: UNDO_MAX, done: false, seed: g.seed };
+    return { v: 1, start: cloneTubes(g.tubes), tubes: cloneTubes(g.tubes), moves: 0, hist: [], undos: UNDO_MAX, done: false, seed: g.seed, dismissed: false };
   }
   function valid(s) {
     if (!s || !Array.isArray(s.tubes) || s.tubes.length !== TUBES || !Array.isArray(s.start) || s.start.length !== TUBES) return false;
@@ -77,7 +77,7 @@
     solvedCount = Math.max(0, Number(store.get('solved', 0)) || 0);
     var s = store.get('state', null);
     if (valid(s)) {
-      S = { v: 1, start: cloneTubes(s.start), tubes: cloneTubes(s.tubes), moves: Math.max(0, Math.floor(Number(s.moves) || 0)), hist: Array.isArray(s.hist) ? s.hist.filter(valid).slice(-12) : [], undos: typeof s.undos === 'number' && s.undos >= 0 && s.undos <= UNDO_MAX ? Math.floor(s.undos) : UNDO_MAX, done: !!s.done, seed: Number(s.seed) || 1 };
+      S = { v: 1, start: cloneTubes(s.start), tubes: cloneTubes(s.tubes), moves: Math.max(0, Math.floor(Number(s.moves) || 0)), hist: Array.isArray(s.hist) ? s.hist.filter(valid).slice(-12) : [], undos: typeof s.undos === 'number' && s.undos >= 0 && s.undos <= UNDO_MAX ? Math.floor(s.undos) : UNDO_MAX, done: !!s.done, seed: Number(s.seed) || 1, dismissed: !!s.dismissed };
       if (S.done && !won(S.tubes)) S.done = false;
     } else S = fresh();
   }
@@ -118,8 +118,9 @@
       save(); paint(); UP.sfx('win');
     } else { save(); paint(); }
     var isBest2 = best === S.moves;
+    if (loaded && S.dismissed) return;
     var tok = ++resultToken;
-    UP.result({ mount: el.overlay, kicker: 'Puzzle cleared', title: 'All sorted.', text: 'Solved in ' + S.moves + ' move' + (S.moves === 1 ? '' : 's') + '. ' + (isBest2 ? 'New best.' : 'Best ' + best + '.'), stats: [['Moves', String(S.moves)], ['Best', String(best)], ['Solved', String(solvedCount)]], actions: [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'close', label: 'View tubes', kind: 'ghost' }] }).then(function (id) { if (tok !== resultToken) return; el.overlay.replaceChildren(); if (id === 'new') newPuzzle(); });
+    UP.result({ mount: el.overlay, kicker: 'Puzzle cleared', title: 'All sorted.', text: 'Solved in ' + S.moves + ' move' + (S.moves === 1 ? '' : 's') + '. ' + (isBest2 ? 'New best.' : 'Best ' + best + '.'), stats: [['Moves', String(S.moves)], ['Best', String(best)], ['Solved', String(solvedCount)]], actions: [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'close', label: 'View tubes', kind: 'ghost' }] }).then(function (id) { if (tok !== resultToken) return; el.overlay.replaceChildren(); if (id === 'new') newPuzzle(); else { S.dismissed = true; save(); } });
   }
   function pick(i) {
     if (!S || S.done || busy) return;

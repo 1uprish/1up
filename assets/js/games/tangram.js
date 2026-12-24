@@ -105,6 +105,13 @@
     });
   }
   function bringToFront(i) { if (polyEls[i] && el.pieces.lastChild !== polyEls[i]) el.pieces.appendChild(polyEls[i]); }
+  function restack() {
+    if (!S) return;
+    var locked = [], loose = [], i;
+    for (i = 0; i < 7; i++) { if (!polyEls[i]) continue; (S.pieces[i][4] >= 0 ? locked : loose).push(polyEls[i]); }
+    locked.forEach(function (n) { el.pieces.appendChild(n); });
+    loose.forEach(function (n) { el.pieces.appendChild(n); });
+  }
   function paint() {
     if (!S || !P) return;
     var i, n = placedCount();
@@ -131,7 +138,7 @@
     lvl = Math.max(0, Math.min(data.p.length - 1, lvl));
     setup(lvl);
     var pieces = [];
-    S = { v: 1, lvl: lvl, pieces: pieces, hints: 0, done: false };
+    S = { v: 1, lvl: lvl, pieces: pieces, hints: 0, done: false, dismissed: false };
     for (var i = 0; i < 7; i++) { pieces.push([SLOTS[i][0], SLOTS[i][1], (i * 3 + lvl * 2 + 1) % 8, 0, -1]); clampToBoard(i); }
     sel = -1; drag = null;
     buildSilhouette(); buildPieces(); save(); paint();
@@ -143,6 +150,7 @@
     if (!loaded) { solved[S.lvl] = 1; store.set('solved', Object.keys(solved).map(Number)); save(); paint(); UP.sfx('win'); }
     var lvl = S.lvl, last = lvl >= data.p.length - 1;
     setStatus('Silhouette complete: ' + P.name + '.');
+    if (loaded && S.dismissed) return;
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
@@ -159,6 +167,7 @@
       el.overlay.replaceChildren();
       if (id === 'next') newPuzzle(lvl + 1);
       else if (id === 'first') newPuzzle(0);
+      else { S.dismissed = true; save(); }
     });
   }
 
@@ -187,7 +196,7 @@
     var p = S.pieces[sel];
     if (p[4] >= 0) { setStatus(NAMES[sel] + ' is locked in place.'); return; }
     p[2] = (p[2] + 1) % 8; p[0] = Math.max(4, Math.min(96, p[0])); p[1] = Math.max(4, Math.min(96, p[1]));
-    if (trySnap(sel) === 'snap') { UP.sfx('ok'); save(); paint(); afterSnap(sel); return; }
+    if (trySnap(sel) === 'snap') { restack(); UP.sfx('ok'); save(); paint(); afterSnap(sel); return; }
     UP.sfx('tap'); save(); paint();
     setStatus('Rotated the ' + NAMES[sel].toLowerCase() + ' by 45 degrees.');
   }
@@ -197,7 +206,7 @@
     var p = S.pieces[sel];
     if (p[4] >= 0) { setStatus(NAMES[sel] + ' is locked in place.'); return; }
     p[3] = p[3] ? 0 : 1; p[0] = Math.max(4, Math.min(96, p[0])); p[1] = Math.max(4, Math.min(96, p[1]));
-    if (trySnap(sel) === 'snap') { UP.sfx('ok'); save(); paint(); afterSnap(sel); return; }
+    if (trySnap(sel) === 'snap') { restack(); UP.sfx('ok'); save(); paint(); afterSnap(sel); return; }
     UP.sfx('tap'); save(); paint();
     setStatus('Flipped the ' + NAMES[sel].toLowerCase() + '.');
   }
@@ -207,8 +216,11 @@
     var p = S.pieces[sel];
     if (p[4] >= 0) { setStatus(NAMES[sel] + ' is locked in place.'); return; }
     p[0] = Math.max(0, Math.min(100, p[0] + dx)); p[1] = Math.max(0, Math.min(100, p[1] + dy));
+    var res = trySnap(sel);
+    if (res === 'snap') { restack(); UP.sfx('ok'); save(); paint(); afterSnap(sel); return; }
     save(); paint();
-    setStatus('Moved the ' + NAMES[sel].toLowerCase() + '. Press R to rotate, F to flip, or drag it onto the outline.');
+    if (res === 'wrong') setStatus('Close, but the shape does not match. Rotate or flip the piece and try again.');
+    else setStatus('Moved the ' + NAMES[sel].toLowerCase() + '. Press R to rotate, F to flip, or drag it onto the outline.');
   }
   function hint() {
     if (!S || S.done || overlayOpen()) return;
@@ -225,7 +237,7 @@
     if (!t) return;
     var p = S.pieces[i];
     p[0] = t.cx; p[1] = t.cy; p[2] = t.k; p[3] = t.f; p[4] = t.idx; S.hints++; sel = i;
-    bringToFront(i); UP.sfx('ok'); save(); paint();
+    restack(); UP.sfx('ok'); save(); paint();
     if (placedCount() === 7) { finish(false); return; }
     setStatus('Hint: placed the ' + NAMES[i].toLowerCase() + '. ' + placedCount() + ' of 7 pieces placed.');
   }
@@ -236,7 +248,7 @@
     if (!S || S.done || overlayOpen()) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     var p = S.pieces[i];
-    sel = i; bringToFront(i); paint();
+    sel = i; if (p[4] < 0) bringToFront(i); paint();
     if (p[4] >= 0) { setStatus(NAMES[i] + ' is locked in place.'); return; }
     var rect = el.board.getBoundingClientRect();
     drag = { i: i, id: e.pointerId, x0: e.clientX, y0: e.clientY, px: p[0], py: p[1], unit: 100 / rect.width, moved: false };
@@ -259,7 +271,7 @@
     if (e.type === 'pointercancel') { p[0] = d.px; p[1] = d.py; paint(); return; }
     if (!d.moved) { paint(); setStatus(NAMES[d.i] + ' selected. Drag it, use the arrow keys, or press R to rotate.'); return; }
     var res = trySnap(d.i);
-    if (res === 'snap') { UP.sfx('ok'); save(); paint(); afterSnap(d.i); }
+    if (res === 'snap') { restack(); UP.sfx('ok'); save(); paint(); afterSnap(d.i); }
     else if (res === 'wrong') { UP.sfx('bad'); save(); paint(); setStatus('Close, but the shape does not match. Rotate or flip the piece and try again.'); }
     else { UP.sfx('move'); save(); paint(); setStatus(NAMES[d.i] + ' moved. Bring it onto the outline to snap it in.'); }
   }
@@ -274,8 +286,8 @@
     if (s && typeof s.lvl === 'number' && s.lvl >= 0 && s.lvl < data.p.length && s.lvl === Math.floor(s.lvl)) {
       setup(s.lvl);
       if (validState(s)) {
-        S = { v: 1, lvl: s.lvl, pieces: s.pieces.map(function (p) { return [p[0], p[1], p[2], p[3], p[4]]; }), hints: Math.max(0, Math.floor(Number(s.hints) || 0)), done: false };
-        sel = -1; drag = null; buildSilhouette(); buildPieces();
+        S = { v: 1, lvl: s.lvl, pieces: s.pieces.map(function (p) { return [p[0], p[1], p[2], p[3], p[4]]; }), hints: Math.max(0, Math.floor(Number(s.hints) || 0)), done: false, dismissed: !!s.dismissed };
+        sel = -1; drag = null; buildSilhouette(); buildPieces(); restack();
         if (placedCount() === 7) { S.done = true; paint(); finish(true); return; }
         paint();
         setStatus('Silhouette ' + (S.lvl + 1) + ': ' + P.name + ' restored. ' + placedCount() + ' of 7 pieces placed.');
@@ -305,7 +317,7 @@
       e.preventDefault();
       if (overlayOpen()) return;
       if (t && t.getAttribute && t.getAttribute('data-tg-piece') !== null) {
-        sel = Number(t.getAttribute('data-tg-piece')); bringToFront(sel); paint();
+        sel = Number(t.getAttribute('data-tg-piece')); if (S.pieces[sel][4] < 0) bringToFront(sel); paint();
         setStatus(NAMES[sel] + (S.pieces[sel][4] >= 0 ? ' is locked in place.' : ' selected. Use the arrow keys to move it, R to rotate, F to flip.'));
       }
       return;

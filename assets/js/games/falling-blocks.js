@@ -681,7 +681,11 @@
       if (!e.repeat) togglePause();
       return;
     }
-    if (paused) return;
+    if (paused) {
+      if (k === ' ' || k === 'Spacebar') { if (tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY') e.preventDefault(); return; }
+      if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'ArrowUp' || k === 'x' || k === 'X' || k === 'z' || k === 'Z' || k === 'c' || k === 'C' || k === 'Shift') e.preventDefault();
+      return;
+    }
     if (k === 'ArrowLeft') { e.preventDefault(); if (!e.repeat) pressDir(-1); }
     else if (k === 'ArrowRight') { e.preventDefault(); if (!e.repeat) pressDir(1); }
     else if (k === 'ArrowDown') { e.preventDefault(); if (!e.repeat) pressSoft(); }

@@ -163,12 +163,12 @@
 .ld-chip {
   position: absolute;
   translate: -50% -50%;
-  width: calc(var(--ld-cell) * 0.84);
-  height: calc(var(--ld-cell) * 0.84);
+  width: calc(var(--ld-cell) * 1.04);
+  height: calc(var(--ld-cell) * 1.04);
   padding: 0;
   display: grid;
   place-items: center;
-  font-size: calc(var(--ld-cell) * 0.46);
+  font-size: calc(var(--ld-cell) * 0.56);
   line-height: 1;
   color: var(--pf);
   background: var(--pc);
@@ -177,8 +177,8 @@
   z-index: 2;
   pointer-events: none;
 }
-.ld-chip--yard { width: calc(var(--ld-cell) * 1.16); height: calc(var(--ld-cell) * 1.16); font-size: calc(var(--ld-cell) * 0.6); }
-.ld-chip--sm { width: calc(var(--ld-cell) * 0.62); height: calc(var(--ld-cell) * 0.62); font-size: calc(var(--ld-cell) * 0.34); }
+.ld-chip--yard { width: calc(var(--ld-cell) * 1.42); height: calc(var(--ld-cell) * 1.42); font-size: calc(var(--ld-cell) * 0.72); }
+.ld-chip--sm { width: calc(var(--ld-cell) * 0.78); height: calc(var(--ld-cell) * 0.78); font-size: calc(var(--ld-cell) * 0.4); }
 .ld-glyph { pointer-events: none; }
 .ld-badge {
   position: absolute;
@@ -204,20 +204,31 @@
   cursor: pointer;
   z-index: 4;
   outline: 2px solid var(--ui-accent);
-  outline-offset: calc(var(--ld-cell) * 0.07);
+  outline-offset: calc(var(--ld-cell) * 0.03);
   transition: scale var(--dur-1) var(--ease-out);
+}
+/* Invisible 44px touch halo without enlarging the drawn token or spilling outside the board. */
+.ld-chip.is-move::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(44px, calc(var(--ld-cell) * 1.04));
+  height: max(44px, calc(var(--ld-cell) * 1.04));
+  border-radius: 50%;
 }
 @media (hover: hover) and (pointer: fine) {
   .ld-chip.is-move:hover { scale: 1.1; }
 }
 
 .ld-chip.is-move:active { scale: 0.96; }
-.ld-chip.is-move:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: calc(var(--ld-cell) * 0.14); }
+.ld-chip.is-move:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: calc(var(--ld-cell) * 0.12); }
 .ld-dst {
   position: absolute;
   translate: -50% -50%;
-  width: calc(var(--ld-cell) * 0.95);
-  height: calc(var(--ld-cell) * 0.95);
+  width: calc(var(--ld-cell) * 1.08);
+  height: calc(var(--ld-cell) * 1.08);
   padding: 0;
   background: color-mix(in srgb, var(--ld-panel) 74%, transparent);
   border: 2px dashed var(--ui-accent);
@@ -226,6 +237,16 @@
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
+}
+.ld-dst::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(44px, calc(var(--ld-cell) * 1.08));
+  height: max(44px, calc(var(--ld-cell) * 1.08));
+  border-radius: 50%;
 }
 @media (hover: hover) and (pointer: fine) {
   .ld-dst:hover { background: color-mix(in srgb, var(--ui-accent) 34%, var(--ld-panel)); }

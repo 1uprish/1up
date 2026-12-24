@@ -150,7 +150,7 @@
     return suggestion() + ' Your throw, ' + S.left + ' dart' + (S.left === 1 ? '' : 's') + ' left.';
   }
   function currentAngle() { return S.angleBase + S.phaseT * ANG_SPEED; }
-  function powerP() { var m = (S.phaseT * SWEEP_SPEED) % 2; return m <= 1 ? m : 2 - m; }
+  function powerP() { var m = (S.phaseT * SWEEP_SPEED) % 2; var t = m <= 1 ? m : 2 - m; return 1 - t; }
   function beginAngle() { S.phase = 'angle'; S.phaseT = 0; S.angleBase = Math.random() * TAU; }
 
   /* ---------- flow ---------- */
@@ -199,8 +199,9 @@
       S[key] = S.turnStart; S.phaseT = 0;
       UP.sfx('bad');
       msg = (by === 0 ? 'Bust. ' : 'AI busts. ') + name + ' hit ' + sg.label + ' for ' + sg.v + '. Score back to ' + S[key] + '.';
-      setStatus(msg);
+      UP.toast(msg);
       nextTurn();
+      setStatus(msg + ' ' + turnStatus());
       return;
     }
     S[key] = ns;

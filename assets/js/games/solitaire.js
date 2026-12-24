@@ -143,7 +143,7 @@
     L.tabY = L.pad + L.ch + L.rowGap;
     L.H = L.tabY + L.tabH + L.pad;
     L.ds = Math.max(5, Math.round(L.ch * 0.058));
-    L.us = Math.max(11, Math.round(L.ch * 0.14));
+    L.us = Math.max(14, Math.round(L.ch * 0.23));
     var st = el.board.style;
     st.setProperty('--cw', L.cw.toFixed(2) + 'px');
     st.setProperty('--ch', L.ch + 'px');

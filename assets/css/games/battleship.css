@@ -259,8 +259,19 @@
 }
 .bs-overlay:not(:empty) {
   pointer-events: auto;
+  overflow-y: auto;
+  padding: 8px;
   background: color-mix(in srgb, var(--ui-surface) 84%, transparent);
 }
+.bs-overlay .result { height: auto; min-height: 100%; padding: 0; place-items: start center; }
+.bs-overlay .result__panel { width: min(100%, 286px); padding: 14px 14px 12px; }
+.bs-overlay .result__kicker { margin-bottom: 5px; }
+.bs-overlay .result__title { font-size: 1.25rem; }
+.bs-overlay .result__text { margin-top: 4px; font-size: 0.78rem; line-height: 1.4; }
+.bs-overlay .result__stats { margin: 8px 0 10px; }
+.bs-overlay .result__stat { padding: 5px 2px; }
+.bs-overlay .result__text + .result__actions { margin-top: 10px; }
+.bs-overlay .result__actions { gap: 6px; }
 
 .bs-hint {
   display: flex;
@@ -312,6 +323,9 @@
   .bs-status { min-height: 0; margin-bottom: 6px; padding: 5px 8px; font-size: 0.75rem; }
   .bs-hud { margin-bottom: 6px; }
   .bs-board__h { margin-bottom: 4px; }
+  .bs-overlay:not(:empty) { position: fixed; inset: 0; z-index: 200; padding: 16px; border-radius: 0; background: color-mix(in srgb, var(--ui-bg) 88%, transparent); }
+  .bs-overlay .result { min-height: 100%; }
+  .bs-overlay .result__panel { width: min(100%, 286px); padding: 16px 16px 14px; }
 }
 @media (max-width: 420px) {
   .bs-hud__act .btn { padding: 0 10px; }

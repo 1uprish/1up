@@ -42,7 +42,14 @@
 /* HUD */
 .g-spider-solitaire button { touch-action: manipulation; }
 .sp__hud { row-gap: 8px; }
+.sp__hud .hud__stats { flex-wrap: wrap; min-width: 0; }
+.sp__hud .stat { min-width: 0; }
+.sp__hud .stat__v { white-space: nowrap; }
 .sp__act { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+@media (max-width: 560px) {
+  .sp__hud .stat { padding-inline: 10px; }
+  .sp__hud .stat:first-child { padding-left: 2px; }
+}
 .sp__seg {
   display: inline-flex;
   gap: 2px;
@@ -332,6 +339,6 @@
 
 /* fullscreen */
 .game__panel:fullscreen .g-spider-solitaire {
-  width: min(100%, 900px);
+  width: min(100%, 780px);
   max-width: none;
 }

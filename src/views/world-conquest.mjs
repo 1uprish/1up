@@ -25,6 +25,9 @@ export default function view() {
   const badges = T.map((t, i) =>
     `<g class="wc-badge" data-wc-badge="${i}" transform="translate(${t.x} ${t.y})"><circle r="12.5"/><text text-anchor="middle" dy="0.36em">1</text></g>`
   ).join('');
+  const labels = T.map((t) =>
+    `<text class="wc-label" x="${t.x}" y="${t.y - 19}" text-anchor="middle">${t.n}</text>`
+  ).join('');
 
   return `<div class="game g-world-conquest" data-game="world-conquest">
   <div class="hud">
@@ -47,6 +50,7 @@ export default function view() {
         <rect class="wc-paper" width="420" height="300"/>
         <g class="wc-land">${paths}</g>
         <g class="wc-hatches" aria-hidden="true">${hatch}</g>
+        <g class="wc-labels" aria-hidden="true">${labels}</g>
         <g class="wc-badges" aria-hidden="true">${badges}</g>
       </g>
       <rect class="wc-frame" x="0.5" y="0.5" width="419" height="299" rx="11.5"/>

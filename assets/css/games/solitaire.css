@@ -177,25 +177,26 @@
 .sol-card.is-red .sol-card__front { color: var(--sol-red); }
 .sol-card__ix {
   position: absolute;
-  top: calc(var(--cw) * 0.075);
-  left: calc(var(--cw) * 0.095);
+  top: calc(var(--cw) * 0.055);
+  left: calc(var(--cw) * 0.085);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  gap: calc(var(--cw) * 0.03);
   font-family: var(--font-mono);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.07em;
+  white-space: nowrap;
 }
 .sol-card__ix b {
-  font-size: calc(var(--cw) * 0.29);
+  font-size: calc(var(--cw) * 0.27);
   font-weight: 700;
 }
 .sol-card__ix i {
-  margin-top: calc(var(--cw) * 0.025);
   font-family: var(--font-sans);
   font-style: normal;
-  font-size: calc(var(--cw) * 0.235);
+  font-size: calc(var(--cw) * 0.225);
   letter-spacing: 0;
   line-height: 1;
 }

@@ -38,7 +38,7 @@
     }
     return { start: 'COLD', target: 'WARM' };
   }
-  function freshSub(mode, start, target, day, seed) { return { start: start, target: target, day: day || 0, seed: seed || 0, chain: [start], hints: 0, elapsed: 0, started: false, done: false, undosLeft: UP.UNDO_MAX || 3 }; }
+  function freshSub(mode, start, target, day, seed) { return { start: start, target: target, day: day || 0, seed: seed || 0, chain: [start], hints: 0, elapsed: 0, started: false, done: false, dismissed: false, undosLeft: UP.UNDO_MAX || 3 }; }
   function cur() { return S[S.mode]; }
   function save() { if (S) store.set('state', S); }
   function validSub(s, mode) {
@@ -52,7 +52,7 @@
     if (raw && raw.daily && validSub(raw.daily, 'daily')) st.daily = raw.daily;
     if (raw && raw.practice && validSub(raw.practice, 'practice')) st.practice = raw.practice;
     if (!st.daily) { var seed = dayNo() * 7919 + 11, L = ladderFor(seed); st.daily = freshSub('daily', L.start, L.target, todayDay(), seed); }
-    [st.daily, st.practice].forEach(function (sub) { if (sub && (typeof sub.undosLeft !== 'number' || sub.undosLeft < 0 || sub.undosLeft > 3)) sub.undosLeft = UP.UNDO_MAX || 3; });
+    [st.daily, st.practice].forEach(function (sub) { if (sub && (typeof sub.undosLeft !== 'number' || sub.undosLeft < 0 || sub.undosLeft > 3)) sub.undosLeft = UP.UNDO_MAX || 3; if (sub && typeof sub.dismissed !== 'boolean') sub.dismissed = false; });
     S = st; stats = store.get('stats', { best: null }); if (!stats || typeof stats !== 'object') stats = { best: null };
     statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     save();
@@ -96,15 +96,16 @@
     if (!s.started) { s.started = true; runSince = now(); }
     s.chain.push(w); UP.sfx('ok'); save();
     if (w === s.target) { win(); return; }
-    paint(); setMsg(w + ' added. ' + (s.target.length) + ' letters to go: reach ' + s.target + '.');
+    var left = 0; for (var k = 0; k < 4; k++) if (w[k] !== s.target[k]) left++;
+    paint(); setMsg(w + ' added. ' + left + ' letter' + (left === 1 ? '' : 's') + ' to go: reach ' + s.target + '.');
   }
   function win() {
-    var s = cur(); stopTimer(); s.done = true; var steps = s.chain.length - 1;
+    var s = cur(); stopTimer(); s.done = true; s.dismissed = false; var steps = s.chain.length - 1;
     if (stats.best === null || steps < stats.best) { stats.best = steps; store.set('stats', stats); }
     if (S.mode === 'daily' && statsDay !== todayDay()) { statsDay = todayDay(); store.set('statsDay', statsDay); }
     save(); paint(); UP.sfx('win'); setMsg('Ladder complete in ' + steps + ' step' + (steps === 1 ? '' : 's') + '.');
     var secs = fmt(s.elapsed), path = bfs(s.start, s.target);
-    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '. Shortest possible: ' + (path ? path.length - 1 : '?') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', secs]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New ladder', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '. Shortest possible: ' + (path ? path.length - 1 : '?') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', secs]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New ladder', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
   }
   function hint() {
     if (!ready) return; var s = cur(); if (s.done) return;
@@ -115,7 +116,7 @@
     el.input.focus();
   }
   function undo() { var s = cur(); if (s.chain.length <= 1 || s.done) return; if (s.undosLeft <= 0) { setMsg('No undos left for this ladder (max 3).'); return; } s.undosLeft--; s.chain.pop(); UP.sfx('tap'); save(); paint(); setMsg('Removed the last step. ' + s.undosLeft + ' undo' + (s.undosLeft === 1 ? '' : 's') + ' left.'); }
-  function restart() { var s = cur(); s.chain = [s.start]; s.hints = 0; s.elapsed = 0; s.started = false; s.done = false; s.undosLeft = UP.UNDO_MAX || 3; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setMsg('Ladder reset. Start from ' + s.start + '.'); }
+  function restart() { var s = cur(); s.chain = [s.start]; s.hints = 0; s.elapsed = 0; s.started = false; s.done = false; s.dismissed = false; s.undosLeft = UP.UNDO_MAX || 3; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setMsg('Ladder reset. Start from ' + s.start + '.'); }
   function startPractice() { stopTimer(); S.mode = 'practice'; el.overlay.replaceChildren(); if (!S.practice || S.practice.done) newPractice(); else { runSince = S.practice.started && !S.practice.done ? now() : 0; save(); paint(); setMsg('Pick up where you left off.'); } }
   function newPractice() {
     el.overlay.replaceChildren(); var seed = Math.floor(Math.random() * 1e9) + 1, L = ladderFor(seed);
@@ -123,23 +124,30 @@
   }
   function setMode(m) {
     if (m === 'practice') startPractice();
-    else { stopTimer(); S.mode = 'daily'; runSince = cur().started && !cur().done ? now() : 0; save(); el.overlay.replaceChildren(); paint(); if (cur().done) { if (cur().started) setTimeout(showAgain, 0); } else setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.'); }
+    else { stopTimer(); S.mode = 'daily'; runSince = cur().started && !cur().done ? now() : 0; save(); el.overlay.replaceChildren(); paint(); if (cur().done) { if (cur().started && !cur().dismissed) setTimeout(showAgain, 0); } else setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.'); }
   }
   function showAgain() {
     var s = cur(), steps = s.chain.length - 1, path = bfs(s.start, s.target);
-    UP.result({ mount: el.overlay, kicker: 'Daily No. ' + dayNo(), title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', fmt(s.elapsed)]], actions: [{ id: 'again', label: 'Play practice', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') startPractice(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Daily No. ' + dayNo(), title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', fmt(s.elapsed)]], actions: [{ id: 'again', label: 'Play practice', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') startPractice(); else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
   }
   el.form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
   el.undo.addEventListener('click', undo); el.hint.addEventListener('click', hint); el.restart.addEventListener('click', restart);
   if (el.newBtn) el.newBtn.addEventListener('click', function () { UP.sfx('tap'); newPractice(); });
   el.modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-wl-mode')); }); });
-  document.addEventListener('keydown', function (e) { if (e.metaKey || e.ctrlKey || e.altKey) return; if (document.querySelector('dialog[open]')) return; if ((e.key === 'z' || e.key === 'Z') && document.activeElement !== el.input) { e.preventDefault(); undo(); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (document.querySelector('dialog[open]')) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (el.overlay.childElementCount) return;
+    if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); undo(); }
+  });
   window.addEventListener('pagehide', function () { if (S && runSince) { cur().elapsed += now() - runSince; runSince = 0; save(); } });
   window.__wl = { get state() { return S; }, submit: submit, hint: hint, undo: undo, restart: restart, path: function (a, b) { return bfs(a || cur().chain[cur().chain.length - 1], b || cur().target); }, setMode: setMode };
   fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) {
     if (!d || typeof d.w !== 'string') throw new Error('bad');
     decode(d.w).forEach(function (w) { if (w.length !== 4) return; var u = w.toUpperCase(); W4.add(u); for (var i = 0; i < 4; i++) { var k = u.slice(0, i) + '_' + u.slice(i + 1), arr = PAT.get(k); if (!arr) { arr = []; PAT.set(k, arr); } arr.push(u); } });
     ready = true; load(); if (cur().started && !cur().done) runSince = now(); paint(); setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.');
-    if (cur().done) setTimeout(showAgain, 0);
+    if (cur().done && !cur().dismissed) setTimeout(showAgain, 0);
   }).catch(function () { setMsg('Could not load the word list.'); el.add.disabled = true; });
 })();

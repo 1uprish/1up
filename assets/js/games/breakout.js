@@ -56,13 +56,17 @@
       if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); }
       if (b.vy > 0 && b.y + b.r >= H - 16 && b.y - b.r <= H - 16 + PH && b.x >= S.paddle - b.r && b.x <= S.paddle + PW + b.r) {
         var hit = (b.x - (S.paddle + PW / 2)) / (PW / 2); hit = Math.max(-1, Math.min(1, hit));
-        var sp = Math.min(520, Math.hypot(b.vx, b.vy) * 1.02); b.vx = hit * sp * 0.82; b.vy = -Math.sqrt(Math.max(1, sp * sp - b.vx * b.vx)); b.y = H - 16 - b.r; UP.sfx('tap');
+        var sp = Math.min(520, Math.hypot(b.vx, b.vy) * 1.02), prevVx = b.vx, minVx = sp * 0.24;
+        b.vx = hit * sp * 0.82;
+        if (Math.abs(b.vx) < minVx) b.vx = (hit < 0 || (hit === 0 && prevVx < 0) ? -minVx : minVx);
+        b.vy = -Math.sqrt(Math.max(1, sp * sp - b.vx * b.vx)); b.y = H - 16 - b.r; UP.sfx('tap');
       }
       for (var i = 0; i < S.bricks.length; i++) {
         var br = S.bricks[i];
         if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
           var ox = Math.min(b.x + b.r - br.x, br.x + br.w - (b.x - b.r)), oy = Math.min(b.y + b.r - br.y, br.y + br.h - (b.y - b.r));
           if (ox < oy) { b.vx = -b.vx; b.x += b.vx > 0 ? ox : -ox; } else { b.vy = -b.vy; b.y += b.vy > 0 ? oy : -oy; }
+          if (Math.abs(b.vx) < 30) b.vx = (b.vx < 0 ? -1 : 1) * 30;
           br.hp--; S.score += 10 + (ROWS - br.row); UP.sfx('ok'); saveBest();
           if (br.hp <= 0) S.bricks.splice(i, 1);
           paintHud(); break;

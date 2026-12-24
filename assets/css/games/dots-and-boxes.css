@@ -177,6 +177,23 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+/* transparent 44px hit target around each line without changing grid layout */
+.dab-edge::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background: transparent;
+}
+.dab-edge--h::after {
+  width: max(100%, 44px);
+  height: 44px;
+}
+.dab-edge--v::after {
+  width: 44px;
+  height: max(100%, 44px);
+}
 .dab-edge--h {
   width: calc(100% - 14px);
   height: calc(var(--dot) + 14px);

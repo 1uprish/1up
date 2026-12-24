@@ -13,7 +13,17 @@
 .jg-preview[hidden] { display: none; }
 .jg-preview canvas { width: 72%; max-width: 240px; aspect-ratio: 1 / 1; border: 1px solid var(--ui-line-strong); border-radius: var(--radius-md); }
 .jg-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; }
-.jg-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); }
+.jg-overlay:not(:empty) { pointer-events: auto; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: 6px; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); }
+.jg-overlay .result { display: block; width: 100%; height: auto; min-height: 0; padding: 0; }
+.jg-overlay .result__panel { width: min(100%, 286px); margin: 0 auto; padding: 12px 12px 10px; }
+.jg-overlay .result__kicker { margin-bottom: 4px; }
+.jg-overlay .result__title { font-size: 1.2rem; }
+.jg-overlay .result__text { margin-top: 4px; font-size: 0.75rem; line-height: 1.38; }
+.jg-overlay .result__stats { margin: 6px 0 8px; }
+.jg-overlay .result__stat { padding: 4px 2px; }
+.jg-overlay .result__text + .result__actions { margin-top: 8px; }
+.jg-overlay .result__actions { gap: 6px; }
+.jg-overlay .result__best { margin-bottom: 5px; }
 .jg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .jg-foot .t-label { color: var(--ui-text-3); }
 @media (max-width: 560px) { .g-jigsaw .stat { padding: 0 7px; } .jg-seg__b { height: 26px; padding: 0 6px; } }

@@ -78,8 +78,8 @@
 
   var mode = 'speed';
   var cleanBest = 0, anyBest = 0, bestAcc = 0, bestStreak = 0, streak = 0;
-  var speed = { idx: 0, errors: 0, startAt: 0, running: false, done: false, final: 0 };
-  var home = { phrase: '', typed: '', kTotal: 0, kCorrect: 0, startAt: 0, started: false, done: false, wpm: 0, last: -1 };
+  var speed = { idx: 0, errors: 0, startAt: 0, accum: 0, paused: false, running: false, done: false, final: 0 };
+  var home = { phrase: '', typed: '', kTotal: 0, kCorrect: 0, startAt: 0, accum: 0, paused: false, final: 0, started: false, done: false, wpm: 0, last: -1 };
   var timer = 0, adv = 0, shakeT = 0, resultToken = 0;
 
   /* ---------- helpers ---------- */
@@ -134,7 +134,7 @@
     renderNote();
   }
   function speedTime() {
-    if (speed.running) return (now() - speed.startAt) / 1000;
+    if (speed.running) return (speed.accum + (speed.paused ? 0 : (now() - speed.startAt))) / 1000;
     return speed.done ? speed.final : 0;
   }
   function renderNote() {
@@ -146,14 +146,19 @@
       el.note.textContent = bestStreak > 0 ? String(bestStreak) : '–';
     }
   }
-  function startSpeed() {
-    speed.running = true;
-    speed.startAt = now();
+  function startSpeedClock() {
     stopTimer();
     timer = window.setInterval(function () {
-      if (!speed.running) { stopTimer(); return; }
-      el.time.textContent = fmtT((now() - speed.startAt) / 1000);
+      if (!speed.running || speed.paused) { stopTimer(); return; }
+      el.time.textContent = fmtT(speedTime());
     }, 31);
+  }
+  function startSpeed() {
+    speed.running = true;
+    speed.paused = false;
+    speed.accum = 0;
+    speed.startAt = now();
+    startSpeedClock();
   }
   function shake() {
     el.letter.classList.remove('is-shake');
@@ -167,7 +172,7 @@
     stopTimer();
     if (shakeT) { window.clearTimeout(shakeT); shakeT = 0; }
     el.letter.classList.remove('is-shake');
-    speed.idx = 0; speed.errors = 0; speed.running = false; speed.done = false; speed.startAt = 0; speed.final = 0;
+    speed.idx = 0; speed.errors = 0; speed.running = false; speed.done = false; speed.startAt = 0; speed.accum = 0; speed.paused = false; speed.final = 0;
     paintSpeed();
     if (focus) focusStage();
   }
@@ -189,10 +194,11 @@
   }
   function finishSpeed() {
     if (speed.done) return;
+    var t = Math.max(0.01, Math.round(speedTime() * 100) / 100);
     speed.done = true;
     speed.running = false;
+    speed.paused = false;
     stopTimer();
-    var t = Math.max(0.01, Math.round((now() - speed.startAt) / 10) / 100);
     speed.final = t;
     var errs = speed.errors;
     var prevClean = cleanBest, prevAny = anyBest;
@@ -232,7 +238,11 @@
   }
 
   /* ---------- home-row practice ---------- */
-  function homeElapsed() { return home.started ? (now() - home.startAt) / 1000 : 0; }
+  function homeElapsed() {
+    if (!home.started) return 0;
+    if (home.done) return home.final;
+    return home.accum + (home.paused ? 0 : (now() - home.startAt) / 1000);
+  }
   function homeCorrect() {
     var c = 0, j;
     for (j = 0; j < home.typed.length; j++) if (home.typed.charAt(j) === home.phrase.charAt(j)) c++;
@@ -277,19 +287,25 @@
     home.phrase = PHRASES[i];
     home.typed = '';
     home.kTotal = 0; home.kCorrect = 0;
-    home.startAt = 0; home.started = false; home.done = false; home.wpm = 0;
+    home.startAt = 0; home.accum = 0; home.paused = false; home.final = 0; home.started = false; home.done = false; home.wpm = 0;
     el.ptip.textContent = HOME_TIP;
     renderPhrase();
     paintHome();
   }
-  function startHome() {
-    home.started = true;
-    home.startAt = now();
+  function startHomeClock() {
     stopTimer();
     timer = window.setInterval(function () {
       if (mode !== 'home' || !home.started || home.done) { stopTimer(); return; }
       paintHome();
     }, 200);
+  }
+  function startHome() {
+    home.started = true;
+    home.paused = false;
+    home.accum = 0;
+    home.final = 0;
+    home.startAt = now();
+    startHomeClock();
   }
   function pressHome(ch) {
     if (overlayOpen() || home.done) return;
@@ -306,11 +322,12 @@
     paintHome();
   }
   function completeHome() {
+    var secs = homeElapsed();
     home.done = true;
+    home.final = secs;
     stopTimer();
     var acc = homeAcc();
     var dirty = home.kCorrect < home.kTotal;
-    var secs = homeElapsed();
     home.wpm = secs > 0 ? Math.round((home.phrase.length * 12) / secs) : 0;
     streak = dirty ? 0 : streak + 1;
     if (acc > bestAcc) { bestAcc = acc; store.set('bestAcc', bestAcc); }
@@ -440,9 +457,24 @@
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) {
-      if (mode === 'speed' && speed.running) el.time.textContent = fmtT((now() - speed.startAt) / 1000);
-      else if (mode === 'home' && home.started && !home.done) paintHome();
+    if (document.hidden) {
+      if (mode === 'speed' && speed.running && !speed.done && !speed.paused) {
+        speed.accum += now() - speed.startAt;
+        speed.paused = true;
+        stopTimer();
+      } else if (mode === 'home' && home.started && !home.done && !home.paused) {
+        home.accum += (now() - home.startAt) / 1000;
+        home.paused = true;
+        stopTimer();
+      }
+      return;
+    }
+    if (mode === 'speed' && speed.running && !speed.done) {
+      if (speed.paused) { speed.paused = false; speed.startAt = now(); startSpeedClock(); }
+      el.time.textContent = fmtT(speedTime());
+    } else if (mode === 'home' && home.started && !home.done) {
+      if (home.paused) { home.paused = false; home.startAt = now(); startHomeClock(); }
+      paintHome();
     }
   });
 

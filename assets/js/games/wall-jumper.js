@@ -155,6 +155,7 @@
     S.cam += (target - S.cam) * Math.min(1, dt * 7);
     if (S.cam < -50) S.cam = -50;
     var m = height(); if (m > best) best = m;
+    if (best > savedBest) { savedBest = best; store.set('best', best); }
     paintHud();
   }
   function paintHud() {

@@ -85,9 +85,10 @@
     endTimer = setTimeout(function () { endTimer = 0; if (myGen !== gen || !S || S.done) return; busy = false; S.open = []; save(); paint(); setStatus('Pick a card.'); }, wait);
   }
   function win() {
-    stopTimer(); S.done = true; save(); paintHud();
+    stopTimer(); S.done = true; save();
     var key = bestKey(S.size), prev = getBest(S.size), isBest = prev === null || S.moves < prev;
     if (isBest) store.set(key, S.moves);
+    paintHud();
     UP.sfx('win'); setStatus('Board cleared in ' + S.moves + ' moves.');
     var secs = fmt(S.elapsed);
     UP.result({ mount: el.overlay, kicker: 'Board cleared', title: 'All matched.', text: (isBest ? 'New best for ' + S.size + '×' + S.size + '! ' : 'Best for ' + S.size + '×' + S.size + ': ' + prev + ' moves. ') + 'You needed ' + S.moves + ' moves.', stats: [['Moves', String(S.moves)], ['Time', secs], ['Best moves', String(isBest ? S.moves : prev)], ['Board', S.size + '×' + S.size]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.size); else el.overlay.replaceChildren(); });

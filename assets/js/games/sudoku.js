@@ -232,7 +232,7 @@
 
   /* ---------- persistence ---------- */
   function serialize() {
-    return { d: S.d, p: S.puz, s: S.sol, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), mi: S.mi, hi: S.hi, h: S.hinted ? 1 : 0, so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel };
+    return { d: S.d, p: S.puz, s: S.sol, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), mi: S.mi, hi: S.hi, h: S.hinted ? 1 : 0, so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel, u: undosLeft };
   }
   function save() { if (S.puz && S.sol) store.set('state', serialize()); }
 
@@ -511,7 +511,7 @@
       timeBase = Math.max(0, Math.floor(Number(saved.t) || 0));
       runSince = 0; shownSecs = -1;
       history = [];
-      undosLeft = UNDO_MAX;
+      undosLeft = typeof saved.u === 'number' && isFinite(saved.u) && saved.u >= 0 ? Math.min(UNDO_MAX, Math.floor(saved.u)) : UNDO_MAX;
       syncChrome();
       if (S.solved) {
         el.time.textContent = UP.fmt.time(timeBase);

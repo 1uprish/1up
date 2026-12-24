@@ -104,9 +104,9 @@
   function saveBest() {
     var m = metres();
     if (S.score > best) best = S.score;
+    if (m > bestDist) bestDist = m;
     if (best > savedBest) { savedBest = best; store.set('best', best); }
-    if (m > savedDist) { savedDist = m; store.set('dist', m); }
-    if (S.coins > 0) { totalCoins += S.coins; store.set('coins', totalCoins); }
+    if (bestDist > savedDist) { savedDist = bestDist; store.set('dist', bestDist); }
   }
   function crash(cause) {
     if (S.phase === 'over') return;
@@ -138,7 +138,7 @@
     S.speed = 300 + Math.min(360, S.dist * 0.04);
     S.dist += S.speed * dt;
     S.score = metres() + S.coins * 10;
-    if (S.score > best) best = S.score;
+    saveBest();
 
     if (!S.onGround) {
       S.vy -= GRAV * dt;
@@ -163,7 +163,7 @@
     for (i = S.gems.length - 1; i >= 0; i--) {
       var g = S.gems[i]; g.x -= S.speed * dt;
       if (g.x > pr.x - 8 && g.x < pr.x + pr.w + 12 && g.y > pr.y - 10 && g.y < pr.y + pr.h + 10) {
-        S.coins++; UP.sfx('ok'); S.gems.splice(i, 1);
+        S.coins++; totalCoins++; store.set('coins', totalCoins); S.score = metres() + S.coins * 10; saveBest(); UP.sfx('ok'); S.gems.splice(i, 1);
       } else if (g.x < -30) S.gems.splice(i, 1);
     }
     S.nextGap -= S.speed * dt;

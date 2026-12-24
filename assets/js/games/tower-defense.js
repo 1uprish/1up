@@ -274,13 +274,14 @@
     else setStatus('Tower selection cleared.');
     sfx('tap'); paintHud(); paintInfo(); draw();
   }
+  function fail(msg) { setStatus(msg); UP.toast(msg); sfx('bad'); }
   function place(c, r) {
     var t = S.selType;
     if (t < 0) return false;
-    if (isPath(c, r)) { setStatus('You cannot build on the road.'); sfx('bad'); return false; }
-    if (towerAt(c, r) >= 0) { setStatus('That square already has a tower.'); sfx('bad'); return false; }
+    if (isPath(c, r)) { fail('You cannot build on the road.'); return false; }
+    if (towerAt(c, r) >= 0) { fail('That square already has a tower.'); return false; }
     var def = TOWERS[t];
-    if (S.coins < def.cost) { setStatus('Not enough coins for a ' + def.name + ' tower (' + def.cost + ').'); sfx('bad'); return false; }
+    if (S.coins < def.cost) { fail('Not enough coins for a ' + def.name + ' tower (' + def.cost + ').'); return false; }
     S.coins -= def.cost;
     S.towers.push({ c: c, r: r, t: t, lvl: 0, spent: def.cost, cd: 0 });
     if (S.phase === 'build') save();
@@ -600,7 +601,7 @@
       return;
     }
     if (k === 'Enter') { if (isBtn) return; e.preventDefault(); showCursor = true; actAtCursor(); return; }
-    if (k === ' ') { if (isBtn) return; e.preventDefault(); togglePause(); return; }
+    if (k === ' ') { e.preventDefault(); togglePause(); return; }
     if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); if (k === 'Escape') { S.selType = -1; S.selTower = -1; showCursor = false; paintHud(); paintInfo(); draw(); } else togglePause(); return; }
     if (k === 'u' || k === 'U') { e.preventDefault(); upgrade(); return; }
     if (k === 's' || k === 'S') { e.preventDefault(); sell(); return; }

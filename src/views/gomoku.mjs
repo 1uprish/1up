@@ -18,10 +18,10 @@ export default function view() {
     <button class="gk-lv" type="button" data-gk-level="easy" aria-pressed="false">Easy</button>
     <button class="gk-lv is-on" type="button" data-gk-level="medium" aria-pressed="true">Medium</button>
     <button class="gk-lv" type="button" data-gk-level="hard" aria-pressed="false">Hard</button>
-    <span class="gk-keys"><kbd class="kbd">U</kbd> undo · <kbd class="kbd">N</kbd> new</span>
+    <span class="gk-keys"><kbd class="kbd">←↑↓→</kbd> move · <kbd class="kbd">Enter</kbd> place</span>
   </div>
   <div class="gk-stage">
-    <canvas class="gk-canvas" data-gk-canvas width="420" height="420" role="img" aria-label="Gomoku board, 15 by 15"></canvas>
+    <canvas class="gk-canvas" data-gk-canvas width="420" height="420" tabindex="0" role="application" aria-label="Gomoku board, 15 by 15. Arrow keys move the cursor and Enter places a stone."></canvas>
     <div class="gk-overlay" data-gk-overlay></div>
   </div>
   <div class="gk-actions">

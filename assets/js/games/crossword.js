@@ -1,6 +1,6 @@
 /* Crossword · 1UP word game (category: word).
    Original 11x11 crosswords (assets/data/crossword.json). Every grid has 180-degree rotational
-   symmetry, every white square is checked across and down, answers are 3 or 5 letters and no
+   symmetry, every answer square is checked across and down, answers are 3 or 5 letters and no
    answer repeats within a puzzle.
    - Daily No. 1 = 1 Jan 2026 (local date); the pool cycles one puzzle per day. Archive lets you
      open any puzzle; each archive puzzle keeps its own saved progress.
@@ -216,7 +216,7 @@
       }
       el.board.appendChild(row);
     }
-    el.board.setAttribute('aria-label', 'Crossword grid, 11 rows by 11 columns, ' + pz.cells.length + ' white squares');
+    el.board.setAttribute('aria-label', 'Crossword grid, 11 rows by 11 columns, ' + pz.cells.length + ' answer squares');
   }
   function buildClues() {
     el.cluesA.replaceChildren(); el.cluesD.replaceChildren(); clueItems = [];

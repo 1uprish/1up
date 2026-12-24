@@ -108,6 +108,10 @@
   font-size: 1rem;
   line-height: 1.35rem;
 }
+@media (pointer: coarse), (max-width: 560px) {
+  .cc-seg__b { height: 44px; min-width: 44px; padding: 0 12px; }
+  .cc-seg__b--n { width: 44px; padding: 0; }
+}
 @media (max-width: 400px) {
   .g-chinese-checkers .stat {
     padding-inline: 8px;

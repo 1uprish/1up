@@ -50,6 +50,7 @@
   var diff = 'easy', rows = 9, cols = 9, total = 81, minesCount = 10;
   var mine = new Uint8Array(0), adj = new Uint8Array(0), rev = new Uint8Array(0), flag = new Uint8Array(0);
   var placed = false, started = false, over = false, won = false, hit = -1, secs = 0;
+  var runSince = 0, shownSecs = 0;
   var flagsPlaced = 0, revealedCount = 0, cur = 40, flagMode = false, newBest = false;
   var cellEls = [], rendered = [], resultToken = 0, press = null, suppressClickUntil = 0;
   var bests = loadBests();
@@ -107,7 +108,11 @@
     computeAdj();
     placed = true;
     started = true;
+    runSince = Date.now();
+    shownSecs = secs;
   }
+  function elapsedSecs() { return secs + (runSince ? Math.floor((Date.now() - runSince) / 1000) : 0); }
+  function stopClock() { if (runSince) { secs = elapsedSecs(); runSince = 0; } started = false; }
 
   /* ---------- rendering ---------- */
   function build() {
@@ -191,7 +196,7 @@
   function paintHud(bump) {
     var b = bestFor(diff);
     el.mines.textContent = String(minesCount - flagsPlaced);
-    el.time.textContent = UP.fmt.time(secs);
+    el.time.textContent = UP.fmt.time(elapsedSecs());
     el.best.textContent = b < 0 ? '–' : UP.fmt.time(b);
     el.flagBtn.setAttribute('aria-pressed', flagMode ? 'true' : 'false');
     for (var k = 0; k < KEYS.length; k++) {
@@ -221,7 +226,7 @@
       if (flag[i]) flags.push(i);
       revS += rev[i] ? '1' : '0';
     }
-    store.set('state', { diff: diff, mines: mines, flags: flags, rev: revS, secs: secs, over: over, won: won, hit: hit, nb: newBest });
+    store.set('state', { diff: diff, mines: mines, flags: flags, rev: revS, secs: elapsedSecs(), over: over, won: won, hit: hit, nb: newBest });
   }
 
   /* ---------- game flow ---------- */
@@ -233,6 +238,7 @@
     rows = cfg.rows; cols = cfg.cols; total = rows * cols; minesCount = cfg.mines;
     mine = new Uint8Array(total); adj = new Uint8Array(total); rev = new Uint8Array(total); flag = new Uint8Array(total);
     placed = false; started = false; over = false; won = false; hit = -1; secs = 0;
+    runSince = 0; shownSecs = 0;
     flagsPlaced = 0; revealedCount = 0; newBest = false;
     cur = Math.floor(rows / 2) * cols + Math.floor(cols / 2);
     root.dataset.diff = diff;
@@ -305,11 +311,12 @@
     paintHud(false);
     save();
     var what = chorded ? 'Chord opened ' + opened + (opened === 1 ? ' square' : ' squares') + ' around ' + rc(i) : opened > 1 ? 'Opened ' + opened + ' squares from ' + rc(i) : 'Opened ' + rc(i);
-    el.status.textContent = what + '. Time ' + UP.fmt.time(secs) + '.';
+    el.status.textContent = what + '. Time ' + UP.fmt.time(elapsedSecs()) + '.';
   }
 
   function win() {
-    over = true; won = true; started = false;
+    stopClock();
+    over = true; won = true;
     for (var i = 0; i < total; i++) if (mine[i] && !flag[i]) { flag[i] = 1; flagsPlaced++; }
     var prev = bestFor(diff);
     newBest = prev < 0 || secs < prev;
@@ -324,7 +331,8 @@
   }
 
   function lose(i) {
-    over = true; won = false; started = false; hit = i;
+    stopClock();
+    over = true; won = false; hit = i;
     rev[i] = 1;
     revealedCount++;
     paintAll();
@@ -410,6 +418,8 @@
     newBest = won && !!s.nb;
     if (won && (bestFor(diff) < 0 || secs < bestFor(diff))) { bests[diff] = secs; store.set('best', bests); }
     started = placed && !over;
+    runSince = started ? Date.now() : 0;
+    shownSecs = secs;
     root.dataset.diff = diff;
     build();
     paintAll();
@@ -534,13 +544,16 @@
     el.status.textContent = 'Flag mode ' + (flagMode ? 'on. Taps on covered squares place flags.' : 'off. Taps on covered squares open them.');
   });
 
-  /* one clock for the page: runs only while a game is live and the tab is visible */
+  /* one clock for the page: anchored to the first reveal, visible only while live */
   setInterval(function () {
     if (!started || over || document.hidden) return;
-    secs++;
-    el.time.textContent = UP.fmt.time(secs);
-    save();
-  }, 1000);
+    var e = elapsedSecs();
+    if (e !== shownSecs) {
+      shownSecs = e;
+      el.time.textContent = UP.fmt.time(e);
+      save();
+    }
+  }, 250);
 
   if (window.ResizeObserver) new ResizeObserver(checkPan).observe(el.wrap);
   else window.addEventListener('resize', checkPan);

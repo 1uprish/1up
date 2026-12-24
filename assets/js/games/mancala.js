@@ -135,7 +135,7 @@
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
       if (id === 'new') newGame();
-      else say('Game over. Press New game to play again.');
+      else { say('Game over. Press New game to play again.'); paint(); }
     });
   }
 
@@ -229,8 +229,8 @@
     var snap = S.hist.pop();
     S.pits = snap.pits.slice(); S.turn = 0; S.over = false; S.winner = -1; S.sel = -1;
     busy = false; disp = null; dropAt = -1;
-    UP.sfx('tap'); save(); paint();
     say('Move and reply taken back. ' + S.undos + (S.undos === 1 ? ' undo' : ' undos') + ' left this game. Your turn.');
+    UP.sfx('tap'); save(); paint();
   }
   function newGame() {
     gen++; clearTimeout(aiTimer); clearTimeout(animTimer); busy = false; disp = null; dropAt = -1; clearResult();

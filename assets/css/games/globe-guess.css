@@ -21,7 +21,7 @@
 .gg-map__head { fill: var(--ui-text-3); }
 .gg-map__head--last { fill: var(--ui-accent); }
 .gg-map__link { fill: none; stroke: var(--ui-accent); stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.gg-guesses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.gg-guesses { list-style: none; margin: 0; padding: 0 2px 0 0; display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; scrollbar-width: thin; }
 .gg-row { display: grid; grid-template-columns: minmax(0, 1.4fr) auto 22px minmax(60px, 1fr); align-items: center; gap: 8px; padding: 6px 8px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-md); }
 .gg-row__name { overflow: hidden; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .gg-row__dist { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ui-text-2); white-space: nowrap; }

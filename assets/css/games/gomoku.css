@@ -10,7 +10,16 @@
 .gk-stage { position: relative; }
 .gk-canvas { display: block; width: 100%; aspect-ratio: 1 / 1; background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-xl); touch-action: manipulation; }
 .gk-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; border-radius: var(--radius-xl); }
-.gk-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 88%, transparent); }
+.gk-overlay:not(:empty) { position: fixed; inset: 0; z-index: 200; pointer-events: auto; overflow-y: auto; padding: 16px; border-radius: 0; background: color-mix(in srgb, var(--ui-bg) 88%, transparent); }
+.gk-overlay .result { height: auto; min-height: 100%; padding: 0; }
+.gk-overlay .result__panel { width: min(100%, 286px); padding: 16px 16px 14px; }
+.gk-overlay .result__kicker { margin-bottom: 5px; }
+.gk-overlay .result__title { font-size: 1.3rem; }
+.gk-overlay .result__text { margin-top: 4px; font-size: 0.78rem; line-height: 1.4; }
+.gk-overlay .result__stats { margin: 8px 0 10px; }
+.gk-overlay .result__stat { padding: 5px 2px; }
+.gk-overlay .result__text + .result__actions { margin-top: 10px; }
+.gk-overlay .result__actions { gap: 6px; }
 .gk-actions { display: flex; gap: 6px; margin-top: 8px; }
 .gk-actions .btn { flex: 1 1 0; height: 36px; }
 @media (max-width: 560px) { .g-gomoku { max-width: 336px; } .g-gomoku .stat { padding: 0 6px; } .gk-keys { display: none; } }

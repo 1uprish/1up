@@ -22,6 +22,6 @@ export default function view() {
     <div class="ms-overlay" data-ms-overlay></div>
   </div>
   <p class="status" data-ms-status aria-live="polite"></p>
-  <p class="ms-hint"><span class="t-label">Score</span> ● right colour, right place · ○ right colour, wrong place · 10 guesses</p>
+  <p class="ms-hint"><span class="t-label">Score</span> ● exact (right colour, right place) · ○ misplaced (right colour, wrong place) · 10 guesses</p>
 </div>`;
 }

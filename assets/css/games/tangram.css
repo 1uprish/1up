@@ -26,7 +26,7 @@
 .g-tangram .btn--sm { padding-inline: 9px; }
 .tg-sel {
   height: 22px;
-  max-width: 98px;
+  max-width: 150px;
   padding: 0;
   font-family: var(--font-mono);
   font-size: 0.8125rem;

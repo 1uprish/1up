@@ -13,9 +13,9 @@
   var W = 640, H = 360, TABLE_Y = 300, TABLE_L = 110, TABLE_R = 530, NET_X = 320, NET_TOP = 250, BR = 8, G = 520;
   var PX = 76, AX = 560, PAD_MIN = 168, PAD_MAX = 292, HIT_Y = 42, KEY_SPD = 430, SPIN_AX = 60, BOUNCE = 0.86, GOAL = 11;
   var DIFF = {
-    easy: { sp: 210, err: 62, spin: 0.15, react: 0.34, label: 'Easy' },
-    normal: { sp: 290, err: 40, spin: 0.55, react: 0.2, label: 'Normal' },
-    hard: { sp: 360, err: 26, spin: 0.85, react: 0.12, label: 'Hard' }
+    easy: { sp: 210, err: 82, spin: 0.15, react: 0.34, label: 'Easy' },
+    normal: { sp: 290, err: 64, spin: 0.55, react: 0.2, label: 'Normal' },
+    hard: { sp: 360, err: 52, spin: 0.85, react: 0.12, label: 'Hard' }
   };
 
   var cv = root.querySelector('[data-canvas]'), ctx = cv.getContext('2d');
@@ -81,7 +81,7 @@
   }
   function nextServer() {
     var total = S.p + S.a;
-    if (total >= 20) return total % 2 === 0 ? 1 : 0;
+    if (total >= 20) return total % 2 === 0 ? 0 : 1;
     return [0, 0, 1, 1][total % 4];
   }
   function awardPoint(winner, reason) {

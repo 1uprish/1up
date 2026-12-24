@@ -10,13 +10,13 @@
   var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   var el = { total: root.querySelector('[data-yd-total]'), best: root.querySelector('[data-yd-best]'), rolls: root.querySelector('[data-yd-rolls]'), turn: root.querySelector('[data-yd-turn]'), dice: root.querySelector('[data-yd-dice]'), roll: root.querySelector('[data-yd-roll]'), msg: root.querySelector('[data-yd-msg]'), upper: root.querySelector('[data-yd-upper]'), lower: root.querySelector('[data-yd-lower]'), bonus: root.querySelector('[data-yd-bonus]'), overlay: root.querySelector('[data-yd-overlay]') };
   var best = Number(store.get('best', 0)) || 0, S = null, dieEls = [], catEls = {};
-  function fresh() { return { dice: [1, 2, 3, 4, 5], held: [false, false, false, false, false], rolls: 3, scores: {}, over: false }; }
+  function fresh() { return { dice: [1, 2, 3, 4, 5], held: [false, false, false, false, false], rolls: 3, scores: {}, over: false, resultSeen: false }; }
   function save() { if (S) store.set('state', S); }
   function load() {
     var s = store.get('state', null);
     if (s && Array.isArray(s.dice) && s.dice.length === 5 && s.dice.every(function (v) { return v >= 1 && v <= 6 && v === Math.floor(v); }) && Array.isArray(s.held) && s.held.length === 5 && typeof s.rolls === 'number' && s.rolls >= 0 && s.rolls <= 3 && s.scores && typeof s.scores === 'object') {
       var scores = {}; CATS.forEach(function (c) { if (typeof s.scores[c.id] === 'number' && s.scores[c.id] >= 0) scores[c.id] = s.scores[c.id]; });
-      S = { dice: s.dice.slice(), held: s.held.map(Boolean), rolls: s.rolls, scores: scores, over: !!s.over || Object.keys(scores).length === 13 };
+      S = { dice: s.dice.slice(), held: s.held.map(Boolean), rolls: s.rolls, scores: scores, over: !!s.over || Object.keys(scores).length === 13, resultSeen: !!s.resultSeen };
     } else S = fresh();
   }
   function counts(d) { var c = [0, 0, 0, 0, 0, 0, 0]; d.forEach(function (v) { c[v]++; }); return c; }
@@ -93,12 +93,12 @@
     if (S.over || S.rolls === 3 || typeof S.scores[cat] === 'number') return;
     var p = scoreFor(cat, S.dice); S.scores[cat] = p; S.held = [false, false, false, false, false]; S.rolls = 3; UP.sfx('ok');
     var name = CATS.find(function (c) { return c.id === cat; }).name;
-    if (Object.keys(S.scores).length === 13) { S.over = true; var tot = grandTotal(), isBest = tot > best; if (isBest) { best = tot; store.set('best', best); } save(); paint(); win(tot, isBest); return; }
+    if (Object.keys(S.scores).length === 13) { S.over = true; S.resultSeen = false; var tot = grandTotal(), isBest = tot > best; if (isBest) { best = tot; store.set('best', best); } save(); paint(); win(tot, isBest); return; }
     save(); paint(); setMsg('Scored ' + name + ' for ' + p + '. Roll the dice for the next turn.');
   }
   function win(tot, isBest) {
     UP.sfx('win'); setMsg('Game complete: ' + tot + ' points.');
-    UP.result({ mount: el.overlay, kicker: 'Scorecard complete', title: tot + ' points', text: (isBest ? 'New best score! ' : 'Best ' + best + '. ') + 'Upper section ' + upperTotal() + (bonusPts() ? ' (+35 bonus)' : '') + '.', stats: [['Total', String(tot)], ['Upper', String(upperTotal())], ['Bonus', String(bonusPts())], ['Best', String(best)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View card', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Scorecard complete', title: tot + ' points', text: (isBest ? 'New best score! ' : 'Best ' + best + '. ') + 'Upper section ' + upperTotal() + (bonusPts() ? ' (+35 bonus)' : '') + '.', stats: [['Total', String(tot)], ['Upper', String(upperTotal())], ['Bonus', String(bonusPts())], ['Best', String(best)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View card', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else { S.resultSeen = true; save(); el.overlay.replaceChildren(); } });
   }
   function newGame() { S = fresh(); el.overlay.replaceChildren(); save(); paint(); setMsg('Roll the dice to begin.'); }
   el.roll.addEventListener('click', rollDice);
@@ -112,5 +112,10 @@
   });
   window.__yd = { get state() { return S; }, scoreFor: scoreFor, setDice: function (d, rolls) { S.dice = d.slice(); S.rolls = rolls === undefined ? 0 : rolls; S.held = [false, false, false, false, false]; paint(); }, roll: rollDice, choose: choose, newGame: newGame };
   load(); buildCats(); paint();
-  if (S.over) setTimeout(function () { win(grandTotal()); }, 0); else setMsg(S.rolls === 3 ? 'Roll the dice to begin.' : 'Pick a box to score.');
+  if (S.over) {
+    if (S.resultSeen) setMsg('Game complete: ' + grandTotal() + ' points. Press New game to play again.');
+    else setTimeout(function () { win(grandTotal()); }, 0);
+  } else if (S.rolls === 3) setMsg('Roll the dice to begin.');
+  else if (S.rolls === 0) setMsg('Last roll. Pick a box to score.');
+  else setMsg('Pick a box to score. ' + S.rolls + ' roll' + (S.rolls === 1 ? '' : 's') + ' left.');
 })();

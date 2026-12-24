@@ -6,11 +6,11 @@ export default {
   order: 5,
   name: 'Checkers',
   tagline: 'Jump, crown and clear the board.',
-  blurb: 'English draughts on the dark squares: compulsory jumps, chain captures and kings.',
+  blurb: 'English draughts on the shaded squares: compulsory jumps, chain captures and kings.',
   intro:
-    'Checkers is English draughts: twelve pieces each on the dark squares, a diagonal step forward, and jumps that are always compulsory. Capture every enemy piece, or leave your opponent with no legal move, to win. Play a friend on the same screen or take on the computer at three strengths, from a careless shuffle to a six-ply search.',
+    'Checkers is English draughts: twelve pieces each on the shaded squares, a diagonal step forward, and jumps that are always compulsory. Capture every enemy piece, or leave your opponent with no legal move, to win. Play a friend on the same screen or take on the computer at three strengths, from a careless shuffle to a six-ply search.',
   howTo: [
-    'Red moves first from the bottom three rows. A man steps one square diagonally forward onto a dark square; a king steps and jumps in all four diagonal directions.',
+    'Red moves first from the bottom three rows. A man steps one square diagonally forward onto a shaded square; a king steps and jumps in all four diagonal directions.',
     'If any of your pieces can jump an enemy, you must jump. When several jumps are offered, pick any one. Men here may jump forwards or backwards.',
     'If the jumping piece can capture again, it must keep going with the same piece until no jumps remain. Reach the back row and it is crowned a king, and the turn ends there.',
     'Win by capturing every enemy piece or leaving your opponent with no legal move. The game is drawn on threefold repetition or after 40 moves each with no capture and no man move.',
@@ -42,7 +42,7 @@ export default {
   ],
   controls: [
     ['Move a piece', ['Click', 'Enter'], 'select a piece, then a highlighted square'],
-    ['Move around the board', ['←', '↑', '→', '↓'], 'between dark squares; Enter selects and moves'],
+    ['Move around the board', ['←', '↑', '→', '↓'], 'between shaded squares; Enter selects and moves'],
     ['Undo last turn', ['U'], 'takes back your last move and the computer reply, 3 per game'],
     ['New game', ['New game'], 'button above the board'],
   ],

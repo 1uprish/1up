@@ -311,8 +311,19 @@
 }
 .bg-overlay:not(:empty) {
   pointer-events: auto;
+  overflow-y: auto;
+  padding: 8px;
   background: color-mix(in srgb, var(--ui-surface) 84%, transparent);
 }
+.bg-overlay .result { height: auto; min-height: 100%; padding: 0; place-items: start center; }
+.bg-overlay .result__panel { width: min(100%, 286px); padding: 14px 14px 12px; }
+.bg-overlay .result__kicker { margin-bottom: 5px; }
+.bg-overlay .result__title { font-size: 1.25rem; }
+.bg-overlay .result__text { margin-top: 4px; font-size: 0.78rem; line-height: 1.4; }
+.bg-overlay .result__stats { margin: 8px 0 10px; }
+.bg-overlay .result__stat { padding: 5px 2px; }
+.bg-overlay .result__text + .result__actions { margin-top: 10px; }
+.bg-overlay .result__actions { gap: 6px; }
 
 /* Control bar: roll, undo, dice, status */
 .bg-ctrl {
@@ -392,6 +403,9 @@
   .bg-die i { width: 4.5px; height: 4.5px; }
   .bg-hud { margin-bottom: 6px; }
   .bg-status { flex-basis: 100%; font-size: 0.75rem; }
+  .bg-overlay:not(:empty) { position: fixed; inset: 0; z-index: 200; padding: 16px; border-radius: 0; background: color-mix(in srgb, var(--ui-bg) 88%, transparent); }
+  .bg-overlay .result { min-height: 100%; }
+  .bg-overlay .result__panel { width: min(100%, 286px); padding: 16px 16px 14px; }
 }
 @media (max-width: 420px) {
   .bg-hud__act .btn { padding: 0 10px; }

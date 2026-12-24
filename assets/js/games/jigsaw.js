@@ -110,12 +110,13 @@
     save(); paint(); setStatus('Swapped. ' + S.moves + ' move' + (S.moves === 1 ? '' : 's') + '.');
   }
   function win() {
-    stopTimer(); S.done = true; save(); paint();
+    stopTimer(); S.done = true;
     var key = bestKey(S.size), prev = getBest(S.size), isBest = prev === null || S.moves < prev;
     if (isBest) store.set(key, S.moves);
+    save(); paint();
     UP.sfx('win'); setStatus('Picture complete in ' + S.moves + ' moves.');
     var secs = fmt(S.elapsed);
-    UP.result({ mount: el.overlay, kicker: S.size + '×' + S.size + ' puzzle', title: 'Picture complete.', text: (isBest ? 'New best for ' + S.size + '×' + S.size + '! ' : 'Best for ' + S.size + '×' + S.size + ': ' + prev + ' moves. ') + 'Solved in ' + S.moves + ' swaps.', stats: [['Moves', String(S.moves)], ['Time', secs], ['Best moves', String(isBest ? S.moves : prev)], ['Grid', S.size + '×' + S.size]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View picture', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.size); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: S.size + '×' + S.size + ' puzzle', title: 'Picture complete.', text: (isBest ? 'New best for ' + S.size + '×' + S.size + '! ' : 'Best for ' + S.size + '×' + S.size + ': ' + getBest(S.size) + ' moves. ') + 'Solved in ' + S.moves + ' swaps.', stats: [['Moves', String(S.moves)], ['Time', secs], ['Best moves', String(getBest(S.size))], ['Grid', S.size + '×' + S.size]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View picture', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.size); else el.overlay.replaceChildren(); });
   }
   function newGame(size) {
     S = fresh(size || S.size); sel = -1; runSince = 0; el.overlay.replaceChildren(); el.preview.hidden = true;

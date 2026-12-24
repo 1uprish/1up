@@ -55,6 +55,7 @@
   var state = null, stats = null;
   var resultToken = 0, revealToken = 0, revealTimer = 0, msgTimer = 0, shakeTimer = 0;
   var msg = '';
+  var pending = [], flushing = false;
 
   /* ---------- pure helpers ---------- */
   function score(guess, answer) {
@@ -115,6 +116,27 @@
   function overlayOpen() { return el.overlay.childElementCount > 0; }
   function canInput() {
     return ready && !busy && !overlayOpen() && activeBoard().done === 'play';
+  }
+  function canQueue() {
+    return ready && busy && !overlayOpen() && activeBoard().done === 'play';
+  }
+  function doAction(a) {
+    if (a === 'back') delLetter();
+    else if (a === 'enter') submit();
+    else typeLetter(a);
+  }
+  function dispatch(a) {
+    if (canInput()) { doAction(a); return; }
+    if (canQueue() && pending.length < 32) pending.push(a);
+  }
+  function flushPending() {
+    if (flushing) return;
+    flushing = true;
+    while (pending.length && canInput()) {
+      var a = pending.shift();
+      doAction(a);
+    }
+    flushing = false;
   }
 
   /* ---------- saved state + stats ---------- */
@@ -281,6 +303,7 @@
     }
     if (!solved && board.done === 'play') rows.push(makeActiveRow(board.cur));
     el.grids[b].replaceChildren.apply(el.grids[b], rows);
+    el.grids[b].scrollTop = el.grids[b].scrollHeight;
     el.wraps[b].classList.toggle('is-solved', solved);
     el.tags[b].textContent = solved ? '\u2713 Solved' : '';
     el.grids[b].setAttribute('aria-label', boardLabel(b, solved));
@@ -457,10 +480,12 @@
       updateKeyboard(activeBoard());
       announceGuess(w, r, newly);
       if (done !== 'play') {
+        pending = [];
         UP.sfx(done === 'win' ? 'win' : 'lose');
         showResult(true);
-      } else if (newly.length) {
-        setMsg(newly.length === 1 ? 'Board ' + (newly[0] + 1) + ' solved' : newly.length + ' boards solved');
+      } else {
+        if (newly.length) setMsg(newly.length === 1 ? 'Board ' + (newly[0] + 1) + ' solved' : newly.length + ' boards solved');
+        flushPending();
       }
     };
     if (still()) { finish(); return; }
@@ -583,6 +608,7 @@
     clearTimeout(msgTimer);
     clearTimeout(shakeTimer);
     el.overlay.replaceChildren();
+    pending = [];
     msg = '';
   }
   function switchTo(m) {
@@ -707,9 +733,7 @@
     var btn = e.target.closest ? e.target.closest('button[data-key]') : null;
     if (!btn) return;
     var k = btn.getAttribute('data-key');
-    if (k === 'enter') submit();
-    else if (k === 'back') delLetter();
-    else typeLetter(k);
+    dispatch(k === 'enter' ? 'enter' : k === 'back' ? 'back' : k);
   });
   root.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
@@ -722,24 +746,24 @@
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     if (!ready) return;
-    if (overlayOpen() || busy) return;
+    if (overlayOpen()) return;
     var k = e.key;
     if (k === 'Enter') {
       if (t && t.closest && t.closest('button, a, summary')) return;
       e.preventDefault();
-      if (!e.repeat) submit();
+      if (!e.repeat) dispatch('enter');
       return;
     }
     if (k === 'Backspace') {
       e.preventDefault();
-      delLetter();
+      dispatch('back');
       return;
     }
     if (k.length === 1) {
       var ch = k.toLowerCase();
       if (ch >= 'a' && ch <= 'z') {
         e.preventDefault();
-        typeLetter(ch);
+        dispatch(ch);
       }
     }
   });

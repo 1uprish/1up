@@ -336,6 +336,10 @@
   background: color-mix(in srgb, var(--ui-surface) 90%, transparent);
 }
 
+@media (max-width: 560px) {
+  .wc-hand { flex-wrap: wrap; overflow: visible; row-gap: 8px; padding-bottom: 8px; }
+  .wc-hand .wc-card { scroll-snap-align: none; }
+}
 @media (max-width: 420px) {
   .g-wild-cards .stat { padding: 0 10px; }
   .wc-opps { gap: 6px; }
@@ -350,7 +354,7 @@
   .wc-card__sym { font-size: 0.375rem; letter-spacing: 0.04em; }
   .wc-table { gap: 8px; padding: 8px; }
   .wc-chip { font-size: 0.625rem; }
-  .wc-hand { min-height: 94px; padding: 12px 4px 6px; }
+  .wc-hand { min-height: 0; padding: 12px 4px 6px; row-gap: 8px; flex-wrap: wrap; overflow: visible; scroll-snap-type: none; }
   .wc-opp__name { font-size: 0.6875rem; }
   .wc-opp__cnt { font-size: 0.625rem; }
   .wc-opp__badge { font-size: 0.4375rem; padding: 1px 3px; }

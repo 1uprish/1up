@@ -23,5 +23,17 @@
 .wl-actions .btn { flex: 1 1 0; height: 34px; }
 .wl-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; border-radius: var(--radius-xl); }
 .wl-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 88%, transparent); }
+.wl-overlay .result__panel { max-height: 100%; overflow: auto; }
 .wl-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
-@media (max-width: 560px) { .g-ladder .stat { padding: 0 6px; } .wl-hint { display: none; } .wl-chain { min-height: 48px; } }
+@media (max-width: 560px) {
+  .g-ladder .stat { padding: 0 6px; }
+  .wl-hint { display: none; }
+  .wl-chain { min-height: 48px; }
+  .wl-overlay { padding: 4px; overflow: auto; }
+  .wl-overlay .result { padding: 4px; }
+  .wl-overlay .result__panel { width: min(100%, 286px); padding: 14px 14px 12px; }
+  .wl-overlay .result__stats { margin: 8px 0 10px; }
+  .wl-overlay .result__stat { padding: 5px 2px; }
+  .wl-overlay .result__actions { gap: 5px; }
+  .wl-overlay .result__actions .btn { height: 34px; font-size: 0.75rem; }
+}

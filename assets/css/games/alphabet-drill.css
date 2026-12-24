@@ -218,7 +218,7 @@
 .ad-kb__k {
   flex: 1 1 0;
   min-width: 0;
-  height: 40px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -247,7 +247,7 @@
 }
 .ad-kb__k:active { translate: 0 1px; }
 .ad-kb__k--bs { flex-grow: 3; }
-.ad-kb__k--space { flex: 0 0 58%; height: 36px; margin-inline: auto; font-size: 0.75rem; }
+.ad-kb__k--space { flex: 0 0 58%; height: 44px; margin-inline: auto; font-size: 0.75rem; }
 
 /* Hint, live region, overlay ------------------------------------------------ */
 .ad-sr {
@@ -282,8 +282,17 @@
 
 @media (max-width: 420px) {
   .ad-panel { padding: 10px 12px 12px; }
-  .ad-kb__k { height: 38px; font-size: 0.8125rem; }
-  .ad-kb__k--space { height: 34px; }
+  .ad-kb {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .ad-kb__row { width: max-content; }
+  .ad-kb__k { flex: 0 0 44px; min-width: 44px; height: 44px; font-size: 0.8125rem; }
+  .ad-kb__k--bs { flex: 0 0 44px; }
+  .ad-kb__k--space { flex: 0 0 136px; height: 44px; margin-inline: 0; }
   .ad-phrase { min-height: 3.8em; }
   .ad-ptip { flex-basis: 150px; font-size: 0.6875rem; }
 }

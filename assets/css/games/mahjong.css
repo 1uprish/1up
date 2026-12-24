@@ -231,8 +231,19 @@
 }
 .mj-overlay:not(:empty) {
   pointer-events: auto;
+  overflow-y: auto;
+  padding: 8px;
   background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
 }
+.mj-overlay .result { height: auto; min-height: 100%; padding: 0; place-items: start center; }
+.mj-overlay .result__panel { width: min(100%, 286px); padding: 14px 14px 12px; }
+.mj-overlay .result__kicker { margin-bottom: 5px; }
+.mj-overlay .result__title { font-size: 1.25rem; }
+.mj-overlay .result__text { margin-top: 4px; font-size: 0.78rem; line-height: 1.4; }
+.mj-overlay .result__stats { margin: 8px 0 10px; }
+.mj-overlay .result__stat { padding: 5px 2px; }
+.mj-overlay .result__text + .result__actions { margin-top: 10px; }
+.mj-overlay .result__actions { gap: 6px; }
 .mj-hint {
   display: flex;
   flex-wrap: wrap;
@@ -256,9 +267,12 @@
   white-space: nowrap;
 }
 
-/* ---------- small screens: keep tiles 36px wide and let the wrapper pan sideways ---------- */
+/* ---------- small screens: fit the whole board inside the viewport so every column is visible ---------- */
 @media (max-width: 559px) {
-  .mj-board { width: 540px; margin-inline: 0; }
+  .mj-board { width: 100%; max-width: 540px; margin-inline: auto; aspect-ratio: 15 / 12; }
+  .mj-main { font-size: 3.5cqw; }
+  .mj-main--sm { font-size: 2.55cqw; }
+  .mj-mark { height: 2.2cqw; font-size: 1.65cqw; }
   .g-mahjong .stat { padding: 0 10px; }
   .g-mahjong .stat__v { font-size: 1rem; }
   .g-mahjong .mj-top { margin-bottom: 6px; }
@@ -267,6 +281,9 @@
   .g-mahjong .mj-acts { gap: 3px; }
   .g-mahjong .mj-acts .btn { padding-inline: 8px; gap: 4px; }
   .g-mahjong .mj-acts .mj-ico { width: 34px; padding: 0; }
+  .mj-overlay:not(:empty) { position: fixed; inset: 0; z-index: 200; padding: 16px; border-radius: 0; background: color-mix(in srgb, var(--ui-bg) 88%, transparent); }
+  .mj-overlay .result { min-height: 100%; }
+  .mj-overlay .result__panel { width: min(100%, 286px); padding: 16px 16px 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

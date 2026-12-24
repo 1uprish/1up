@@ -38,7 +38,7 @@
   function anyJump(h) { for (var k = 0; k < VALID.length; k++) if (jumpsFrom(h, VALID[k]).length) return true; return false; }
 
   function fresh() {
-    return { v: 1, h: baseBoard(), sel: -1, hist: [], undos: UNDO_MAX, moves: 0, done: 0 };
+    return { v: 1, h: baseBoard(), sel: -1, hist: [], undos: UNDO_MAX, moves: 0, done: 0, dismissed: 0 };
   }
   function validBoard(h) {
     if (!Array.isArray(h) || h.length !== SIZE) return false;
@@ -134,6 +134,7 @@
     if (left === 1) S.done = 1; else if (!anyJump(S.h)) S.done = 2;
     save(); paint();
     if (S.done) { finish(false); return; }
+    if (el.board.contains(document.activeElement) && nodes[to]) { try { nodes[to].focus({ preventScroll: true }); } catch (e) { nodes[to].focus(); } }
     setStatus('Jump made. ' + left + ' pegs left.');
   }
 
@@ -145,6 +146,7 @@
       UP.sfx(win ? 'win' : 'lose');
     }
     setStatus(win ? 'Solved with one peg left in ' + S.moves + ' jumps.' : 'No jumps left with ' + left + ' pegs on the board.');
+    if (loaded && S.dismissed) return;
     var tok = ++resultToken, canUndo = S.hist.length > 0 && S.undos > 0;
     var actions = win
       ? [{ id: 'new', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }]
@@ -164,6 +166,7 @@
       if (id === 'new') { newGame(true); return; }
       el.overlay.replaceChildren(); dismissed = true;
       if (id === 'undo') { undo(); return; }
+      S.dismissed = 1; save();
       if (nodes[cur]) nodes[cur].focus({ preventScroll: true });
     });
   }
@@ -175,7 +178,7 @@
     clearResult();
     S.undos--;
     var snap = S.hist.pop();
-    S.h = snap.h.slice(); S.moves = snap.moves; S.sel = -1; S.done = 0;
+    S.h = snap.h.slice(); S.moves = snap.moves; S.sel = -1; S.done = 0; S.dismissed = 0;
     UP.sfx('tap'); save(); paint();
     setStatus('Jump undone. ' + pegsLeft(S.h) + ' pegs left. ' + S.undos + ' undo' + (S.undos === 1 ? '' : 's') + ' left.');
     if (nodes[cur]) nodes[cur].focus({ preventScroll: true });
@@ -193,7 +196,7 @@
     if (typeof best !== 'number' || !isFinite(best) || best < 1 || best > 33) best = null;
     var s = store.get('state', null);
     if (valid(s)) {
-      S = { v: 1, h: s.h.slice(), sel: -1, hist: [], undos: Math.floor(s.undos), moves: Math.floor(s.moves), done: 0 };
+      S = { v: 1, h: s.h.slice(), sel: -1, hist: [], undos: Math.floor(s.undos), moves: Math.floor(s.moves), done: 0, dismissed: s.dismissed ? 1 : 0 };
       for (var k = 0; k < s.hist.length; k++) {
         var o = s.hist[k];
         if (o && validBoard(o.h) && typeof o.moves === 'number' && o.moves >= 0) S.hist.push({ h: o.h.slice(), moves: Math.floor(o.moves) });

@@ -156,7 +156,7 @@
   function fold(who) {
     S.result = { winner: 1 - who, reason: 'fold', text: (who === 0 ? 'You folded.' : 'AI folded.') };
     if (who === 0) { S.aiChips += S.pot; S.message = 'You folded. AI takes the pot of ' + S.pot + '.'; } else { S.chips += S.pot; S.message = 'AI folded. You win ' + S.pot + ' chips.'; }
-    S.pot = 0; S.phase = 'handover'; UP.sfx(who === 0 ? 'bad' : 'ok'); save(); paint(); checkMatchEnd();
+    S.pot = 0; S.pBet = 0; S.aBet = 0; S.bet = 0; S.phase = 'handover'; UP.sfx(who === 0 ? 'bad' : 'ok'); save(); paint(); checkMatchEnd();
   }
   function showdown() {
     S.showAi = true;
@@ -165,7 +165,7 @@
     if (c > 0) { S.chips += S.pot; S.result = { winner: 0, reason: 'show', text: 'You win with ' + ptxt + '.' }; S.message = 'Showdown: your ' + ptxt + ' beats AI’s ' + atxt + '. You win ' + S.pot + ' chips.'; UP.sfx('win'); }
     else if (c < 0) { S.aiChips += S.pot; S.result = { winner: 1, reason: 'show', text: 'AI wins with ' + atxt + '.' }; S.message = 'Showdown: AI’s ' + atxt + ' beats your ' + ptxt + '. AI wins ' + S.pot + ' chips.'; UP.sfx('lose'); }
     else { var half = Math.floor(S.pot / 2); S.chips += half + (S.pot % 2); S.aiChips += half; S.result = { winner: -1, reason: 'show', text: 'Split pot with ' + ptxt + '.' }; S.message = 'Showdown: both have ' + ptxt + '. Pot split.'; UP.sfx('tap'); }
-    S.pot = 0; S.phase = 'handover'; save(); paint(); checkMatchEnd();
+    S.pot = 0; S.pBet = 0; S.aBet = 0; S.bet = 0; S.phase = 'handover'; save(); paint(); checkMatchEnd();
   }
   function checkMatchEnd() {
     if (S.chips > 0 && S.aiChips > 0) return;

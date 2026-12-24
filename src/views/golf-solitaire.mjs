@@ -8,6 +8,7 @@ export default function view() {
     </div>
     <div class="hud__act">
       <button class="btn btn--ghost btn--sm" type="button" data-undo disabled>Undo</button>
+      <button class="btn btn--primary btn--sm" type="button" data-gs-next hidden>Next deal</button>
       <button class="btn btn--secondary btn--sm" type="button" data-new>New run</button>
     </div>
   </div>

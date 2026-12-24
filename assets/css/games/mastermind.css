@@ -20,6 +20,15 @@
 .ms-actions { display: flex; gap: 6px; margin-top: 8px; }
 .ms-actions .btn { flex: 1 1 0; height: 38px; }
 .ms-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; border-radius: var(--radius-xl); }
-.ms-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 88%, transparent); }
+.ms-overlay:not(:empty) {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  padding: 14px;
+  border-radius: 0;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--ui-bg) 86%, transparent);
+}
+.ms-overlay .result { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow: auto; padding: 8px; }
 .ms-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
 @media (max-width: 560px) { .g-mastermind .stat { padding: 0 6px; } .ms-history { max-height: 190px; } .ms-row { grid-template-columns: 16px repeat(4, 24px) 1fr; } .ms-peg { width: 22px; height: 22px; } .ms-hint { display: none; } }

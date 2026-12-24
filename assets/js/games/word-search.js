@@ -481,7 +481,7 @@
   function win() {
     state.over = true;
     pauseClock();
-    var secs = Math.max(1, Math.round(state.elapsed / 1000));
+    var secs = Math.max(1, Math.floor(state.elapsed / 1000));
     var prev = best[state.theme] || 0;
     var isBest = !prev || secs < prev;
     if (isBest) best[state.theme] = secs;
@@ -586,7 +586,7 @@
     var t = e.target;
     var cell = t && t.closest ? t.closest('.wsr-cell') : null;
     if (!cell || !el.grid.contains(cell)) return;
-    e.preventDefault();
+    if (e.pointerType !== 'touch') e.preventDefault();
     var idx = Number(cell.getAttribute('data-i'));
     focusCell(idx);
     drag = { id: e.pointerId, anchor: idx, moved: false };

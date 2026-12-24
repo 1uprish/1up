@@ -91,6 +91,7 @@
       if (o.y > H + CAR_H) S.obstacles.splice(i, 1);
     }
     S.score = Math.floor(S.distance / 10) + S.near * 15;
+    saveBest();
     paintHud();
   }
   function loop(t) {

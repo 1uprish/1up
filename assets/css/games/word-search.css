@@ -44,6 +44,9 @@
   gap: 14px;
   align-items: start;
 }
+.wsr-scroll {
+  min-width: 0;
+}
 .wsr-board {
   position: relative;
   min-width: 0;
@@ -233,7 +236,19 @@
     flex-direction: column;
     gap: 6px;
   }
-  .wsr-board { width: min(100%, 300px); margin-inline: auto; }
+  .wsr-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .wsr-board {
+    width: 543px;
+    max-width: none;
+    margin-inline: 0;
+  }
+  .wsr-grid { touch-action: pan-x pan-y; }
   .wsr-cell { font-size: 0.75rem; }
   .wsr-line { stroke-width: 14px; }
   .wsr-listhead { display: none; }

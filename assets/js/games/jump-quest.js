@@ -289,6 +289,7 @@
     bank += got;
     if (last) unlocked = LEVELS.length; else if (unlocked < num + 1) unlocked = num + 1;
     saveProgress(last ? S.level : S.level + 1);
+    paintHud();
     setStatus('Level ' + num + ' cleared.' + (last ? ' Quest complete.' : ''));
     var tok = ++resultToken;
     if (last) {

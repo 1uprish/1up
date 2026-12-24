@@ -104,7 +104,7 @@
   function recordWin(s) {
     var d = todayDay();
     if (S.mode === 'daily') { if (statsDay === d) return; statsDay = d; store.set('statsDay', d); stats.solved++; stats.streak = stats.last === d - 1 ? stats.streak + 1 : 1; stats.last = d; if (stats.best === null || s.guesses.length < stats.best) stats.best = s.guesses.length; }
-    else { stats.solved++; if (stats.best === null || s.guesses.length < stats.best) stats.best = s.guesses.length; }
+    else { stats.solved++; }
     store.set('stats', stats);
   }
   function finish(won) {

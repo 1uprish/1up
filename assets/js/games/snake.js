@@ -124,5 +124,10 @@
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.alive && S.started && !S.paused) { S.paused = true; save(); paintHud(); } });
   window.addEventListener('resize', function () { draw(); });
-  load(); paintHud(); draw(); requestAnimationFrame(loop);
+  load(); paintHud(); draw();
+  if (S.paused) setStatus('Paused. Press P or tap Resume to continue.');
+  else if (!S.alive) setStatus('Game over. Press New game to play again.');
+  else if (!S.started) setStatus('Use the arrows or swipe to start.');
+  else setStatus('Score ' + S.score + '. Keep moving.');
+  requestAnimationFrame(loop);
 })();

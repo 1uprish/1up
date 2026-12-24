@@ -188,9 +188,12 @@
 
 @media (max-width: 420px) {
   .mc-board {
-    gap: 5px;
-    padding: 8px;
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+    gap: 2px;
+    padding: 3px;
     border-radius: 14px;
+    grid-template-columns: 0.62fr repeat(6, minmax(0, 1fr)) 0.62fr;
     grid-template-rows: repeat(2, minmax(52px, auto));
   }
   .mc-pit {
@@ -203,12 +206,14 @@
   .mc-pit__lab,
   .mc-pit__k {
     top: 5px;
-    left: 7px;
+    left: 5px;
     font-size: 0.5rem;
   }
   .mc-store .mc-store__lab {
     font-size: 0.4375rem;
+    line-height: 1.1;
     letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
   }
   .mc-store__n {
     font-size: 1.3rem;
@@ -219,7 +224,7 @@
   }
 }
 
-/* result overlay */
+/* result overlay: fixed to the viewport so the short board can never clip the card */
 .mc-overlay {
   position: absolute;
   inset: 0;
@@ -230,9 +235,22 @@
   border-radius: var(--radius-2xl);
 }
 .mc-overlay:not(:empty) {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
   pointer-events: auto;
-  background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ui-bg) 88%, transparent);
 }
+.mc-overlay .result { height: auto; min-height: 100%; padding: 0; }
+.mc-overlay .result__panel { width: min(100%, 286px); padding: 16px 16px 14px; }
+.mc-overlay .result__kicker { margin-bottom: 5px; }
+.mc-overlay .result__title { font-size: 1.3rem; }
+.mc-overlay .result__text { margin-top: 4px; font-size: 0.78rem; line-height: 1.4; }
+.mc-overlay .result__stats { margin: 8px 0 10px; }
+.mc-overlay .result__stat { padding: 5px 2px; }
 
 .game__panel:fullscreen .g-mancala {
   width: min(100%, 760px);

@@ -6,7 +6,7 @@
   var COLORS = ['#e3b64a', '#8fae5f', '#7f9dca', '#a988c0', '#e0855a', '#6fb8ae'], GLYPHS = ['◆', '●', '▲', '■', '★', '✦'], NAMES = ['gold', 'green', 'blue', 'purple', 'orange', 'teal'];
   var el = { left: root.querySelector('[data-ms-left]'), best: root.querySelector('[data-ms-best]'), wins: root.querySelector('[data-ms-wins]'), history: root.querySelector('[data-ms-history]'), current: root.querySelector('[data-ms-current]'), palette: root.querySelector('[data-ms-palette]'), del: root.querySelector('[data-ms-del]'), clear: root.querySelector('[data-ms-clear]'), guess: root.querySelector('[data-ms-guess]'), overlay: root.querySelector('[data-ms-overlay]'), status: root.querySelector('[data-ms-status]') };
   var MAX = 10, S = null, stats = { best: null, wins: 0 };
-  function fresh() { var s = []; for (var i = 0; i < 4; i++) s.push(Math.floor(Math.random() * 6)); return { secret: s, guesses: [], current: [], done: false, won: false, elapsed: 0, started: false }; }
+  function fresh() { var s = []; for (var i = 0; i < 4; i++) s.push(Math.floor(Math.random() * 6)); return { secret: s, guesses: [], current: [], done: false, won: false, elapsed: 0, started: false, dismissed: false }; }
   function save() { if (S) store.set('state', S); }
   function valid(s) {
     if (!s || !Array.isArray(s.secret) || s.secret.length !== 4 || !s.secret.every(function (v) { return v >= 0 && v < 6 && v === Math.floor(v); })) return false;
@@ -14,7 +14,7 @@
     return true;
   }
   function load() {
-    var s = store.get('state', null); S = valid(s) ? s : fresh();
+    var s = store.get('state', null); S = valid(s) ? s : fresh(); S.dismissed = !!S.dismissed;
     var st = store.get('stats', null); if (st && typeof st === 'object') { stats.wins = Math.max(0, Math.floor(Number(st.wins) || 0)); stats.best = st.best === null || st.best === undefined ? null : Math.max(1, Math.floor(Number(st.best) || 0)); }
   }
   function score(secret, guess) {
@@ -59,11 +59,11 @@
   }
   function win() {
     setStatus('Code cracked in ' + S.guesses.length + ' guesses.'); UP.sfx('win');
-    UP.result({ mount: el.overlay, kicker: 'Code cracked', title: 'Cracked in ' + S.guesses.length, text: 'You broke the code with ' + (MAX - S.guesses.length) + ' guesses to spare. Best: ' + stats.best + '.', stats: [['Guesses', String(S.guesses.length)], ['Best', String(stats.best)], ['Wins', String(stats.wins)], ['Code', S.secret.map(function (v) { return GLYPHS[v]; }).join(' ')]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Code cracked', title: 'Cracked in ' + S.guesses.length, text: 'You broke the code with ' + (MAX - S.guesses.length) + ' guesses to spare. Best: ' + stats.best + '.', stats: [['Guesses', String(S.guesses.length)], ['Best', String(stats.best)], ['Wins', String(stats.wins)], ['Code', S.secret.map(function (v) { return GLYPHS[v]; }).join(' ')]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else { el.overlay.replaceChildren(); S.dismissed = true; save(); } });
   }
   function lose() {
     setStatus('Out of guesses. The code was ' + S.secret.map(function (v) { return GLYPHS[v]; }).join(' ') + '.'); UP.sfx('lose');
-    UP.result({ mount: el.overlay, kicker: 'Out of guesses', title: 'The code was ' + S.secret.map(function (v) { return GLYPHS[v]; }).join(' '), text: 'Ten guesses used. The hidden code is revealed on the board.', stats: [['Guesses', String(S.guesses.length)], ['Best', stats.best === null ? '\u2013' : String(stats.best)], ['Wins', String(stats.wins)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Out of guesses', title: 'The code was ' + S.secret.map(function (v) { return GLYPHS[v]; }).join(' '), text: 'Ten guesses used. The hidden code is revealed on the board.', stats: [['Guesses', String(S.guesses.length)], ['Best', stats.best === null ? '\u2013' : String(stats.best)], ['Wins', String(stats.wins)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else { el.overlay.replaceChildren(); S.dismissed = true; save(); } });
   }
   function newGame() { S = fresh(); el.overlay.replaceChildren(); save(); paint(); setStatus('Pick four colours and press Guess.'); }
   function buildPalette() {
@@ -82,5 +82,8 @@
   });
   window.__ms = { get state() { return S; }, score: score, add: addColor, guess: guess, newGame: newGame, del: del, clear: clear };
   buildPalette(); load(); paint();
-  if (S.done) setTimeout(function () { if (S.won) win(); else lose(); }, 0); else setStatus('Pick four colours and press Guess.');
+  if (S.done) {
+    if (!S.dismissed) setTimeout(function () { if (S.won) win(); else lose(); }, 0);
+    else setStatus(S.won ? 'Code cracked in ' + S.guesses.length + ' guesses.' : 'Out of guesses. The code was ' + S.secret.map(function (v) { return GLYPHS[v]; }).join(' ') + '.');
+  } else setStatus('Pick four colours and press Guess.');
 })();

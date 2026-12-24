@@ -68,7 +68,6 @@
   function saveBest() {
     if (best > savedBest) { savedBest = best; store.set('best', best); }
     if (bestDist > savedDist) { savedDist = bestDist; store.set('dist', bestDist); }
-    if (S.gems > 0) { totalGems += S.gems; store.set('gems', totalGems); }
   }
   function crash(cause) {
     if (S.phase === 'over') return;
@@ -119,13 +118,15 @@
     var i, g, dx, dy;
     for (i = S.picks.length - 1; i >= 0; i--) {
       g = S.picks[i]; g.x -= S.speed * dt; dx = g.x - PX; dy = g.y - S.y;
-      if (dx * dx + dy * dy < 600) { S.gems++; UP.sfx('ok'); S.picks.splice(i, 1); }
+      if (dx * dx + dy * dy < 600) { S.gems++; totalGems++; store.set('gems', totalGems); UP.sfx('ok'); S.picks.splice(i, 1); }
       else if (g.x < -30) S.picks.splice(i, 1);
     }
     S.nextGem -= S.speed * dt;
     if (S.nextGem <= 0) spawnGem();
     S.score = metres() + S.gems * 10;
     if (S.score > best) best = S.score;
+    var m = metres(); if (m > bestDist) bestDist = m;
+    saveBest();
     paintHud();
   }
   function paintHud() {

@@ -12,5 +12,11 @@
 .m3-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .m3-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 84%, transparent); border-radius: var(--radius-xl); }
 .m3-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
-@media (max-width: 560px) { .m3-board { gap: 3px; padding: 4px; } .m3-cell { font-size: 0.95rem; border-radius: 6px; } .m3-hint { display: none; } }
+@media (max-width: 560px) {
+  .g-match3 { max-width: none; }
+  .m3-wrap { width: calc(100vw - 8px); margin-inline: calc((100% - (100vw - 8px)) / 2); overflow-x: auto; }
+  .m3-board { gap: 1px; padding: 1px; min-width: 368px; }
+  .m3-cell { font-size: 1rem; border-radius: 6px; }
+  .m3-hint { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .m3-cell.is-pop { animation: none; } }

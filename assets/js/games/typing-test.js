@@ -11,7 +11,7 @@
  *   letters and spaces after an incomplete/wrong word are incorrect characters and add nothing.
  * - Accuracy = correct keystrokes / total keystrokes over letters and spaces actually pressed.
  *   Backspace is not a keystroke; a mistake later fixed still counts once as a wrong keystroke.
- * - Best WPM is saved per mode. Leading spaces are ignored. Time keeps running if the tab is hidden.
+ * - Best WPM is saved per mode. Leading spaces are ignored. The countdown pauses while the tab is hidden.
  * Sources: https://monkeytype.com/about , https://deepwiki.com/monkeytypegame/monkeytype/2.1.4-result-calculation-and-display
  */
 (function () {
@@ -58,7 +58,7 @@
   var state = 'ready'; // ready | run | done
   var words = [], recs = [], typed = [], wi = 0;
   var keysTotal = 0, keysOk = 0;
-  var startAt = 0, timer = 0, resultToken = 0;
+  var startAt = 0, elapsedBase = 0, paused = false, timer = 0, resultToken = 0;
 
   var caret = document.createElement('span');
   caret.className = 'tt-caret';
@@ -83,9 +83,12 @@
   function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function overlayOpen() { return el.overlay.childElementCount > 0; }
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
-  function elapsed() { return state === 'run' ? (now() - startAt) / 1000 : state === 'done' ? mode : 0; }
+  function elapsed() {
+    if (state === 'run') return elapsedBase + (paused ? 0 : (now() - startAt) / 1000);
+    return state === 'done' ? mode : 0;
+  }
   function remaining() { return Math.max(0, mode - elapsed()); }
-  function expired() { return now() - startAt >= mode * 1000; }
+  function expired() { return elapsed() >= mode; }
   function focusInput() {
     try { el.input.focus({ preventScroll: true }); } catch (e) { el.input.focus(); }
   }
@@ -190,12 +193,17 @@
 
   /* ---------- test flow ---------- */
   function stopTimer() { if (timer) { window.clearInterval(timer); timer = 0; } }
+  function startTimer() {
+    stopTimer();
+    timer = window.setInterval(tick, 100);
+  }
   function start() {
     state = 'run';
     startAt = now();
+    elapsedBase = 0;
+    paused = false;
     el.view.classList.add('is-typing');
-    stopTimer();
-    timer = window.setInterval(tick, 100);
+    startTimer();
     el.status.textContent = 'Test started. ' + mode + ' seconds.';
   }
   function tick() {
@@ -296,7 +304,7 @@
     clearResult();
     stopTimer();
     state = 'ready';
-    keysTotal = 0; keysOk = 0; startAt = 0;
+    keysTotal = 0; keysOk = 0; startAt = 0; elapsedBase = 0; paused = false;
     el.view.classList.remove('is-typing');
     buildWords();
     paintHud();
@@ -378,7 +386,21 @@
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && state === 'run') tick();
+    if (state !== 'run') return;
+    if (document.hidden) {
+      if (!paused) {
+        elapsedBase += (now() - startAt) / 1000;
+        paused = true;
+        stopTimer();
+      }
+      return;
+    }
+    if (paused) {
+      paused = false;
+      startAt = now();
+      startTimer();
+    }
+    tick();
   });
 
   load();

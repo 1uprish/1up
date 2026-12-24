@@ -229,7 +229,8 @@
     /* group assignment and turn */
     var cont = false, note = '';
     if (foul) {
-      note = 'Foul: ' + why.join(', ') + '. ' + pname(opp) + ' to shoot.';
+      if (isBreak) { S.breakDone = true; note = 'Foul on the break (' + why.join(', ') + '). ' + pname(opp) + ' to shoot. Table stays open.'; }
+      else note = 'Foul: ' + why.join(', ') + '. ' + pname(opp) + ' to shoot.';
     } else if (isBreak) {
       S.breakDone = true;
       cont = objectPotted.length > 0;
@@ -261,23 +262,28 @@
       aiTimer = setTimeout(function () { aiTimer = 0; aiShoot(); }, 950);
     }
   }
+  function winLabel(winner) {
+    if (S.mode === 'ai') return winner === 0 ? 'You win.' : 'AI wins.';
+    return pname(winner) + ' wins.';
+  }
   function endGame(winner, kicker, text) {
     clearTimeout(aiTimer); aiTimer = 0;
     S.over = true; S.winner = winner; moving = false; S.moving = false;
     var humanWon = winner === 0;
     if (S.mode === 'ai') { if (humanWon) { wins++; store.set('wins', wins); } else { losses++; store.set('losses', losses); } }
     paintHud(); save(); draw();
-    UP.sfx(humanWon ? 'win' : 'lose');
-    setStatus((humanWon ? 'You win.' : pname(winner) + ' wins.') + ' ' + text);
+    UP.sfx(S.mode === 'ai' ? (humanWon ? 'win' : 'lose') : 'win');
+    setStatus(winLabel(winner) + ' ' + text);
     showResult(kicker, text);
   }
   function showResult(kicker, text) {
-    var winner = S.winner, tok = ++resultToken, humanWon = winner === 0;
+    var winner = S.winner, tok = ++resultToken;
+    var rows = S.mode === 'ai' ? [['Wins vs AI', String(wins)], ['Losses vs AI', String(losses)]] : [['Mode', '2 players'], ['Winner', pname(winner)]];
     UP.result({
       mount: el.overlay, kicker: kicker,
-      title: humanWon ? 'You win.' : pname(winner) + ' wins.',
+      title: winLabel(winner),
       text: text,
-      stats: [['Wins vs AI', String(wins)], ['Losses vs AI', String(losses)]],
+      stats: rows,
       actions: [{ id: 'again', label: 'Play again', kind: 'primary' }]
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -538,7 +544,7 @@
       paintHud(); draw();
       if (S.over) {
         var w = S.winner, txt = S.groups[w] ? pname(w) + ' sank the 8-ball.' : pname(w) + ' won the game.';
-        setStatus((w === 0 ? 'You win.' : pname(w) + ' wins.') + ' ' + txt);
+        setStatus(winLabel(w) + ' ' + txt);
         showResult(S.groups[w] ? '8-ball potted' : 'Game over', txt);
       } else {
         turnStatus();

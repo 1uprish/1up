@@ -6,7 +6,7 @@
   var N = 15, CELLS = N * N, cv = root.querySelector('[data-gk-canvas]'), ctx = cv.getContext('2d');
   var el = { turn: root.querySelector('[data-gk-turn]'), wins: root.querySelector('[data-gk-wins]'), losses: root.querySelector('[data-gk-losses]'), draws: root.querySelector('[data-gk-draws]'), modes: Array.prototype.slice.call(root.querySelectorAll('[data-gk-mode]')), levels: Array.prototype.slice.call(root.querySelectorAll('[data-gk-level]')), overlay: root.querySelector('[data-gk-overlay]'), status: root.querySelector('[data-gk-status]'), undo: root.querySelector('[data-gk-undo]') };
   var DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
-  var S = null, timer = 0, stats = { w: 0, l: 0, d: 0 };
+  var S = null, timer = 0, stats = { w: 0, l: 0, d: 0 }, cur = 112;
   function fresh(mode, level) { return { board: new Array(CELLS).fill(0), turn: 1, mode: mode || 'cpu', level: level || 'medium', winner: 0, over: false, last: -1, history: [], undos: UP.UNDO_MAX || 3, recorded: false }; }
   function save() { if (S) store.set('state', S); }
   function valid(s) {
@@ -23,7 +23,8 @@
   function lineLen(b, r, c, dr, dc, p) { var n = 0, rr = r + dr, cc = c + dc; while (rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr * N + cc] === p) { n++; rr += dr; cc += dc; } return n; }
   function winnerAt(b, idx, p) { var r = Math.floor(idx / N), c = idx % N; for (var d = 0; d < 4; d++) { if (1 + lineLen(b, r, c, DIRS[d][0], DIRS[d][1], p) + lineLen(b, r, c, -DIRS[d][0], -DIRS[d][1], p) >= 5) return true; } return false; }
   function drawBoard() {
-    var cs = getComputedStyle(root), line = cs.getPropertyValue('--ui-line-strong').trim() || '#999', text = cs.getPropertyValue('--ui-text').trim() || '#111', surface = cs.getPropertyValue('--ui-surface').trim() || '#fff', accent = cs.getPropertyValue('--ui-accent').trim() || '#f40';
+    var cs = getComputedStyle(root), line = cs.getPropertyValue('--ui-line-strong').trim() || '#999', accent = cs.getPropertyValue('--ui-accent').trim() || '#f40';
+    var dark = document.documentElement.classList.contains('dark');
     var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 360;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, w);
@@ -35,10 +36,26 @@
       var v = S.board[k]; if (!v) continue;
       var r = Math.floor(k / N), c = k % N, x = pad + c * step, y = pad + r * step, rad = step * 0.43;
       ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2);
-      if (v === 1) { ctx.fillStyle = text; ctx.fill(); ctx.strokeStyle = surface; ctx.lineWidth = Math.max(1, w / 420); ctx.beginPath(); ctx.arc(x, y, rad * 0.62, 0, Math.PI * 2); ctx.stroke(); }
-      else { ctx.fillStyle = surface; ctx.fill(); ctx.strokeStyle = text; ctx.lineWidth = Math.max(1.6, w / 240); ctx.stroke(); ctx.fillStyle = text; ctx.beginPath(); ctx.arc(x, y, rad * 0.18, 0, Math.PI * 2); ctx.fill(); }
+      if (v === 1) {
+        ctx.fillStyle = dark ? '#0b0b0a' : '#1c1b19'; ctx.fill();
+        if (dark) { ctx.strokeStyle = 'rgba(244, 240, 230, 0.55)'; ctx.lineWidth = Math.max(1.2, w / 360); ctx.stroke(); }
+        ctx.strokeStyle = dark ? 'rgba(244, 240, 230, 0.78)' : '#fdfcf7'; ctx.lineWidth = Math.max(1, w / 420); ctx.beginPath(); ctx.arc(x, y, rad * 0.62, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fbf9f2'; ctx.fill(); ctx.strokeStyle = dark ? '#d8d3c4' : '#2a2823'; ctx.lineWidth = Math.max(1.6, w / 240); ctx.stroke();
+        ctx.fillStyle = '#2a2823'; ctx.beginPath(); ctx.arc(x, y, rad * 0.18, 0, Math.PI * 2); ctx.fill();
+      }
       if (k === S.last) { ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, w / 200); ctx.beginPath(); ctx.arc(x, y, rad + Math.max(1.5, step * 0.08), 0, Math.PI * 2); ctx.stroke(); }
     }
+    if (!S.over && !(S.mode === 'cpu' && S.turn === 2) && cur >= 0) {
+      var cr = Math.floor(cur / N), cc = cur % N, cx = pad + cc * step, cy = pad + cr * step, half = step * 0.5;
+      ctx.strokeStyle = accent; ctx.lineWidth = Math.max(1.8, w / 260); ctx.lineJoin = 'round';
+      ctx.strokeRect(cx - half, cy - half, half * 2, half * 2);
+    }
+  }
+  function turnStatus() {
+    if (S.over) return S.winner === 0 ? 'Board full. It is a draw.' : S.winner === 1 ? (S.mode === 'cpu' ? 'You win.' : 'Black wins.') : (S.mode === 'cpu' ? 'Computer wins.' : 'White wins.');
+    if (S.mode === 'cpu') return S.turn === 2 ? 'Computer is thinking…' : S.history.length ? 'Your move.' : 'You are Black. Tap an intersection or use the arrow keys and Enter to start.';
+    return (S.turn === 1 ? 'Black' : 'White') + ' to move.';
   }
   function paint() {
     el.turn.textContent = S.over ? (S.winner === 1 ? 'Black wins' : S.winner === 2 ? 'White wins' : 'Draw') : (S.turn === 1 ? 'Black' : 'White');
@@ -69,12 +86,13 @@
   function place(idx, who) {
     if (S.over || S.board[idx] !== 0) return false;
     var p = who || S.turn;
+    cur = idx;
     S.board[idx] = p; S.last = idx; S.history.push({ i: idx, p: p }); UP.sfx('tap');
     if (winnerAt(S.board, idx, p)) { endGame(p); return true; }
     if (S.history.length >= CELLS) { endGame(0); return true; }
     S.turn = p === 1 ? 2 : 1; save(); paint();
     if (S.mode === 'cpu' && S.turn === 2 && !S.over) { setStatus('Computer is thinking…'); clearTimeout(timer); timer = setTimeout(aiMove, UP.reducedMotion() ? 20 : 260); }
-    else setStatus((S.turn === 1 ? 'Black' : 'White') + ' to move.');
+    else setStatus(turnStatus());
     return true;
   }
   function candidates() {
@@ -120,6 +138,7 @@
     var idx = posFromEvent(e); if (idx < 0) return;
     place(idx, S.turn);
   });
+  cv.addEventListener('pointerdown', function () { try { cv.focus({ preventScroll: true }); } catch (e) {} });
   function undo() {
     if (!S || !S.history.length) return;
     if (S.undos <= 0) { setStatus('No undos left this game (max 3).'); return; }
@@ -131,10 +150,11 @@
     S.last = S.history.length ? S.history[S.history.length - 1].i : -1;
     if (S.mode === 'cpu' && S.history.length && S.history[S.history.length - 1].p === 2) { var h2 = S.history.pop(); S.board[h2.i] = 0; S.last = S.history.length ? S.history[S.history.length - 1].i : -1; }
     S.turn = S.mode === 'cpu' ? 1 : (S.history.length ? (S.history[S.history.length - 1].p === 1 ? 2 : 1) : 1);
-    UP.sfx('tap'); save(); paint(); setStatus(S.turn === 1 ? 'Your move.' : 'White to move.');
+    UP.sfx('tap'); save(); paint();
+    setStatus(S.mode === 'cpu' ? (S.history.length ? 'Move taken back. Your move.' : 'Move taken back. You are Black to start.') : 'Move taken back. ' + (S.turn === 1 ? 'Black' : 'White') + ' to move.');
   }
   function newGame(mode, level) {
-    clearTimeout(timer); el.overlay.replaceChildren(); S = fresh(mode || S.mode, level || S.level); save(); paint(); setStatus(S.mode === 'cpu' ? 'You are Black. Tap an intersection to start.' : 'Black to move.');
+    clearTimeout(timer); el.overlay.replaceChildren(); cur = 112; S = fresh(mode || S.mode, level || S.level); save(); paint(); setStatus(S.mode === 'cpu' ? 'You are Black. Tap an intersection or use the arrow keys and Enter to start.' : 'Black to move.');
   }
   el.undo.addEventListener('click', undo);
   root.querySelector('[data-gk-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
@@ -143,11 +163,23 @@
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return; var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
     if (document.querySelector('dialog[open]') || !S) return;
-    var k = e.key.toLowerCase(); if (k === 'u') { e.preventDefault(); undo(); } else if (k === 'n') { e.preventDefault(); newGame(); }
+    var key = e.key, k = key.toLowerCase();
+    if (t === cv && !S.over && !(S.mode === 'cpu' && S.turn === 2)) {
+      var r0 = Math.floor(cur / N), c0 = cur % N, moved = false;
+      if (key === 'ArrowUp') { r0 = Math.max(0, r0 - 1); moved = true; }
+      else if (key === 'ArrowDown') { r0 = Math.min(N - 1, r0 + 1); moved = true; }
+      else if (key === 'ArrowLeft') { c0 = Math.max(0, c0 - 1); moved = true; }
+      else if (key === 'ArrowRight') { c0 = Math.min(N - 1, c0 + 1); moved = true; }
+      if (moved) { e.preventDefault(); cur = r0 * N + c0; drawBoard(); setStatus('Cursor row ' + (r0 + 1) + ', column ' + (c0 + 1) + '.'); return; }
+      if (key === 'Enter' || key === ' ') { e.preventDefault(); if (S.board[cur] === 0) place(cur, S.turn); return; }
+    }
+    if (k === 'u') { e.preventDefault(); undo(); } else if (k === 'n') { e.preventDefault(); newGame(); }
   });
   window.addEventListener('resize', drawBoard);
+  if (window.MutationObserver) new MutationObserver(function () { drawBoard(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawBoard);
   window.__gk = { get state() { return S; }, place: place, undo: undo, newGame: newGame, aiMove: aiMove, winnerAt: winnerAt, pointScore: pointScore, xy: function (r, c) { var b = cv.getBoundingClientRect(), w = b.width, pad = w * 0.045, step = (w - pad * 2) / (N - 1); return { x: b.left + pad + c * step, y: b.top + pad + r * step }; } };
-  load(); paint(); setStatus(S.over ? 'Game over.' : S.mode === 'cpu' ? (S.turn === 2 ? 'Computer is thinking…' : 'You are Black. Tap an intersection to start.') : (S.turn === 1 ? 'Black to move.' : 'White to move.'));
+  load(); paint(); setStatus(turnStatus());
   if (S.over) setTimeout(function () { el.overlay.replaceChildren(); UP.result({ mount: el.overlay, kicker: 'Game over', title: S.winner === 1 ? (S.mode === 'cpu' ? 'You win.' : 'Black wins.') : S.winner === 2 ? (S.mode === 'cpu' ? 'Computer wins.' : 'White wins.') : 'Draw.', text: 'Finished in ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(stats.w)], ['Losses', String(stats.l)], ['Draws', String(stats.d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); }); }, 0);
   else if (S.mode === 'cpu' && S.turn === 2) setTimeout(aiMove, UP.reducedMotion() ? 20 : 260);
 })();

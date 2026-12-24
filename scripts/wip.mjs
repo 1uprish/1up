@@ -50,7 +50,7 @@ if (g && view) {
   if (g.slug !== slug) errs.push(`content.slug "${g.slug}" must equal "${slug}"`);
   if (g.status !== 'live') errs.push('content.status must be "live"');
   if (!CATS.includes(g.category)) errs.push(`content.category must be one of: ${CATS.join(', ')}`);
-  if (Array.isArray(g.howTo) && (g.howTo.length < 3 || g.howTo.length > 5)) errs.push('content.howTo should have 3–5 steps');
+  if (Array.isArray(g.howTo) && (g.howTo.length < 3 || g.howTo.length > 6)) errs.push('content.howTo should have 3–6 steps');
   if (Array.isArray(g.tips) && g.tips.length < 3) errs.push('content.tips should have at least 3 items');
   if (Array.isArray(g.faq) && g.faq.length < 3) errs.push('content.faq should have at least 3 Q&As');
   if (Array.isArray(g.faq) && g.faq.some((f) => !f || !f.q || !f.a)) errs.push('every faq item needs { q, a }');

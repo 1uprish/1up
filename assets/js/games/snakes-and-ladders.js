@@ -18,7 +18,7 @@
   var PIPS = { 0: [], 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   var OFF = { 1: [[0, 0]], 2: [[-1.8, -1.5], [1.8, 1.5]], 3: [[-1.8, -1.5], [1.8, -1.5], [0, 1.8]], 4: [[-1.8, -1.6], [1.8, -1.6], [-1.8, 1.6], [1.8, 1.6]] };
   function centre(n) { var row = Math.floor((n - 1) / 10), idx = (n - 1) % 10, col = row % 2 === 0 ? idx : 9 - idx; return [col * 10 + 5, (9 - row) * 10 + 5]; }
-  function fresh(n, bots) { return { v: 1, n: n, bots: bots, pos: [1, 1, 1, 1], cur: 0, die: 0, winner: -1, over: false, rolls: 0 }; }
+  function fresh(n, bots) { return { v: 1, n: n, bots: bots, pos: [1, 1, 1, 1], cur: 0, die: 0, winner: -1, over: false, rolls: 0, rollsBy: [0, 0, 0, 0] }; }
   function valid(s) {
     if (!s || s.v !== 1 || typeof s.n !== 'number' || s.n < 1 || s.n > 4 || s.n !== Math.floor(s.n)) return false;
     if (typeof s.bots !== 'boolean' || !Array.isArray(s.pos) || s.pos.length !== 4) return false;
@@ -84,13 +84,14 @@
   /* ---------- result ---------- */
   function showResult(who, silent) {
     var tok = ++resultToken, title = S.bots && who === 0 ? 'You win.' : pname(who) + ' wins.';
+    var doneRolls = S.rollsBy && S.rollsBy[who] ? S.rollsBy[who] : S.rolls;
     if (!silent) UP.sfx(S.bots && who !== 0 ? 'lose' : 'win');
     UP.result({
       mount: el.overlay,
       kicker: 'Square 100 reached',
       title: title,
-      text: pname(who) + ' landed on 100 after ' + S.rolls + (S.rolls === 1 ? ' roll' : ' rolls') + '.',
-      stats: [['Rolls', String(S.rolls)], ['Players', String(S.n)], ['Player 1 wins', String(wins)]],
+      text: pname(who) + ' landed on 100 after ' + doneRolls + (doneRolls === 1 ? ' roll' : ' rolls') + '.',
+      stats: [['Rolls', String(doneRolls)], ['Players', String(S.n)], ['Player 1 wins', String(wins)]],
       actions: [{ id: 'new', label: 'Play again', kind: 'primary' }, { id: 'view', label: 'View board', kind: 'ghost' }]
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -123,6 +124,8 @@
     var who = S.cur, from = S.pos[who], v = 1 + Math.floor(Math.random() * 6), target = from + v;
     busy = true;
     S.die = v; S.rolls++;
+    if (!S.rollsBy) S.rollsBy = [0, 0, 0, 0];
+    S.rollsBy[who] = (S.rollsBy[who] || 0) + 1;
     var over = target > 100, land = over ? from : target, jump = over ? null : JUMP[land] || null, fin = jump ? jump.to : land;
     S.pos[who] = fin;
     var name = pname(who), msg, won = fin === 100;
@@ -197,9 +200,9 @@
     if (document.querySelector('dialog[open]') || !S) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-    var k = e.key, isBtn = tag === 'BUTTON' || tag === 'A';
+    var k = e.key;
     if (k === 'r' || k === 'R') { e.preventDefault(); startRoll(); }
-    else if (k === ' ') { if (!isBtn) { e.preventDefault(); startRoll(); } }
+    else if (k === ' ') { e.preventDefault(); startRoll(); }
     else if (k >= '1' && k <= '4') { e.preventDefault(); if (S.n !== Number(k)) newGame(Number(k)); }
   });
 
@@ -208,6 +211,7 @@
   var saved = store.get('state', null);
   if (valid(saved)) {
     S = saved;
+    if (!Array.isArray(S.rollsBy) || S.rollsBy.length !== 4) S.rollsBy = [0, 0, 0, 0];
     paint();
     if (S.over) { el.msg.textContent = (pname(S.winner)) + ' already won this game. Press New game or change players.'; showResult(S.winner, true); }
     else if (S.rolls > 0) {

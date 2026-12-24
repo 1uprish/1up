@@ -138,7 +138,16 @@
 .qdl-board__head .t-label { font-size: inherit; letter-spacing: inherit; color: inherit; }
 .qdl-board__tag { overflow: hidden; font-weight: 700; text-overflow: ellipsis; color: var(--ui-text-3); }
 .qdl-board.is-solved .qdl-board__tag { color: var(--ui-text); }
-.qdl-board__grid { display: flex; flex-direction: column; gap: 4px; }
+.qdl-board__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: clamp(100px, calc((100dvh - 510px) / 2), 230px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.qdl-board__grid::-webkit-scrollbar { display: none; }
 .qdl-board__row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -351,7 +360,7 @@
   .qdl__kb { margin-top: 6px; }
   .qdl__boards { gap: 8px; }
   .qdl-board__head { height: 13px; margin-bottom: 1px; line-height: 13px; }
-  .qdl-board__grid { gap: 3px; }
+  .qdl-board__grid { gap: 3px; max-height: clamp(100px, calc((100dvh - 470px) / 2), 230px); }
   .qdl-board__row { gap: 3px; }
   .qdl-tile[data-s]::after { top: 3px; right: 3px; width: 4px; height: 4px; }
   .qdl-tile[data-s="a"]::after { top: 4.5px; height: 2px; }

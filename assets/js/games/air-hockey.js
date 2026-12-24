@@ -12,7 +12,7 @@
   var PR = 21, KR = 12, MAXP = 920, KEYS = 430, GOAL = 7;
   var PB = { x0: RL + PR + 4, x1: 320 - PR - 5, y0: RT + PR + 4, y1: RB - PR - 4 };
   var AB = { x0: 320 + PR + 5, x1: RR - PR - 4, y0: RT + PR + 4, y1: RB - PR - 4 };
-  var DIFF = { easy: { sp: 250, err: 28, react: 0.3, label: 'Easy' }, normal: { sp: 365, err: 15, react: 0.19, label: 'Normal' }, hard: { sp: 480, err: 6, react: 0.11, label: 'Hard' } };
+  var DIFF = { easy: { sp: 250, err: 76, react: 0.3, label: 'Easy' }, normal: { sp: 365, err: 56, react: 0.19, label: 'Normal' }, hard: { sp: 480, err: 42, react: 0.11, label: 'Hard' } };
 
   var cv = root.querySelector('[data-canvas]'), ctx = cv.getContext('2d');
   var el = {
@@ -61,12 +61,16 @@
     el.diffs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-diff') === S.diff)); });
   }
   function resetPrev() { prevPx = S.px; prevPy = S.py; prevAx = S.ax; prevAy = S.ay; }
+  function aiErrFor(par) {
+    if (Math.random() < 0.4) return (Math.random() < 0.5 ? -1 : 1) * (6.6 + Math.random() * 0.8);
+    return (Math.random() * 2 - 1) * par.err;
+  }
 
   /* ---------- match flow ---------- */
   function serve(dir) {
     S.phase = 'play'; S.serveDir = dir;
     S.puck.x = 320; S.puck.y = CY; S.puck.vx = dir * 205; S.puck.vy = (Math.random() * 2 - 1) * 120;
-    S.aiErr = (Math.random() * 2 - 1) * DIFF[S.diff].err;
+    S.aiErr = aiErrFor(DIFF[S.diff]);
     setStatus(dir < 0 ? 'Puck served to you.' : 'Puck served to the AI.');
     saveState();
   }
@@ -122,7 +126,7 @@
     if (vn < 0) {
       k.vx -= 1.9 * vn * nx; k.vy -= 1.9 * vn * ny;
       UP.sfx('tap');
-      if (who === 0) S.aiErr = (Math.random() * 2 - 1) * DIFF[S.diff].err;
+      if (who === 0) S.aiErr = aiErrFor(DIFF[S.diff]);
     }
     sp = hypot(k.vx, k.vy);
     if (sp < 150) { k.vx += nx * (150 - sp); k.vy += ny * (150 - sp); sp = 150; }

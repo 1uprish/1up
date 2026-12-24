@@ -142,7 +142,22 @@
 .cw-clueitem.is-done .cw-clueitem__n::after { content: ' ✓'; }
 
 /* archive picker */
-.cw-archive { margin-top: 8px; padding: 10px; background: var(--ui-surface); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-xl); box-shadow: var(--elev-2); }
+.cw-archive {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 70;
+  width: min(calc(100vw - 24px), 420px);
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elev-2);
+}
 .cw-archive[hidden] { display: none; }
 .cw-archive__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .cw-archive__close { height: 28px; padding: 0 10px; font-size: 0.75rem; color: var(--ui-text-2); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-md); cursor: pointer; }
@@ -161,9 +176,9 @@
 .cw-arch__n { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; line-height: 1.1; }
 .cw-arch__st { font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.02em; line-height: 1.1; color: var(--ui-text-3); white-space: nowrap; }
 
-/* result overlay covers the stage */
-.cw-overlay { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; pointer-events: none; clip-path: inset(50%); }
-.cw-overlay:not(:empty) { pointer-events: auto; clip-path: none; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); border-radius: var(--radius-xl); }
+/* result overlay covers the viewport so it stays visible above the clues and scroll position */
+.cw-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; pointer-events: none; }
+.cw-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-bg) 72%, transparent); }
 .cw-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 380px) {
@@ -171,7 +186,8 @@
   .cw-hud .stat { padding: 0 5px; }
 }
 @media (max-width: 560px) {
-  .cw-hud { gap: 4px 6px; }
+  .cw-hud { gap: 4px 6px; flex-wrap: wrap; }
+  .cw-hud .hud__act { margin-left: auto; }
   .cw-hud .stat { padding: 0 6px; }
   .cw-hud .stat__v { font-size: 0.9375rem; }
   .cw-hud__best { display: none; }

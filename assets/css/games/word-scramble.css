@@ -267,7 +267,7 @@
   .wsc-hc { height: 20px; min-width: 14px; font-size: 0.75rem; }
   .wsc-input { height: 42px; font-size: 1rem; padding: 0 10px; }
   .wsc-check { height: 42px; min-width: 82px; padding: 0 14px; }
-  .wsc-actions .btn--sm { height: 38px; }
+  .wsc-actions .btn--sm { height: 44px; }
   .wsc-msg { margin-top: -2px; font-size: 0.75rem; }
   .wsc-keys { margin-top: 8px; font-size: 0.6875rem; }
 }

@@ -35,6 +35,7 @@
     score: root.querySelector('[data-gs-score]'),
     best: root.querySelector('[data-gs-best]'),
     undo: root.querySelector('[data-undo]'),
+    next: root.querySelector('[data-gs-next]'),
     fresh: root.querySelector('[data-new]'),
     modeBtns: Array.prototype.slice.call(root.querySelectorAll('[data-gs-mode]')),
     redealBtn: root.querySelector('[data-gs-redeal]'),
@@ -164,6 +165,10 @@
     el.score.textContent = UP.fmt.num(S.over ? (S.final === null ? finalScore(S.cleared) : S.final) : S.cleared * 2);
     el.best.textContent = UP.fmt.num(best);
     UP.undoUi(el.undo, S.undos, S.hist.length > 0, S.over);
+    if (el.next) {
+      el.next.hidden = !(S.over || S.runDone);
+      el.next.textContent = S.mode === '7' && S.dealNo >= 7 ? 'Finish run' : 'Next deal';
+    }
     for (i = 0; i < el.modeBtns.length; i++) {
       var on = el.modeBtns[i].getAttribute('data-gs-mode') === S.mode;
       el.modeBtns[i].setAttribute('aria-pressed', String(on));
@@ -239,6 +244,7 @@
     showDealOverlay();
   }
   function commitAndNext() {
+    if (S.runDone) { showRunOverlay(); return; }
     var fin = S.final === null ? finalScore(S.cleared) : S.final;
     S.runScore += fin;
     if (fin > best) best = fin;
@@ -310,6 +316,12 @@
     UP.sfx('tap');
     save(); paint();
     msg('Redealt: the same deal starts again, and this deal has no redeals left.');
+  }
+  function nextDeal() {
+    if (!S || (!S.over && !S.runDone)) return;
+    clearResult();
+    if (S.runDone) { showRunOverlay(); return; }
+    commitAndNext();
   }
   function newRun() {
     if (!ready) return;
@@ -395,6 +407,7 @@
     });
   }
   bind(el.undo, undo);
+  if (el.next) bind(el.next, nextDeal);
   bind(el.fresh, newRun);
   bind(el.redealBtn, redeal);
   bind(el.stock, drawStock);
@@ -427,7 +440,7 @@
     get state() { return S; },
     get ready() { return ready; },
     dealFromSeed: dealFromSeed,
-    playCol: playCol, drawStock: drawStock, undo: undo, redeal: redeal, newRun: newRun, setMode: setMode,
+    playCol: playCol, drawStock: drawStock, undo: undo, redeal: redeal, nextDeal: nextDeal, newRun: newRun, setMode: setMode,
     canPlay: canPlay
   };
 

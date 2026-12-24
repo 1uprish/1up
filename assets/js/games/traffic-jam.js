@@ -136,7 +136,7 @@
     clearResult();
     lvl = Math.max(0, Math.min(data.levels.length - 1, lvl));
     P = data.levels[lvl];
-    S = { v: 1, lvl: lvl, pos: P.c.map(function (c) { return [c[0], c[1]]; }), moves: 0, hist: [], undos: UNDO_MAX, done: false };
+    S = { v: 1, lvl: lvl, pos: P.c.map(function (c) { return [c[0], c[1]]; }), moves: 0, hist: [], undos: UNDO_MAX, done: false, dismissed: false };
     selCar = -1; cur = 0; drag = null;
     buildCars(); save(); paint();
     setStatus('Level ' + (lvl + 1) + '. Drag a car along its lane, or select one and use the arrow keys.');
@@ -167,7 +167,7 @@
       el.overlay.replaceChildren();
       if (id === 'next') newLevel(lvl + 1);
       else if (id === 'first') newLevel(0);
-      else focusCell(cur);
+      else { S.dismissed = true; save(); focusCell(cur); }
     });
   }
 
@@ -206,7 +206,7 @@
     clearResult();
     S.undos--;
     var snap = S.hist.pop();
-    S.pos = snap.pos.map(function (p) { return p.slice(); }); S.moves = snap.moves; S.done = false; selCar = -1;
+    S.pos = snap.pos.map(function (p) { return p.slice(); }); S.moves = snap.moves; S.done = false; S.dismissed = false; selCar = -1;
     UP.sfx('tap'); save(); paint();
     setStatus('Slide undone. ' + S.moves + ' move' + (S.moves === 1 ? '' : 's') + '. ' + S.undos + ' undo' + (S.undos === 1 ? '' : 's') + ' left.');
     focusCell(cur);
@@ -224,7 +224,7 @@
     data.levels.forEach(function (p, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = 'Level ' + (i + 1); el.level.appendChild(o); });
     var s = store.get('state', null);
     if (validState(s)) {
-      S = { v: 1, lvl: s.lvl, pos: s.pos.map(function (p) { return [p[0], p[1]]; }), moves: Math.floor(s.moves), hist: [], undos: Math.floor(s.undos), done: false };
+      S = { v: 1, lvl: s.lvl, pos: s.pos.map(function (p) { return [p[0], p[1]]; }), moves: Math.floor(s.moves), hist: [], undos: Math.floor(s.undos), done: false, dismissed: !!s.dismissed };
       for (var k = 0; k < s.hist.length; k++) {
         var h = s.hist[k];
         if (h && validPositions(h.pos, s.lvl) && typeof h.moves === 'number' && h.moves >= 0) S.hist.push({ pos: h.pos.map(function (p) { return [p[0], p[1]]; }), moves: Math.floor(h.moves) });
@@ -232,7 +232,12 @@
       if (S.hist.length > 12) S.hist = S.hist.slice(-12);
       P = data.levels[S.lvl]; selCar = -1; cur = 0;
       buildCars();
-      if (S.pos[0][1] === 4) { S.done = true; paint(); finish(true); return; }
+      if (S.pos[0][1] === 4) {
+        S.done = true; paint();
+        if (!S.dismissed) finish(true);
+        else setStatus('Level ' + (S.lvl + 1) + ' cleared in ' + S.moves + ' move' + (S.moves === 1 ? '' : 's') + '.');
+        return;
+      }
       paint();
       setStatus('Level ' + (S.lvl + 1) + ' restored. ' + S.moves + ' move' + (S.moves === 1 ? '' : 's') + ' so far.');
       return;

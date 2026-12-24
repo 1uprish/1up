@@ -14,7 +14,7 @@
     for (r = 0; r < 5; r++) for (c = 0; c < 5; c++) card.push(cols[c][r]);
     card[12] = 0;
     var daubed = []; for (i = 0; i < 25; i++) daubed.push(i === 12);
-    return { card: card, called: [], daubed: daubed, calls: 0, done: false, auto: false };
+    return { card: card, called: [], daubed: daubed, calls: 0, done: false, auto: false, dismissed: false };
   }
   function save() { if (S) store.set('state', S); }
   function valid(s) {
@@ -31,7 +31,7 @@
   }
   function load() {
     var s = store.get('state', null);
-    if (valid(s)) S = { card: s.card.slice(), called: s.called.slice(), daubed: s.daubed.map(Boolean), calls: s.calls, done: !!s.done, auto: !!s.auto };
+    if (valid(s)) S = { card: s.card.slice(), called: s.called.slice(), daubed: s.daubed.map(Boolean), calls: s.calls, done: !!s.done, auto: !!s.auto, dismissed: !!s.dismissed };
     else S = fresh();
     S.daubed[12] = true;
   }
@@ -95,7 +95,7 @@
   function win() {
     var calls = S.calls, isBest = !best || calls < best; if (isBest) { best = calls; store.set('best', best); }
     UP.sfx('win'); setStatus('Bingo in ' + calls + ' calls!'); paintHud();
-    UP.result({ mount: el.overlay, kicker: 'Bingo!', title: calls + ' calls', text: (isBest ? 'New best! ' : 'Best: ' + best + ' calls. ') + 'You completed a line on your card.', stats: [['Calls', String(calls)], ['Best', String(best)], ['Numbers left', String(75 - S.called.length)]], actions: [{ id: 'again', label: 'New card', kind: 'primary' }, { id: 'close', label: 'View card', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Bingo!', title: calls + ' calls', text: (isBest ? 'New best! ' : 'Best: ' + best + ' calls. ') + 'You completed a line on your card.', stats: [['Calls', String(calls)], ['Best', String(best)], ['Numbers left', String(75 - S.called.length)]], actions: [{ id: 'again', label: 'New card', kind: 'primary' }, { id: 'close', label: 'View card', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else { S.dismissed = true; save(); el.overlay.replaceChildren(); } });
   }
   function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = 0; } S.auto = false; }
   function startAuto() {
@@ -118,7 +118,7 @@
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S && S.auto && !S.done && !autoTimer) startAuto(); });
   window.__bg = { get state() { return S; }, callNext: callNext, callNumber: callNumber, daub: daub, newGame: newGame };
-  load(); paint(); setStatus(S.done ? 'Bingo!' : 'Press Call next or switch on Auto.');
+  load(); paint(); setStatus(S.done ? 'Bingo in ' + S.calls + ' calls!' : 'Press Call next or switch on Auto.');
   if (S.auto && !S.done) startAuto();
-  if (S.done) setTimeout(function () { win(); }, 0);
+  if (S.done && !S.dismissed) setTimeout(function () { win(); }, 0);
 })();
