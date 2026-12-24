@@ -116,9 +116,9 @@ function footer() {
         <li><a href="/stats/">Site stats</a></li>
         <li><a href="/about/">About</a></li>
         <li><a href="/privacy/">Privacy</a></li>
-        <li class="ftr__contact"><a href="mailto:${SITE.email}">${SITE.email}</a><button class="ftr__copy" type="button" data-copy-email="${SITE.email}" aria-label="Copy email address ${SITE.email}" title="Copy email address"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span data-copy-label>Copy</span></button></li>
-        <li class="ftr__social"><a href="https://x.com/1uprish" target="_blank" rel="noopener noreferrer" aria-label="1uprish on X"><span class="ftr__x" aria-hidden="true">X</span><span>@1uprish</span></a></li>
-        <li class="ftr__social"><a href="https://x.com/annunjaya" target="_blank" rel="noopener noreferrer" aria-label="annunjaya on X"><span class="ftr__x" aria-hidden="true">X</span><span>@annunjaya</span></a></li>
+        <li class="ftr__contact"><a href="mailto:${SITE.email}">${SITE.email}</a><button class="ftr__copy" type="button" data-copy-email="${SITE.email}" aria-label="Copy email address ${SITE.email}" title="Copy email address"><svg class="ico ftr__copy-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><svg class="ico ftr__check-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.4 4.4L19 7.2"/></svg></button></li>
+        <li class="ftr__social"><a href="https://x.com/1uprish" target="_blank" rel="noopener noreferrer" aria-label="1uprish on X">@1uprish</a></li>
+        <li class="ftr__social"><a href="https://x.com/annunjaya" target="_blank" rel="noopener noreferrer" aria-label="annunjaya on X">@annunjaya</a></li>
         <li><a href="#shortcuts" data-shortcuts-open>Shortcuts</a></li>
       </ul></nav>
     </div>

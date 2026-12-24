@@ -23,20 +23,18 @@
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       var email = btn.getAttribute('data-copy-email') || '';
-      var label = btn.querySelector('[data-copy-label]');
+      var baseLabel = btn.getAttribute('aria-label') || 'Copy email address';
       function done(ok) {
         if (!ok) {
           toast('Copy failed. Select the email address instead.');
           return;
         }
         toast('Email copied');
-        if (!label) return;
-        var prev = label.textContent;
-        label.textContent = 'Copied';
         btn.classList.add('is-copied');
+        btn.setAttribute('aria-label', 'Email address copied');
         setTimeout(function () {
-          label.textContent = prev === 'Copied' ? 'Copy' : prev;
           btn.classList.remove('is-copied');
+          btn.setAttribute('aria-label', baseLabel);
         }, 1600);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
