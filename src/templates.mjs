@@ -373,28 +373,45 @@ export function pageHome() {
     </div>`;
   }).join('');
 
-  const shelfChips = CATEGORIES.map((c) => `<a class="home-cat pig-${c.slug}" href="/${c.slug}/"><i class="dot dot--pig"></i>${esc(c.name)}<span class="t-num">${liveInCategory(c.slug).length}</span></a>`).join('');
-  const content = `<section class="home-top">
-  <div class="container">
-    <div class="home-top__row">
-      <div class="home-top__copy">
-        <p class="t-label home-top__kicker"><i class="dot dot--accent"></i>Free browser games · No install · Works offline</p>
-        <h1 class="t-display home-top__title">Pick a game.<br>Play now<span class="hero__dot">.</span></h1>
-      </div>
-      <p class="home-top__sub t-body">${N_TOTAL} classics, puzzles, card games and arcade hits. Open one and play in your browser, no account needed, and it keeps working without Wi-Fi.</p>
+  const liveMeta = `${live.categoryName} · ${live.meta.players} · ${live.meta.time}`;
+  const fallbackPills = start.slice(0, 6).map((g) => `<a class="game-pill pig-${g.category}" href="${g.url}"><i class="dot dot--pig"></i>${esc(g.name)}</a>`).join('');
+  const content = `<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <h1 class="t-display hero__title">Play games<br>for <span class="hero__accent">free</span>.<span class="hero__title-alt">Even without the internet<span class="hero__dot">.</span></span></h1>
+      <p class="hero__sub">All your classics, rebuilt to open in a blink and run<br>right in your browser. No install, no accounts.</p>
+      <div class="recent" data-continue hidden></div>
     </div>
-    <div class="home-top__cats" aria-label="Browse shelves">${shelfChips}</div>
-    <div class="recent home-top__recent" data-continue hidden></div>
+    <div class="hero__stage">
+      <div class="console pig-${live.category}">
+        <div class="console__bar"><span class="tag tag--pig console__shelf"><i class="dot dot--pig"></i><span data-console-cat>${esc(live.categoryName)}</span></span></div>
+        <div class="console__art">${artFor(live)}</div>
+        <div class="console__foot">
+          <div class="console__meta">${esc(liveMeta)}</div>
+          <a class="btn btn--primary console__play" href="${live.url}">Play ${esc(live.name)} ${icon('arrowRight', 16)}</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="home-games" id="live">
+<div class="gticker gticker--strip" data-game-ticker>
+  <div class="gticker__track" data-ticker-track><div class="gticker__group">${fallbackPills}</div></div>
+</div>
+<section class="specs" aria-label="1UP Games at a glance">
+  <div class="container specs__grid">
+    <div class="spec"><span class="t-label">Sign-ups</span><span class="spec__v t-num">0</span><span class="t-small">Open a game, start playing.</span></div>
+    <div class="spec"><span class="t-label">Classic games</span><span class="spec__v t-num">${N_TOTAL}</span><span class="t-small">All the classics, ready to play.</span></div>
+    <div class="spec"><span class="t-label">Works offline</span><span class="spec__v t-num">100<span class="spec__u">%</span></span><span class="t-small">Open once, play offline.</span></div>
+    <div class="spec"><span class="t-label">Price</span><span class="spec__v t-num">$0</span><span class="t-small">Free forever, no paywall.</span></div>
+    <div class="spec spec--time"><span class="t-label">Total time on 1UP Games</span><span class="spec__v t-num spec__time" data-time-here>0:00</span><span class="t-small" data-time-total>All time 0m</span></div>
+  </div>
+</section>
+
+<section class="sec" id="live">
   <div class="container">
-    <div class="home-games__head">
-      <div><p class="t-label">Start here</p><h2 class="t-h2">Play a classic</h2></div>
-      <a class="btn btn--secondary btn--sm" href="/games/">All ${N_TOTAL} games ${icon('arrowRight', 14)}</a>
-    </div>
-    <div class="catalog-grid">${start.map((g) => gcard(g)).join('')}</div>
+    ${secHead('01', 'Games', 'Start here', { href: '/games/', label: `All ${N_TOTAL} games` })}
+    ${liveSection}
   </div>
 </section>
 
@@ -405,9 +422,17 @@ export function pageHome() {
   </div>
 </section>
 
+${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
+  <div class="container">
+    ${secHead('03', 'The bench', PLANNED_GAMES.length === 1 ? 'One still on the bench' : `The other ${PLANNED_GAMES.length}`, { href: '/games/', label: 'Open the catalog' })}
+    <p class="sec__lede t-body">Queued, in rough order of attack. Each one gets the same build: keyboard and touch, dark mode, best scores saved locally, offline ready, and a page light enough to open on anything.</p>
+    <div class="bench-grid">${benchCols}</div>
+  </div>
+</section>` : ''}
+
 <section class="sec sec--rule" id="why">
   <div class="container">
-    ${secHead('03', 'Spec', 'What every game gets.')}
+    ${secHead(PLANNED_GAMES.length ? '04' : '03', 'Spec', 'What every game gets.')}
     <div class="why-grid">
       <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser only. There is nothing to sign into; we also keep cookie-free aggregate counts of visits, page views, daily unique visitors and game starts. No personal profiles.</p></div>
       <div class="why"><span class="t-label">B / Offline</span><h3 class="t-h3">Works with no Wi-Fi.</h3><p class="t-body">Games you open stay cached on your device. Play on the plane, on the bus, in the basement.</p></div>
