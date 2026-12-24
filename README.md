@@ -131,8 +131,9 @@ npm run deploy      # build, deploy to Cloudflare Pages
   max scroll depth per page type and device) are also aggregated in D1; no session replay or mouse paths.
   Each page view also increments aggregate totals for country code (Cloudflare edge), device, browser, OS,
   primary language and referring host; no raw IP, precise location, full user agent or full referrer URL is
-  stored. The live “playing now” badge uses `functions/api/presence.js`, a random `sessionStorage` tab ID,
-  a 4-second heartbeat and a 10-second TTL; rows are deleted on leave and no IP is stored. Live totals and
+  stored. The live “playing now” badge uses `functions/api/presence.js`, a random in-memory tab ID per
+  page load, a 4-second heartbeat and a 10-second TTL; rows are deleted on leave and no IP or browser
+  storage is used. Live totals and
   heatmap: `https://1upgames.xyz/stats` (JSON at `/api/stats`, `/api/heat`, `/api/presence`).
 - `/scores/` is the local leaderboard: it reads every game’s `1up:v1:<slug>:*` records in the browser
   to show personal bests, totals, streaks and a shelf rank with a progress bar. “Erase local data”

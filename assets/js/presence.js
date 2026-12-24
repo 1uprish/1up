@@ -1,4 +1,4 @@
-/* Live "playing now" badge. Ephemeral tab id, 4s heartbeat, 10s TTL. */
+/* Live "playing now" badge. Ephemeral in-memory tab id, 4s heartbeat, 10s TTL. */
 (function () {
   'use strict';
   var badge = document.querySelector('[data-live-badge]');
@@ -47,12 +47,8 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
     return;
   }
-  var sid = '';
-  try { sid = sessionStorage.getItem('1up:live') || ''; } catch (e) {}
-  if (!/^[a-z0-9]{8,64}$/i.test(sid)) {
-    sid = (window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12))).replace(/[^a-z0-9]/gi, '').slice(0, 48);
-    try { sessionStorage.setItem('1up:live', sid); } catch (e) {}
-  }
+  /* Fresh in-memory id per page load, so duplicated tabs never share a presence row. */
+  var sid = (window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12))).replace(/[^a-z0-9]/gi, '').slice(0, 48);
   var active = false;
   function beat() {
     if (document.hidden) return;
