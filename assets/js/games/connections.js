@@ -70,16 +70,7 @@ function isInt(v, lo, hi) { return typeof v === 'number' && Math.floor(v) === v 
 function overlayOpen() { return el.overlay.childElementCount > 0; }
 function active() { return state.mode === 'daily' ? state.daily : state.practice; }
 function seededOrder(seed) {
-var a = seed >>> 0, arr = [], i, j, t;
-function rnd() {
-a = (a + 0x6D2B79F5) | 0;
-var x = Math.imul(a ^ (a >>> 15), 1 | a);
-x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-}
-for (i = 0; i < GRID; i++) arr.push(i);
-for (i = GRID - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
-return arr;
+return UP.daily.shuffleIndices(GRID, 'connections:board:' + (seed >>> 0));
 }
 function cleanStats(o) {
 o = o && typeof o === 'object' ? o : {};
@@ -136,7 +127,7 @@ if (!pool.length) pool = [0];
 return pool[Math.floor(Math.random() * pool.length)];
 }
 function loadState() {
-var s = store.get('state', null), today = todayKey(), todayP = (puzzleNo(today) - 1) % puzzles.length;
+var s = store.get('state', null), today = todayKey(), todayP = UP.daily.pick(puzzles.length, 'connections', puzzleNo(today) - 1);
 var clean = { mode: 'daily', daily: null, practice: null, used: [], results: {} }, pi;
 if (s && typeof s === 'object') {
 if (s.mode === 'practice') clean.mode = 'practice';
@@ -157,7 +148,7 @@ if (isInt(i, 0, puzzles.length - 1) && (s.results[k] === 'win' || s.results[k] =
 }
 state = clean;
 if (!state.daily) {
-state.daily = newBoard(todayP, puzzleNo(today) * 31 + todayP);
+state.daily = newBoard(todayP, UP.daily.seedInt('connections:order:' + (puzzleNo(today) - 1)));
 state.daily.d = today;
 }
 if (state.mode === 'practice' && !state.practice) { pi = pickUnused(); state.practice = newBoard(pi, pi + 1); }

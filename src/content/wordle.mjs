@@ -25,7 +25,7 @@ export default {
   faq: [
     {
       q: 'How is Daily different from Practice?',
-      a: 'Daily draws one word from the list for the local date, the same word for every player, and locks once you finish it. Practice serves a random word and keeps going, avoiding repeats until the whole list has been used.',
+      a: 'Daily draws one word from the 1,259-answer list for the local date, the same word for every player, and locks once you finish it. Each 1,259-day cycle is shuffled into a fresh random order, so words do not follow list order and do not repeat until the full set has been used. Practice serves a random word and keeps going, avoiding repeats until the whole list has been used.',
     },
     {
       q: 'How are repeated letters scored?',

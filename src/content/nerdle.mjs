@@ -37,7 +37,7 @@ export default {
     },
     {
       q: 'When does the daily puzzle change?',
-      a: 'At local midnight on your device. The equation for each date is fixed by the bundled list, so reloading or returning later the same day brings back the same puzzle and your progress in it.',
+      a: 'At local midnight on your device. The daily equation is drawn from a shuffled cycle of 8,500 equations keyed to the date, so everyone gets the same puzzle and no equation repeats until the whole list has been used. Reloading or returning later the same day brings back the same puzzle and your progress in it.',
     },
     {
       q: 'Which equations can be the hidden answer?',

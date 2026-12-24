@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { daily } from './_daily.mjs';
 const DATA_FILE = fileURLToPath(new URL('../../assets/data/crossword.json', import.meta.url));
 const BANK = JSON.parse(readFileSync(DATA_FILE, 'utf8'));
 const PUZZLES = BANK.puzzles;
@@ -13,7 +14,7 @@ const DAY0 = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
 const now = new Date();
 const TODAY = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
 const DAILY_NO = TODAY - DAY0 + 1;
-const DAILY_IDX = ((TODAY - DAY0) % N + N) % N;
+const DAILY_IDX = daily.pick(N, 'crossword', TODAY - DAY0);
 
 function parseRef(raw) {
   const blocks = [...raw.b].map((c) => c === '#');
@@ -337,12 +338,14 @@ export default async function ({ page, ok, shot }) {
   /* ============ G. persistence, timer, corrupt and stale state ============ */
   {
     const idx = DAILY_IDX, sol = solMap(idx), es = REF[idx].entries;
+    const e0 = es.find((e) => e.cells.length >= 4) || es[0];
+    const e1 = es.find((e) => e !== e0 && e.cells.length >= 4) || es[1];
     const part = {};
-    for (const c of es[0].cells) part[c] = sol[c];
-    for (let k = 0; k < 3; k++) { const c = es[1].cells[k]; part[c] = sol[c]; }
-    await craft({ daily: baseDaily(idx, { letters: enc(part), cursor: es[1].cells[3], dir: 'a', started: true, elapsed: 61000 }), mode: 'daily', stats: { solved: 2, assisted: 0, streak: 1, last: TODAY, best: 25 }, statsDay: TODAY });
+    for (const c of e0.cells) part[c] = sol[c];
+    for (let k = 0; k < 3; k++) { const c = e1.cells[k]; part[c] = sol[c]; }
+    await craft({ daily: baseDaily(idx, { letters: enc(part), cursor: e1.cells[3], dir: e1.dir, started: true, elapsed: 61000 }), mode: 'daily', stats: { solved: 2, assisted: 0, streak: 1, last: TODAY, best: 25 }, statsDay: TODAY });
     v = await view();
-    ok(lettersOf(v) === enc(part) && cellAt(v, es[1].cells[3]).sel, 'saved letters, cursor and direction are restored');
+    ok(lettersOf(v) === enc(part) && cellAt(v, e1.cells[3]).sel, 'saved letters, cursor and direction are restored');
     ok(v.time === '1:01' || v.time === '1:02', `saved elapsed time restores and resumes (${v.time})`);
     await page.click(`${ROOT} [data-cw-check]`);
     await page.waitForTimeout(40);

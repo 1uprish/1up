@@ -33,7 +33,7 @@ export default {
     },
     {
       q: 'Is the daily puzzle the same for everyone?',
-      a: 'Yes. The daily draws four distinct words from the answer list with a seeded shuffle of the local date, counted from a fixed epoch, so every player sees the same boards and puzzle number that day. Practice picks random words and avoids repeats until fewer than four unused words remain.',
+      a: 'Yes. The daily draws four distinct words from the answer list with a date-seeded random engine, so every player sees the same boards and puzzle number that day. Practice picks random words and avoids repeats until fewer than four unused words remain.',
     },
     {
       q: 'What is saved in this browser?',

@@ -3,6 +3,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { daily } from './_daily.mjs';
 const DATA_FILE = fileURLToPath(new URL('../../assets/data/nerdle.json', import.meta.url));
 const LEN = 8, MAX = 6;
 const DAY0 = Date.UTC(2026, 0, 1) / 86400000;
@@ -95,21 +96,8 @@ function marks(guess, answer) {
 }
 const emoji = (m) => m.map((x) => ['⬛', '🟪', '🟩'][x]).join('');
 
-function hash32(n) {
-  n = n | 0;
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-  n ^= n >>> 16;
-  return n >>> 0;
-}
 function dailyIndexFor(day, count) {
-  let i = hash32(DAY0) % count;
-  for (let d = DAY0 + 1; d <= day; d++) {
-    let x = hash32(d) % count;
-    if (x === i) x = (x + 1) % count;
-    i = x;
-  }
-  return i;
+  return daily.pick(count, 'nerdle', day - DAY0);
 }
 
 export default async function ({ page, ok, shot }) {

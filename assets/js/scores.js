@@ -13,6 +13,13 @@
   var winPop = document.querySelector('[data-sc-winstreak-pop]'), winBtn = document.querySelector('[data-sc-winstreak-info]');
   var toastTimer = 0;
   var timeEl = { today: document.querySelector('[data-sc-today]'), total: document.querySelector('[data-sc-total]'), streak: document.querySelector('[data-sc-vstreak]'), game: document.querySelector('[data-sc-topgame]'), shelf: document.querySelector('[data-sc-topshelf]'), heat: document.querySelector('[data-sc-heat]') };
+  var heatTip = document.createElement('div'), heatCells = [], heatHot = null, heatKeyIdx = -1, heatTouchCell = null, heatKb = false;
+  heatTip.className = 'sc-heat-tip';
+  heatTip.id = 'sc-heat-tip';
+  heatTip.setAttribute('role', 'tooltip');
+  heatTip.setAttribute('aria-live', 'polite');
+  heatTip.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(heatTip);
 
   function get(slug, key) { try { var raw = localStorage.getItem(PREFIX + slug + ':' + key); return raw === null ? null : JSON.parse(raw); } catch (e) { return null; } }
   function has(slug, key) { try { return localStorage.getItem(PREFIX + slug + ':' + key) !== null; } catch (e) { return false; } }
@@ -58,19 +65,151 @@
       timeEl.shelf.textContent = top ? (CATNAME[top] || top) : '–';
     }
   }
+  function heatPad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtHeatDate(d) {
+    try { return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { return d.toDateString(); }
+  }
+  function fmtHeatSpan(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h > 0) return h + 'h ' + m + 'm';
+    if (m > 0) return m + 'm ' + heatPad(s) + 's';
+    return s + 's';
+  }
+  function placeHeatTip(cell) {
+    var r = cell.getBoundingClientRect();
+    var tw = heatTip.offsetWidth, th = heatTip.offsetHeight;
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var vh = document.documentElement.clientHeight || window.innerHeight;
+    var cx = r.left + r.width / 2;
+    var left = Math.min(vw - tw - 8, Math.max(8, cx - tw / 2));
+    var top = r.top - th - 8, below = false;
+    if (top < 8) { below = true; top = r.bottom + 8; }
+    if (top + th > vh - 8) { below = false; top = Math.max(8, r.top - th - 8); }
+    var arrowX = Math.min(tw - 12, Math.max(12, cx - left));
+    heatTip.classList.toggle('is-below', below);
+    heatTip.style.left = Math.round(left) + 'px';
+    heatTip.style.top = Math.round(top) + 'px';
+    heatTip.style.setProperty('--tip-arrow-x', Math.round(arrowX) + 'px');
+  }
+  function showHeatTip(cell) {
+    if (!cell) { hideHeatTip(); return; }
+    var secs = Number(cell.getAttribute('data-secs')) || 0;
+    var date = cell.getAttribute('data-date') || '';
+    heatTip.replaceChildren();
+    if (secs > 0) {
+      var b = document.createElement('b');
+      b.textContent = fmtHeatSpan(secs);
+      heatTip.appendChild(b);
+      heatTip.appendChild(document.createTextNode(' on ' + date));
+    } else {
+      heatTip.appendChild(document.createTextNode('No time recorded on ' + date));
+    }
+    if (heatHot && heatHot !== cell) heatHot.classList.remove('is-hot');
+    heatHot = cell;
+    cell.classList.add('is-hot');
+    var idx = Number(cell.getAttribute('data-i'));
+    if (isFinite(idx)) heatKeyIdx = idx;
+    heatTip.classList.add('is-on');
+    heatTip.setAttribute('aria-hidden', 'false');
+    placeHeatTip(cell);
+  }
+  function hideHeatTip() {
+    heatTip.classList.remove('is-on');
+    heatTip.setAttribute('aria-hidden', 'true');
+    if (heatHot) { heatHot.classList.remove('is-hot'); heatHot = null; }
+    heatTouchCell = null;
+    heatKb = false;
+  }
+  function heatCellAt(target) {
+    var c = target && target.closest ? target.closest('.sc-heat__c') : null;
+    return c && timeEl.heat && timeEl.heat.contains(c) ? c : null;
+  }
   function paintHeat(days) {
     if (!timeEl.heat) return;
-    var html = '', d = new Date();
+    hideHeatTip();
+    var frag = document.createDocumentFragment(), cells = [], d = new Date();
     d.setHours(12, 0, 0, 0);
     d.setDate(d.getDate() - 370);
     for (var i = 0; i < 371; i++) {
-      var k = dayKey(d), secs = Number(days[k]) || 0;
+      var k = dayKey(d), secs = Number(days && days[k]) || 0;
       var lvl = !secs ? 0 : secs < 300 ? 1 : secs < 1800 ? 2 : secs < 3600 ? 3 : 4;
-      html += '<i class="sc-heat__c" data-l="' + lvl + '"></i>';
+      var c = document.createElement('i');
+      c.className = 'sc-heat__c';
+      c.setAttribute('data-l', String(lvl));
+      c.setAttribute('data-i', String(i));
+      c.setAttribute('data-secs', String(secs));
+      c.setAttribute('data-date', fmtHeatDate(d));
+      c.setAttribute('aria-hidden', 'true');
+      frag.appendChild(c);
+      cells.push(c);
       d.setDate(d.getDate() + 1);
     }
-    timeEl.heat.innerHTML = html;
+    heatCells = cells;
+    heatKeyIdx = cells.length - 1;
+    timeEl.heat.replaceChildren(frag);
   }
+  function bindHeat() {
+    if (!timeEl.heat) return;
+    timeEl.heat.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch') return;
+      var c = heatCellAt(e.target);
+      if (!c) return;
+      heatKb = false;
+      heatTouchCell = null;
+      showHeatTip(c);
+    });
+    timeEl.heat.addEventListener('pointerout', function (e) {
+      if (e.pointerType === 'touch') return;
+      var to = heatCellAt(e.relatedTarget);
+      if (to) return;
+      if (heatKb && document.activeElement === timeEl.heat && heatCells[heatKeyIdx]) showHeatTip(heatCells[heatKeyIdx]);
+      else hideHeatTip();
+    });
+    timeEl.heat.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (heatKb && document.activeElement === timeEl.heat && heatCells[heatKeyIdx]) showHeatTip(heatCells[heatKeyIdx]);
+      else hideHeatTip();
+    });
+    timeEl.heat.addEventListener('pointerdown', function (e) {
+      heatKb = false;
+      if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+      var c = heatCellAt(e.target);
+      if (!c) return;
+      if (heatTouchCell === c && heatTip.classList.contains('is-on')) hideHeatTip();
+      else { heatTouchCell = c; showHeatTip(c); }
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!heatTouchCell) return;
+      if (!heatCellAt(e.target)) hideHeatTip();
+    }, true);
+    timeEl.heat.addEventListener('keydown', function (e) {
+      if (!heatCells.length) return;
+      var k = e.key, n = heatCells.length, i = heatKeyIdx < 0 ? n - 1 : heatKeyIdx;
+      if (k === 'ArrowRight') i = Math.min(n - 1, i + 7);
+      else if (k === 'ArrowLeft') i = Math.max(0, i - 7);
+      else if (k === 'ArrowDown') i = Math.min(n - 1, i + 1);
+      else if (k === 'ArrowUp') i = Math.max(0, i - 1);
+      else if (k === 'Home') i = 0;
+      else if (k === 'End') i = n - 1;
+      else if (k === 'Escape') { hideHeatTip(); return; }
+      else return;
+      e.preventDefault();
+      heatKb = true;
+      heatKeyIdx = i;
+      showHeatTip(heatCells[i]);
+    });
+    timeEl.heat.addEventListener('focus', function () {
+      var vis = true;
+      try { vis = timeEl.heat.matches(':focus-visible'); } catch (e) {}
+      if (vis && heatCells.length && !heatTip.classList.contains('is-on')) { heatKb = true; heatKeyIdx = heatCells.length - 1; showHeatTip(heatCells[heatKeyIdx]); }
+    });
+    timeEl.heat.addEventListener('blur', function () { if (!heatTouchCell) { heatKb = false; hideHeatTip(); } });
+    window.addEventListener('scroll', hideHeatTip, { passive: true, capture: true });
+    window.addEventListener('resize', hideHeatTip);
+  }
+  bindHeat();
   function push(rows, label, value) { if (value !== null && value !== undefined && value !== '' && value !== '–') rows.push({ label: label, value: String(value) }); }
   function fmtObj(rows, obj, fmt, label) {
     if (!isObj(obj)) return 0;

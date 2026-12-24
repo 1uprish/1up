@@ -38,11 +38,11 @@ export default {
     },
     {
       q: 'Which words count for each puzzle?',
-      a: 'Each of the 43 puzzles uses the public-domain ENABLE1 word-game dictionary: every four to ten letter word that uses only that hive’s letters and includes the centre letter counts, with profanity and slurs removed and at least one pangram per hive. The full list stays hidden while you play.',
+      a: 'Each of the 333 puzzles uses the public-domain ENABLE1 word-game dictionary: every four to ten letter word that uses only that hive’s letters and includes the centre letter counts, with profanity and slurs removed and at least one pangram per hive. The full list stays hidden while you play.',
     },
     {
       q: 'How does the daily puzzle work?',
-      a: 'The daily hive is picked from the local date, so everyone opening the game on the same day gets the same puzzle. Practice mode picks a different random hive. Your progress in both modes, plus your stats, is saved in this browser.',
+      a: 'The daily hive is picked from a shuffled 333-hive cycle using the local date, so everyone opening the game on the same day gets the same puzzle and every hive appears once before any repeat. Practice mode picks a different random hive. Your progress in both modes, plus your stats, is saved in this browser.',
     },
   ],
   controls: [

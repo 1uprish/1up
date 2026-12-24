@@ -3,6 +3,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { daily } from './_daily.mjs';
 const DATA_FILE = fileURLToPath(new URL('../../assets/data/waffle.json', import.meta.url));
 const DAY0 = Date.UTC(2026, 0, 1) / 86400000;
 const MAX_SWAPS = 15;
@@ -62,13 +63,7 @@ function hash32(n) {
   return n >>> 0;
 }
 function dailyIndexFor(day, count) {
-  let i = hash32(DAY0) % count;
-  for (let d = DAY0 + 1; d <= day; d++) {
-    let x = hash32(d) % count;
-    if (x === i) x = (x + 1) % count;
-    i = x;
-  }
-  return i;
+  return daily.pick(count, 'waffle', day - DAY0);
 }
 const swapStr = (s, a, b) => { const x = s.split(''); [x[a], x[b]] = [x[b], x[a]]; return x.join(''); };
 const sortStr = (s) => s.split('').sort().join('');

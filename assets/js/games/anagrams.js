@@ -151,9 +151,10 @@
     DICT.forEach(function (w) { if (w.length === 7 && /^[a-z]+$/.test(w)) bases.push(w.toUpperCase()); });
     var scored = bases.map(function (b) { return { base: b, count: dictWordsFor(b).length }; });
     scored.sort(function (x, y) { return y.count - x.count || (x.base < y.base ? -1 : 1); });
-    RACKS = scored.slice(0, 240);
+    RACKS = scored.slice(0, 1000);
   }
-  function rackFor(seed) { var rnd = rng(seed), rk = RACKS[Math.floor(rnd() * RACKS.length)].base.split(''); return shuffleWith(rk, rnd).join(''); }
+  function rackFor(seed) { var rnd = UP.daily.rng('anagrams:practice:' + seed), rk = RACKS[Math.floor(rnd() * RACKS.length)].base.split(''); return UP.daily.shuffle(rk, 'anagrams:shuffle:' + seed).join(''); }
+  function rackForDaily(day) { var idx = UP.daily.pick(RACKS.length, 'anagrams', day - 1); return UP.daily.shuffle(RACKS[idx].base.split(''), 'anagrams:rack:' + day).join(''); }
   function dictWordsFor(rack) {
     var out = {}, n = rack.length, mask, i, sub, key;
     for (mask = 1; mask < (1 << n); mask++) {
@@ -186,7 +187,7 @@
     var raw = store.get('state', null), st = { v: 1, mode: raw && raw.mode === 'practice' ? 'practice' : 'daily', daily: null, practice: null };
     if (raw && raw.daily && validSub(raw.daily, 'daily')) st.daily = raw.daily;
     if (raw && raw.practice && validSub(raw.practice, 'practice')) st.practice = raw.practice;
-    if (!st.daily) { var seed = dayNo() * 7919 + 17; st.daily = freshSub('daily', rackFor(seed), todayDay(), seed); }
+    if (!st.daily) { var seed = UP.daily.seedInt('anagrams:daily:' + dayNo()); st.daily = freshSub('daily', rackForDaily(dayNo()), todayDay(), seed); }
     ['daily', 'practice'].forEach(function (k) {
       var sub = st[k]; if (!sub) return;
       if (typeof sub.dismissed !== 'boolean') sub.dismissed = false;

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { daily } from './_daily.mjs';
 const DATA_FILE = fileURLToPath(new URL('../../assets/data/mini-crossword.json', import.meta.url));
 const BANK = JSON.parse(readFileSync(DATA_FILE, 'utf8'));
 const PUZZLES = BANK.puzzles;
@@ -12,7 +13,7 @@ const DAY0 = Date.UTC(2026, 0, 1) / 86400000;
 const now = new Date();
 const TODAY = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
 const DAILY_NO = TODAY - DAY0 + 1;
-const DAILY_IDX = ((TODAY - DAY0) % N + N) % N;
+const DAILY_IDX = daily.pick(N, 'mini-crossword', TODAY - DAY0);
 
 /* Independent reference parser: 5x5 grid, 180° symmetry, all white cells checked, runs in game order. */
 function parseRef(raw) {

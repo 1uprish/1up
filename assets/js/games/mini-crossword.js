@@ -103,8 +103,7 @@
   }
   function dailyNo() { return today() - DAY0 + 1; }
   function dailyIdx(day) {
-    var n = puzzles.length;
-    return ((Math.floor(day - DAY0) % n) + n) % n;
+    return UP.daily.pick(puzzles.length, 'mini-crossword', Math.floor(day - DAY0));
   }
   function dateLabel(day, full) {
     var d = new Date(day * 86400000);

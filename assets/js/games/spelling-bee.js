@@ -485,7 +485,7 @@
     layoutStage();
     var d = new Date();
     todayKey = dateKey(d);
-    dailyIdx = dailyIndex(todayKey, data.length);
+    dailyIdx = UP.daily.pick(data.length, 'spelling-bee', UP.daily.dayNumber(d) - UP.daily.EPOCH_DAY);
     var savedStats = store.get('stats', null);
     stats = validStats(savedStats) ? { started: savedStats.started, genius: savedStats.genius, queen: savedStats.queen, best: savedStats.best } : { started: 0, genius: 0, queen: 0, best: 0 };
     var sd = store.get('daily', null);

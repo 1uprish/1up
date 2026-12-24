@@ -179,7 +179,7 @@
 .conn-bars__c { text-align: right; font-weight: 600; color: var(--ui-text); }
 
 /* archive list */
-.conn-arch { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+.conn-arch { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; scrollbar-gutter: stable; }
 .conn-arch__btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 46px; padding: 0 2px;
   font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; line-height: 1.1; color: var(--ui-text);
@@ -213,7 +213,7 @@
   .conn-word[data-len="11"] { font-size: 0.625rem; letter-spacing: -0.025em; }
   .conn-controls .btn { height: 42px; }
   .conn-panel { padding: 12px 12px 10px; }
-  .conn-arch { gap: 4px; }
+  .conn-arch { gap: 4px; max-height: 214px; }
   .conn-arch__btn { height: 42px; }
   .conn-solved { gap: 4px; }
   .conn-group { padding: 3px 6px 4px 5px; gap: 4px; }

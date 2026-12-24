@@ -98,21 +98,7 @@
     return n >>> 0;
   }
   function dailyIndexFor(day) {
-    var n = puzzles.length, i = hash32(DAY0) % n, d, x;
-    if (day >= DAY0) {
-      for (d = DAY0 + 1; d <= day; d++) {
-        x = hash32(d) % n;
-        if (n > 1 && x === i) x = (x + 1) % n;
-        i = x;
-      }
-    } else {
-      for (d = DAY0 - 1; d >= day; d--) {
-        x = hash32(d) % n;
-        if (n > 1 && x === i) x = (x + 1) % n;
-        i = x;
-      }
-    }
-    return i;
+    return UP.daily.pick(puzzles.length, 'waffle', day - DAY0);
   }
   /* 2 = green (in place), 1 = yellow (needed elsewhere in a word through this tile), 0 = grey. */
   function computeMarks(arr, sol) {

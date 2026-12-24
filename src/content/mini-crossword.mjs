@@ -30,7 +30,7 @@ export default {
     },
     {
       q: 'How does the daily puzzle work?',
-      a: 'Daily puzzle number 1 went live on 1 January 2026, and a pool of 17 original puzzles rotates one step for each local calendar day. Everyone playing on the same date gets the same grid, and the cycle starts again after seventeen days.',
+      a: 'Daily puzzle number 1 went live on 1 January 2026. The 37 original puzzles are shuffled into a fresh random order for each 37-day cycle, so every grid appears once before any repeat. Everyone playing on the same date gets the same grid.',
     },
     {
       q: 'Do Check and Reveal affect my stats?',

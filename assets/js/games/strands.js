@@ -152,7 +152,7 @@
   }
   function loadState() {
     var today = new Date(), tk = dateKey(today);
-    var dIdx = ((dayNumber(today) % puzzles.length) + puzzles.length) % puzzles.length;
+    var dIdx = UP.daily.pick(puzzles.length, 'strands', dayNumber(today));
     var raw = store.get('state', null);
     if (!raw || typeof raw !== 'object' || raw.v !== 1) raw = {};
     var st = { v: 1, mode: raw.mode === 'practice' ? 'practice' : 'daily', used: [], daily: null, practice: null };

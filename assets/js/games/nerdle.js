@@ -84,23 +84,9 @@
     n ^= n >>> 16;
     return n >>> 0;
   }
-  /* Deterministic daily pick; walks from 1 Jan 2026 so consecutive days never repeat. */
+  /* Deterministic shuffled daily pick from the shared 1UP daily engine. */
   function dailyIndexFor(day) {
-    var n = answers.length, i = hash32(DAY0) % n, d, x;
-    if (day >= DAY0) {
-      for (d = DAY0 + 1; d <= day; d++) {
-        x = hash32(d) % n;
-        if (n > 1 && x === i) x = (x + 1) % n;
-        i = x;
-      }
-    } else {
-      for (d = DAY0 - 1; d >= day; d--) {
-        x = hash32(d) % n;
-        if (n > 1 && x === i) x = (x + 1) % n;
-        i = x;
-      }
-    }
-    return i;
+    return UP.daily.pick(answers.length, 'nerdle', day - DAY0);
   }
   function gcd(a, b) {
     a = Math.abs(a); b = Math.abs(b);

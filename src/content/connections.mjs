@@ -14,7 +14,7 @@ export default {
     'A correct group locks in above the grid with its category name. Yellow is the most straightforward tier, then green, blue and purple for the trickiest wordplay.',
     'A wrong set costs one of your four lives. If exactly three of your four words belong together, the game says “One away”. Submitting the same four words again is free and shown as “Already guessed”.',
     'Solve all four groups to win. Run out of lives and the remaining groups are revealed. Shuffle rearranges the unsolved words at no cost.',
-    'Daily is one seeded puzzle per local date, the same for everyone, and locks once finished. Archive lets you pick any puzzle from the bank or start a random one you have not played yet.',
+    'Daily is one puzzle picked from a shuffled date-keyed cycle, the same for everyone, and locks once finished. Archive lets you pick any puzzle from the 306-puzzle bank or start a random one you have not played yet.',
     'Example: if four words are all types of bread, select those four and press Submit. If only three of them belong, the game tells you “One away”.',
   ],
   tips: [
@@ -38,7 +38,7 @@ export default {
     },
     {
       q: 'How do Daily and Archive differ?',
-      a: 'Daily draws one puzzle from the thirty-six-puzzle bank by local date, keeps everyone on the same board, and locks once you win or run out of lives. Archive lets you practise any puzzle in the bank; Random unused picks one you have not finished yet and resets the pool only when all of them have been played. Each mode keeps its own stats in this browser.',
+      a: 'Daily draws one puzzle from the 306-puzzle bank by local date, shuffled into a fresh random order for each 306-day cycle, keeps everyone on the same board, and locks once you win or run out of lives. Archive lets you practise any puzzle in the bank; Random unused picks one you have not finished yet and resets the pool only when all of them have been played. Each mode keeps its own stats in this browser.',
     },
   ],
   controls: [

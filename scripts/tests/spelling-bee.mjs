@@ -1,6 +1,7 @@
 // Spelling Bee — per-game test module (WIP harness + `npm run test`).
 import { readFileSync, statSync } from 'node:fs';
 
+import { daily } from './_daily.mjs';
 const dataUrl = new URL('../../assets/data/spelling-bee.json', import.meta.url);
 const DATA = JSON.parse(readFileSync(dataUrl, 'utf8'));
 const PUZZLES = DATA.puzzles;
@@ -11,7 +12,7 @@ const isPangram = (w) => new Set(w).size === 7;
 const thFor = (p) => { const max = p.w.reduce((a, w) => a + points(w), 0); const th = RANKS.map(([, pc]) => (pc === 0 ? 0 : Math.min(max, Math.max(1, Math.ceil(pc * max / 100))))); for (let i = 1; i < th.length; i++) if (th[i] < th[i - 1]) th[i] = th[i - 1]; return { max, th }; };
 const rankAt = (p, sc) => { const { th } = thFor(p); for (let i = TOP; i >= 0; i--) if (sc >= th[i]) return i; return 0; };
 const pctAt = (p, sc) => { const { th } = thFor(p); const r = rankAt(p, sc); return r === TOP ? 100 : Math.max(0, Math.min(100, Math.round((sc - th[r]) / (th[r + 1] - th[r]) * 100))); };
-function dailyIndexFor(key, n) { let h = 5381; for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0; return h % n; }
+function dailyIndexFor(key, n) { return daily.pick(n, 'spelling-bee', daily.dayFromKey(key) - 1); }
 function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function todayLabel() { const d = new Date(); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; }

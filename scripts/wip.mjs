@@ -135,6 +135,7 @@ if (g) {
 <footer class="ftr"><div class="container"><div class="ftr__base"><span>© 2026 1upgames.xyz</span><span class="t-label">wip harness · ${slug}</span></div></div></footer>
 <div class="toasts" data-toasts role="status" aria-live="polite"></div>
 <script defer src="/assets/js/site.js"></script>
+<script defer src="/assets/js/daily.js"></script>
 <script defer src="/assets/js/${g.js}"></script>
 </body>
 </html>`;

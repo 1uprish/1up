@@ -149,13 +149,17 @@ npm run deploy      # build, deploy to Cloudflare Pages
 - Hover styling is gated behind `@media (hover: hover) and (pointer: fine)`; coarse pointers get 44px
   hit areas. Result overlays show a “New personal best” badge when a high-score `best` improves, and
   exit via a short fade (skipped under reduced motion).
-- Puzzles and word banks are original and local: `crossword.json` (10 11×11 grids, 3/5-letter answers),
-  `mini-crossword.json` (17 5×5 minis), `strands.json` (14 6×6 puzzles + ENABLE-based 80k dictionary),
+- Puzzles and word banks are original and local: `crossword.json` (26 11×11 grids, 3/5-letter answers),
+  `mini-crossword.json` (37 5×5 minis), `strands.json` (76 6×6 puzzles + ENABLE-based 80k dictionary),
   `word-hunt.json` (ENABLE-based 3–8-letter dictionary), `wordle.json` (1,259 answers / 12,350 valid),
-  `nerdle.json`, `waffle.json`, `connections.json`, `nonogram.json`, `spelling-bee.json` (43 hives, 7,031 words),
-  `globe-guess.json` (230 countries). Wordle valid guesses, Spelling Bee hives and Word Connect bonus words are
-  generated from the same cleaned `word-hunt.json` dictionary with `npm run wordbank`; Anagrams and Word Ladder reuse it too; Flow Free and Kakuro
-  generate their puzzles in the browser from a seed.
+  `nerdle.json` (8,500 equations), `waffle.json` (365 boards), `connections.json` (306 puzzles), `nonogram.json`,
+  `spelling-bee.json` (333 hives, 26,982 words), `globe-guess.json` (250 countries and territories).
+  Wordle valid guesses, Spelling Bee hives and Word Connect bonus words are generated from the same cleaned
+  `word-hunt.json` dictionary with `npm run wordbank`; Anagrams and Word Ladder reuse it too; Flow Free and Kakuro
+  generate their puzzles in the browser from a seed. All 12 daily games share `assets/js/daily.js` (date-seeded
+  cyrb128 + sfc32 shuffled cycles), so the shared daily is randomised rather than following list order. Bank
+  generators live in `scripts/gen-*.mjs` (`gen-waffle`, `gen-spelling-bee`, `gen-connections`, `gen-strands`,
+  `gen-mini-crossword`, `gen-crossword`).
 - A few deliberate rule disclosures live in each game's FAQ (for example Waffle's 21 tiles and 15
   swaps, Killer Sudoku cages not checked for uniqueness, Backgammon without a doubling cube, Spades
   without Blind Nil or misdeal, Chess with no draw offer, FreeCell capacity formula).

@@ -1,6 +1,7 @@
 // Quordle — per-game test module (WIP harness + `npm run test`).
 import { readFileSync } from 'node:fs';
 
+import { daily } from './_daily.mjs';
 const DATA = JSON.parse(readFileSync('assets/data/wordle.json', 'utf8'));
 const answers = DATA.answers;
 const validSet = new Set(DATA.valid);
@@ -23,23 +24,8 @@ function score(guess, answer) {
   }
   return out;
 }
-function seededRng(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 function dailyWords(dayNo) {
-  const rnd = seededRng(dayNo), out = [], seen = {}, n = answers.length;
-  while (out.length < 4) {
-    const idx = Math.floor(rnd() * n);
-    if (!seen[idx]) { seen[idx] = 1; out.push(answers[idx]); }
-  }
-  return out;
+  return daily.sample(answers.length, 4, 'quordle', dayNo).map((i) => answers[i]);
 }
 const now = new Date();
 const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -353,8 +339,11 @@ export default async function ({ page, ok, shot }) {
   ok(JSON.stringify(s.daily.g[0].r) === JSON.stringify([[1, 0, 2, 0, 2], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]), 'BOBBY scores [1,0,2,0,2] on ABBEY and all-absent on the other three');
   ok((await keysInfo()).b.s === '', 'keyboard keeps its old state while tiles flip');
   await typeWord('x');
-  ok((await state()).daily.cur === '', 'typing is locked during the reveal');
+  ok((await state()).daily.cur === '', 'fast typing is queued, not applied, while the reveal is running');
   await page.waitForTimeout(1650);
+  ok((await state()).daily.cur === 'x', 'the queued keystroke lands when the reveal finishes');
+  await pressBack(1);
+  ok((await state()).daily.cur === '', 'Backspace removes the queued letter');
   await checkBoards(KNOWN, ['bobby'], 'after the reveal every board shows its exact scored row');
   bs = await boards();
   ok(bs.every((b) => !b.rows.some((r) => r.tiles.some((t) => t.flip))), 'flip classes are removed when the reveal ends');

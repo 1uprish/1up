@@ -164,7 +164,7 @@
 
   function newDaily() {
     var d = todayKey();
-    state.daily = { d: d, a: answers[(puzzleNo(d) - 1) % answers.length], g: [], done: 'play', cur: '' };
+    state.daily = { d: d, a: answers[UP.daily.pick(answers.length, 'wordle', puzzleNo(d) - 1)], g: [], done: 'play', cur: '' };
   }
   function ensureDaily() {
     if (!state.daily || state.daily.d !== todayKey()) newDaily();

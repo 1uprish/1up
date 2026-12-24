@@ -27,6 +27,11 @@ if (existsSync(viewsDir)) {
   }
 }
 
+const DAILY_GAMES = new Set([
+  'globe-guess', 'wordle', 'quordle', 'connections', 'crossword', 'mini-crossword',
+  'spelling-bee', 'nerdle', 'waffle', 'strands', 'anagrams', 'word-ladder',
+]);
+
 const N_TOTAL = GAMES.length;
 const N_LIVE = LIVE_GAMES.length;
 const liveBadge = () => `<span class="live-badge" data-live-badge hidden title="Players with a game open right now"><i class="dot dot--accent" aria-hidden="true"></i><span data-live-text>1 playing now</span></span>`;
@@ -784,7 +789,7 @@ export function pageGame(g) {
   ];
 
   const extraHead = `<link rel="stylesheet" href="/assets/css/${g.css}?v=${SITE.version}">`;
-  const extraScripts = `<script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
+  const extraScripts = `${DAILY_GAMES.has(g.slug) ? `<script defer src="/assets/js/daily.js?v=${SITE.version}"></script>` : ''}<script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
 
   return layout({
     title: `${g.name} · play free online, no download`,
@@ -844,7 +849,11 @@ export function pageScores() {
       <div class="sc-stat"><span class="t-label">Most played shelf</span><span class="sc-stat__v sc-stat__name" data-sc-topshelf>–</span></div>
     </div>
     <div class="sc-heat-wrap">
-      <div class="sc-heat" data-sc-heat role="img" aria-label="Time on 1UP Games over the last year"></div>
+      <div class="sc-heat" data-sc-heat role="group" tabindex="0" aria-label="Time on 1UP Games over the last year. Hover, tap or use the arrow keys to read a day." aria-describedby="sc-heat-tip"></div>
+      <div class="sc-heat-legend" aria-hidden="true">
+        <span class="sc-heat-legend__hint t-label">Hover or tap a day for exact time</span>
+        <span class="sc-heat-legend__scale"><span class="t-label">Less</span><span class="sc-heat-legend__sw"><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i></span><span class="t-label">More</span></span>
+      </div>
     </div>
     <div class="sc-stats sc-stats--records" aria-label="Your records">
       <div class="sc-stat"><span class="t-label">Games with a record</span><span class="sc-stat__v t-num" data-sc-played>0</span></div>

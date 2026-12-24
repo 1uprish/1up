@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { daily } from './_daily.mjs';
 const DATA_FILE = fileURLToPath(new URL('../../assets/data/strands.json', import.meta.url));
 const BANK = JSON.parse(readFileSync(DATA_FILE, 'utf8'));
 const PUZZLES = BANK.puzzles;
@@ -11,7 +12,7 @@ const ROOT = '[data-game="strands"]';
 const EPOCH = Date.UTC(2026, 0, 1), DAY = 86400000;
 const now = new Date();
 const TODAY = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - EPOCH) / DAY);
-const DAILY_IDX = ((TODAY % N) + N) % N;
+const DAILY_IDX = daily.pick(N, 'strands', TODAY);
 const dateKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const TODAY_KEY = dateKey(now);
 

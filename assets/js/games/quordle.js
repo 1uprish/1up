@@ -83,12 +83,7 @@
     };
   }
   function dailyWords(dayNo) {
-    var rnd = seededRng(dayNo), out = [], seen = {}, n = answers.length;
-    while (out.length < BOARDS) {
-      var idx = Math.floor(rnd() * n);
-      if (!seen[idx]) { seen[idx] = 1; out.push(answers[idx]); }
-    }
-    return out;
+    return UP.daily.sample(answers.length, BOARDS, 'quordle', dayNo).map(function (idx) { return answers[idx]; });
   }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function todayKey() {

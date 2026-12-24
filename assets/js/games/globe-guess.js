@@ -8,7 +8,7 @@
   var el = { left: root.querySelector('[data-gg-left]'), solved: root.querySelector('[data-gg-solved]'), streak: root.querySelector('[data-gg-streak]'), best: root.querySelector('[data-gg-best]'), label: root.querySelector('[data-gg-label]'), form: root.querySelector('[data-gg-form]'), input: root.querySelector('[data-gg-input]'), list: root.querySelector('[data-gg-list]'), guess: root.querySelector('[data-gg-guess]'), msg: root.querySelector('[data-gg-msg]'), rows: root.querySelector('[data-gg-guesses]'), overlay: root.querySelector('[data-gg-overlay]'), land: root.querySelector('[data-gg-land]'), marks: root.querySelector('[data-gg-marks]'), modes: Array.prototype.slice.call(root.querySelectorAll('[data-gg-mode]')) };
   var C = [], byName = {}, S = null, ready = false, stats = { solved: 0, streak: 0, last: 0, best: null }, statsDay = -1;
   function todayDay() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
-  function dailyIdx() { var n = C.length; return ((todayDay() - DAY0) % n + n) % n; }
+  function dailyIdx() { return UP.daily.pick(C.length, 'globe-guess', todayDay() - DAY0); }
   function dayNo() { return todayDay() - DAY0 + 1; }
   function setMsg(t) { el.msg.textContent = t || ''; }
   function distKm(a, b) {

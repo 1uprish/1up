@@ -1,6 +1,7 @@
 // Daily Word (wordle) — per-game test module (WIP harness + `npm run test`).
 import { readFileSync } from 'node:fs';
 
+import { daily } from './_daily.mjs';
 const DATA = JSON.parse(readFileSync('assets/data/wordle.json', 'utf8'));
 const answers = DATA.answers;
 const validSet = new Set(DATA.valid);
@@ -40,7 +41,7 @@ const keyMap = (pairs) => {
 const now = new Date();
 const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 const dayNo = Math.max(1, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - EPOCH) / 86400000) + 1);
-const dailyAnswer = answers[(dayNo - 1) % answers.length];
+const dailyAnswer = answers[daily.pick(answers.length, 'wordle', dayNo - 1)];
 const zero = () => ({ played: 0, wins: 0, streak: 0, max: 0, dist: [0, 0, 0, 0, 0, 0] });
 const zeroStats = () => ({ daily: zero(), practice: zero() });
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -259,10 +260,13 @@ export default async function ({ page, ok, shot }) {
   s = await state();
   ok(s.daily.g.length === 1 && s.daily.g[0].w === G1 && s.daily.g[0].r.join('') === score(G1, dailyAnswer).join('') && s.daily.cur === '', 'guess and exact two-pass result are saved immediately');
   ok((await keys())[G1[0]].s === '' || (await keys())[G1[0]].s === keyMap([[G1, dailyAnswer]])[G1[0]], 'keyboard result waits for the flip to finish');
-  // typing is locked while tiles flip
+  // fast typing during the flip animation is queued and lands when the reveal ends
   await page.keyboard.press('x');
-  ok((await state()).daily.cur === '', 'typing is ignored while the reveal is running');
+  ok((await state()).daily.cur === '', 'fast typing is queued, not applied, while the reveal is running');
   await page.waitForTimeout(1600);
+  ok((await state()).daily.cur === 'x', 'the queued keystroke lands when the reveal finishes');
+  await page.keyboard.press('Backspace');
+  ok((await state()).daily.cur === '' && (await rowWord(1)) === '', 'Backspace removes the queued letter');
   const r1 = await tilesRow(0);
   ok(r1.every((t) => !t.flip), 'flip classes are removed when the reveal ends');
   ok(r1.map((t) => t.s).join('') === codeOf(score(G1, dailyAnswer)), `row 1 tiles show the exact score ${codeOf(score(G1, dailyAnswer))}`);
@@ -525,7 +529,7 @@ export default async function ({ page, ok, shot }) {
   const tm = new Date(realNow.getFullYear(), realNow.getMonth(), realNow.getDate() + 1, 12, 0, 0);
   const tmKey = `${tm.getFullYear()}-${pad(tm.getMonth() + 1)}-${pad(tm.getDate())}`;
   const tmNo = Math.max(1, Math.round((Date.UTC(tm.getFullYear(), tm.getMonth(), tm.getDate()) - EPOCH) / 86400000) + 1);
-  const tmAnswer = answers[(tmNo - 1) % answers.length];
+  const tmAnswer = answers[daily.pick(answers.length, 'wordle', tmNo - 1)];
   await page.evaluate((ms) => sessionStorage.setItem('wdl-fake-now', String(ms)), tm.getTime());
   await reload();
   s = await state();

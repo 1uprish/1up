@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { daily } from './_daily.mjs';
 const DATA_FILE = fileURLToPath(new URL('../../assets/data/connections.json', import.meta.url));
 const BANK = JSON.parse(readFileSync(DATA_FILE, 'utf8'));
 const PUZZLES = BANK.puzzles;
@@ -17,21 +18,12 @@ const DAY = 86400000;
 const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
 const keyOf = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
 const noOf = (key) => { const p = key.split('-').map(Number); return Math.max(1, Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - EPOCH) / DAY) + 1); };
-// Reference copy of the game's seeded shuffle (mulberry32 + Fisher–Yates over 0..15).
+// Reference copy of the game's daily selection: shared cycled permutation + new seeded shuffle.
 function seededOrder(seed) {
-  let a = seed >>> 0;
-  const rnd = () => {
-    a = (a + 0x6D2B79F5) | 0;
-    let x = Math.imul(a ^ (a >>> 15), 1 | a);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-  const arr = Array.from({ length: 16 }, (_, i) => i);
-  for (let i = 15; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-  return arr;
+  return daily.shuffleIndices(16, 'connections:board:' + (seed >>> 0));
 }
-const dailyIndex = (key) => (noOf(key) - 1) % N;
-const dailySeed = (key) => noOf(key) * 31 + dailyIndex(key);
+const dailyIndex = (key) => daily.pick(N, 'connections', noOf(key) - 1);
+const dailySeed = (key) => daily.seedInt('connections:order:' + (noOf(key) - 1));
 const sameSet = (a, b) => a.length === b.length && a.slice().sort().join() === b.slice().sort().join();
 const inc = (h, n) => String(h).toLowerCase().includes(String(n).toLowerCase());
 const wids = (g) => [g * 4, g * 4 + 1, g * 4 + 2, g * 4 + 3];
@@ -134,7 +126,7 @@ export default async function ({ page, ok, shot }) {
 
   /* ============ A. puzzle bank validation ============ */
   ok(BANK.v === 1 && Array.isArray(PUZZLES), 'bank file parses with a version and puzzle list');
-  ok(N >= 32 && N <= 48, `bank holds ${N} original puzzles (need at least 32)`);
+  ok(N >= 32 && N <= 400, `bank holds ${N} puzzles (need at least 32)`);
   {
     const errs = [], namesAll = new Set(), wordsAll = new Set();
     PUZZLES.forEach((p, i) => {

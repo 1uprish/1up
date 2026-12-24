@@ -50,7 +50,7 @@
   /* ---------- dates & helpers ---------- */
   function todayDay() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
   function dailyNo() { return todayDay() - DAY0 + 1; }
-  function dailyIdx(day) { var n = puzzles.length; return ((day - DAY0) % n + n) % n; }
+  function dailyIdx(day) { return UP.daily.pick(puzzles.length, 'crossword', day - DAY0); }
   function dateLabel(day) { var d = new Date(day * 86400000); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; }
   function setChar(s, i, ch) { return s.slice(0, i) + ch + s.slice(i + 1); }
   function nowMs() { return window.performance && performance.now ? performance.now() : Date.now(); }

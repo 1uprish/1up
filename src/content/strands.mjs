@@ -34,7 +34,7 @@ export default {
     },
     {
       q: 'How does the daily puzzle work?',
-      a: 'The daily puzzle is chosen from your device’s local date, so everyone opening the page on the same day gets the same puzzle and it changes at midnight. There are 14 puzzles in the collection and the date cycles through them, so an old date is replaced by that day’s puzzle rather than left open. Practice and New puzzle serve the next puzzle you have not tried yet.',
+      a: 'The daily puzzle is chosen from your device’s local date, so everyone opening the page on the same day gets the same puzzle and it changes at midnight. There are 76 original puzzles in the collection, shuffled into a fresh random order for each 76-day cycle, so every puzzle appears once before any repeat and an old date is replaced by that day’s puzzle rather than left open. Practice and New puzzle serve the next puzzle you have not tried yet.',
     },
     {
       q: 'Do all 36 squares get used?',
