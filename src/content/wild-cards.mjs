@@ -44,7 +44,7 @@ export default {
     ['Choose a colour on a Wild', ['1', '–', '4'], 'Red, Gold, Teal, Blue; Esc cancels'],
     ['Undo / New game', ['U', 'N'], 'buttons sit on the panel'],
   ],
-  meta: { players: '1 player vs 2–3 bots', time: '3–8 min', offline: true },
+  meta: { players: '1 vs computer', time: '3–8 min', offline: true },
   stageMax: '560px',
   js: 'games/wild-cards.js',
   css: 'games/wild-cards.css',

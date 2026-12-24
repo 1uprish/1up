@@ -51,7 +51,7 @@ export default {
     ['New match', ['N'], 'or press the New match button in the HUD at any time'],
     ['Next hand', ['Enter'], 'after a hand is scored, Enter presses Next hand on the summary'],
   ],
-  meta: { players: '1 player vs 3 AI', time: '15–25 min', offline: true },
+  meta: { players: '1 vs computer', time: '15–25 min', offline: true },
   stageMax: '720px',
   js: 'games/spades.js',
   css: 'games/spades.css',

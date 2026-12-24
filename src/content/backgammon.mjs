@@ -44,7 +44,7 @@ export default {
     ['Roll dice', ['R'], 'or press the Roll dice button'],
     ['Undo this turn', ['U'], 'restores the board to the start of your turn, 3 per game'],
   ],
-  meta: { players: '1 player vs computer', time: '5–15 min', offline: true },
+  meta: { players: '1 vs computer', time: '5–15 min', offline: true },
   stageMax: '700px',
   js: 'games/backgammon.js',
   css: 'games/backgammon.css',

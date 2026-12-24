@@ -49,7 +49,7 @@ export default {
     ['Play a card', ['Tab', 'Enter'], 'only legal cards can be focused and played; tap or click works too'],
     ['New game', ['New game'], 'button in the HUD restarts the match'],
   ],
-  meta: { players: '1 player vs 3 AI', time: '10–20 min', offline: true },
+  meta: { players: '1 vs computer', time: '10–20 min', offline: true },
   stageMax: '700px',
   js: 'games/hearts.js',
   css: 'games/hearts.css',

@@ -205,7 +205,7 @@ function gcard(g, { wide = false } = {}) {
       <a class="gcard__link" href="${g.url}" aria-label="Play ${esc(g.name)}"></a>
       <div class="gcard__art">${artFor(g)}</div>
       <div class="gcard__body">
-        <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>${cat.name}</span><span class="t-label gcard__spec">${g.meta.players} · ${g.meta.time}</span></div>
+        <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>${cat.name}</span><span class="t-label gcard__spec gcard__players">${g.meta.players}</span><span class="t-label gcard__spec gcard__time">${g.meta.time}</span></div>
         <h3 class="gcard__title ${wide ? 't-display gcard__title--xl' : 't-title'}">${esc(g.name)}</h3>
         <p class="gcard__desc ${wide ? 't-body' : 't-small'}">${esc(g.blurb)}</p>
         <div class="gcard__foot"><span class="gcard__play">Play ${icon('arrowRight', 16)}</span><span class="t-label gcard__code">${g.code}</span></div>

@@ -46,7 +46,7 @@ export default {
     ['New race', ['New race'], 'button above the track; the current race is abandoned'],
     ['Change bot pace', ['Rookie', 'Commuter', 'Pro'], 'buttons above the track'],
   ],
-  meta: { players: '1 player vs bot', time: '10–40 sec', offline: true },
+  meta: { players: '1 vs computer', time: '10–40 sec', offline: true },
   stageMax: '680px',
   js: 'games/typing-race.js',
   css: 'games/typing-race.css',

@@ -33,7 +33,7 @@ export default {
     ['Steer', ['←', '→', 'A', 'D'], 'or hold the Left and Right buttons'],
     ['Pause / restart the race', ['P', 'Esc', 'N'], 'pause also triggers when the tab is hidden'],
   ],
-  meta: { players: '1 player vs 3 computer karts', time: '1–2 min', offline: true },
+  meta: { players: '1 vs computer', time: '1–2 min', offline: true },
   stageMax: '420px',
   js: 'games/kart-sprint.js',
   css: 'games/kart-sprint.css',

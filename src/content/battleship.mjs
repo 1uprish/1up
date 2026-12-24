@@ -44,7 +44,7 @@ export default {
     ['Fire', ['Enter'], 'or Space on the focused square'],
     ['Switch grid on mobile', ['Tab'], 'use the Enemy waters / Your fleet tabs'],
   ],
-  meta: { players: '1 player vs computer', time: '5–10 min', offline: true },
+  meta: { players: '1 vs computer', time: '5–10 min', offline: true },
   stageMax: '740px',
   js: 'games/battleship.js',
   css: 'games/battleship.css',

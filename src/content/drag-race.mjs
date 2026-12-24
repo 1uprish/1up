@@ -33,7 +33,7 @@ export default {
     ['Pause', ['P', 'Esc'], 'also pauses when the tab is hidden'],
     ['Reset to staging', ['N'], 'or use the Reset button'],
   ],
-  meta: { players: '1 player vs computer', time: '1–2 min', offline: true },
+  meta: { players: '1 vs computer', time: '1–2 min', offline: true },
   stageMax: '440px',
   js: 'games/drag-race.js',
   css: 'games/drag-race.css',

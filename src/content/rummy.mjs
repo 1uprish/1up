@@ -13,5 +13,5 @@ export default {
   tips: ['Keep an eye on the discard pile. A card that completes a run in your hand is usually worth taking.', 'High cards like kings and queens are heavy deadwood. Discard them early unless they are part of a meld.', 'Do not hold two unrelated pairs for too long. Pick one to chase and throw the other away.'],
   faq: [{ q: 'What counts as deadwood?', a: 'Any card not part of a run or set. Number cards count face value, aces count 1, and jacks, queens and kings count 10.' }, { q: 'What happens on an undercut?', a: 'If you knock and the computer’s deadwood is lower than yours, the computer wins the difference instead. No extra bonus is added.' }, { q: 'Can the defender lay off cards?', a: 'No. This version scores the hands as they stand when someone knocks, so the round resolves immediately.' }],
   controls: [['Draw', ['Draw deck', 'Take discard'], 'buttons at the start of your turn'], ['Discard / Knock', ['Discard', 'Knock'], 'select a card first; Knock needs deadwood ≤ 10']],
-  meta: { players: '1 player vs AI', time: '5–15 min', offline: true }, stageMax: '480px', js: 'games/rummy.js', css: 'games/rummy.css',
+  meta: { players: '1 vs computer', time: '5–15 min', offline: true }, stageMax: '480px', js: 'games/rummy.js', css: 'games/rummy.css',
 };
