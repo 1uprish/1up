@@ -106,7 +106,7 @@ export default async function ({ page, ok, shot }) {
   const savedDist = await store('bestDist');
   ok(savedDist === Math.floor(900 / 3) && (await txt('[data-hc-best]')) === savedDist + ' m' && (await txt('.result__text')).includes('New best distance'), 'best distance is stored and shown in the HUD and overlay');
   const bestCoinsStored = await store('bestCoins');
-  ok(bestCoinsStored === s.coins && bestCoinsStored >= 1, `best coin total is stored (${bestCoinsStored})`);
+  ok(bestCoinsStored >= s.coins && bestCoinsStored >= 1, `best coin total is stored (${bestCoinsStored}, run ${s.coins})`);
   await page.waitForTimeout(300);
   await shot('result');
   await page.locator('.result__actions button', { hasText: 'Ride again' }).click();

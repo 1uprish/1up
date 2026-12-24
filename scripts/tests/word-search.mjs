@@ -389,7 +389,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(160);
   ok((await overlayTitle()) === 'All 12 words found.', `Sports puzzle completes on mobile (${await overlayTitle()})`);
   s = await state();
-  const sportsSecs = Math.max(1, Math.round(s.elapsed / 1000));
+  const sportsSecs = Math.max(1, Math.floor(s.elapsed / 1000));
   bm = await bestMap();
   ok(bm.sports === sportsSecs && bm.countries === 42 && bm.animals === animalsSecs, `Sports best saved without touching other themes (sports ${bm.sports}s)`);
   rtext = await text('.result__text');

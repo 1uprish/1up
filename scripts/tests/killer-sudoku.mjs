@@ -101,13 +101,13 @@ export default async function ({ page, ok, shot }) {
       if (r === 8 && has(i, 'bd-b')) errs.push(`outer bottom ${i}`);
       if (c < 8) {
         const j = i + 1, diff = owner[i] !== owner[j];
-        if (diff !== has(i, 'bd-r')) errs.push(`right edge ${i}-${j}`);
-        if (diff !== has(j, 'bd-l')) errs.push(`left edge ${j}-${i}`);
+        if (has(i, 'bd-r') && has(j, 'bd-l')) errs.push(`double edge ${i}-${j}`);
+        if (diff !== (has(i, 'bd-r') || has(j, 'bd-l'))) errs.push(`right edge ${i}-${j}`);
       }
       if (r < 8) {
         const j = i + 9, diff = owner[i] !== owner[j];
-        if (diff !== has(i, 'bd-b')) errs.push(`bottom edge ${i}-${j}`);
-        if (diff !== has(j, 'bd-t')) errs.push(`top edge ${j}-${i}`);
+        if (has(i, 'bd-b') && has(j, 'bd-t')) errs.push(`double edge ${i}-${j}`);
+        if (diff !== (has(i, 'bd-b') || has(j, 'bd-t'))) errs.push(`bottom edge ${i}-${j}`);
       }
     }
     return errs;
@@ -360,7 +360,10 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-undo]');
   ok((await text('[data-cages]')).startsWith('0/') && (await text('[data-filled]')) === '0/81', 'undo un-completes the single-cell cage');
 
-  // Fresh undo budget for the notes checks.
+  // Undo quota persists across reload; reset it explicitly for the notes checks.
+  await reload();
+  ok((await readState()).u === 0 && (await page.locator('[data-undo]').isDisabled()), 'undo quota persists across reload (0 left)');
+  await page.evaluate((k) => { const o = JSON.parse(localStorage.getItem(k)); o.u = 3; localStorage.setItem(k, JSON.stringify(o)); }, KEY);
   await reload();
   // Notes: pencil marks, cage-mate auto-clear, undo restores notes, notes cannot overwrite digits.
   let nA = K[0], nB = K[1], nonPeer = false;

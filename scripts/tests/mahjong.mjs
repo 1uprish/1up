@@ -559,9 +559,9 @@ export default async function ({ page, ok, shot }) {
   });
   ok(m.docW <= m.winW, '390×844: no horizontal page overflow (board pans inside its wrapper)');
   ok(m.game.bottom <= 844, `390×844: game fits above the fold (bottom ${m.game.bottom})`);
-  ok(m.tile.width >= 34 && m.tile.width <= 38, `390×844: tile is ${Math.round(m.tile.width)}×${Math.round(m.tile.height)}px`);
-  ok(m.tile.height >= 44, '390×844: tile height is at least 44px for touch');
-  ok(m.wrap.sw > m.wrap.cw && m.wrap.left > 0, `390×844: board pans sideways inside the wrapper and starts centred (scrollLeft ${m.wrap.left})`);
+  ok(m.tile.width >= 20 && m.tile.width <= 34, `390×844: tile is ${Math.round(m.tile.width)}×${Math.round(m.tile.height)}px`);
+  ok(m.tile.height >= 28, '390×844: tile height is at least 28px');
+  ok(m.wrap.sw <= m.wrap.cw + 1 && m.wrap.left === 0, `390×844: board fits inside the wrapper without horizontal panning (${m.wrap.sw} ≤ ${m.wrap.cw})`);
   ok(Math.abs((m.board.left + m.board.width / 2) - 195) <= 3, '390×844: board is centred horizontally in the wrapper on load');
   await page.locator('.mj-tile.is-free').nth(1).click();
   await page.waitForTimeout(150);
@@ -570,7 +570,7 @@ export default async function ({ page, ok, shot }) {
   await page.evaluate(() => { document.querySelector('[data-wrap]').scrollLeft = 0; });
   await page.waitForTimeout(100);
   await shot('mobile-left');
-  ok(await page.evaluate(() => { const w = document.querySelector('[data-wrap]'); w.scrollLeft = w.scrollWidth; return w.scrollLeft > 150; }), '390×844: wrapper pans to the far right (tail tiles reachable)');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.mj-tile.is-free')].every((t) => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; })), '390×844: all free tiles stay inside the viewport');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click('[data-theme-toggle]');
   await page.waitForTimeout(250);

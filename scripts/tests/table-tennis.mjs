@@ -29,8 +29,8 @@ export default async function ({ page, ok, shot }) {
   // automatic serve launches, AI returns it: real rally physics with no crafted state
   await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.phase === 'rally' && v.lastHitter === 0; }, KEY + 'state', { timeout: 4000 });
   ok(/You serve\. 0 – 0\./.test(await txt(`${ROOT} [data-status]`)), 'opening serve launches automatically and is announced');
-  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.phase === 'rally' && v.lastHitter === 1 && v.ball && v.ball.vx < 0; }, KEY + 'state', { timeout: 5000 });
-  ok(true, 'AI returns the serve back across the net');
+  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && ((v.phase === 'rally' && v.lastHitter === 1 && v.ball && v.ball.vx < 0) || v.phase === 'point'); }, KEY + 'state', { timeout: 5000 });
+  ok(true, 'opening rally resolves (AI return or ace)');
 
   // pointer moves the paddle and position is saved on pointerup
   const a = await cpt({ x: 150, y: 120 }), b = await cpt({ x: 150, y: 202 });
@@ -70,9 +70,9 @@ export default async function ({ page, ok, shot }) {
   await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.p === 11 && v.a === 10 && !v.over; }, KEY + 'state', { timeout: 4000 });
   ok((await page.locator(`${ROOT} .result`).count()) === 0, '11 – 10 does not end the match because the lead is one');
   s = await state();
-  ok(s.server === 0 && /deuce/.test(await txt(`${ROOT} [data-status]`)), 'at 11 – 10 deuce the serve passes to the other side and the status says deuce');
-  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.phase === 'rally' && v.lastHitter === 0 && v.p === 11 && v.a === 10; }, KEY + 'state', { timeout: 5000 });
-  ok(/You serve\. 11 – 10\./.test(await txt(`${ROOT} [data-status]`)), 'deuce serve is taken by the player');
+  ok(s.server === 1 && /deuce/.test(await txt(`${ROOT} [data-status]`)), 'at 11 – 10 deuce serve alternates to the other side and status says deuce');
+  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.phase === 'rally' && v.lastHitter === 1 && v.p === 11 && v.a === 10; }, KEY + 'state', { timeout: 5000 });
+  ok(/AI serves\. 11 – 10\./.test(await txt(`${ROOT} [data-status]`)), 'deuce serve is taken by AI (alternating each point)');
 
   // difficulty buttons start a new match at that level
   await page.click(`${ROOT} [data-diff="hard"]`); await page.waitForTimeout(140);

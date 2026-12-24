@@ -586,7 +586,7 @@
     var t = e.target;
     var cell = t && t.closest ? t.closest('.wsr-cell') : null;
     if (!cell || !el.grid.contains(cell)) return;
-    if (e.pointerType !== 'touch') e.preventDefault();
+    e.preventDefault();
     var idx = Number(cell.getAttribute('data-i'));
     focusCell(idx);
     drag = { id: e.pointerId, anchor: idx, moved: false };

@@ -36,7 +36,7 @@ export default async function ({ page, ok, shot }) {
   // keyboard: Space starts the countdown, holding ArrowUp launches at GO
   await page.keyboard.press('Space');
   s = await S();
-  ok(s.phase === 'count' && s.tick === 3 && s.countT < 0.2 && !(await page.locator('[data-ks-pause]').isDisabled()), 'Space starts the countdown from three');
+  ok(s.phase === 'count' && s.tick === 3 && s.countT < 0.2 && !(await page.locator('[data-ks-pause]').isDisabled()), `Space starts the countdown from three (${s.phase}, tick ${s.tick}, countT ${s.countT})`);
   await page.keyboard.down('ArrowUp');
   ok((await page.getAttribute('[data-ks-gas]', 'data-held')) === 'true', 'holding ArrowUp marks the Gas button as held');
   await sim(54); // ~0.9 s

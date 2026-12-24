@@ -178,7 +178,7 @@
   pointer-events: none;
 }
 .ld-chip--yard { width: calc(var(--ld-cell) * 1.42); height: calc(var(--ld-cell) * 1.42); font-size: calc(var(--ld-cell) * 0.72); }
-.ld-chip--sm { width: calc(var(--ld-cell) * 0.78); height: calc(var(--ld-cell) * 0.78); font-size: calc(var(--ld-cell) * 0.4); }
+.ld-chip--sm { width: calc(var(--ld-cell) * 0.69); height: calc(var(--ld-cell) * 0.69); font-size: calc(var(--ld-cell) * 0.38); }
 .ld-glyph { pointer-events: none; }
 .ld-badge {
   position: absolute;

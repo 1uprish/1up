@@ -194,6 +194,9 @@
   width: 44px;
   height: max(100%, 44px);
 }
+/* denser 7x7 board: keep targets from overlapping neighbouring line buttons */
+.dab-grid[data-n="7"] .dab-edge--h::after { width: max(100%, 34px); height: 34px; }
+.dab-grid[data-n="7"] .dab-edge--v::after { width: 34px; height: max(100%, 34px); }
 .dab-edge--h {
   width: calc(100% - 14px);
   height: calc(var(--dot) + 14px);

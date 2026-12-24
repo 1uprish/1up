@@ -116,6 +116,7 @@
   function startCountdown() {
     if (!S || S.phase !== 'grid') return;
     S.phase = 'count'; S.countT = 0; S.tick = 3; UP.sfx('tap');
+    paintHud(); draw();
     setStatus('Countdown. Hold the gas for the launch.');
   }
   function togglePause() {

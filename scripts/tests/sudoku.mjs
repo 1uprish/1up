@@ -238,6 +238,9 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.up('Control');
   ok((await domCells())[A].v === '', 'digit pressed with Ctrl is ignored');
   await reload();
+  ok((await readState()).u === 0 && (await page.locator('[data-undo]').isDisabled()), 'undo quota persists across reload (0 left)');
+  await page.evaluate((k) => { const o = JSON.parse(localStorage.getItem(k)); o.u = 3; localStorage.setItem(k, JSON.stringify(o)); }, KEY);
+  await reload();
 
   /* ================= C. notes, auto-clear, hint, persistence ================= */
   await page.click(`.gsu__c[data-i="${A}"]`);

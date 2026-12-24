@@ -223,8 +223,8 @@ export default async function ({ page, ok, shot }) {
   f = await fit(page, ROOT);
   ok(f.sw <= f.iw, `390x844: no horizontal page overflow (${f.sw} <= ${f.iw})`);
   ok(f.bottom <= 844, `390x844: game fits the first screen (bottom ${f.bottom})`);
-  const handMetrics = await page.evaluate(() => { const h = document.querySelector('[data-wc-handrail]'); return { sw: h.scrollWidth, cw: h.clientWidth }; });
-  ok(handMetrics.sw > handMetrics.cw, `nine cards scroll inside the hand rail (${handMetrics.sw} > ${handMetrics.cw})`);
+  const handMetrics = await page.evaluate(() => { const h = document.querySelector('[data-wc-handrail]'); const cards = [...h.querySelectorAll('.wc-card')].map((c) => c.getBoundingClientRect()); return { sw: h.scrollWidth, cw: h.clientWidth, maxRight: Math.max(...cards.map((c) => c.right)), minLeft: Math.min(...cards.map((c) => c.left)) }; });
+  ok(handMetrics.sw <= handMetrics.cw + 1 && handMetrics.minLeft >= 0 && handMetrics.maxRight <= 390, `nine cards wrap inside the hand rail, all visible (${Math.round(handMetrics.maxRight)} ≤ 390)`);
   await shot('mobile');
   await play(5); /* Red 5, first card in the rail */
   await waitHuman();
