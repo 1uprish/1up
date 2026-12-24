@@ -30,6 +30,13 @@ if (existsSync(viewsDir)) {
 const N_TOTAL = GAMES.length;
 const N_LIVE = LIVE_GAMES.length;
 const liveBadge = () => `<span class="live-badge" data-live-badge hidden title="Players with a game open right now"><i class="dot dot--accent" aria-hidden="true"></i><span data-live-text>1 playing now</span></span>`;
+const ORG_LD = {
+  '@type': 'Organization',
+  name: SITE.name,
+  url: SITE.url + '/',
+  logo: SITE.url + '/assets/img/icon-512.png',
+  sameAs: ['https://x.com/1uprish', 'https://x.com/annunjaya', 'https://github.com/1uprish/1up'],
+};
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -470,6 +477,7 @@ ${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
       url: SITE.url + '/',
       description: SITE.description,
       inLanguage: 'en',
+      publisher: Object.assign({ '@type': 'Organization' }, ORG_LD),
     },
     faqLd(HOME_FAQ),
   ];
@@ -754,12 +762,12 @@ export function pageGame(g) {
       description: g.blurb,
       gamePlatform: 'Web browser',
       applicationCategory: 'Game',
-      genre: ['Puzzle', cat.name],
+      genre: Array.from(new Set(['Puzzle', cat.name])),
       playMode: 'SinglePlayer',
       operatingSystem: 'Any modern browser',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       isAccessibleForFree: true,
-      publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/' },
+      publisher: Object.assign({ '@type': 'Organization' }, ORG_LD),
     },
     crumbsLd(crumbItems),
     faqLd(g.faq),
@@ -879,6 +887,8 @@ export function pageAbout() {
       <p class="t-body">Two font files, about 52 KB. No third-party analytics, no advertising networks and no third-party scripts. Scores and settings stay in your browser’s local storage; visits and game starts are counted in aggregate without cookies. Games you open keep working offline.</p>
       <h2 class="t-h3">Built one at a time</h2>
       <p class="t-body">${PLANNED_GAMES.length ? `2048 is live. The other ${N_TOTAL - 1} games are queued on the bench and arrive in the open, each built to the same standard. If you want to see the road map, the <a class="link" href="/games/">catalog</a> shows every game and which shelf it belongs to.` : `All ${N_TOTAL} games are on the shelf, built one at a time to the same standard. The <a class="link" href="/games/">catalog</a> shows every game and which shelf it belongs to.`}</p>
+      <h2 class="t-h3">Who builds 1UP</h2>
+      <p class="t-body">1UP Games is built and maintained by <a class="link" href="https://x.com/annunjaya" target="_blank" rel="noopener noreferrer">@annunjaya</a> and <a class="link" href="https://x.com/1uprish" target="_blank" rel="noopener noreferrer">@1uprish</a>. The site, game code and tests are open on <a class="link" href="https://github.com/1uprish/1up" target="_blank" rel="noopener noreferrer">GitHub</a>, and progress notes go on X.</p>
       <h2 class="t-h3">Contact</h2>
       <p class="t-body">Found a bug, want a game added, or have a question? Email <a class="link" href="mailto:${SITE.email}">${SITE.email}</a>.</p>
     </div>
@@ -904,7 +914,8 @@ export function pageAbout() {
     path: '/about/',
     pageId: 'about',
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About 1UP Games', url: SITE.url + '/about/' },
+      { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About 1UP Games', url: SITE.url + '/about/', mainEntity: Object.assign({ '@type': 'Organization' }, ORG_LD) },
+      Object.assign({ '@context': 'https://schema.org' }, ORG_LD),
       crumbsLd([{ name: 'Home', href: '/' }, { name: 'About', href: '/about/' }]),
     ],
     content,

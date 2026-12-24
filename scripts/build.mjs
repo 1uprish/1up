@@ -188,20 +188,30 @@ write(
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 write('_headers', readFileSync(join(root, 'src/headers.txt'), 'utf8'));
 
+const srcDate = (files) => {
+  let t = 0;
+  for (const f of files) { try { t = Math.max(t, statSync(join(root, f)).mtimeMs); } catch {} }
+  return new Date(t || Date.now()).toISOString().slice(0, 10);
+};
+const staticDate = srcDate(['src/templates.mjs', 'assets/js/site.js', 'assets/js/footer.js']);
+const categoryDate = srcDate(['src/site.config.mjs', 'src/templates.mjs']);
+const gameDate = (slug) => srcDate([
+  `src/content/${slug}.mjs`, `src/views/${slug}.mjs`, `assets/js/games/${slug}.js`, `assets/css/games/${slug}.css`,
+]);
 const sitemapPaths = [
-  { path: '/', priority: '1.0', freq: 'daily' },
-  { path: '/games/', priority: '0.9', freq: 'weekly' },
-  ...CATEGORIES.map((c) => ({ path: `/${c.slug}/`, priority: '0.8', freq: 'weekly' })),
-  ...LIVE_GAMES.map((g) => ({ path: g.url, priority: '0.9', freq: 'weekly' })),
-  { path: '/scores/', priority: '0.5', freq: 'monthly' },
-  { path: '/stats/', priority: '0.4', freq: 'daily' },
-  { path: '/about/', priority: '0.3', freq: 'monthly' },
-  { path: '/privacy/', priority: '0.2', freq: 'yearly' },
+  { path: '/', priority: '1.0', freq: 'daily', lastmod: srcDate(['src/templates.mjs', 'assets/js/home.js', 'assets/css/site.css']) },
+  { path: '/games/', priority: '0.9', freq: 'weekly', lastmod: staticDate },
+  ...CATEGORIES.map((c) => ({ path: `/${c.slug}/`, priority: '0.8', freq: 'weekly', lastmod: categoryDate })),
+  ...LIVE_GAMES.map((g) => ({ path: g.url, priority: '0.9', freq: 'weekly', lastmod: gameDate(g.slug) })),
+  { path: '/scores/', priority: '0.5', freq: 'monthly', lastmod: staticDate },
+  { path: '/stats/', priority: '0.4', freq: 'daily', lastmod: staticDate },
+  { path: '/about/', priority: '0.3', freq: 'monthly', lastmod: staticDate },
+  { path: '/privacy/', priority: '0.2', freq: 'yearly', lastmod: staticDate },
 ];
 write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths
-    .map((p) => `  <url><loc>${SITE.url}${p.path}</loc><changefreq>${p.freq}</changefreq><priority>${p.priority}</priority></url>`)
+    .map((p) => `  <url><loc>${SITE.url}${p.path}</loc><lastmod>${p.lastmod}</lastmod><changefreq>${p.freq}</changefreq><priority>${p.priority}</priority></url>`)
     .join('\n')}\n</urlset>\n`,
 );
 
