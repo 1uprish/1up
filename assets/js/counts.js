@@ -1,20 +1,27 @@
 /* 1UP first-party aggregate counts. No cookies, no personal data. */
 (function () {
   'use strict';
-  function send(path, body) {
+  if (location.pathname === '/stats/' || location.pathname === '/stats') return;
+  function send(path, body, beacon) {
     try {
+      var payload = JSON.stringify(body || {});
+      if (beacon && navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'application/json' });
+        if (navigator.sendBeacon(path, blob)) return;
+      }
       if (!window.fetch) return;
       fetch(path, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body || {}),
+        body: payload,
         credentials: 'omit',
         keepalive: true
       }).catch(function () {});
     } catch (e) {}
   }
+  send('/api/pageview', { path: location.pathname });
   try {
-    if (location.pathname !== '/stats/' && location.pathname !== '/stats' && !sessionStorage.getItem('1up:session')) {
+    if (!sessionStorage.getItem('1up:session')) {
       sessionStorage.setItem('1up:session', '1');
       send('/api/visit');
     }

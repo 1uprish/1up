@@ -123,10 +123,11 @@ npm run deploy      # build, deploy to Cloudflare Pages
 
 - Theme preference, sound, favorites, recently played and all game saves are kept in `localStorage`
   under `1up:*` keys only. No cookies, no third-party scripts.
-- First-party aggregate counts: `functions/api/visit.js`, `play.js` and `stats.js` use the `DB` D1
-  binding (`1up-analytics`, tables in `scripts/analytics.sql`) to count one visit per tab session and one
-  play per game on first interaction. No IP addresses or personal data are stored. Live totals:
-  `https://1upgames.xyz/stats` (JSON at `/api/stats`).
+- First-party aggregate counts: `functions/api/visit.js`, `pageview.js`, `play.js` and `stats.js` use
+  the `DB` D1 binding (`1up-analytics`, tables in `scripts/analytics.sql`) to count visits per tab
+  session, page views by path, daily unique visitors (SHA-256 of UTC day, random salt, IP and UA with
+  hashes/salts deleted after 48 hours) and plays per game on first interaction. No cookies, raw IPs
+  or personal data are stored. Live totals: `https://1upgames.xyz/stats` (JSON at `/api/stats`).
 - `/scores/` is the local leaderboard: it reads every game’s `1up:v1:<slug>:*` records in the browser
   to show personal bests, totals, streaks and a shelf rank with a progress bar. “Erase local data”
   removes all `1up:v1:*` keys (scores, stats and games in progress) but keeps theme, sound and favourites.

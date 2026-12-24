@@ -24,7 +24,7 @@ export function startServer(port = 4173) {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       if (pathname.includes('..') || pathname.includes('\0')) throw new Error('bad path');
-      if (pathname === '/api/visit' || pathname === '/api/play') {
+      if (pathname === '/api/visit' || pathname === '/api/play' || pathname === '/api/pageview') {
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
         res.end('{"ok":true}');
         return;

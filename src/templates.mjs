@@ -409,7 +409,7 @@ export function pageHome() {
   <div class="container">
     ${secHead('03', 'Spec', 'What every game gets.')}
     <div class="why-grid">
-      <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser only. There is nothing to sign into; only aggregate visit and game-start counts are sent, with no cookies or personal data.</p></div>
+      <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser only. There is nothing to sign into; we also keep cookie-free aggregate counts of visits, page views, daily unique visitors and game starts. No personal profiles.</p></div>
       <div class="why"><span class="t-label">B / Offline</span><h3 class="t-h3">Works with no Wi-Fi.</h3><p class="t-body">Games you open stay cached on your device. Play on the plane, on the bus, in the basement.</p></div>
       <div class="why"><span class="t-label">C / Light</span><h3 class="t-h3">Small on purpose.</h3><p class="t-body">Two font files, no frameworks and lightweight thumbnails. Every page is static HTML and loads fast, even on a slow connection.</p></div>
       <div class="why"><span class="t-label">D / Consistent</span><h3 class="t-h3">One spec for every game.</h3><p class="t-body">Keyboard and touch parity, dark mode, undo where it makes sense, saved best scores and a board that fits your screen.</p></div>
@@ -896,7 +896,7 @@ export function pagePrivacy() {
       <h2 class="t-h3">Offline cache</h2>
       <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. The cache lives in your browser and is updated when you return to the site.</p>
       <h2 class="t-h3">Aggregate counts</h2>
-      <p class="t-body">We count two things on our own server, without cookies or any personal identifier: one visit per browser tab session, and one play per game when you first interact with it. Only running totals are stored, a daily visit count and a per-game play count. We do not store IP addresses, user agents, locations or game results with these counts, and there is no third-party analytics service. You can see the live totals on the <a class="link" href="/stats/">site stats page</a>.</p>
+      <p class="t-body">We count four things on our own server, without cookies: visits, page views, daily unique visitors and games played. Visits count once per browser tab session. Page views count each page load by path. Daily unique visitors are estimated by hashing the UTC day, a random daily salt, your connection IP and browser string with SHA-256; only that day’s count is kept, and the hash and salt are deleted after 48 hours. Games played counts once per game per tab session when you first interact with it. Only aggregate totals are stored. We do not store raw IP addresses, locations, game results or personal data with these counts, and there is no third-party analytics service. You can see the live totals on the <a class="link" href="/stats/">site stats page</a> and inspect the raw numbers at <a class="link" href="/api/stats">/api/stats</a>.</p>
       <h2 class="t-h3">Server logs</h2>
       <p class="t-body">Like any website, the host that serves these files keeps standard request logs (IP address, time, page, browser). We do not combine those logs with anything else or use them to build profiles.</p>
       <h2 class="t-h3">No tracking, no ads</h2>
@@ -922,7 +922,7 @@ export function pagePrivacy() {
 
   return layout({
     title: 'Privacy',
-    desc: '1UP Games privacy: no accounts, no third-party analytics or tracking. Scores stay in your browser; aggregate visit and play counts are cookie-free.',
+    desc: '1UP Games privacy: no accounts, no third-party analytics or tracking. Scores stay in your browser; aggregate visit, unique, page and play counts are cookie-free.',
     path: '/privacy/',
     pageId: 'privacy',
     jsonLd: [
@@ -974,11 +974,12 @@ export function page404() {
 }
 
 export function pageStats() {
+  const GH = 'https://github.com/1uprish/1up/blob/main/';
   const content = `<section class="page-head stats-head">
   <div class="container">
     <p class="t-label kicker">Live site stats</p>
     <h1 class="t-display page-head__title">The shelf,<br>by the numbers<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">Cookie-free counts from this site. No accounts, no IP addresses, no third-party trackers. One visit per tab session, one play per game when you first interact.</p>
+    <p class="page-head__lede t-body">Cookie-free counts from this site. No accounts, no stored IP addresses, no third-party trackers. Counts are public, including the raw JSON and the code that records them.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -986,37 +987,51 @@ export function pageStats() {
     <div class="stats-cards" aria-live="polite">
       <div class="stat-card"><span class="t-label">Total visits</span><strong class="t-num" data-stat="visits">–</strong><span class="t-small">Tab sessions, not unique people</span></div>
       <div class="stat-card"><span class="t-label">Visits today</span><strong class="t-num" data-stat="today">–</strong><span class="t-small" data-stat="day">UTC day</span></div>
+      <div class="stat-card"><span class="t-label">Unique today</span><strong class="t-num" data-stat="unique">–</strong><span class="t-small">Daily salted hash, no IP stored</span></div>
       <div class="stat-card"><span class="t-label">Games played</span><strong class="t-num" data-stat="plays">–</strong><span class="t-small">First interaction per game per session</span></div>
-      <div class="stat-card"><span class="t-label">Games with plays</span><strong class="t-num" data-stat="gamesCount">–</strong><span class="t-small">of ${N_LIVE} live games</span></div>
+      <div class="stat-card"><span class="t-label">Plays today</span><strong class="t-num" data-stat="playsToday">–</strong><span class="t-small">Live games only</span></div>
+      <div class="stat-card"><span class="t-label">Page views</span><strong class="t-num" data-stat="pageviews">–</strong><span class="t-small">All pages, one per load</span></div>
     </div>
     <p class="t-small stats-note" data-stats-note>Loading live counts…</p>
     <div class="stats-grid">
       <section class="panel stats-panel" aria-labelledby="stats-games-h">
-        <div class="panel__bar"><h2 class="t-label" id="stats-games-h">Most played games</h2><span class="t-label">Plays</span></div>
+        <div class="panel__bar"><h2 class="t-label" id="stats-games-h">Most played games</h2><span class="t-label" data-stats-games-count>Plays</span></div>
         <ol class="stats-list" data-stats-games></ol>
         <p class="t-small stats-empty" data-stats-games-empty hidden>No games played yet. Be the first.</p>
       </section>
       <section class="panel stats-panel" aria-labelledby="stats-days-h">
-        <div class="panel__bar"><h2 class="t-label" id="stats-days-h">Visits, last 30 days</h2><span class="t-label">Per UTC day</span></div>
-        <div class="stats-bars" data-stats-days role="img" aria-label="Daily visits chart"></div>
+        <div class="panel__bar"><h2 class="t-label" id="stats-days-h">Visits and uniques, last 30 days</h2><span class="stats-legend"><i class="stats-legend__v"></i>Visits <i class="stats-legend__u"></i>Unique</span></div>
+        <div class="stats-bars" data-stats-days role="img" aria-label="Daily visits and unique visitors chart"></div>
         <div class="stats-bars__axis" data-stats-axis aria-hidden="true"></div>
         <p class="t-small stats-empty" data-stats-days-empty hidden>No visits recorded yet.</p>
       </section>
     </div>
+    <section class="panel stats-panel" aria-labelledby="stats-pages-h">
+      <div class="panel__bar"><h2 class="t-label" id="stats-pages-h">Most viewed pages</h2><span class="t-label">Page views</span></div>
+      <ol class="stats-list stats-list--pages" data-stats-pages></ol>
+      <p class="t-small stats-empty" data-stats-pages-empty hidden>No page views recorded yet.</p>
+    </section>
     <section class="panel stats-about" aria-labelledby="stats-about-h">
-      <h2 class="t-label panel__h" id="stats-about-h">What is counted</h2>
+      <h2 class="t-label panel__h" id="stats-about-h">How these numbers are counted</h2>
       <ul class="ticks">
-        <li>One visit when a tab opens the site for the first time in that tab session.</li>
-        <li>One play per game when you first click, tap or press a key inside that game during the session.</li>
-        <li>Only running totals: visits per UTC day and plays per game. No IP addresses, user agents, locations, game results or individual histories are stored with them.</li>
+        <li><strong>Visits:</strong> one per browser tab session, recorded as a daily UTC total. This is not a count of people.</li>
+        <li><strong>Unique visitors:</strong> once per UTC day, using a SHA-256 hash of the day, a random daily salt, the connection IP and browser string. Only the day's count is kept; the hashes and salts are deleted after 48 hours. No raw IP or browser string is stored.</li>
+        <li><strong>Games played:</strong> one per game per tab session, on the first click, tap or key press inside that game. Stored as a total and a daily count per game.</li>
+        <li><strong>Page views:</strong> one for each page load, grouped by path and daily UTC total. The stats page itself is not counted.</li>
+        <li>No cookies, names, emails, locations, game results or cross-site data are collected. Counts live in Cloudflare D1 and are served only from the Cloudflare site; the GitHub Pages mirror and offline play are not counted.</li>
       </ul>
-      <p class="t-small">Counts are stored in Cloudflare D1 and served only from the Cloudflare site. The GitHub Pages mirror and offline play are not counted. Read the <a class="link" href="/privacy/">privacy page</a> for the full detail.</p>
+      <p class="t-small">Inspect the live totals as JSON at <a class="link" href="/api/stats">/api/stats</a>, read the <a class="link" href="/privacy/">privacy page</a>, or check the open-source counter code:
+        <a class="link" href="${GH}functions/api/visit.js">visit.js</a>,
+        <a class="link" href="${GH}functions/api/play.js">play.js</a>,
+        <a class="link" href="${GH}functions/api/pageview.js">pageview.js</a>,
+        <a class="link" href="${GH}functions/api/stats.js">stats.js</a> and
+        <a class="link" href="${GH}scripts/analytics.sql">analytics.sql</a>.</p>
     </section>
   </div>
 </section>`;
   return layout({
     title: 'Site stats',
-    desc: 'Live, cookie-free counts for 1UP Games: total visits, visits today, games played and the most played games. No accounts, no IP addresses, no third-party trackers.',
+    desc: 'Live, cookie-free counts for 1UP Games: visits, daily unique visitors, games played, page views and the most played games. No accounts, no stored IP addresses, no third-party trackers.',
     path: '/stats/',
     active: 'stats',
     pageId: 'stats',
