@@ -14,7 +14,8 @@
     "data": "node scripts/data.mjs",
     "deploy": "node scripts/deploy.mjs",
     "deploy:cf": "node scripts/build.mjs && npx --yes wrangler@4 pages deploy dist --project-name=1up --branch=main",
-    "wordbank": "node scripts/wordbank.mjs"
+    "wordbank": "node scripts/wordbank.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

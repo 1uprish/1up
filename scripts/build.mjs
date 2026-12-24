@@ -187,6 +187,8 @@ write(
 
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 write('_headers', readFileSync(join(root, 'src/headers.txt'), 'utf8'));
+const INDEXNOW_KEY = readFileSync(join(root, 'src/indexnow-key.txt'), 'utf8').trim();
+write(`${INDEXNOW_KEY}.txt`, `${INDEXNOW_KEY}\n`);
 
 const srcDate = (files) => {
   let t = 0;
