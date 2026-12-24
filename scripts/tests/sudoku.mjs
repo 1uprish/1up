@@ -113,40 +113,46 @@ export default async function ({ page, ok, shot }) {
   ok(sec(await text('[data-time]')) <= 1, 'timer starts at 0:00');
   await shot('initial');
 
-  // Difficulty tabs: real clicks, each generates a fresh puzzle with the right clue count and a unique solution.
+  // Difficulty tabs: real clicks respond immediately; the pre-generated puzzle is applied without blocking the click.
+  // State must be for the requested difficulty and a fresh puzzle.
+  const waitDiff = (d, prevP) => page.waitForFunction(({ k, d, prevP }) => {
+    const s = JSON.parse(localStorage.getItem(k) || 'null');
+    return !!s && s.d === d && s.p !== prevP;
+  }, { k: KEY, d, prevP }, { timeout: 15000 });
   for (const d of ['medium', 'hard', 'expert']) {
-    const click = () => page.evaluate((d) => {
+    const prevP = (await readState()).p;
+    const r = await page.evaluate((d) => {
       const b = document.querySelector(`[data-diff="${d}"]`);
       const t0 = performance.now();
       b.click();
       return { ms: performance.now() - t0, pressed: b.getAttribute('aria-pressed') };
     }, d);
-    let r = await click();
-    if (r.ms >= 200) { await page.click('[data-diff="easy"]'); r = await click(); } // retry once after a scheduler pause on a busy machine
+    await waitDiff(d, prevP);
     st = await readState();
     ok(st.d === d && clues(st.p) === CLUES[d], `${d}: generates a ${CLUES[d]}-clue puzzle`);
     ok(validComplete(st.s) && consistent(st.p, st.s), `${d}: clues agree with a complete valid solution`);
     ok(countSolutions(st.p, 2) === 1, `${d}: exactly one solution`);
     ok(r.pressed === 'true', `${d}: tab is pressed`);
-    ok(r.ms < 200, `${d}: generation under 200ms (${r.ms.toFixed(1)} ms)`);
+    ok(r.ms < 200, `${d}: click responds without waiting for generation (${r.ms.toFixed(1)} ms < 200 ms)`);
     ok((await text('[data-best]')) === '–', `${d}: best shows a dash with no saved time`);
   }
 
-  // Reliability + speed of repeated generation (New puzzle keeps the current difficulty).
-  const stress = await page.evaluate(() => {
-    const out = [], b = document.querySelector('[data-new]');
-    for (let i = 0; i < 6; i++) {
+  // Reliability + responsiveness of repeated generation (New puzzle keeps the current difficulty).
+  const stress = [];
+  for (let i = 0; i < 6; i++) {
+    const prevP = (await readState()).p;
+    const ms = await page.evaluate(() => {
       const t0 = performance.now();
-      b.click();
-      const ms = performance.now() - t0;
-      out.push({ ms, st: JSON.parse(localStorage.getItem('1up:v1:sudoku:state')) });
-    }
-    return out;
-  });
+      document.querySelector('[data-new]').click();
+      return performance.now() - t0;
+    });
+    await waitDiff('expert', prevP);
+    stress.push({ ms, st: await readState() });
+  }
   ok(stress.every((r) => r.st.d === 'expert' && clues(r.st.p) === 24), 'New puzzle regenerates at the current difficulty (Expert, 24 clues)');
   ok(stress.every((r) => countSolutions(r.st.p, 2) === 1 && validComplete(r.st.s) && consistent(r.st.p, r.st.s)), 'six Expert regenerations are all unique and valid');
   const stressMs = stress.map((r) => r.ms).sort((a, b) => a - b);
-  ok(stressMs[3] < 200, `Expert generation median ${stressMs[3].toFixed(1)} ms over 6 runs (< 200 ms; worst ${stressMs[5].toFixed(1)} ms incl. scheduler noise)`);
+  ok(stressMs[3] < 200, `Expert New puzzle click median ${stressMs[3].toFixed(1)} ms over 6 runs (< 200 ms; worst ${stressMs[5].toFixed(1)} ms incl. scheduler noise)`);
 
   // Timer ticks while the puzzle is open.
   const t1 = await text('[data-time]');
@@ -155,7 +161,11 @@ export default async function ({ page, ok, shot }) {
   ok(sec(t2) > sec(t1), `timer ticks while playing (${t1.trim()} → ${t2.trim()})`);
 
   /* ================= B. real input: selection, keyboard, pad, conflicts ================= */
-  await page.click('[data-diff="easy"]');
+  {
+    const prevP = (await readState()).p;
+    await page.click('[data-diff="easy"]');
+    await waitDiff('easy', prevP);
+  }
   st = await readState();
   ok(st.d === 'easy' && clues(st.p) === 40, 'switching back to Easy starts a fresh Easy puzzle');
   ok((await text('[data-diff="easy"]')) !== '' && (await page.locator('[data-diff="easy"]').getAttribute('aria-pressed')) === 'true', 'Easy tab is active');
@@ -379,8 +389,11 @@ export default async function ({ page, ok, shot }) {
   await shot('win');
 
   // Next difficulty action.
-  await page.click('.result__actions .btn--secondary');
-  await page.waitForTimeout(150);
+  {
+    const prevP = (await readState()).p;
+    await page.click('.result__actions .btn--secondary');
+    await waitDiff('medium', prevP);
+  }
   ok((await page.locator('.result').count()) === 0, 'next-difficulty action closes the overlay');
   st = await readState();
   ok(st.d === 'medium' && clues(st.p) === 33 && countSolutions(st.p, 2) === 1 && st.so === 0, 'next-difficulty action starts a unique Medium puzzle');
@@ -414,7 +427,7 @@ export default async function ({ page, ok, shot }) {
   // Play again keeps difficulty.
   const solvedMedium = (await readState()).p;
   await page.click('.result__actions .btn--primary');
-  await page.waitForTimeout(150);
+  await waitDiff('medium', solvedMedium);
   st = await readState();
   ok((await page.locator('.result').count()) === 0 && st.d === 'medium' && clues(st.p) === 33 && st.so === 0, 'Play again starts a fresh Medium puzzle');
   ok(countSolutions(st.p, 2) === 1 && (await text('[data-hints]')) === '0' && sec(await text('[data-time]')) <= 1, 'fresh puzzle is unique and HUD counters reset');

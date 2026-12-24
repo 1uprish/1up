@@ -329,8 +329,8 @@ export default async function ({ page, ok, shot }) {
     return { flip: e.classList.contains('is-flip'), name: cs.animationName, delay: cs.animationDelay, dur: cs.animationDuration };
   }));
   ok(flips.every((f) => f.flip && f.name.includes('qdl-flip')), 'submitted row tiles flip');
-  ok(flips.map((f) => f.delay).join(',') === '0s,0.26s,0.52s,0.78s,1.04s', `flip is staggered ~260ms per tile (${flips.map((f) => f.delay).join(' ')})`);
-  ok(flips.every((f) => f.dur === '0.5s'), 'each flip lasts 500ms');
+  ok(flips.map((f) => f.delay).join(',') === '0s,0.12s,0.24s,0.36s,0.48s', `flip is staggered ~120ms per tile (${flips.map((f) => f.delay).join(' ')})`);
+  ok(flips.every((f) => f.dur === '0.26s'), 'each flip lasts 260ms');
   const flipBoards = await page.locator('.qdl-board__row:not(.is-active)').evaluateAll((rows) => rows.map((r) => Array.from(r.querySelectorAll('.qdl-tile.is-flip')).length));
   ok(flipBoards.length === 4 && flipBoards.every((n) => n === 5), `the new row flips on all four open boards (${flipBoards.join(',')})`);
   s = await state();
@@ -340,7 +340,7 @@ export default async function ({ page, ok, shot }) {
   ok((await keysInfo()).b.s === '', 'keyboard keeps its old state while tiles flip');
   await typeWord('x');
   ok((await state()).daily.cur === '', 'fast typing is queued, not applied, while the reveal is running');
-  await page.waitForTimeout(1650);
+  await page.waitForTimeout(900);
   ok((await state()).daily.cur === 'x', 'the queued keystroke lands when the reveal finishes');
   await pressBack(1);
   ok((await state()).daily.cur === '', 'Backspace removes the queued letter');

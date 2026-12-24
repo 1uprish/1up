@@ -4,7 +4,7 @@
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('jigsaw');
   var el = { moves: root.querySelector('[data-jg-moves]'), time: root.querySelector('[data-jg-time]'), best: root.querySelector('[data-jg-best]'), board: root.querySelector('[data-jg-board]'), preview: root.querySelector('[data-jg-preview]'), full: root.querySelector('[data-jg-full]'), overlay: root.querySelector('[data-jg-overlay]'), status: root.querySelector('[data-jg-status]'), progress: root.querySelector('[data-jg-progress]'), hold: root.querySelector('[data-jg-hold]'), segs: Array.prototype.slice.call(root.querySelectorAll('[data-jg-size]')) };
-  var S = null, sel = -1, runSince = 0, off = null, tiles = [];
+  var S = null, sel = -1, runSince = 0, off = null, tiles = [], uiTimer = 0;
   var PAL = ['#e3b64a', '#8fae5f', '#7f9dca', '#a988c0', '#e0855a', '#6fb8ae', '#f2f1ec', '#1b1406'];
   function bestKey(size) { return 'best' + size; }
   function getBest(size) { var v = Number(store.get(bestKey(size), 0)); return v > 0 ? v : null; }
@@ -97,8 +97,11 @@
     el.progress.textContent = inPlace + '/' + S.order.length + ' in place';
     el.segs.forEach(function (b) { var on = Number(b.getAttribute('data-jg-size')) === S.size; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
   }
-  function startTimer() { if (!S.started) { S.started = true; runSince = nowMs(); } }
-  function stopTimer() { if (runSince) { S.elapsed = elapsed(); runSince = 0; } }
+  function paintTime() { if (S) el.time.textContent = fmt(elapsed()); }
+  function startTick() { if (!uiTimer) uiTimer = setInterval(paintTime, 250); }
+  function stopTick() { if (uiTimer) { clearInterval(uiTimer); uiTimer = 0; } }
+  function startTimer() { if (!S.started) { S.started = true; runSince = nowMs(); startTick(); } }
+  function stopTimer() { if (runSince) { S.elapsed = elapsed(); runSince = 0; } stopTick(); }
   function click(p) {
     if (!S || S.done) return;
     if (sel < 0) { sel = p; UP.sfx('tap'); paint(); setStatus('Tile selected. Pick another to swap.'); return; }
@@ -119,16 +122,16 @@
     UP.result({ mount: el.overlay, kicker: S.size + '×' + S.size + ' puzzle', title: 'Picture complete.', text: (isBest ? 'New best for ' + S.size + '×' + S.size + '! ' : 'Best for ' + S.size + '×' + S.size + ': ' + getBest(S.size) + ' moves. ') + 'Solved in ' + S.moves + ' swaps.', stats: [['Moves', String(S.moves)], ['Time', secs], ['Best moves', String(getBest(S.size))], ['Grid', S.size + '×' + S.size]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View picture', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.size); else el.overlay.replaceChildren(); });
   }
   function newGame(size) {
-    S = fresh(size || S.size); sel = -1; runSince = 0; el.overlay.replaceChildren(); el.preview.hidden = true;
+    S = fresh(size || S.size); sel = -1; runSince = 0; stopTick(); el.overlay.replaceChildren(); el.preview.hidden = true;
     save(); makeScene(); build(); paint(); setStatus('Tap two tiles to swap them.');
   }
-  function tick() {
-    if (S && S.started && !S.done && !runSince && !document.hidden) runSince = nowMs();
-    if (S) { el.time.textContent = fmt(elapsed()); if (S.started && !S.done) save(); }
-  }
-  setInterval(tick, 500);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (runSince) { S.elapsed = elapsed(); runSince = 0; save(); } } else if (S && S.started && !S.done) runSince = nowMs(); });
-  window.addEventListener('pagehide', function () { if (S && runSince) { S.elapsed = elapsed(); runSince = 0; save(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (runSince) { S.elapsed = elapsed(); runSince = 0; save(); }
+      stopTick();
+    } else if (S && S.started && !S.done) { runSince = nowMs(); startTick(); }
+  });
+  window.addEventListener('pagehide', function () { stopTick(); if (S && runSince) { S.elapsed = elapsed(); runSince = 0; save(); } else if (S) save(); });
   el.segs.forEach(function (b) { b.addEventListener('click', function () { var sz = Number(b.getAttribute('data-jg-size')); if (sz !== S.size) { UP.sfx('tap'); newGame(sz); } }); });
   root.querySelector('[data-jg-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(S.size); });
   function showPreview(on) { if (S.done) return; el.preview.hidden = !on; }
@@ -141,6 +144,6 @@
   el.hold.addEventListener('blur', function () { showPreview(false); });
   window.__jg = { get state() { return S; }, click: click, newGame: newGame, set: function (s) { Object.assign(S, s); paint(); } };
   load(); makeScene(); build(); paint(); setStatus(S.done ? 'Picture complete.' : 'Tap two tiles to swap them.');
-  if (S.started && !S.done) runSince = nowMs();
+  if (S.started && !S.done) { runSince = nowMs(); startTick(); }
   if (S.done) setTimeout(win, 0);
 })();

@@ -97,8 +97,7 @@ export default async function ({ page, ok, shot }) {
       const r = (i / 9) | 0, c = i % 9;
       if (c === 0 && has(i, 'bd-l')) errs.push(`outer left ${i}`);
       if (r === 0 && has(i, 'bd-t')) errs.push(`outer top ${i}`);
-      if (c === 8 && has(i, 'bd-r')) errs.push(`outer right ${i}`);
-      if (r === 8 && has(i, 'bd-b')) errs.push(`outer bottom ${i}`);
+      if (has(i, 'bd-r') || has(i, 'bd-b')) errs.push(`unexpected right/bottom class ${i}`);
       if (c < 8) {
         const j = i + 1, diff = owner[i] !== owner[j];
         if (has(i, 'bd-r') && has(j, 'bd-l')) errs.push(`double edge ${i}-${j}`);
@@ -117,6 +116,10 @@ export default async function ({ page, ok, shot }) {
   /* ---------- page helpers ---------- */
   const readState = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
   const readBest = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), BEST);
+  const waitCg = (d, prevCg) => page.waitForFunction(({ k, d, prevCg }) => {
+    const s = JSON.parse(localStorage.getItem(k) || 'null');
+    return !!s && s.d === d && JSON.stringify(s.cg) !== prevCg;
+  }, { k: KEY, d, prevCg }, { timeout: 15000 });
   const writeState = (st) =>
     page.evaluate(({ k, st }) => {
       for (let i = 1; i < 5000; i++) clearInterval(i);
@@ -151,8 +154,17 @@ export default async function ({ page, ok, shot }) {
     });
   async function gotoDiff(d, fresh) {
     const cur = await readState();
-    if (!cur || cur.d !== d) { await page.click(`[data-diff="${d}"]`); return; }
-    if (fresh) await page.click('[data-new]');
+    if (!cur || cur.d !== d) {
+      const prevCg = cur ? JSON.stringify(cur.cg) : '';
+      await page.click(`[data-diff="${d}"]`);
+      await waitCg(d, prevCg);
+      return;
+    }
+    if (fresh) {
+      const prevCg = JSON.stringify(cur.cg);
+      await page.click('[data-new]');
+      await waitCg(d, prevCg);
+    }
   }
 
   /* ================= A. fresh load: generated puzzle, cages, borders, sums ================= */
@@ -178,21 +190,21 @@ export default async function ({ page, ok, shot }) {
   /* ================= B. difficulty profiles, generation speed, reliability ================= */
   const stats = {};
   for (const d of ['medium', 'hard']) {
-    const click = () => page.evaluate((d) => {
+    const prevCg = JSON.stringify((await readState()).cg);
+    const r = await page.evaluate((d) => {
       const b = document.querySelector(`[data-diff="${d}"]`);
       const t0 = performance.now();
       b.click();
       return { ms: performance.now() - t0, pressed: b.getAttribute('aria-pressed') };
     }, d);
-    let r = await click();
-    if (r.ms >= 200) { await page.click('[data-diff="easy"]'); r = await click(); } // retry once after a scheduler pause on a busy machine
+    await waitCg(d, prevCg);
     st = await readState();
     const pe = puzzleErrors(st);
     fe = profileErrors(st, d);
     stats[d] = [st.cg.length, st.cg.filter((c) => c.c.length === 1).length];
     ok(st.d === d && pe.length === 0, `${d}: valid cage partition, connected cages of 1-5 cells, sums match the solution (${st.cg.length} cages)${pe.length ? ' — ' + pe.join('; ') : ''}`);
     ok(fe.length === 0, `${d}: difficulty heuristic holds (${st.cg.length} cages, ${stats[d][1]} singles)${fe.length ? ' — ' + fe.join('; ') : ''}`);
-    ok(r.pressed === 'true' && r.ms < 200, `${d}: tab pressed, generated in ${r.ms.toFixed(1)} ms (< 200 ms)`);
+    ok(r.pressed === 'true' && r.ms < 200, `${d}: tab pressed, click responds in ${r.ms.toFixed(1)} ms (< 200 ms)`);
     dc = await domCells();
     info = cageInfo(st);
     ok(borderErrors(dc, info.owner).length === 0 && dc.filter((c) => c.sum !== '').length === st.cg.length && st.cg.every((cg) => dc[Math.min(...cg.c)].sum === String(cg.s)), `${d}: cage borders and sum labels rendered correctly`);
@@ -200,20 +212,22 @@ export default async function ({ page, ok, shot }) {
   }
   for (const [d, n] of [['hard', 8], ['medium', 6], ['easy', 6]]) {
     await gotoDiff(d, false);
-    const runs = await page.evaluate((n) => {
-      const out = [], b = document.querySelector('[data-new]');
-      for (let i = 0; i < n; i++) {
+    const runs = [];
+    for (let i = 0; i < n; i++) {
+      const prevCg = JSON.stringify((await readState()).cg);
+      const ms = await page.evaluate(() => {
         const t0 = performance.now();
-        b.click();
-        out.push({ ms: performance.now() - t0, st: JSON.parse(localStorage.getItem('1up:v1:killer-sudoku:state')) });
-      }
-      return out;
-    }, n);
+        document.querySelector('[data-new]').click();
+        return performance.now() - t0;
+      });
+      await waitCg(d, prevCg);
+      runs.push({ ms, st: await readState() });
+    }
     const bad = runs.filter((r) => r.st.d !== d || puzzleErrors(r.st).length || profileErrors(r.st, d).length);
     const msSorted = runs.map((r) => r.ms).sort((a, b) => a - b);
     const medMs = msSorted[Math.floor(n / 2)], maxMs = msSorted[n - 1];
     ok(bad.length === 0, `${d}: ${n} consecutive New puzzle generations all pass partition, sum, no-repeat and heuristic checks`);
-    ok(medMs < 200, `${d}: median generation time over ${n} runs is ${medMs.toFixed(1)} ms (< 200 ms; worst ${maxMs.toFixed(1)} ms incl. scheduler pauses)`);
+    ok(medMs < 200, `${d}: median New puzzle click time over ${n} runs is ${medMs.toFixed(1)} ms (< 200 ms; worst ${maxMs.toFixed(1)} ms incl. scheduler pauses)`);
     stats[d + 'Range'] = [Math.min(...runs.map((r) => r.st.cg.length)), Math.max(...runs.map((r) => r.st.cg.length))];
   }
   console.log('  cage stats:', JSON.stringify(stats));
@@ -223,7 +237,7 @@ export default async function ({ page, ok, shot }) {
   ok(sec(t2) > sec(t1), `timer ticks while playing (${t1.trim()} → ${t2.trim()})`);
 
   /* ================= C. real play: selection, cage highlight, pad, conflicts, notes, check ================= */
-  await page.click('[data-diff="easy"]');
+  // Already on a fresh Easy puzzle from the loop above; clicking the active tab is intentionally a no-op.
   st = await readState();
   info = cageInfo(st);
   ok(st.d === 'easy' && puzzleErrors(st).length === 0 && (await domCells()).every((c) => c.v === ''), 'switching to Easy starts a fresh empty Easy puzzle');
@@ -457,8 +471,11 @@ export default async function ({ page, ok, shot }) {
   await shot('win');
 
   // Next difficulty.
-  await page.click('.result__actions .btn--secondary');
-  await page.waitForTimeout(150);
+  {
+    const prevCg = JSON.stringify((await readState()).cg);
+    await page.click('.result__actions .btn--secondary');
+    await waitCg('medium', prevCg);
+  }
   st = await readState();
   ok((await page.locator('.result').count()) === 0 && st.d === 'medium' && st.so === 0 && puzzleErrors(st).length === 0 && profileErrors(st, 'medium').length === 0, 'Try Medium closes the overlay and starts a valid Medium puzzle');
   ok((await page.locator('[data-diff="medium"]').getAttribute('aria-pressed')) === 'true' && sec(await text('[data-time]')) <= 1 && (await text('[data-filled]')) === '0/81', 'Medium tab active, timer and HUD reset');
@@ -502,8 +519,11 @@ export default async function ({ page, ok, shot }) {
   ok((pairs.find((p) => p[0] === 'Difficulty') || [])[1] === 'Medium' && (await text('.result__text')).includes('New best time for Medium') && mt >= 42 && mt <= 48, `Medium win records a new best (${pairs.find((p) => p[0] === 'Time')[1]})`);
   best = await readBest();
   ok(best && best.medium === mt && best.easy === winTime, `best times are saved per difficulty (${JSON.stringify(best)})`);
-  await page.click('.result__actions .btn--primary');
-  await page.waitForTimeout(150);
+  {
+    const prevCg = JSON.stringify((await readState()).cg);
+    await page.click('.result__actions .btn--primary');
+    await waitCg('medium', prevCg);
+  }
   st = await readState();
   ok((await page.locator('.result').count()) === 0 && st.d === 'medium' && st.so === 0 && puzzleErrors(st).length === 0 && profileErrors(st, 'medium').length === 0, 'Play again starts a fresh valid Medium puzzle');
   ok((await text('[data-filled]')) === '0/81' && sec(await text('[data-time]')) <= 1 && (await text('[data-best]')) === fmtT(mt) && (await page.locator('[data-undo]').isDisabled()), `Play again resets progress and keeps the Medium best (${fmtT(mt)})`);

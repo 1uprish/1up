@@ -59,7 +59,7 @@
   var held = { left: false, right: false };
   var aiming = null;
   var rafId = 0, last = 0, acc = 0;
-  var dirty = false, restT = 0;
+  var dirty = false, restT = 0, aboveLine = false;
   var resultToken = 0;
   // per-frame merge reporting
   var frameGain = 0, frameTop = 0, merged = false;
@@ -225,6 +225,7 @@
     dirty = true; restT = 0;   // positions get saved again once the piece comes to rest
     UP.sfx('tap');
     status('Dropped a tier-' + t + ' token. Next up: tier ' + current + '.');
+    startLoop();
     return true;
   }
 
@@ -251,6 +252,7 @@
       p = pieces[i];
       if (p.age > GRACE_MS && p.y - p.r < DANGER_Y) { above = true; break; }
     }
+    aboveLine = above;
     if (above) {
       overTimer += dt;
       if (overTimer >= OVER_MS) { overTimer = OVER_MS; overflow(); return; }
@@ -357,7 +359,7 @@
   }
 
   /* ---------- drawing ---------- */
-  var pal = null;
+  var pal = null, sizes = new WeakMap();
   function readPalette() {
     var cs = getComputedStyle(root);
     function v(n, fb) { var x = cs.getPropertyValue(n).trim(); return x || fb; }
@@ -369,10 +371,15 @@
       pal.tiers.push({ fill: v('--md-t' + i, '#999999'), ink: v('--md-ti' + i, '#121211'), ring: v('--md-tr' + i, '#666666') });
     }
   }
-  function fit(cv, lw, lh) {
+  function measure(cv) {
     var r = cv.getBoundingClientRect();
+    sizes.set(cv, { w: r.width, h: r.height });
+  }
+  function fit(cv, lw, lh) {
+    var sz = sizes.get(cv);
+    if (!sz) { measure(cv); sz = sizes.get(cv); }
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    var w = Math.max(1, Math.round(sz.w * dpr)), h = Math.max(1, Math.round(sz.h * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     var ctx = cv.getContext('2d');
     ctx.setTransform(w / lw, 0, 0, h / lh, 0, 0);
@@ -535,14 +542,39 @@
     last = 0;
     rafId = requestAnimationFrame(tick);
   }
+  /* All bodies, timers and effects have settled: the canvas can sleep until input wakes it. */
+  function idle() {
+    if (over || document.hidden) return true;
+    if (cooldown > 0 || overTimer > 0 || aboveLine || dirty) return false;
+    if (held.left || held.right || aiming !== null) return false;
+    if (effects.length) return false;
+    var ts = nowMs(), i, j, p, q;
+    for (i = 0; i < pieces.length; i++) {
+      p = pieces[i];
+      if (p.age <= GRACE_MS) return false;
+      if (p.pop && ts - p.pop < 170) return false;
+      if (Math.abs(p.vx) > 1 || Math.abs(p.vy) > 1) return false;
+      if (p.y + p.r < H - 0.75) {
+        var support = false;
+        for (j = 0; j < pieces.length; j++) {
+          q = pieces[j];
+          if (q === p || q.y <= p.y) continue;
+          var gap = (q.y - q.r) - (p.y + p.r);
+          if (gap >= -1.5 && gap <= 1.5 && Math.abs(q.x - p.x) <= p.r + q.r) { support = true; break; }
+        }
+        if (!support) return false;
+      }
+    }
+    return true;
+  }
   function tick(ts) {
     rafId = 0;
     if (over || document.hidden) return;
-    var dt = last ? Math.min(34, ts - last) : 0;
+    var dt = last ? Math.min(34, ts - last) : 16;
     last = ts;
     update(dt, ts);
     draw(ts);
-    if (!over) rafId = requestAnimationFrame(tick);
+    if (!over && !idle()) rafId = requestAnimationFrame(tick);
   }
 
   /* ---------- input ---------- */
@@ -560,12 +592,14 @@
     held.left = held.right = false;
     aimAt(e.clientX);
     try { el.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    startLoop();
   });
   el.canvas.addEventListener('pointermove', function (e) {
     if (over) return;
     if (aiming === e.pointerId || (e.pointerType === 'mouse' && aiming === null && !(e.buttons & 1))) {
       if (aiming === null && (held.left || held.right) && e.pointerType !== 'mouse') return;
       aimAt(e.clientX);
+      startLoop();
     }
   });
   el.canvas.addEventListener('pointerup', function (e) {
@@ -574,6 +608,7 @@
     if (over) return;
     aimAt(e.clientX);
     drop();
+    startLoop();
   });
   el.canvas.addEventListener('pointercancel', function (e) {
     if (aiming === e.pointerId) aiming = null;
@@ -590,7 +625,7 @@
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') held.right = true;
     else if (k === ' ' || k === 'Spacebar' || k === 'ArrowDown' || k === 's' || k === 'S') { if (!e.repeat) drop(); }
     else handled = false;
-    if (handled) e.preventDefault();
+    if (handled) { e.preventDefault(); startLoop(); }
   });
   window.addEventListener('keyup', function (e) {
     var k = e.key;
@@ -617,12 +652,18 @@
     new MutationObserver(function () { readPalette(); draw(nowMs()); paintNext(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
+  function remeasure() {
+    measure(el.canvas);
+    measure(el.nextCv);
+    draw(nowMs());
+    paintNext();
+  }
   if (window.ResizeObserver) {
-    var ro = new ResizeObserver(function () { draw(nowMs()); paintNext(); });
+    var ro = new ResizeObserver(function () { remeasure(); });
     ro.observe(el.canvas);
     ro.observe(el.nextCv);
   } else {
-    window.addEventListener('resize', function () { draw(nowMs()); paintNext(); });
+    window.addEventListener('resize', remeasure);
   }
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { draw(nowMs()); paintNext(); });

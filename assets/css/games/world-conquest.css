@@ -78,7 +78,6 @@
   stroke-linejoin: round;
   cursor: pointer;
   outline: none;
-  transition: fill var(--dur-1) linear;
 }
 .wc-ter.is-ai {
   fill: var(--wc-a-fill);
@@ -223,12 +222,19 @@
   min-height: 34px;
   margin-top: 6px;
 }
+/* Reserve room for the longest instruction so line-count changes never shift the map. */
 .wc-msg {
   flex: 1;
   min-width: 0;
+  min-height: calc(3 * 1.35em);
   font-size: 0.75rem;
   line-height: 1.35;
   color: var(--ui-text-2);
+}
+@media (max-width: 400px) {
+  .wc-msg {
+    min-height: calc(4 * 1.35em);
+  }
 }
 .wc-bar .btn {
   flex: none;

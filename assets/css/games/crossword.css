@@ -107,12 +107,13 @@
 .cw-boardwrap:focus-within .cw-board { border-color: var(--ui-line-strong); }
 .cw-loaderr { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; text-align: center; font-size: 0.8125rem; color: var(--ui-text-2); }
 
-/* actions + reveal menu */
-.cw-actions { margin-top: 8px; }
+/* actions + reveal menu (opens upward above the actions so it stays on screen) */
+.cw-actions { position: relative; margin-top: 8px; }
 .cw-actions__main { display: flex; gap: 6px; justify-content: center; }
 .cw-actions__main .btn { flex: 1 1 0; height: 38px; padding: 0 8px; font-size: 0.8125rem; }
 .cw-reveal {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; padding: 8px; background: var(--ui-surface);
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: var(--ui-surface);
   border: 1px solid var(--ui-line-strong); border-radius: var(--radius-lg); box-shadow: var(--elev-2);
 }
 .cw-reveal[hidden] { display: none; }

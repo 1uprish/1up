@@ -73,13 +73,15 @@
     drift: root.querySelector('[data-dc-drift]'), gas: root.querySelector('[data-dc-gas]')
   };
   function intIn(v, a, b, d) { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; }
-  function bestFor(i) { var v = Number(store.get('best-' + tracks[i].id, 0)); return isFinite(v) && v > 0 ? v : 0; }
+  var bestCache = tracks.map(function (tr) { var v = Number(store.get('best-' + tr.id, 0)); return isFinite(v) && v > 0 ? v : 0; });
+  function bestFor(i) { return bestCache[i] || 0; }
   function fmtT(t) { if (!t || t <= 0) return '--'; if (t >= 60) { var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); } return t.toFixed(2) + ' s'; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   var trackIdx = intIn(store.get('track', 0), 0, tracks.length - 1, 0);
   var S = null, cam = { x: 0, y: 0 }, lastT = 0, raf = 0, resultToken = 0, chips = [];
-  var K = {}, P = {};
+  var K = {}, P = {}, hudCache = {}, palCache = null, palDark = null, layerCache = {};
+  var textCache = {};
 
   tracks.forEach(function (tr, i) {
     var b = document.createElement('button');
@@ -88,14 +90,18 @@
     el.tracksEl.appendChild(b); chips.push(b);
   });
 
-  function setStatus(t) { el.status.textContent = t || ''; }
+  function setStatus(t) { t = t || ''; if (textCache.status !== t) { textCache.status = t; el.status.textContent = t; } }
+  function setText(node, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.textContent = v; } }
+  function setAttr(node, key, name, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.setAttribute(name, v); } }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; }
+  function kick() { if (!raf && S && !S.paused && !S.over) { lastT = 0; raf = requestAnimationFrame(loop); } }
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
   function down(n) { return !!(K[n] || P[n]); }
   function syncBtn(n) { BTN[n].setAttribute('data-held', down(n) ? 'true' : 'false'); }
   function releaseAll() { K = {}; P = {}; Object.keys(BTN).forEach(syncBtn); }
 
   function newSession(i) {
-    clearResult();
+    clearResult(); stopLoop();
     trackIdx = intIn(i, 0, tracks.length - 1, trackIdx);
     store.set('track', trackIdx);
     releaseAll();
@@ -114,7 +120,7 @@
     if (!S || S.over) return;
     if (el.overlay.childElementCount) return;
     S.paused = !S.paused; UP.sfx('tap'); paintHud(); draw();
-    setStatus(S.paused ? 'Paused.' : 'Resumed.');
+    if (S.paused) { stopLoop(); setStatus('Paused.'); } else { kick(); setStatus('Resumed.'); }
   }
 
   function nearest() {
@@ -134,7 +140,7 @@
     var lt = S.lapT, tr = tracks[S.track], prev = bestFor(S.track);
     S.laps.push(lt); S.lap++;
     if (!S.bestSess || lt < S.bestSess) S.bestSess = lt;
-    if (!prev || lt < prev) { store.set('best-' + tr.id, Math.round(lt * 1000) / 1000); S.recordBroken = true; }
+    if (!prev || lt < prev) { bestCache[S.track] = Math.round(lt * 1000) / 1000; store.set('best-' + tr.id, bestCache[S.track]); S.recordBroken = true; }
     S.lapT = 0;
     if (S.lap >= LAPS) { finishSession(); return; }
     UP.sfx('ok');
@@ -143,7 +149,7 @@
   }
 
   function finishSession() {
-    S.over = true; S.paused = false; releaseAll();
+    S.over = true; S.paused = false; releaseAll(); stopLoop();
     var tr = tracks[S.track], rec = bestFor(S.track), total = S.totalT;
     paintHud(); draw(); UP.sfx(S.recordBroken ? 'win' : 'ok');
     var txt = S.recordBroken ? 'Best lap ' + fmtT(S.bestSess) + ' is a new record for ' + tr.name + '.' : 'Best lap ' + fmtT(S.bestSess) + '. The record for ' + tr.name + ' is ' + fmtT(rec) + '.';
@@ -212,9 +218,51 @@
   }
 
   /* ---------- rendering ---------- */
-  function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
   function pal() {
-    return { ground: css('--dc-ground'), ground2: css('--dc-ground2'), tarmac: css('--dc-tarmac'), kerb: css('--dc-kerb'), ink: css('--dc-ink'), on: css('--dc-on'), cone: css('--dc-cone'), accent: css('--ui-accent') };
+    var dark = document.documentElement.classList.contains('dark');
+    if (palCache && palDark === dark) return palCache;
+    var cs = getComputedStyle(root), css = function (n) { return cs.getPropertyValue(n).trim(); };
+    palCache = { ground: css('--dc-ground'), ground2: css('--dc-ground2'), tarmac: css('--dc-tarmac'), kerb: css('--dc-kerb'), ink: css('--dc-ink'), on: css('--dc-on'), cone: css('--dc-cone'), accent: css('--ui-accent') };
+    palDark = dark;
+    return palCache;
+  }
+  var layerKey = '', layer = null;
+  function trackLayer(tr, p) {
+    var key = tr.id + (document.documentElement.classList.contains('dark') ? ':d' : ':l');
+    if (layer && layerKey === key) return layer;
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, i;
+    for (i = 0; i < tr.pts.length; i++) {
+      var q = tr.pts[i];
+      if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x;
+      if (q.y < minY) minY = q.y; if (q.y > maxY) maxY = q.y;
+    }
+    var pad = tr.hw + 24, sc = 1.5;
+    minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+    var w = Math.ceil(maxX - minX), h = Math.ceil(maxY - minY);
+    var lc = document.createElement('canvas'); lc.width = Math.round(w * sc); lc.height = Math.round(h * sc);
+    var g = lc.getContext('2d');
+    g.setTransform(sc, 0, 0, sc, -minX * sc, -minY * sc);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = tr.hw * 2 + 14; g.stroke(tr.path);
+    g.strokeStyle = p.kerb; g.lineWidth = tr.hw * 2 + 6; g.stroke(tr.path);
+    g.strokeStyle = p.tarmac; g.lineWidth = tr.hw * 2; g.stroke(tr.path);
+    g.save(); g.strokeStyle = 'rgba(244,241,232,0.18)'; g.lineWidth = 1.6; g.setLineDash([9, 22]); g.stroke(tr.path); g.restore();
+    /* start / finish checker across the road */
+    var p0 = tr.pts[0];
+    g.save(); g.translate(p0.x, p0.y); g.rotate(Math.atan2(p0.ty, p0.tx));
+    for (var j = 0; j < Math.ceil(tr.hw * 2 / 6); j++) for (var c = 0; c < 2; c++) {
+      g.fillStyle = (j + c) % 2 ? p.on : p.ink; g.fillRect(c * 4 - 4, -tr.hw + j * 6, 4, 6);
+    }
+    g.restore();
+    /* cones */
+    for (i = 0; i < tr.cones.length; i++) {
+      var cn = tr.cones[i];
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.beginPath(); g.arc(cn.x + 1.2, cn.y + 1.4, 3.8, 0, 6.2832); g.fill();
+      g.fillStyle = p.cone; g.beginPath(); g.arc(cn.x, cn.y, 3.5, 0, 6.2832); g.fill();
+      g.fillStyle = p.on; g.fillRect(cn.x - 2.8, cn.y - 0.8, 5.6, 1.6);
+    }
+    layer = { cv: lc, x: minX, y: minY, w: w, h: h }; layerKey = key;
+    return layer;
   }
   function rr(x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -242,26 +290,9 @@
       var h1 = ((x * 7 + y * 13) % 37 + 37) % 37, h2 = ((x * 11 - y * 5) % 41 + 41) % 41;
       ctx.beginPath(); ctx.ellipse(x + h1, y + h2, 11 + (h1 % 9), 5 + (h2 % 5), 0.4, 0, 6.2832); ctx.fill();
     }
-    /* tarmac, kerb, soft edge */
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = tr.hw * 2 + 14; ctx.stroke(tr.path);
-    ctx.strokeStyle = p.kerb; ctx.lineWidth = tr.hw * 2 + 6; ctx.stroke(tr.path);
-    ctx.strokeStyle = p.tarmac; ctx.lineWidth = tr.hw * 2; ctx.stroke(tr.path);
-    ctx.save(); ctx.strokeStyle = 'rgba(244,241,232,0.18)'; ctx.lineWidth = 1.6; ctx.setLineDash([9, 22]); ctx.stroke(tr.path); ctx.restore();
-    /* start / finish checker across the road */
-    var p0 = tr.pts[0];
-    ctx.save(); ctx.translate(p0.x, p0.y); ctx.rotate(Math.atan2(p0.ty, p0.tx));
-    for (var j = 0; j < Math.ceil(tr.hw * 2 / 6); j++) for (var c = 0; c < 2; c++) {
-      ctx.fillStyle = (j + c) % 2 ? p.on : p.ink; ctx.fillRect(c * 4 - 4, -tr.hw + j * 6, 4, 6);
-    }
-    ctx.restore();
-    /* cones */
-    for (i = 0; i < tr.cones.length; i++) {
-      var cn = tr.cones[i];
-      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.arc(cn.x + 1.2, cn.y + 1.4, 3.8, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = p.cone; ctx.beginPath(); ctx.arc(cn.x, cn.y, 3.5, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = p.on; ctx.fillRect(cn.x - 2.8, cn.y - 0.8, 5.6, 1.6);
-    }
+    /* static track layer (tarmac, kerb, checker, cones) cached per track + theme */
+    var tl = trackLayer(tr, p);
+    ctx.drawImage(tl.cv, tl.x, tl.y, tl.w, tl.h);
     /* skid marks */
     if (S.skid.length > 1) {
       ctx.strokeStyle = 'rgba(18,18,18,0.38)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -300,21 +331,22 @@
 
   function paintHud() {
     if (!S) return;
-    el.lap.textContent = Math.min(LAPS, S.lap + 1) + '/' + LAPS;
-    el.time.textContent = S.lapT.toFixed(2);
+    setText(el.lap, 'lap', Math.min(LAPS, S.lap + 1) + '/' + LAPS);
+    setText(el.time, 'time', S.lapT.toFixed(2));
     var tb = bestFor(S.track), bb = S.bestSess && (!tb || S.bestSess < tb) ? S.bestSess : tb;
-    el.best.textContent = bb ? bb.toFixed(2) : '--';
-    el.pause.textContent = S.paused ? 'Resume' : 'Pause';
-    el.pause.disabled = S.over;
-    chips.forEach(function (c, i) { c.setAttribute('aria-pressed', i === S.track ? 'true' : 'false'); });
+    setText(el.best, 'best', bb ? bb.toFixed(2) : '--');
+    setText(el.pause, 'pause', S.paused ? 'Resume' : 'Pause');
+    if (hudCache.pauseD !== S.over) { hudCache.pauseD = S.over; el.pause.disabled = S.over; }
+    chips.forEach(function (c, i) { setAttr(c, 'ap' + i, 'aria-pressed', i === S.track ? 'true' : 'false'); });
   }
 
   function loop(t) {
     raf = 0;
+    if (!S || S.paused || S.over) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = (t - lastT) / 1000; lastT = t;
-    if (S && !S.paused) { step(dt); draw(); }
-    raf = requestAnimationFrame(loop);
+    step(dt); draw();
+    if (S && !S.paused && !S.over && S.started) raf = requestAnimationFrame(loop); else lastT = 0;
   }
 
   /* ---------- input ---------- */
@@ -322,7 +354,7 @@
     var b = BTN[n];
     b.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      e.preventDefault(); P[n] = true; syncBtn(n);
+      e.preventDefault(); P[n] = true; syncBtn(n); kick();
       try { b.setPointerCapture(e.pointerId); } catch (err) {}
     });
     function up() { if (P[n]) { P[n] = false; syncBtn(n); } }
@@ -337,7 +369,7 @@
     if (document.querySelector('dialog[open]') || !S) return;
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     var n = KEYS[e.key];
-    if (n) { e.preventDefault(); K[n] = true; syncBtn(n); return; }
+    if (n) { e.preventDefault(); K[n] = true; syncBtn(n); kick(); return; }
     if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { e.preventDefault(); if (!e.repeat) togglePause(); }
     else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); if (!e.repeat) { UP.sfx('tap'); newSession(S.track); } }
   });
@@ -346,9 +378,10 @@
   });
   window.addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S && !S.paused && !S.over) { S.paused = true; releaseAll(); paintHud(); draw(); }
+    if (document.hidden && S && !S.paused && !S.over) { S.paused = true; releaseAll(); stopLoop(); paintHud(); draw(); }
   });
   if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(cv); else window.addEventListener('resize', draw);
+  if (window.MutationObserver) new MutationObserver(function () { palCache = null; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   window.__dc = {
     get state() { return S; }, step: step, newSession: newSession, togglePause: togglePause,
@@ -359,5 +392,4 @@
     }
   };
   newSession(trackIdx);
-  raf = requestAnimationFrame(loop);
 })();

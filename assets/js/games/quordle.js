@@ -23,7 +23,7 @@
   var BOARDS = 4, MAXG = 9, LEN = 5;
   var DATA_URL = '/assets/data/wordle.json';
   var EPOCH = Date.UTC(2021, 5, 19); // 19 June 2021 = Daily #1
-  var STAGGER = 260, FLIP = 500, REVEAL_MS = (LEN - 1) * STAGGER + FLIP;
+  var STAGGER = 120, FLIP = 260, REVEAL_MS = (LEN - 1) * STAGGER + FLIP;
   var CODE = ['a', 'p', 'c']; // 0 absent, 1 present, 2 correct
   var WORD = { a: 'absent', p: 'present', c: 'correct' };
   var EMOJI = ['\u2B1B', '\uD83D\uDFE8', '\uD83D\uDFE9'];
@@ -471,7 +471,10 @@
       if (token !== revealToken) return;
       clearTimeout(revealTimer);
       busy = false;
-      renderAllBoards();
+      for (var bi = 0; bi < BOARDS; bi++) {
+        var flips = el.grids[bi].querySelectorAll('.is-flip');
+        for (var fi = 0; fi < flips.length; fi++) flips[fi].classList.remove('is-flip');
+      }
       updateKeyboard(activeBoard());
       announceGuess(w, r, newly);
       if (done !== 'play') {
@@ -693,6 +696,14 @@
     el.status.textContent = defaultCaption() + '. Four boards, nine guesses.';
     maybeShowResult();
   }
+  (function syncResultSpace() {
+    var play = root.querySelector('.qdl__play');
+    if (!play || !window.MutationObserver) return;
+    function sync() { play.classList.toggle('has-result', !!el.overlay.childElementCount); }
+    new MutationObserver(sync).observe(el.overlay, { childList: true });
+    sync();
+  })();
+
   function loadData() {
     setLoading();
     if (typeof window.fetch !== 'function') { showLoadError(); return; }

@@ -7,7 +7,8 @@
   var COLORS = ['#e3b64a', '#8fae5f', '#7f9dca', '#a988c0', '#e0855a', '#6fb8ae'], GLYPHS = ['◆', '●', '▲', '■', '★', '✦'];
   var cv = root.querySelector('[data-bs-canvas]'), ctx = cv.getContext('2d');
   var el = { score: root.querySelector('[data-bs-score]'), best: root.querySelector('[data-bs-best]'), row: root.querySelector('[data-bs-row]'), overlay: root.querySelector('[data-bs-overlay]'), status: root.querySelector('[data-bs-status]') };
-  var best = Number(store.get('best', 0)) || 0, S = null, aim = -Math.PI / 2, lastT = 0, aiming = false, keys = {};
+  var best = Number(store.get('best', 0)) || 0, S = null, aim = -Math.PI / 2, lastT = 0, aiming = false, keys = {}, raf = 0;
+  var P = null, cssW = 0, cssH = 0, cssDpr = 1;
   function colsIn(r) { return r % 2 === 0 ? COLS : COLS - 1; }
   function cellX(r, c) { return R + c * 2 * R + (r % 2 ? R : 0); }
   function cellY(r) { return TOP + r * ROWH; }
@@ -21,7 +22,14 @@
   function saveBest() { if (S.score > best) { best = S.score; store.set('best', best); } }
   function setStatus(t) { el.status.textContent = t || ''; }
   function paintHud() { el.score.textContent = String(S.score); el.best.textContent = String(best); el.row.textContent = String(7 - (S.shots % 7)); }
-  function palette() { var cs = getComputedStyle(root); return { text: cs.getPropertyValue('--ui-text').trim(), line: cs.getPropertyValue('--ui-line').trim(), surface: cs.getPropertyValue('--ui-surface').trim(), accent: cs.getPropertyValue('--ui-accent').trim() }; }
+  function readPalette() { var cs = getComputedStyle(root); P = { text: cs.getPropertyValue('--ui-text').trim(), line: cs.getPropertyValue('--ui-line').trim(), surface: cs.getPropertyValue('--ui-surface').trim(), accent: cs.getPropertyValue('--ui-accent').trim() }; return P; }
+  function measure() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || W, h = w * H / W;
+    cssW = w; cssH = h; cssDpr = dpr;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  }
+  function resize() { measure(); if (S) draw(); }
   function bubble(x, y, kind, alpha) {
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     ctx.fillStyle = COLORS[kind]; ctx.beginPath(); ctx.arc(x, y, R - 1, 0, Math.PI * 2); ctx.fill();
@@ -29,8 +37,10 @@
     ctx.globalAlpha = 1;
   }
   function draw() {
-    var p = palette(), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || W, h = w * H / W;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    if (!S) return;
+    if (!P) readPalette();
+    if (!cssW) measure();
+    var p = P, dpr = cssDpr, w = cssW, h = cssH;
     var sx = w / W, sy = h / H; ctx.setTransform(dpr * sx, 0, 0, dpr * sy, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.strokeStyle = p.line; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(0, LINE); ctx.lineTo(W, LINE); ctx.stroke(); ctx.setLineDash([]);
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < colsIn(r); c++) if (S.grid[r][c] !== null && S.grid[r][c] !== undefined) bubble(cellX(r, c), cellY(r), S.grid[r][c]);
@@ -101,7 +111,7 @@
     if (!S || S.over || S.shot) return;
     var dx = tx - SX, dy = ty - SY; if (dy > -10) dy = -10;
     var len = Math.hypot(dx, dy) || 1; aim = Math.atan2(dy, dx);
-    var sp = 640; S.shot = { x: SX, y: SY - R, vx: dx / len * sp, vy: dy / len * sp, kind: S.cur }; UP.sfx('tap');
+    var sp = 640; S.shot = { x: SX, y: SY - R, vx: dx / len * sp, vy: dy / len * sp, kind: S.cur }; UP.sfx('tap'); kick();
   }
   function step(dt) {
     if (!S || S.over) return;
@@ -120,31 +130,39 @@
     }
   }
   function endGame() {
+    stop();
     setStatus('Out of room. Score ' + S.score + '.');
-    UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Score ' + S.score, text: 'The bubbles reached the line. Best ' + best + '.', stats: [['Score', String(S.score)], ['Best', String(best)], ['Shots', String(S.shots)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Score ' + S.score, text: 'The bubbles reached the line. Best ' + best + '.', stats: [['Score', String(S.score)], ['Best', String(best)], ['Shots', String(S.shots)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else { el.overlay.replaceChildren(); draw(); } });
   }
-  function newGame() { S = fresh(); aim = -Math.PI / 2; el.overlay.replaceChildren(); paintHud(); draw(); setStatus('Aim with the pointer or arrows and fire.'); }
+  function newGame() { stop(); S = fresh(); aim = -Math.PI / 2; el.overlay.replaceChildren(); paintHud(); draw(); setStatus('Aim with the pointer or arrows and fire.'); }
+  function active() { return !!S && !S.over && !document.hidden && (!!S.shot || keys.left || keys.right); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(t) {
+    raf = 0;
+    if (!active()) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = Math.min(0.04, (t - lastT) / 1000); lastT = t;
     if (S) { step(dt); draw(); }
-    requestAnimationFrame(loop);
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
   function pos(e) { var b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H]; }
-  cv.addEventListener('pointermove', function (e) { if (!S || S.over || S.shot) return; var p = pos(e); var dx = p[0] - SX, dy = p[1] - SY; if (dy > -12) return; aim = Math.atan2(dy, dx); if (aim > -0.18) aim = -0.18; if (aim < -Math.PI + 0.18) aim = -Math.PI + 0.18; });
-  cv.addEventListener('pointerdown', function (e) { if (!S || S.over) return; aiming = true; var p = pos(e); var dx = p[0] - SX, dy = p[1] - SY; if (dy < -12) aim = Math.atan2(dy, dx); });
+  cv.addEventListener('pointermove', function (e) { if (!S || S.over || S.shot) return; var p = pos(e); var dx = p[0] - SX, dy = p[1] - SY; if (dy > -12) return; aim = Math.atan2(dy, dx); if (aim > -0.18) aim = -0.18; if (aim < -Math.PI + 0.18) aim = -Math.PI + 0.18; draw(); });
+  cv.addEventListener('pointerdown', function (e) { if (!S || S.over) return; aiming = true; var p = pos(e); var dx = p[0] - SX, dy = p[1] - SY; if (dy < -12) { aim = Math.atan2(dy, dx); if (aim > -0.18) aim = -0.18; if (aim < -Math.PI + 0.18) aim = -Math.PI + 0.18; draw(); } });
   cv.addEventListener('pointerup', function (e) { if (!aiming) return; aiming = false; var p = pos(e); if (!S || S.over || S.shot) return; shootAt(p[0], p[1]); });
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return; var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
     if (document.querySelector('dialog[open]') || !S) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); keys.left = true; }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); keys.right = true; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); keys.left = true; kick(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); keys.right = true; kick(); }
     else if (e.key === ' ') { e.preventDefault(); if (!S.shot && !S.over) shootAt(SX + Math.cos(aim) * 100, SY + Math.sin(aim) * 100); }
     else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); newGame(); }
   });
   document.addEventListener('keyup', function (e) { if (e.key === 'ArrowLeft') keys.left = false; if (e.key === 'ArrowRight') keys.right = false; });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else kick(); });
   root.querySelector('[data-bs-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
   window.__bs = { get state() { return S; }, set: function (s) { Object.assign(S, s); paintHud(); draw(); }, shootAt: shootAt, step: step, newGame: newGame, cellX: cellX, cellY: cellY };
-  window.addEventListener('resize', draw);
-  newGame(); requestAnimationFrame(loop);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+  if (window.MutationObserver) new MutationObserver(function () { readPalette(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  readPalette(); measure(); newGame();
 })();

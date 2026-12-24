@@ -220,7 +220,7 @@ export default async function ({ page, ok, shot }) {
   ok((await text('[data-found]')) === '12/12' && (await text('[data-left]')) === '0 left', 'all twelve words counted as found');
   ok((await overlayTitle()) === 'All 12 words found.', `win overlay shows the solved title (${await overlayTitle()})`);
   let sNow = await state();
-  const animalsSecs = Math.round(sNow.elapsed / 1000) || 1;
+  const animalsSecs = Math.max(1, Math.floor(sNow.elapsed / 1000));
   ok((await text('.result__kicker')).toLowerCase().includes('puzzle solved'), 'win overlay kicker reads Puzzle solved');
   let rtext = await text('.result__text');
   ok(/^Animals in \d+:\d\d\. New best time for this theme\.$/.test(rtext), `win overlay reports theme + new best (${rtext})`);

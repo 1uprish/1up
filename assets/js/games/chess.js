@@ -12,7 +12,8 @@
    - AI: negamax, alpha-beta, iterative deepening, quiescence (captures, promotions, evasions),
      MVV-LVA ordering, material + piece-square tables + mobility. Easy = 1 ply with seeded
      randomness/blunders; Medium = 2 plies + quiescence; Hard = iterative deepening up to 4 plies
-     within a ~0.9 s budget. The search runs after a paint delay so "Computer is thinking..." shows.
+     within a ~0.32 s budget, time-sliced across root moves so the main thread stays responsive.
+     The search runs after a paint delay so "Computer is thinking..." shows.
    Perft references (chessprogramming.org/Perft_Results), verified in scripts/tests/chess.mjs:
      startpos 1=20 2=400 3=8902 4=197281; Kiwipete 1=48 2=2039 3=97862;
      position 3 (en passant) 1=14 2=191 3=2812 4=43238; position 4 (promotion/castling) 1=6 2=264 3=9467.
@@ -31,7 +32,7 @@
   var BI = [17, 15, -15, -17], RO = [1, -1, 16, -16], QU = [17, 15, -15, -17, 1, -1, 16, -16];
   var CM = new Uint8Array(128).fill(15);
   CM[0] = 13; CM[7] = 14; CM[4] = 12; CM[112] = 7; CM[119] = 11; CM[116] = 3;
-  var MATE = 100000, HARD_MS = 900, deadline = 0, stopped = false, nodes = 0;
+  var MATE = 100000, HARD_MS = 320, HARD_SLICE = 12, deadline = 0, stopped = false, nodes = 0;
   var now = window.performance && performance.now ? function () { return performance.now(); } : function () { return Date.now(); };
 
   function sqName(sq) { return FILES[sq & 7] + ((sq >> 4) + 1); }
@@ -332,7 +333,7 @@
   }
 
   function quiesce(pos, alpha, beta, ply) {
-    if ((++nodes & 1023) === 0 && deadline && now() > deadline) stopped = true;
+    if ((++nodes & 255) === 0 && deadline && now() > deadline) stopped = true;
     if (stopped) return 0;
     var chk = inCheck(pos, pos.turn), stand, ms, i, m, u, sc;
     if (!chk) {
@@ -355,7 +356,7 @@
   }
 
   function negamax(pos, depth, alpha, beta, ply) {
-    if ((++nodes & 1023) === 0 && deadline && now() > deadline) stopped = true;
+    if ((++nodes & 255) === 0 && deadline && now() > deadline) stopped = true;
     if (stopped) return 0;
     var ms = genLegal(pos, false), i, m, sc, best = -Infinity;
     if (!ms.length) return inCheck(pos, pos.turn) ? -MATE + ply : 0;
@@ -422,6 +423,46 @@
     }
     deadline = 0; stopped = false;
     return pv || roots[0].m;
+  }
+
+  function yieldNow() {
+    return new Promise(function (resolve) { setTimeout(resolve, 0); });
+  }
+
+  // Hard search, time-sliced across root moves so the main thread never blocks for long.
+  // Each root move gets at most HARD_SLICE ms; the whole search stops at HARD_MS.
+  function thinkAsync(pos, level, seed, cancelled) {
+    if (level !== 'hard') return Promise.resolve(think(pos, level, seed));
+    var ms = genLegal(pos, false), i, d, m, sc, best, pv = 0, bestScore = -Infinity, alpha, roots, root, total, bestM;
+    if (!ms.length) return Promise.resolve(0);
+    if (ms.length === 1) return Promise.resolve(ms[0]);
+    total = now() + HARD_MS;
+    roots = ms.map(function (x) { return { m: x, s: 0 }; });
+    return (async function () {
+      for (d = 1; d <= 4; d++) {
+        if (now() >= total || (cancelled && cancelled())) break;
+        roots.sort(function (a, b) { return (b.m === pv ? 1 : 0) - (a.m === pv ? 1 : 0) || b.s - a.s; });
+        alpha = -Infinity; best = -Infinity; bestM = 0;
+        for (i = 0; i < roots.length; i++) {
+          if (now() >= total || (cancelled && cancelled())) break;
+          if (i > 0) await yieldNow();
+          if (now() >= total || (cancelled && cancelled())) break;
+          root = roots[i]; m = root.m; make(pos, m);
+          stopped = false;
+          deadline = Math.min(total, now() + HARD_SLICE);
+          sc = -negamax(pos, d - 1, -Infinity, -alpha, 1);
+          deadline = 0;
+          unmake(pos, m);
+          if (stopped) continue;
+          root.s = sc;
+          if (sc > best) { best = sc; bestM = m; if (sc > alpha) alpha = sc; }
+        }
+        if (bestM) { pv = bestM; bestScore = best; }
+        if (pv && Math.abs(bestScore) > MATE - 100) break;
+      }
+      if (!cancelled || !cancelled()) { deadline = 0; stopped = false; }
+      return pv || roots[0].m;
+    })();
   }
 
   /* Internal test hook (used by scripts/tests/chess.mjs only). */
@@ -697,11 +738,13 @@
     pending = setTimeout(function () {
       if (g !== gen) return;
       pending = 0;
-      var m = think(pos, level, hashPos(pos, hist.length));
-      if (g !== gen) return;
-      lock = false;
-      if (!m) { curMoves = []; finish(endCheck() || { w: 0, r: 'stale' }); return; }
-      applyMove(m);
+      var seed = hashPos(pos, hist.length);
+      thinkAsync(pos, level, seed, function () { return g !== gen; }).then(function (m) {
+        if (g !== gen) return;
+        lock = false;
+        if (!m) { curMoves = []; finish(endCheck() || { w: 0, r: 'stale' }); return; }
+        applyMove(m);
+      });
     }, pause(250));
   }
   function dests() {

@@ -267,5 +267,11 @@
   max-width: none;
 }
 .game__panel:fullscreen .ttt-stage {
-  width: min(100%, calc(100vh - 250px), 520px);
+  width: min(100%, calc(100svh - 250px), 520px);
+}
+
+/* touch targets */
+@media (pointer: coarse) {
+  .ttt-seg__b { height: 44px; }
+  .g-ttt .hud__act .btn { min-height: 44px; }
 }

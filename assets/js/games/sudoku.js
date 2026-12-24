@@ -183,6 +183,7 @@
   var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var resultToken = 0;
   var timeBase = 0, runSince = 0, shownSecs = -1;
+  var cache = {}, warming = {}, pendingDiff = null, pendingFocus = false, genSeq = 0;
 
   function loadBests() {
     var raw = store.get('best', null), out = {};
@@ -210,6 +211,7 @@
     return timeBase + (runSince ? Math.max(0, Math.floor((Date.now() - runSince) / 1000)) : 0);
   }
   function syncTimer() {
+    if (pendingDiff) return;
     if (S.solved || document.hidden) {
       if (runSince) { timeBase = elapsed(); runSince = 0; }
     } else if (!runSince) {
@@ -267,8 +269,9 @@
 
   /* ---------- rendering ---------- */
   function syncChrome() {
+    var shown = pendingDiff || S.d;
     for (var i = 0; i < DIFFS.length; i++) {
-      var on = DIFFS[i] === S.d;
+      var on = DIFFS[i] === shown;
       if (tabEls[DIFFS[i]]) {
         tabEls[DIFFS[i]].setAttribute('aria-pressed', String(on));
         tabEls[DIFFS[i]].classList.toggle('is-on', on);
@@ -281,7 +284,7 @@
     UP.undoUi(el.undo, undosLeft, history.length > 0, S.solved);
     el.mistakes.textContent = String(S.mi);
     el.hints.textContent = String(S.hi);
-    el.best.textContent = bests[S.d] == null ? '–' : UP.fmt.time(bests[S.d]);
+    el.best.textContent = bests[shown] == null ? '–' : UP.fmt.time(bests[shown]);
   }
 
   function paint() {
@@ -332,7 +335,7 @@
   }
 
   function place(d) {
-    if (S.solved || overlayOpen()) return;
+    if (pendingDiff || S.solved || overlayOpen()) return;
     var i = S.sel, r = RR[i] + 1, c = CC[i] + 1;
     if (S.puz.charAt(i) !== '0') { status('Row ' + r + ', column ' + c + ' is a given. Pick an empty cell.'); return; }
     if (S.notesOn) {
@@ -360,7 +363,7 @@
   }
 
   function erase() {
-    if (S.solved || overlayOpen()) return;
+    if (pendingDiff || S.solved || overlayOpen()) return;
     var i = S.sel;
     if (S.puz.charAt(i) !== '0') { status('Given digits cannot be erased.'); return; }
     if (!S.val[i] && !S.notes[i]) return;
@@ -384,7 +387,7 @@
   }
 
   function hint() {
-    if (S.solved || overlayOpen()) return;
+    if (pendingDiff || S.solved || overlayOpen()) return;
     var i = S.sel, r = RR[i] + 1, c = CC[i] + 1;
     if (S.puz.charAt(i) !== '0' || S.val[i] === +S.sol.charAt(i)) {
       status('Select an empty or incorrect cell to use a hint.');
@@ -403,7 +406,7 @@
   }
 
   function toggleNotes() {
-    if (S.solved || overlayOpen()) return;
+    if (pendingDiff || S.solved || overlayOpen()) return;
     S.notesOn = !S.notesOn;
     syncChrome();
     UP.sfx('tap');
@@ -412,7 +415,7 @@
   }
 
   function select(i) {
-    if (i < 0 || i > 80) return;
+    if (pendingDiff || i < 0 || i > 80) return;
     S.sel = i;
     paint(); save();
   }
@@ -471,10 +474,24 @@
     showResult(newBest, secs);
   }
 
-  function newPuzzle(diff, focus) {
-    clearResult();
-    if (DIFFS.indexOf(diff) < 0) diff = 'easy';
-    var g = generate(diff);
+  function afterPaint(fn) {
+    if (document.hidden || !window.requestAnimationFrame) { setTimeout(fn, 0); return; }
+    requestAnimationFrame(function () { setTimeout(fn, 0); });
+  }
+  /* Pre-generate the next puzzle per difficulty off the interaction path so clicks stay instant. */
+  function warm(diff) {
+    if (cache[diff] || warming[diff] || pendingDiff === diff) return;
+    warming[diff] = true;
+    afterPaint(function () {
+      warming[diff] = false;
+      if (!cache[diff] && pendingDiff !== diff) cache[diff] = generate(diff);
+    });
+  }
+  function warmAll(priority) {
+    if (priority) warm(priority);
+    for (var i = 0; i < DIFFS.length; i++) warm(DIFFS[i]);
+  }
+  function applyPuzzle(diff, g, focus) {
     S.d = diff; S.puz = g.p; S.sol = g.s;
     S.val = new Uint8Array(81); S.notes = new Uint16Array(81);
     for (var gi = 0; gi < 81; gi++) if (S.puz.charAt(gi) !== '0') S.val[gi] = +S.puz.charAt(gi);
@@ -489,6 +506,32 @@
     save();
     if (focus) { UP.sfx('tap'); focusBoard(); }
     status('New ' + NAMES[diff] + ' puzzle with ' + CLUES[diff] + ' clues.');
+    warm(diff);
+  }
+  function newPuzzle(diff, focus) {
+    clearResult();
+    if (DIFFS.indexOf(diff) < 0) diff = 'easy';
+    var g = cache[diff];
+    if (g) {
+      delete cache[diff];
+      genSeq++;
+      pendingDiff = null;
+      applyPuzzle(diff, g, focus);
+      return;
+    }
+    pendingDiff = diff;
+    pendingFocus = !!focus;
+    var mySeq = ++genSeq;
+    syncChrome();
+    status('Generating ' + NAMES[diff] + ' puzzle…');
+    afterPaint(function () {
+      if (mySeq !== genSeq) return;
+      var gen = generate(diff);
+      if (mySeq !== genSeq) return;
+      pendingDiff = null;
+      applyPuzzle(diff, gen, pendingFocus);
+      pendingFocus = false;
+    });
   }
 
   function load() {
@@ -524,18 +567,20 @@
         paint();
         status('Resumed ' + NAMES[S.d] + ' puzzle.');
       }
+      warmAll(S.d);
       return;
     }
-    newPuzzle('easy', false);
+    applyPuzzle('easy', generate('easy'), false);
+    warmAll('easy');
   }
 
   /* ---------- events ---------- */
-  el.neu.addEventListener('click', function () { newPuzzle(S.d, true); });
+  el.neu.addEventListener('click', function () { newPuzzle(pendingDiff || S.d, true); });
   el.tabs.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-diff]') : null;
     if (!b) return;
     var d = b.getAttribute('data-diff');
-    if (d === S.d) { status(NAMES[d] + ' is already selected. Use New puzzle for a fresh grid.'); return; }
+    if (d === (pendingDiff || S.d)) { status(NAMES[d] + ' is already selected. Use New puzzle for a fresh grid.'); return; }
     newPuzzle(d, false);
   });
   el.grid.addEventListener('click', function (e) {

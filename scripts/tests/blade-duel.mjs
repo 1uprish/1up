@@ -35,6 +35,7 @@ export default async function ({ page, ok, shot }) {
   ok((await page.locator(ROOT).count()) === 1 && (await page.locator('.bd-canvas').isVisible()), 'root and canvas render');
   let s = await S();
   ok(s.opp === 0 && s.cycle === 1 && s.streak === 0 && s.fname === 'The Apprentice' && s.fhp === 70 && s.php === 100, 'first bout is The Apprentice with 70 health against 100 player health');
+  ok((await page.evaluate(() => window.__bd.state.ready)) === true && s.phase === 'wait', 'the bout waits in a ready state until the first action');
   ok((await txt('[data-bd-opp]')) === '1/5' && (await txt('[data-bd-streak]')) === '0' && (await txt('[data-bd-best]')) === '0', 'HUD starts at opponent 1/5, streak 0, best 0');
   const f = await fit(page, ROOT);
   ok(f.bottom <= 800 && f.sw <= f.iw, `1280x800: fits above the fold (bottom ${f.bottom}) with no horizontal overflow`);
@@ -171,7 +172,7 @@ export default async function ({ page, ok, shot }) {
   ok((await txt('[data-bd-opp]')) === '2/5' && (await txt('[data-bd-streak]')) === '1' && (await txt('[data-bd-best]')) === '1', 'HUD restores opponent 2/5, streak 1, best 1');
 
   // 10. lose the bout
-  await page.evaluate(() => { window.__bd.freeze(true); });
+  await page.evaluate(() => { window.__bd.freeze(true); window.__bd.begin(); });
   await calm({ t: 0.05, p: { lock: 0, block: 0, window: 0, hp: 6, st: 100 } });
   await page.evaluate(() => { const st = window.__bd.state; st.foe.dmg = 15; st.foe.tele = 0.4; });
   await stepUntil('s.a.phase === "windup"');
@@ -190,6 +191,7 @@ export default async function ({ page, ok, shot }) {
   ok(s.opp === 1 && s.streak === 0 && s.php === 100 && s.done === null && (await page.locator(ROOT + ' .result').count()) === 0, 'Try again restarts the same bout with full health and an empty streak');
 
   // 11. view arena, then new run
+  await page.evaluate(() => window.__bd.begin());
   await calm({ t: 0.05, p: { lock: 0, block: 0, window: 0, hp: 4, st: 100 } });
   await stepUntil('s.a.phase === "windup"');
   await stepUntil('s.a.phase !== "windup"');

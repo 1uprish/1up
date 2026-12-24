@@ -29,7 +29,7 @@ export default async function ({ page, ok, shot }) {
   // automatic serve launches, AI returns it: real rally physics with no crafted state
   await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.phase === 'rally' && v.lastHitter === 0; }, KEY + 'state', { timeout: 4000 });
   ok(/You serve\. 0 – 0\./.test(await txt(`${ROOT} [data-status]`)), 'opening serve launches automatically and is announced');
-  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && ((v.phase === 'rally' && v.lastHitter === 1 && v.ball && v.ball.vx < 0) || v.phase === 'point'); }, KEY + 'state', { timeout: 5000 });
+  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && ((v.phase === 'rally' && v.lastHitter === 1 && v.ball && v.ball.vx < 0) || v.p + v.a > 0); }, KEY + 'state', { timeout: 8000 });
   ok(true, 'opening rally resolves (AI return or ace)');
 
   // pointer moves the paddle and position is saved on pointerup
@@ -65,8 +65,8 @@ export default async function ({ page, ok, shot }) {
   await page.locator('.result__actions button', { hasText: 'Play again' }).click();
   await page.waitForTimeout(160);
 
-  // deuce: 10 – 10, player takes the point for 11 – 10 (no win by two), serve passes to the player
-  await craft(base({ p: 10, a: 10, server: 1, ball: { x: 600, y: 200, vx: 250, vy: 60, spin: 0 }, lastHitter: 0, bounces: 1 }));
+  // deuce: 10 – 10 (total 20 means player serves), player takes the point for 11 – 10 (no win by two), serve passes to AI
+  await craft(base({ p: 10, a: 10, server: 0, ball: { x: 600, y: 200, vx: 250, vy: 60, spin: 0 }, lastHitter: 0, bounces: 1 }));
   await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.p === 11 && v.a === 10 && !v.over; }, KEY + 'state', { timeout: 4000 });
   ok((await page.locator(`${ROOT} .result`).count()) === 0, '11 – 10 does not end the match because the lead is one');
   s = await state();

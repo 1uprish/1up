@@ -171,21 +171,37 @@
     el.best.textContent = best[diff] ? String(best[diff]) : '–';
   }
   function paintRec() { el.rec.textContent = record.wins + '/' + record.played; }
+  var painted = {};
   function paintLive(t) {
     if (t === undefined) t = elapsed();
     var live = state !== 'ready' && t > 0;
-    el.wpm.textContent = live ? String(Math.round(pos / 5 / (t / 60))) : '0';
-    el.acc.textContent = accNow() + '%';
+    var wpmS = live ? String(Math.round(pos / 5 / (t / 60))) : '0';
+    var accS = accNow() + '%';
+    if (wpmS !== painted.wpm) { el.wpm.textContent = wpmS; painted.wpm = wpmS; }
+    if (accS !== painted.acc) { el.acc.textContent = accS; painted.acc = accS; }
     var p = len ? pos / len : 0;
     var bp = len ? Math.min(1, bot.pos / len) : 0;
     var ps = Math.round(p * 100) + '%', bs = Math.round(bp * 100) + '%';
-    el.prog.textContent = ps;
-    el.youPct.textContent = ps;
-    el.botPct.textContent = bs;
-    el.youFill.style.width = (p * 100) + '%';
-    el.botFill.style.width = (bp * 100) + '%';
-    el.laneYou.style.setProperty('--p', p.toFixed(4));
-    el.laneBot.style.setProperty('--p', bp.toFixed(4));
+    if (ps !== painted.ps) { el.prog.textContent = ps; el.youPct.textContent = ps; painted.ps = ps; }
+    if (bs !== painted.bs) { el.botPct.textContent = bs; painted.bs = bs; }
+    var p4 = p.toFixed(4), bp4 = bp.toFixed(4);
+    if (p4 !== painted.p) {
+      el.youFill.style.transform = 'scaleX(' + p4 + ')';
+      el.laneYou.style.setProperty('--p', p4);
+      painted.p = p4;
+    }
+    if (bp4 !== painted.bp) {
+      el.botFill.style.transform = 'scaleX(' + bp4 + ')';
+      el.laneBot.style.setProperty('--p', bp4);
+      painted.bp = bp4;
+    }
+  }
+  function measureRails() {
+    var rail = el.youFill && el.youFill.parentNode;
+    if (!rail) return;
+    var d = Math.max(0, rail.clientWidth - 28) + 'px';
+    el.laneYou.style.setProperty('--dist', d);
+    el.laneBot.style.setProperty('--dist', d);
   }
 
   function buildPassage() {
@@ -401,6 +417,8 @@
     paintDiff();
     paintBest();
     paintRec();
+    painted = {};
+    measureRails();
     paintLive(0);
     if (focus) focusInput();
   }
@@ -489,6 +507,11 @@
     }
   });
 
+  if (window.ResizeObserver) {
+    var railEl = el.youFill && el.youFill.parentNode;
+    if (railEl) new ResizeObserver(measureRails).observe(railEl);
+  }
+  window.addEventListener('resize', measureRails);
   load();
   newRace(false);
   el.status.textContent = 'Bot pace: ' + DIFFS[diff].label + ', ' + DIFFS[diff].wpm + ' WPM. Press any key to start.';

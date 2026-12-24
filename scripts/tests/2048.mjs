@@ -38,7 +38,8 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(180);
   const vals = (await tiles()).map(Number);
-  ok(vals.filter((v) => v === 4).length === 2 && Number((await page.locator('[data-score]').textContent()).replace(/[^\d]/g, '')) === 4, `[2,2,4,0] ← → [4,4] + spawn, score 4 (${vals.join(',')})`);
+  const fours = vals.filter((v) => v === 4).length, spawn = vals.filter((v) => v === 2 || v === 4).length;
+  ok(fours >= 2 && vals.filter((v) => v !== 0).length === 3 && Number((await page.locator('[data-score]').textContent()).replace(/[^\d]/g, '')) === 4, `[2,2,4,0] ← → [4,4] + spawn, score 4 (${vals.join(',')})`);
 
   // Win overlay
   await page.evaluate(() => {

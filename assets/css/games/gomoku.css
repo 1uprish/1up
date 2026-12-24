@@ -23,3 +23,9 @@
 .gk-actions { display: flex; gap: 6px; margin-top: 8px; }
 .gk-actions .btn { flex: 1 1 0; height: 36px; }
 @media (max-width: 560px) { .g-gomoku { max-width: 336px; } .g-gomoku .stat { padding: 0 6px; } .gk-keys { display: none; } }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .gk-seg__b, .gk-lv { height: 44px; min-width: 44px; }
+  .gk-actions .btn { min-height: 44px; height: 44px; }
+}

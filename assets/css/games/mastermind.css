@@ -29,6 +29,10 @@
   pointer-events: auto;
   background: color-mix(in srgb, var(--ui-bg) 86%, transparent);
 }
-.ms-overlay .result { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow: auto; padding: 8px; }
+.ms-overlay .result { max-height: calc(100svh - 28px); max-height: calc(100dvh - 28px); overflow: auto; padding: 8px; }
 .ms-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
 @media (max-width: 560px) { .g-mastermind .stat { padding: 0 6px; } .ms-history { max-height: 190px; } .ms-row { grid-template-columns: 16px repeat(4, 24px) 1fr; } .ms-peg { width: 22px; height: 22px; } .ms-hint { display: none; } }
+
+@media (pointer: coarse) {
+  .ms-actions .btn { height: 44px; }
+}

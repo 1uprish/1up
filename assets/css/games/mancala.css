@@ -90,7 +90,24 @@
   border-radius: 50%;
   cursor: default;
   -webkit-tap-highlight-color: transparent;
-  transition: box-shadow var(--dur-1), scale var(--dur-1), opacity var(--dur-2), background-color var(--dur-1);
+  isolation: isolate;
+  transition: scale var(--dur-1), opacity var(--dur-2), background-color var(--dur-1);
+}
+/* State ring lives on a pseudo-element so it fades with opacity instead of animating box-shadow. */
+.mc-pit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2.5px solid var(--ui-focus);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-1) linear;
+}
+.mc-pit.is-sel::after,
+.mc-pit.is-drop::after {
+  opacity: 1;
 }
 .mc-pit--you {
   grid-row: 2;
@@ -127,20 +144,17 @@
   color: var(--mc-pit-ink);
   opacity: 0.72;
 }
-.mc-pit.is-sel {
-  box-shadow: inset 0 0 0 2.5px var(--ui-focus);
-}
 .mc-pit.is-drop {
-  background: color-mix(in srgb, var(--mc-pit) 72%, var(--ui-focus));
-  box-shadow: inset 0 0 0 3px var(--ui-focus);
+  background-color: color-mix(in srgb, var(--mc-pit) 72%, var(--ui-focus));
 }
 .mc-pit:focus-visible {
   outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .mc-pit--you:not(:disabled):hover {
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--mc-you) 75%, #ffffff);
+  .mc-pit--you:not(:disabled):not(.is-sel):not(.is-drop):hover::after {
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--mc-you) 75%, #ffffff);
   }
 }
 

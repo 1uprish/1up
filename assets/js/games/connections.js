@@ -203,22 +203,37 @@ el.lives.setAttribute('aria-label', left + ' of ' + MAX_MISTAKES + ' lives left'
 function paintBanners(b) {
 var P = puzzles[b.p], order = b.solved.slice(), i;
 if (b.done === 'lose') for (i = 0; i < 4; i++) if (order.indexOf(i) === -1) order.push(i);
-el.solvedList.replaceChildren();
-order.forEach(function (g) {
+var existing = {};
+for (i = 0; i < el.solvedList.children.length; i++) {
+var node = el.solvedList.children[i];
+existing[node.getAttribute('data-group')] = node;
+}
+order.forEach(function (g, idx) {
 var grp = P.groups[g], meta = META[g], missed = b.solved.indexOf(g) === -1;
-var row = mk('div', 'conn-group' + (missed ? ' is-revealed' : ''));
-row.setAttribute('data-tier', meta.tier);
+var row = existing[g];
+if (row) delete existing[g];
+else {
+row = mk('div', 'conn-group is-new');
 row.setAttribute('data-group', String(g));
-var badge = mk('span', 'conn-group__badge', meta.sym);
+var badge = mk('span', 'conn-group__badge');
 badge.setAttribute('aria-hidden', 'true');
 var body = mk('div', 'conn-group__body'), head = mk('div', 'conn-group__head');
-head.appendChild(mk('span', 'conn-group__cat', grp.name));
-head.appendChild(mk('span', 'conn-group__meta', meta.label + (missed ? ' \u00B7 Missed' : '')));
+head.appendChild(mk('span', 'conn-group__cat'));
+head.appendChild(mk('span', 'conn-group__meta'));
 body.appendChild(head);
-body.appendChild(mk('span', 'conn-group__words', grp.words.join(' \u00B7 ')));
+body.appendChild(mk('span', 'conn-group__words'));
 row.appendChild(badge); row.appendChild(body);
-el.solvedList.appendChild(row);
+}
+row.setAttribute('data-tier', meta.tier);
+row.classList.toggle('is-revealed', missed);
+row.querySelector('.conn-group__badge').textContent = meta.sym;
+row.querySelector('.conn-group__cat').textContent = grp.name;
+row.querySelector('.conn-group__meta').textContent = meta.label + (missed ? ' \u00B7 Missed' : '');
+row.querySelector('.conn-group__words').textContent = grp.words.join(' \u00B7 ');
+var at = el.solvedList.children[idx];
+if (at !== row) el.solvedList.insertBefore(row, at || null);
 });
+Object.keys(existing).forEach(function (k) { var n = existing[k]; if (n.parentNode === el.solvedList) el.solvedList.removeChild(n); });
 }
 function paintGrid(b) {
 var P = puzzles[b.p];

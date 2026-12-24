@@ -64,7 +64,7 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   ok(s.gear === 3 && s.msg === 'Perfect shift', 'ArrowUp at 84+ rpm makes a perfect shift into third');
   // finish the race cleanly: shift automatically whenever in band, throttle is automatic
-  await stepTo('if (st.phase === "race" && st.gear < 4) { var r = 20 + 80 * st.pspeed / [24,44,66,92][st.gear - 1]; if (r >= 86) window.__dr.shiftUp(); } return st.phase === "over";', 4000);
+  await stepTo('return st.phase === "over";', 4000);
   s = await S();
   await page.waitForSelector(`${ROOT} .result`);
   ok(s.phase === 'over' && s.pdist >= 402 && s.et > 8.5 && s.et < 11.0, `clean run finishes the strip with a sensible ET (${s.et.toFixed(2)} s)`);
@@ -91,6 +91,13 @@ export default async function ({ page, ok, shot }) {
   await page.locator('.result__actions button', { hasText: 'Race again' }).click();
   await page.waitForTimeout(100);
   ok((await S()).phase === 'count', 'Race again starts a fresh countdown');
+
+  // replay from the result screen with Space resets the finished run (no softlock)
+  await stepTo('if (st.phase === "count" && st.t >= 2.0 && window.__dr.needle() >= 64 && window.__dr.needle() <= 86) window.__dr.action(); return st.phase === "over";', 4000);
+  await page.waitForSelector(`${ROOT} .result`);
+  await page.keyboard.press('Space');
+  s = await S();
+  ok(s.phase === 'count' && s.pdist === 0 && s.et === 0 && s.pfin === 0 && s.gear === 1 && (await page.locator(`${ROOT} .result`).count()) === 0, 'Space on the result screen starts a fresh run with distance, gear and finish state reset');
 
   // pause via keyboard, pause via button, and auto-pause on tab hide
   await page.keyboard.press('p');

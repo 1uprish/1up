@@ -141,13 +141,18 @@
     }
     return best;
   }
-  function hardMove(b, p) {
+  function yieldNow() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
+  // Root moves are searched one per task so the main thread can paint and handle input between them.
+  async function hardMove(b, p, alive) {
     var empties = emptiesOf(b), depth = empties <= 10 ? empties : 5;
     var moves = legalMoves(b, p), i, k;
     if (!moves.length) return -1;
     moves.sort(byWeight);
     var best = -Infinity, choice = moves[0];
     for (i = 0; i < moves.length; i++) {
+      if (alive && !alive()) return -1;
+      if (i > 0) await yieldNow();
+      if (alive && !alive()) return -1;
       var m = moves[i], f = flipsAt(b, m, p);
       b[m] = p;
       for (k = 0; k < f.length; k++) b[f[k]] = p;
@@ -177,10 +182,10 @@
     }
     return choice;
   }
-  function aiPick(b, p, lv) {
-    if (lv === 'hard') return hardMove(b, p);
-    if (lv === 'easy') return easyMove(b, p);
-    return mediumMove(b, p);
+  function aiPick(b, p, lv, alive) {
+    if (lv === 'hard') return hardMove(b, p, alive);
+    if (lv === 'easy') return Promise.resolve(easyMove(b, p));
+    return Promise.resolve(mediumMove(b, p));
   }
 
   /* ---------- DOM ---------- */
@@ -205,7 +210,7 @@
   var board = initialBoard();
   var shown = zeros();
   var turn = 1, over = false, winner = 0, lock = false, hints = true;
-  var pending = 0, gen = 0, resultToken = 0, resultShown = false;
+  var pending = 0, gen = 0, resultToken = 0, resultShown = false, aiJob = 0;
 
   function pause(ms) { return UP.reducedMotion() ? 0 : ms; }
   function setStatus(text) { el.status.textContent = text; }
@@ -359,13 +364,18 @@
     setTimeout(function () { if (g === gen) showResult(); }, t);
   }
 
-  function aiTurn() {
+  function aiTurn(g) {
     pending = 0;
     if (over || mode !== 'cpu' || turn !== 2) { sync(); return; }
-    var idx = aiPick(board, 2, level);
-    if (idx < 0) { sync(); return; }
-    lock = false;
-    place(idx, 2);
+    var my = ++aiJob;
+    var alive = function () { return g === gen; };
+    aiPick(board, 2, level, alive).then(function (idx) {
+      if (my === aiJob) aiJob = 0;
+      if (g !== gen || over || mode !== 'cpu' || turn !== 2) return;
+      if (idx < 0) { sync(); return; }
+      lock = false;
+      place(idx, 2);
+    });
   }
 
   function scheduleAI(wait, note) {
@@ -373,12 +383,12 @@
     lock = true;
     setStatus(note || 'Computer thinking\u2026');
     sync();
-    if (wait <= 0) { aiTurn(); return; }
+    if (wait <= 0) { aiTurn(g); return; }
     pending = setTimeout(function () {
       if (g !== gen) return;
       pending = 0;
       lock = false;
-      aiTurn();
+      aiTurn(g);
     }, wait);
   }
 
@@ -576,6 +586,9 @@
       toggleHints();
     }
   });
+
+  /* Internal test hook: true once any scheduled or running computer turn has settled. */
+  window.__otIdle = function () { return !pending && !aiJob && (over || !lock); };
 
   load();
 })();

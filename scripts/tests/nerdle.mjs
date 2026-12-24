@@ -232,7 +232,8 @@ export default async function ({ page, ok, shot }) {
   ok((await rowState(0)).label.includes(`${exp0.filter((x) => x === 2).length} right`) && (await rowState(0)).label.startsWith('Guess 1: 9 ÷ 6 × 8 = 1 2.'), 'row aria-label summarises the guess');
   ok((await page.locator('[data-status]').textContent()).includes('5 guesses left'), 'screen-reader status announces guesses left');
   const keyCls = await page.evaluate(() => { const o = {}; document.querySelectorAll('.nerdle-key').forEach((b) => { o[b.getAttribute('data-k')] = b.className; }); return o; });
-  ok(keyCls['='].includes('is-ok'), '= key turns green after being placed');
+  const eqState = exp0['9/6*8=12'.indexOf('=')], eqCls = ['is-no', 'is-near', 'is-ok'][eqState];
+  ok(keyCls['='].includes(eqCls), `= key reflects its best scored state (${eqCls})`);
   ok(keyCls['1'].includes('is-near') || keyCls['1'].includes('is-no') || keyCls['1'].includes('is-ok'), 'used digit keys take the best state seen');
 
   await reload();

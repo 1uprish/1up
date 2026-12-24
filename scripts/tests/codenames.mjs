@@ -91,6 +91,8 @@ export default async function ({ page, ok, shot }) {
   f = await fit(page, ROOT);
   ok(f.sw <= f.iw && f.bottom <= 844, `390x844: no overflow and fits the first screen (bottom ${f.bottom})`);
   await shot('mobile');
+  await page.locator('.result__actions button', { hasText: 'View board' }).click();
+  await page.waitForTimeout(60);
   await page.click('[data-theme-toggle]'); await page.waitForTimeout(160);
   ok(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme toggles');
   await shot('mobile-dark');

@@ -298,3 +298,9 @@
 .game__panel:fullscreen .chk-board {
   width: min(100%, 420px);
 }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .chk-seg__b { height: 44px; }
+  .g-chk .hud__act .btn { min-height: 44px; }
+}

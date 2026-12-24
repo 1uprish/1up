@@ -29,14 +29,24 @@
   var bestDist = nonNeg(store.get('bestDist', 0)), bestCoins = nonNeg(store.get('bestCoins', 0));
   var vehIdx = intIn(store.get('vehicle', 0), 0, VEHICLES.length - 1, 0);
   var S = null, acc = 0, lastT = 0, raf = 0, resultToken = 0, chips = [], camY = -200;
+  var bestDirty = false, saveAcc = 0, palCache = null, palDark = null, hudCache = {}, textCache = {};
   var startBestDist = bestDist, startBestCoins = bestCoins;
   var held = { keyGas: false, keyBrake: false, ptrGas: false, ptrBrake: false };
   function liveBest() {
     if (!S) return;
     var dist = Math.max(0, Math.floor(S.x / 3));
-    if (dist > bestDist) { bestDist = dist; store.set('bestDist', bestDist); }
-    if (S.coins > bestCoins) { bestCoins = S.coins; store.set('bestCoins', bestCoins); }
+    if (dist > bestDist) { bestDist = dist; bestDirty = true; }
+    if (S.coins > bestCoins) { bestCoins = S.coins; bestDirty = true; }
   }
+  function flushBest() {
+    if (!bestDirty) return;
+    bestDirty = false;
+    store.set('bestDist', bestDist); store.set('bestCoins', bestCoins);
+  }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; }
+  function kick() { if (!raf && S && !S.paused && !S.over) { lastT = 0; raf = requestAnimationFrame(loop); } }
+  function setText(node, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.textContent = v; } }
+  function setAttr(node, key, name, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.setAttribute(name, v); } }
 
   /* ---------- terrain ---------- */
   function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
@@ -57,7 +67,7 @@
     el.garage.appendChild(b); chips.push(b);
   });
 
-  function setStatus(t) { el.status.textContent = t || ''; }
+  function setStatus(t) { t = t || ''; if (textCache.status !== t) { textCache.status = t; el.status.textContent = t; } }
   function say(t) { S.msg = t; S.msgT = 1.15; }
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
 
@@ -70,9 +80,9 @@
   }
 
   function newRun() {
-    clearResult();
+    clearResult(); flushBest(); stopLoop();
     startBestDist = bestDist; startBestCoins = bestCoins;
-    S = fresh(); acc = 0; lastT = 0; camY = S.y - 175;
+    S = fresh(); acc = 0; lastT = 0; saveAcc = 0; camY = S.y - 175;
     held.keyGas = held.keyBrake = held.ptrGas = held.ptrBrake = false;
     el.gas.setAttribute('data-held', 'false'); el.brake.setAttribute('data-held', 'false');
     fillItems();
@@ -93,7 +103,7 @@
     if (!S || S.over) return;
     if (el.overlay.childElementCount) return;
     S.paused = !S.paused; UP.sfx('tap'); paintHud(); draw();
-    setStatus(S.paused ? 'Paused.' : 'Resumed.');
+    if (S.paused) { stopLoop(); flushBest(); setStatus('Paused.'); } else { kick(); setStatus('Resumed.'); }
   }
 
   /* ---------- pickups ---------- */
@@ -198,16 +208,21 @@
     var n = 0;
     while (acc >= SUB && n < 10) { acc -= SUB; sub(SUB, thr, brk); n++; if (S.over) break; }
     if (acc > SUB * 4) acc = 0;
-    liveBest();
+    if (!S.over) {
+      liveBest();
+      saveAcc += dt;
+      if (saveAcc >= 3) { saveAcc = 0; flushBest(); }
+    }
     paintHud();
   }
 
   function finish(reason) {
     if (S.over) return;
-    S.over = true; S.paused = false;
+    S.over = true; S.paused = false; stopLoop();
     var dist = Math.max(0, Math.floor(S.x / 3)), newDist = dist > startBestDist, newCoins = S.coins > startBestCoins;
-    if (dist > bestDist) { bestDist = dist; store.set('bestDist', bestDist); }
-    if (S.coins > bestCoins) { bestCoins = S.coins; store.set('bestCoins', bestCoins); }
+    if (dist > bestDist) bestDist = dist;
+    if (S.coins > bestCoins) bestCoins = S.coins;
+    bestDirty = true; flushBest();
     paintHud(); draw(); UP.sfx('lose');
     var title = reason === 'fuel' ? 'Out of fuel.' : 'Flipped.';
     var kicker = reason === 'fuel' ? 'Tank empty' : 'Roof landing';
@@ -229,13 +244,17 @@
   }
 
   /* ---------- rendering ---------- */
-  function css(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
   function pal() {
-    return {
+    var dark = document.documentElement.classList.contains('dark');
+    if (palCache && palDark === dark) return palCache;
+    var cs = getComputedStyle(root), css = function (n) { return cs.getPropertyValue(n).trim(); };
+    palCache = {
       sky: css('--hc-sky'), far: css('--hc-far'), far2: css('--hc-far2'), dirt: css('--hc-dirt'), dirt2: css('--hc-dirt2'), turf: css('--hc-turf'),
       coin: css('--hc-coin'), can: css('--hc-can'), on: css('--hc-on'), ink: css('--hc-ink'), accent: css('--ui-accent'),
       buggy: css('--hc-buggy'), truck: css('--hc-truck'), bike: css('--hc-bike')
     };
+    palDark = dark;
+    return palCache;
   }
   function rr(x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -375,20 +394,25 @@
 
   function paintHud() {
     if (!S) return;
-    el.dist.textContent = Math.max(0, Math.floor(S.x / 3)) + ' m';
-    el.coins.textContent = String(S.coins);
-    el.best.textContent = bestDist + ' m';
-    el.pause.textContent = S.paused ? 'Resume' : 'Pause';
-    el.pause.disabled = S.over;
-    chips.forEach(function (c, i) { c.setAttribute('aria-pressed', i === S.vehIdx ? 'true' : 'false'); c.disabled = S.started && !S.over && !el.overlay.childElementCount; });
+    setText(el.dist, 'dist', Math.max(0, Math.floor(S.x / 3)) + ' m');
+    setText(el.coins, 'coins', String(S.coins));
+    setText(el.best, 'best', bestDist + ' m');
+    setText(el.pause, 'pause', S.paused ? 'Resume' : 'Pause');
+    if (hudCache.pauseD !== S.over) { hudCache.pauseD = S.over; el.pause.disabled = S.over; }
+    var lock = !!(S.started && !S.over && !el.overlay.childElementCount);
+    chips.forEach(function (c, i) {
+      setAttr(c, 'ap' + i, 'aria-pressed', i === S.vehIdx ? 'true' : 'false');
+      if (hudCache['cd' + i] !== lock) { hudCache['cd' + i] = lock; c.disabled = lock; }
+    });
   }
 
   function loop(t) {
     raf = 0;
+    if (!S || S.paused || S.over) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = (t - lastT) / 1000; lastT = t;
-    if (S && !S.paused && !S.over) { step(dt); draw(); } else if (S && S.msgT > 0) { draw(); }
-    raf = requestAnimationFrame(loop);
+    step(dt); draw();
+    if (S && !S.paused && !S.over && S.started) raf = requestAnimationFrame(loop); else lastT = 0;
   }
 
   /* ---------- input ---------- */
@@ -397,7 +421,7 @@
     btn.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
-      held[key] = true; setHeld(btn, true);
+      held[key] = true; setHeld(btn, true); kick();
       try { btn.setPointerCapture(e.pointerId); } catch (err) {}
     });
     function up() { if (held[key]) { held[key] = false; setHeld(btn, false); } }
@@ -412,8 +436,8 @@
     if (document.querySelector('dialog[open]') || !S) return;
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     var k = e.key;
-    if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); held.keyGas = true; setHeld(el.gas, true); }
-    else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); held.keyBrake = true; setHeld(el.brake, true); }
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); held.keyGas = true; setHeld(el.gas, true); kick(); }
+    else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); held.keyBrake = true; setHeld(el.brake, true); kick(); }
     else if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); if (!e.repeat) togglePause(); }
     else if (k === 'n' || k === 'N') { e.preventDefault(); if (!e.repeat) { UP.sfx('tap'); newRun(); } }
   });
@@ -424,14 +448,15 @@
   });
   window.addEventListener('blur', function () { held.keyGas = held.keyBrake = held.ptrGas = held.ptrBrake = false; setHeld(el.gas, false); setHeld(el.brake, false); });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S && !S.paused && !S.over) { S.paused = true; paintHud(); draw(); }
+    if (document.hidden && S && !S.paused && !S.over) { S.paused = true; stopLoop(); flushBest(); paintHud(); draw(); }
   });
+  window.addEventListener('pagehide', flushBest);
   if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(cv); else window.addEventListener('resize', draw);
+  if (window.MutationObserver) new MutationObserver(function () { palCache = null; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   window.__hc = {
     get state() { return S; }, step: step, newRun: newRun, pickVehicle: pickVehicle, togglePause: togglePause, elev: elev,
     hold: function (g, b) { held.keyGas = !!g; held.keyBrake = !!b; }
   };
   newRun();
-  raf = requestAnimationFrame(loop);
 })();

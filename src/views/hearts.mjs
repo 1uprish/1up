@@ -32,7 +32,7 @@ export default function view() {
     </div>
     <p class="hrt-msg" data-msg role="status" aria-live="polite"></p>
     <div class="hrt-hand" data-hand-cards role="group" aria-label="Your hand"></div>
-    <div class="hrt-bar" data-bar hidden>
+    <div class="hrt-bar is-off" data-bar aria-hidden="true">
       <span class="hrt-bar__count" data-selcount>0 of 3 selected</span>
       <button class="btn btn--primary hrt-pass" type="button" data-pass data-fk="pass" disabled>Pass 3 cards</button>
     </div>

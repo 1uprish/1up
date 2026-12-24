@@ -105,9 +105,10 @@
   }
   function newGame() {
     clearResult();
+    stop();
     score = 0; lives = 3; setupWave(1);
     state = 'ready';
-    paintHud(); save();
+    paintHud(); save(); draw();
     setStatus('New game. Press Space or Fire to start.');
     UP.sfx('tap'); focusCanvas();
   }
@@ -116,6 +117,7 @@
     if (state !== 'ready') return;
     state = 'play'; lastT = 0;
     setStatus('Wave ' + wave + '. Clear all four rows.');
+    kick();
   }
 
   function fire() {
@@ -127,10 +129,10 @@
 
   function togglePause() {
     if (state === 'play' || state === 'ready') {
-      state = 'paused'; keys.left = false; keys.right = false; UP.sfx('tap');
+      state = 'paused'; keys.left = false; keys.right = false; UP.sfx('tap'); stop();
       setStatus('Paused. Press P or Resume to carry on.');
     } else if (state === 'paused') {
-      state = 'play'; lastT = 0; UP.sfx('tap');
+      state = 'play'; lastT = 0; UP.sfx('tap'); kick();
       setStatus('Wave ' + wave + '. Clear all four rows.');
     } else return;
     paintHud(); draw();
@@ -250,7 +252,7 @@
       if (id === 'new') { newGame(); return; }
       setupWave(next);
       state = 'ready';
-      paintHud(); save();
+      paintHud(); save(); draw();
       setStatus('Wave ' + next + '. Bunkers rebuilt. Press Fire or Space to go.');
       focusCanvas();
     });
@@ -389,6 +391,8 @@
   }
 
   /* ---------- loop ---------- */
+  function active() { return !document.hidden && (state === 'play' || state === 'dying'); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(ts) {
     raf = 0;
     if (document.hidden) return;
@@ -397,9 +401,9 @@
     lastT = ts;
     if (state === 'play' || state === 'dying') step(dt);
     draw();
-    raf = requestAnimationFrame(loop);
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
-  function kick() { if (!raf && !document.hidden) { lastT = 0; raf = requestAnimationFrame(loop); } }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
 
   /* ---------- load ---------- */
   function load() {
@@ -478,7 +482,7 @@
     if (document.hidden) {
       keys.left = false; keys.right = false;
       if (state === 'play') { state = 'paused'; setStatus('Paused while the tab is hidden.'); paintHud(); draw(); }
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      stop();
     } else kick();
   });
 

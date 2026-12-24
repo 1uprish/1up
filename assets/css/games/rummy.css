@@ -13,10 +13,17 @@
 .rm-card:disabled { cursor: default; }
 .rm-pile { display: flex; gap: 5px; align-items: center; min-height: 50px; }
 .rm-pile .rm-card { cursor: default; }
-.rm-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.rm-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 6px; margin-top: 8px; min-height: calc(2 * 40px + 6px); }
 .rm-actions .btn { height: 40px; padding: 0 6px; font-size: 0.75rem; }
 .rm-status { min-height: 22px; margin-top: 8px; font-size: 0.8125rem; font-weight: 600; }
 .rm-hint { margin-top: 2px; font-size: 0.75rem; color: var(--ui-text-3); }
 .rm-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; }
 .rm-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); border-radius: var(--radius-xl); }
 @media (max-width: 560px) { .g-rummy .stat { padding: 0 6px; } .rm-card { width: 30px; height: 44px; } .rm-card b { font-size: 0.75rem; } .rm-card i { font-size: 0.7rem; } .rm-table { padding: 8px; gap: 6px; } .rm-hint { display: none; } .rm-row .t-label { width: 40px; } }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .rm-actions { min-height: calc(2 * 44px + 6px); }
+  .rm-actions .btn { min-height: 44px; height: 44px; }
+  .g-rummy .hud__act .btn { min-height: 44px; }
+}

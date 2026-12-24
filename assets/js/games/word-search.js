@@ -579,6 +579,12 @@
   });
 
   el.grid.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  el.grid.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('wsr-cell')) return;
+    var idx = Number(t.getAttribute('data-i'));
+    for (var i = 0; i < cells.length; i++) cells[i].tabIndex = i === idx ? 0 : -1;
+  });
 
   el.grid.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;

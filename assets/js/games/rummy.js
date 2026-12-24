@@ -5,7 +5,7 @@
   var UP = window.UP, store = UP.store('rummy');
   var RANKS = 'A23456789TJQKA', SUITS = 'CDHS', SYM = { C: '♣', D: '♦', H: '♥', S: '♠' }, RN = { T: '10' };
   var el = { you: root.querySelector('[data-rm-you]'), ai: root.querySelector('[data-rm-ai]'), dw: root.querySelector('[data-rm-dw]'), hand: root.querySelector('[data-rm-hand]'), aihand: root.querySelector('[data-rm-aihand]'), aidw: root.querySelector('[data-rm-aidw]'), discard: root.querySelector('[data-rm-pile]'), deckn: root.querySelector('[data-rm-deckn]'), youhand: root.querySelector('[data-rm-youhand]'), draw: root.querySelector('[data-rm-draw]'), take: root.querySelector('[data-rm-take]'), discardBtn: root.querySelector('[data-rm-discard]'), knock: root.querySelector('[data-rm-knock]'), next: root.querySelector('[data-rm-next]'), status: root.querySelector('[data-rm-status]'), overlay: root.querySelector('[data-rm-overlay]') };
-  var S = null, timer = 0, TARGET = 100;
+  var S = null, timer = 0, TARGET = 100, handPool = {}, aiEls = [], discardNode = null;
   function pts(c) { var r = c[0]; return r === 'A' ? 1 : r === 'T' || r === 'J' || r === 'Q' || r === 'K' ? 10 : Number(r); }
   function val(c) { return RANKS.indexOf(c[0]) + 1; }
   function suit(c) { return c[1]; }
@@ -54,13 +54,44 @@
     if (s && Array.isArray(s.player) && Array.isArray(s.ai) && Array.isArray(s.deck) && Array.isArray(s.discard) && Array.isArray(s.scores) && s.player.length >= 10 && s.ai.length === 10) S = s;
     else S = fresh();
   }
-  function cardEl(c, opts) {
+  function makeCardNode() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'rm-card';
+    var r = document.createElement('b'), su = document.createElement('i');
+    b.appendChild(r); b.appendChild(su);
+    return b;
+  }
+  function paintCardNode(b, c, opts) {
     opts = opts || {};
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'rm-card' + (isRed(c) ? ' is-red' : '') + (opts.sel ? ' is-sel' : '') + (opts.drawn ? ' is-drawn' : '') + (opts.meld ? ' is-meld' : '');
-    if (opts.back) { b.classList.add('is-back'); b.disabled = true; b.setAttribute('aria-label', 'Face-down card'); return b; }
-    var r = document.createElement('b'); r.textContent = RN[c[0]] || c[0]; var su = document.createElement('i'); su.textContent = SYM[c[1]]; b.appendChild(r); b.appendChild(su);
-    b.setAttribute('aria-label', (RN[c[0]] || c[0]) + ' of ' + ({ C: 'clubs', D: 'diamonds', H: 'hearts', S: 'spades' })[c[1]] + (opts.meld ? ', in a meld' : ''));
-    if (opts.click) { b.disabled = false; b.setAttribute('aria-pressed', String(!!opts.sel)); b.addEventListener('click', opts.click); } else b.disabled = true;
+    var cls = 'rm-card' + (isRed(c) ? ' is-red' : '') + (opts.sel ? ' is-sel' : '') + (opts.drawn ? ' is-drawn' : '') + (opts.meld ? ' is-meld' : '') + (opts.back ? ' is-back' : '');
+    if (b.className !== cls) b.className = cls;
+    var r = b.firstChild, su = b.lastChild;
+    if (opts.back) {
+      if (r.textContent !== '') r.textContent = '';
+      if (su.textContent !== '') su.textContent = '';
+      b.disabled = true;
+      b.removeAttribute('aria-pressed');
+      if (b.getAttribute('aria-label') !== 'Face-down card') b.setAttribute('aria-label', 'Face-down card');
+      return;
+    }
+    var rn = RN[c[0]] || c[0], sy = SYM[c[1]];
+    if (r.textContent !== rn) r.textContent = rn;
+    if (su.textContent !== sy) su.textContent = sy;
+    var lab = rn + ' of ' + ({ C: 'clubs', D: 'diamonds', H: 'hearts', S: 'spades' })[c[1]] + (opts.meld ? ', in a meld' : '');
+    if (b.getAttribute('aria-label') !== lab) b.setAttribute('aria-label', lab);
+    if (opts.click) {
+      b.disabled = false;
+      var pr = String(!!opts.sel);
+      if (b.getAttribute('aria-pressed') !== pr) b.setAttribute('aria-pressed', pr);
+    } else {
+      b.disabled = true;
+      b.removeAttribute('aria-pressed');
+    }
+  }
+  function handNode(c) {
+    if (handPool[c]) return handPool[c];
+    var b = makeCardNode();
+    b.addEventListener('click', function () { if (b._rmAct) b._rmAct(); });
+    handPool[c] = b;
     return b;
   }
   function handCards() { return S.drawn ? S.player.concat([S.drawn]) : S.player.slice(); }
@@ -69,16 +100,31 @@
     el.you.textContent = String(S.scores[0]); el.ai.textContent = String(S.scores[1]); el.hand.textContent = String(S.handNo);
     var hc = handCards(), info = analyse(hc);
     el.dw.textContent = S.phase === 'player-discard' && S.sel !== null ? String(dwAfterDiscard()) : String(analyse(S.player).deadwood);
-    el.aihand.replaceChildren(); S.ai.forEach(function (c) { el.aihand.appendChild(cardEl(c, { back: !S.result || S.winner === 0, meld: S.result && S.winner === 1 && analyse(S.ai).melds.some(function (m) { return m.indexOf(c) !== -1; }) })); });
+    var aiMelds = S.result && S.winner === 1 ? analyse(S.ai).melds : null;
+    S.ai.forEach(function (c, i) {
+      var b = aiEls[i]; if (!b) b = aiEls[i] = makeCardNode();
+      paintCardNode(b, c, { back: !S.result || S.winner === 0, meld: !!aiMelds && aiMelds.some(function (m) { return m.indexOf(c) !== -1; }) });
+      if (el.aihand.children[i] !== b) el.aihand.insertBefore(b, el.aihand.children[i] || null);
+    });
+    while (el.aihand.children.length > S.ai.length) el.aihand.removeChild(el.aihand.lastChild);
     el.aidw.textContent = S.result ? 'deadwood ' + deadwood(S.ai) : S.ai.length + ' cards';
-    el.discard.replaceChildren(); var top = S.discard[S.discard.length - 1]; if (top) el.discard.appendChild(cardEl(top, {}));
+    var top = S.discard[S.discard.length - 1];
+    if (top) {
+      if (!discardNode) discardNode = makeCardNode();
+      paintCardNode(discardNode, top, {});
+      if (el.discard.firstChild !== discardNode) el.discard.replaceChildren(discardNode);
+    } else if (el.discard.firstChild) el.discard.replaceChildren();
     el.deckn.textContent = 'Deck: ' + S.deck.length;
-    el.youhand.replaceChildren();
-    var melds = info.melds;
+    var melds = info.melds, canPick = S.phase === 'player-discard';
     hc.forEach(function (c, i) {
       var inMeld = melds.some(function (m) { return m.indexOf(c) !== -1; });
-      el.youhand.appendChild(cardEl(c, { sel: S.sel === i, drawn: !!S.drawn && i === hc.length - 1, meld: inMeld && S.phase === 'player-discard', click: S.phase === 'player-discard' ? function () { selectCard(i); } : null }));
+      var b = handNode(c);
+      paintCardNode(b, c, { sel: S.sel === i, drawn: !!S.drawn && i === hc.length - 1, meld: inMeld && canPick, click: canPick });
+      b._rmIdx = i;
+      b._rmAct = canPick ? function () { selectCard(b._rmIdx); } : null;
+      if (el.youhand.children[i] !== b) el.youhand.insertBefore(b, el.youhand.children[i] || null);
     });
+    while (el.youhand.children.length > hc.length) el.youhand.removeChild(el.youhand.lastChild);
     var myTurnDraw = S.phase === 'player-draw', myTurnDiscard = S.phase === 'player-discard';
     el.draw.disabled = !myTurnDraw || S.deck.length === 0; el.take.disabled = !myTurnDraw || S.discard.length === 0;
     el.discardBtn.disabled = !myTurnDiscard || S.sel === null; el.knock.disabled = !myTurnDiscard || S.sel === null || dwAfterDiscard() > 10;

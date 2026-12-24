@@ -26,6 +26,7 @@
     rivals: root.querySelector('[data-dr-rivals]'), overlay: root.querySelector('[data-dr-overlay]'), status: root.querySelector('[data-dr-status]')
   };
   var S = null, lastT = 0, raf = 0, resultToken = 0, chips = [];
+  var palCache = null, palDark = null, hudCache = {};
   var bestAll = pos(store.get('best', 0)), lastET = pos(store.get('last', 0));
   var rivalIdx = clampInt(store.get('rival', 0), 0, RIVALS.length - 1);
 
@@ -34,7 +35,10 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function bestFor(i) { return pos(store.get('best-' + i, 0)); }
   function fmt(t) { return t > 0 ? t.toFixed(2) : '--'; }
-  function setStatus(t) { el.status.textContent = t || ''; }
+  function setStatus(t) { t = t || ''; if (hudCache.status !== t) { hudCache.status = t; el.status.textContent = t; } }
+  function setText(node, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.textContent = v; } }
+  function setAttr(node, key, name, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.setAttribute(name, v); } }
+  function setDisabled(node, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.disabled = v; } }
 
   /* Rival chips, built once from the RIVALS table. */
   RIVALS.forEach(function (r, i) {
@@ -69,7 +73,7 @@
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
 
   function newRun() {
-    clearResult();
+    clearResult(); stopLoop();
     S = fresh(rivalIdx);
     lastT = 0;
     paintHud(); draw();
@@ -86,17 +90,22 @@
 
   function startLights() {
     clearResult();
+    if (!S) S = fresh(rivalIdx);
+    /* reset the run so a replay from the result screen (Space / action) never inherits finish state */
     S.phase = 'count'; S.t = 0; S.lights = 0; S.green = false; S.paused = false;
+    S.raceT = 0; S.pspeed = 0; S.pdist = 0; S.gear = 1; S.boost = 0; S.cut = 0;
+    S.rt = 0; S.rating = ''; S.penalty = 0; S.rivalDist = 0; S.rpm = 0; S.et = 0; S.pfin = 0;
+    S.won = false; S.foul = false; S.msg = ''; S.msgT = 0; S.nt = Math.random() * N_T;
     S.rivalEt = Math.round((RIVALS[S.rival].et + (Math.random() * 0.24 - 0.12)) * 100) / 100;
     S.rivalRt = 0.18 + Math.random() * 0.26;
-    UP.sfx('tap'); paintHud(); draw();
+    UP.sfx('tap'); paintHud(); draw(); kick();
     setStatus('Lights on. Launch when the light turns green and the needle is in the orange band.');
   }
 
   function action() {
     if (!S) return;
     if (S.paused) { togglePause(); return; }
-    if (S.phase === 'idle' || S.phase === 'over') { startLights(); return; }
+    if (S.phase === 'idle' || S.phase === 'over') { if (S.phase === 'over') newRun(); startLights(); return; }
     if (S.phase === 'count') { launch(); return; }
     if (S.phase === 'race') shiftUp();
   }
@@ -131,7 +140,7 @@
     if (!S || S.phase === 'idle' || S.phase === 'over') return;
     if (el.overlay.childElementCount) return;
     S.paused = !S.paused; UP.sfx('tap'); paintHud(); draw();
-    setStatus(S.paused ? 'Paused.' : 'Resumed.');
+    if (S.paused) { stopLoop(); setStatus('Paused.'); } else { kick(); setStatus('Resumed.'); }
   }
 
   function saveResult() {
@@ -143,7 +152,7 @@
   }
 
   function falseStart() {
-    S.foul = true; S.phase = 'over'; S.paused = false; UP.sfx('lose'); draw();
+    S.foul = true; S.phase = 'over'; S.paused = false; stopLoop(); UP.sfx('lose'); paintHud(); draw();
     setStatus('False start. You launched before the green light.');
     var tok = ++resultToken;
     UP.result({
@@ -160,7 +169,7 @@
   }
 
   function finish() {
-    S.phase = 'over'; S.paused = false;
+    S.phase = 'over'; S.paused = false; stopLoop();
     S.won = S.et <= S.rivalEt;
     var gap = Math.abs(S.rivalEt - S.et), prevBest = bestFor(S.rival);
     saveResult();
@@ -215,13 +224,17 @@
   }
 
   /* ---------- rendering ---------- */
-  function css(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
   function pal() {
-    return {
+    var dark = document.documentElement.classList.contains('dark');
+    if (palCache && palDark === dark) return palCache;
+    var cs = getComputedStyle(root), css = function (name) { return cs.getPropertyValue(name).trim(); };
+    palCache = {
       sky: css('--dr-sky'), far: css('--dr-far'), far2: css('--dr-far2'), verge: css('--dr-verge'), track: css('--dr-track'),
       track2: css('--dr-track2'), line: css('--dr-line'), on: css('--dr-on'), ink: css('--dr-ink'), amber: css('--dr-amber'),
       red: css('--dr-red'), green: css('--dr-green'), rival: css('--dr-rival'), accent: css('--ui-accent')
     };
+    palDark = dark;
+    return palCache;
   }
   function rr(x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -344,27 +357,36 @@
   function paintHud() {
     if (!S) return;
     var b = bestFor(S.rival);
-    el.best.textContent = fmt(b);
-    el.rivalet.textContent = fmt(S.phase === 'idle' ? RIVALS[S.rival].et : (S.rivalEt || RIVALS[S.rival].et));
-    el.last.textContent = fmt(lastET);
+    setText(el.best, 'best', fmt(b));
+    setText(el.rivalet, 'rivalet', fmt(S.phase === 'idle' ? RIVALS[S.rival].et : (S.rivalEt || RIVALS[S.rival].et)));
+    setText(el.last, 'last', fmt(lastET));
     var labels = { idle: 'Start lights', count: 'Launch', race: 'Shift up', over: 'Race again' };
-    el.act.textContent = labels[S.phase];
-    el.pause.textContent = S.paused ? 'Resume' : 'Pause';
-    el.pause.disabled = S.phase === 'idle' || S.phase === 'over';
+    setText(el.act, 'act', labels[S.phase]);
+    setText(el.pause, 'pause', S.paused ? 'Resume' : 'Pause');
+    setDisabled(el.pause, 'pauseD', S.phase === 'idle' || S.phase === 'over');
     var busy = S.phase === 'count' || S.phase === 'race';
     chips.forEach(function (c, i) {
-      c.setAttribute('aria-pressed', i === S.rival ? 'true' : 'false');
-      c.disabled = busy;
-      if (bestFor(i)) c.setAttribute('data-beaten', 'true'); else c.removeAttribute('data-beaten');
+      setAttr(c, 'ap' + i, 'aria-pressed', i === S.rival ? 'true' : 'false');
+      setDisabled(c, 'cd' + i, busy);
+      var beaten = bestFor(i) ? 'true' : null;
+      if (hudCache['bt' + i] !== beaten) {
+        hudCache['bt' + i] = beaten;
+        if (beaten) c.setAttribute('data-beaten', 'true'); else c.removeAttribute('data-beaten');
+      }
     });
   }
 
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; }
+  function kick() {
+    if (!raf && S && !S.paused && (S.phase === 'count' || S.phase === 'race')) { lastT = 0; raf = requestAnimationFrame(loop); }
+  }
   function loop(t) {
     raf = 0;
+    if (!S || S.paused || (S.phase !== 'count' && S.phase !== 'race')) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = (t - lastT) / 1000; lastT = t;
-    if (S && !S.paused) { step(dt); draw(); }
-    raf = requestAnimationFrame(loop);
+    step(dt); draw();
+    if (S && !S.paused && (S.phase === 'count' || S.phase === 'race')) raf = requestAnimationFrame(loop); else lastT = 0;
   }
 
   /* ---------- events ---------- */
@@ -382,14 +404,14 @@
     else if (k === 'n' || k === 'N') { e.preventDefault(); if (!e.repeat) { UP.sfx('tap'); newRun(); } }
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S && !S.paused && (S.phase === 'count' || S.phase === 'race')) { S.paused = true; paintHud(); draw(); }
+    if (document.hidden && S && !S.paused && (S.phase === 'count' || S.phase === 'race')) { S.paused = true; stopLoop(); paintHud(); draw(); }
   });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+  if (window.MutationObserver) new MutationObserver(function () { palCache = null; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   window.__dr = {
     get state() { return S; }, step: step, action: action, launch: launch, shiftUp: shiftUp, newRun: newRun, startLights: startLights,
     pickRival: pickRival, togglePause: togglePause, needle: needlePos
   };
   newRun(); resize();
-  raf = requestAnimationFrame(loop);
 })();

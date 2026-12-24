@@ -294,3 +294,11 @@
 @media (prefers-reduced-motion: reduce) {
   .bj-res, .bj-hand.is-active .bj-card--back { animation: none; }
 }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .bj-chip { width: 44px; height: 44px; }
+  .bj-deal { height: 44px; }
+  .bj-actions .btn { height: 44px; }
+  .g-blackjack .hud__act .btn { min-height: 44px; }
+}

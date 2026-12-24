@@ -178,3 +178,7 @@
   .cd-key:active { scale: 1; }
 }
 .game__panel:fullscreen .g-calcudoku { max-width: min(100%, 560px); }
+
+@media (pointer: coarse) {
+  .cd-key { height: 44px; }
+}

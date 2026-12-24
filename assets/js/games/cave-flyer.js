@@ -21,7 +21,7 @@
   var best = Math.max(0, Number(store.get('best', 0)) || 0), savedBest = best;
   var bestDist = Math.max(0, Number(store.get('dist', 0)) || 0), savedDist = bestDist;
   var totalGems = Math.max(0, Number(store.get('gems', 0)) || 0);
-  var S = null, lastT = 0, resultToken = 0, PC = null, PCd = null;
+  var S = null, lastT = 0, resultToken = 0, PC = null, PCd = null, raf = 0, cssW = 0;
 
   /* ---------- cave geometry (world x in logical px) ---------- */
   function centerAt(wx) { return H / 2 + 20 * Math.sin(wx * 0.0042) + 13 * Math.sin(wx * 0.0107 + 1.7); }
@@ -50,10 +50,17 @@
     return PC;
   }
 
+  function measure() {
+    var w = cv.clientWidth || 600, dpr = Math.min(2, window.devicePixelRatio || 1), h = w * H / W;
+    cssW = w;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  }
+  function resize() { measure(); if (S) draw(); }
   /* ---------- actions ---------- */
   function thrustOn() {
     if (!S || S.phase === 'over' || S.paused || overlayOpen()) return;
-    if (S.phase === 'idle') { S.phase = 'run'; setStatus('Flying. Hold Space or the cave to thrust.'); }
+    if (S.phase === 'idle') { S.phase = 'run'; setStatus('Flying. Hold Space or the cave to thrust.'); kick(); }
     if (!S.thrust) { S.thrust = true; UP.sfx('tap'); }
   }
   function thrustOff() { if (S) S.thrust = false; }
@@ -62,6 +69,7 @@
     S.paused = !S.paused; if (S.paused) S.thrust = false;
     paintHud(); lastT = 0; UP.sfx('tap');
     setStatus(S.paused ? 'Paused. Press P to resume.' : 'Flying.');
+    if (S.paused) { stop(); draw(); } else { if (!active()) draw(); kick(); }
   }
 
   /* ---------- run logic ---------- */
@@ -71,7 +79,7 @@
   }
   function crash(cause) {
     if (S.phase === 'over') return;
-    S.phase = 'over'; S.cause = cause; S.thrust = false; S.shake = UP.reducedMotion() ? 0 : 1;
+    S.phase = 'over'; stop(); S.cause = cause; S.thrust = false; S.shake = UP.reducedMotion() ? 0 : 1;
     var m = metres(), got = S.gems;
     S.score = m + got * 10;
     if (S.score > best) best = S.score;
@@ -214,9 +222,8 @@
   }
   function draw() {
     if (!S) return;
+    if (!cssW) measure();
     var p = pal(), rm = UP.reducedMotion();
-    var w = cv.clientWidth || 600, dpr = Math.min(2, window.devicePixelRatio || 1), h = w * H / W;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (S.shake > 0 && !rm) ctx.translate((Math.random() - 0.5) * 8 * S.shake, (Math.random() - 0.5) * 6 * S.shake);
@@ -254,19 +261,24 @@
 
   /* ---------- flow ---------- */
   function newRun() {
-    resultToken++;
+    resultToken++; stop();
     el.overlay.replaceChildren();
     S = fresh(); lastT = 0;
     paintHud(); setStatus('New run. Hold Space or the cave to thrust.'); draw();
   }
+  function active() { return !!S && !S.paused && !document.hidden && S.phase === 'run'; }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(t) {
-    requestAnimationFrame(loop);
+    raf = 0;
+    if (!active()) { lastT = 0; return; }
     if (!S) return;
     if (!lastT) lastT = t;
     var dt = (t - lastT) / 1000; lastT = t;
     if (!S.paused) step(dt);
     draw();
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
 
   /* ---------- input ---------- */
   el.pause.addEventListener('click', togglePause);
@@ -307,12 +319,16 @@
     if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'w' || k === 'W') thrustOff();
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S && S.phase === 'run' && !S.paused) { S.paused = true; S.thrust = false; paintHud(); lastT = 0; draw(); }
+    if (document.hidden) {
+      if (S && S.phase === 'run' && !S.paused) { S.paused = true; S.thrust = false; paintHud(); lastT = 0; draw(); }
+      stop();
+    } else kick();
   });
   window.addEventListener('blur', function () { S && (S.thrust = false); });
 
-  if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(cv);
-  else window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+  else window.addEventListener('resize', resize);
+  if (window.MutationObserver) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   // Test hook: read state, drive steps, query walls at the pilot's position.
   window.__cf = {
@@ -320,6 +336,5 @@
     walls: function () { var wx = S.dist + PX; return { ceil: ceilAt(wx), floor: floorAt(wx) }; }
   };
 
-  newRun();
-  requestAnimationFrame(loop);
+  measure(); newRun();
 })();

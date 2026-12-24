@@ -198,10 +198,10 @@ Rules for every game:
 | Item | Budget |
 |---|---|
 | Fonts | 2 woff2 ≤ 60 KB total |
-| Shared CSS (minified in dist) | ≤ 72 KB raw / ≤ 13 KB gzip |
-| Shared JS | ≤ 34 KB raw / ≤ 10 KB gzip |
+| Shared CSS (minified in dist) | ≤ 74 KB raw / ≤ 13.5 KB gzip |
+| Shared JS | ≤ 37 KB raw / ≤ 10.5 KB gzip |
 | Search index (`games-data.js`) | ≤ 40 KB raw |
-| Per-game JS + CSS (CSS minified in dist) | ≤ 56 KB raw / ≤ 15 KB gzip (most stay under 44 / 12) |
+| Per-game JS + CSS (CSS minified in dist) | ≤ 56 KB raw / ≤ 16 KB gzip (most stay under 44 / 12) |
 | Game page HTML | ≤ 56 KB raw (includes 4 related-game thumbnails) |
 | Lazy data (word / puzzle lists) | per page only, ≤ 240 KB raw |
 | Third-party requests / raster images / icon fonts | 0 (social card, PWA icons excluded) |

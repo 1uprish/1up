@@ -38,6 +38,29 @@
     }
     return { start: 'COLD', target: 'WARM' };
   }
+  var ladderCache = new Map(), ladderPool = [], poolScheduled = false;
+  function cachedLadder(seed) {
+    var hit = ladderCache.get(seed);
+    if (hit) return hit;
+    var L = ladderFor(seed);
+    if (ladderCache.size > 24) ladderCache.clear();
+    ladderCache.set(seed, L);
+    return L;
+  }
+  /* Build practice ladders during idle time so New ladder / Play practice never blocks. */
+  function refillPool() {
+    if (poolScheduled || ladderPool.length >= 4 || document.hidden) return;
+    poolScheduled = true;
+    var run = function () {
+      poolScheduled = false;
+      if (document.hidden || ladderPool.length >= 4) return;
+      var seed = Math.floor(Math.random() * 1e9) + 1;
+      ladderPool.push({ seed: seed, ladder: cachedLadder(seed) });
+      refillPool();
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 70);
+  }
   function freshSub(mode, start, target, day, seed) { return { start: start, target: target, day: day || 0, seed: seed || 0, chain: [start], hints: 0, elapsed: 0, started: false, done: false, dismissed: false, undosLeft: UP.UNDO_MAX || 3 }; }
   function cur() { return S[S.mode]; }
   function save() { if (S) store.set('state', S); }
@@ -51,11 +74,38 @@
     var raw = store.get('state', null), st = { v: 1, mode: raw && raw.mode === 'practice' ? 'practice' : 'daily', daily: null, practice: null };
     if (raw && raw.daily && validSub(raw.daily, 'daily')) st.daily = raw.daily;
     if (raw && raw.practice && validSub(raw.practice, 'practice')) st.practice = raw.practice;
-    if (!st.daily) { var seed = UP.daily.seedInt('word-ladder:daily:' + dayNo()), L = ladderFor(seed); st.daily = freshSub('daily', L.start, L.target, todayDay(), seed); }
+    if (st.mode === 'practice' && !st.practice) st.mode = 'daily';
     [st.daily, st.practice].forEach(function (sub) { if (sub && (typeof sub.undosLeft !== 'number' || sub.undosLeft < 0 || sub.undosLeft > 3)) sub.undosLeft = UP.UNDO_MAX || 3; if (sub && typeof sub.dismissed !== 'boolean') sub.dismissed = false; });
     S = st; stats = store.get('stats', { best: null }); if (!stats || typeof stats !== 'object') stats = { best: null };
     statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     save();
+  }
+  function paintPending() {
+    el.label.textContent = 'Preparing today\'s ladder…';
+    el.start.textContent = '\u2013'; el.target.textContent = '\u2013';
+    el.steps.textContent = '0'; el.hints.textContent = '0'; el.time.textContent = '0:00';
+    el.input.disabled = true; el.add.disabled = true; el.hint.disabled = true; el.restart.disabled = true;
+    UP.undoUi(el.undo, UP.UNDO_MAX || 3, false, true);
+    if (el.newBtn) { el.newBtn.hidden = S.mode !== 'practice'; el.newBtn.disabled = true; }
+    el.modes.forEach(function (b) { var on = b.getAttribute('data-wl-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    setMsg('Preparing today\'s ladder…');
+  }
+  function bootPaint() {
+    if (cur().started && !cur().done) runSince = now();
+    paint();
+    setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.');
+    if (cur().done && !cur().dismissed) setTimeout(showAgain, 0);
+    refillPool();
+  }
+  /* Build the daily ladder after the first paint instead of blocking load. */
+  function finishDaily() {
+    if (!S.daily) {
+      var seed = UP.daily.seedInt('word-ladder:daily:' + dayNo()), L = cachedLadder(seed);
+      S.daily = freshSub('daily', L.start, L.target, todayDay(), seed);
+      save();
+    }
+    ready = true;
+    bootPaint();
   }
   function now() { return performance.now ? performance.now() : Date.now(); }
   function elapsed() { var s = cur(); return s.elapsed + (runSince ? now() - runSince : 0); }
@@ -115,12 +165,15 @@
     el.input.value = path[1]; save(); paint(); setMsg('Hint: the next step is ' + path[1] + '. Press Enter or Add to use it.');
     el.input.focus();
   }
-  function undo() { var s = cur(); if (s.chain.length <= 1 || s.done) return; if (s.undosLeft <= 0) { setMsg('No undos left for this ladder (max 3).'); return; } s.undosLeft--; s.chain.pop(); UP.sfx('tap'); save(); paint(); setMsg('Removed the last step. ' + s.undosLeft + ' undo' + (s.undosLeft === 1 ? '' : 's') + ' left.'); }
-  function restart() { var s = cur(); s.chain = [s.start]; s.hints = 0; s.elapsed = 0; s.started = false; s.done = false; s.dismissed = false; s.undosLeft = UP.UNDO_MAX || 3; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setMsg('Ladder reset. Start from ' + s.start + '.'); }
+  function undo() { if (!ready || !cur()) return; var s = cur(); if (s.chain.length <= 1 || s.done) return; if (s.undosLeft <= 0) { setMsg('No undos left for this ladder (max 3).'); return; } s.undosLeft--; s.chain.pop(); UP.sfx('tap'); save(); paint(); setMsg('Removed the last step. ' + s.undosLeft + ' undo' + (s.undosLeft === 1 ? '' : 's') + ' left.'); }
+  function restart() { if (!ready || !cur()) return; var s = cur(); s.chain = [s.start]; s.hints = 0; s.elapsed = 0; s.started = false; s.done = false; s.dismissed = false; s.undosLeft = UP.UNDO_MAX || 3; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setMsg('Ladder reset. Start from ' + s.start + '.'); }
   function startPractice() { stopTimer(); S.mode = 'practice'; el.overlay.replaceChildren(); if (!S.practice || S.practice.done) newPractice(); else { runSince = S.practice.started && !S.practice.done ? now() : 0; save(); paint(); setMsg('Pick up where you left off.'); } }
   function newPractice() {
-    el.overlay.replaceChildren(); var seed = Math.floor(Math.random() * 1e9) + 1, L = ladderFor(seed);
+    el.overlay.replaceChildren();
+    var item = ladderPool.length ? ladderPool.shift() : null;
+    var seed = item ? item.seed : Math.floor(Math.random() * 1e9) + 1, L = item ? item.ladder : cachedLadder(seed);
     S.mode = 'practice'; S.practice = freshSub('practice', L.start, L.target, 0, seed); runSince = 0; save(); paint(); setMsg('Turn ' + L.start + ' into ' + L.target + ' one letter at a time.');
+    refillPool();
   }
   function setMode(m) {
     if (m === 'practice') startPractice();
@@ -143,11 +196,20 @@
     if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); undo(); }
   });
   window.addEventListener('pagehide', function () { if (S && runSince) { cur().elapsed += now() - runSince; runSince = 0; save(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (!S || !ready || !cur()) return;
+    if (document.hidden) {
+      if (runSince) { cur().elapsed += now() - runSince; runSince = 0; save(); }
+    } else if (cur().started && !cur().done && !runSince) {
+      runSince = now();
+    }
+  });
   window.__wl = { get state() { return S; }, submit: submit, hint: hint, undo: undo, restart: restart, path: function (a, b) { return bfs(a || cur().chain[cur().chain.length - 1], b || cur().target); }, setMode: setMode };
   fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) {
     if (!d || typeof d.w !== 'string') throw new Error('bad');
     decode(d.w).forEach(function (w) { if (w.length !== 4) return; var u = w.toUpperCase(); W4.add(u); for (var i = 0; i < 4; i++) { var k = u.slice(0, i) + '_' + u.slice(i + 1), arr = PAT.get(k); if (!arr) { arr = []; PAT.set(k, arr); } arr.push(u); } });
-    ready = true; load(); if (cur().started && !cur().done) runSince = now(); paint(); setMsg('Turn ' + cur().start + ' into ' + cur().target + ' one letter at a time.');
-    if (cur().done && !cur().dismissed) setTimeout(showAgain, 0);
+    ready = false; load();
+    if (S.daily) { ready = true; bootPaint(); }
+    else { paintPending(); setTimeout(finishDaily, 0); }
   }).catch(function () { setMsg('Could not load the word list.'); el.add.disabled = true; });
 })();

@@ -20,3 +20,9 @@
 .th-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; }
 .th-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); border-radius: var(--radius-xl); }
 @media (max-width: 560px) { .g-holdem .stat { padding: 0 6px; } .th-card { width: 34px; height: 46px; } .th-card b { font-size: 0.8125rem; } .th-hint { display: none; } .th-table { padding: 8px; gap: 6px; } }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .th-actions .btn { min-height: 44px; height: 44px; }
+  .g-holdem .hud__act .btn { min-height: 44px; }
+}

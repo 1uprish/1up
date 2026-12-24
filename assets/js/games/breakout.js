@@ -6,7 +6,7 @@
   var W = 360, H = 300, cv = root.querySelector('[data-bk-canvas]'), ctx = cv.getContext('2d');
   var el = { score: root.querySelector('[data-bk-score]'), best: root.querySelector('[data-bk-best]'), lives: root.querySelector('[data-bk-lives]'), level: root.querySelector('[data-bk-level]'), pause: root.querySelector('[data-bk-pause]'), overlay: root.querySelector('[data-bk-overlay]'), status: root.querySelector('[data-bk-status]') };
   var best = Number(store.get('best', 0)) || 0;
-  var S = null, lastT = 0, acc = 0, keys = {};
+  var S = null, lastT = 0, acc = 0, keys = {}, raf = 0, P = null, cssW = 0, cssH = 0, cssDpr = 1;
   var COLS = 8, ROWS = 5, BW = 36, BH = 14, GAP = 4, OFFX = 16, OFFY = 30, PW = 64, PH = 9, PR = 5;
   var SYMS = ['◆', '●', '▲', '■', '✦'];
   function newWall(level) {
@@ -20,10 +20,19 @@
   function setStatus(t) { el.status.textContent = t || ''; }
   function saveBest() { if (S.score > best) { best = S.score; store.set('best', best); } }
   function paintHud() { el.score.textContent = String(S.score); el.best.textContent = String(best); el.lives.textContent = String(S.lives); el.level.textContent = String(S.level); el.pause.textContent = S.paused ? 'Resume' : 'Pause'; el.pause.disabled = !S.alive; }
-  function palette() { var cs = getComputedStyle(root); return { text: cs.getPropertyValue('--ui-text').trim(), line: cs.getPropertyValue('--ui-line').trim(), accent: cs.getPropertyValue('--ui-accent').trim(), surface: cs.getPropertyValue('--ui-surface').trim(), warn: cs.getPropertyValue('--ui-warn').trim() }; }
+  function readPalette() { var cs = getComputedStyle(root); P = { text: cs.getPropertyValue('--ui-text').trim(), line: cs.getPropertyValue('--ui-line').trim(), accent: cs.getPropertyValue('--ui-accent').trim(), surface: cs.getPropertyValue('--ui-surface').trim(), warn: cs.getPropertyValue('--ui-warn').trim() }; return P; }
+  function measure() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || W, h = w * H / W;
+    cssW = w; cssH = h; cssDpr = dpr;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  }
+  function resize() { measure(); if (S) draw(); }
   function draw() {
-    var p = palette(), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || W, h = w * H / W;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    if (!S) return;
+    if (!P) readPalette();
+    if (!cssW) measure();
+    var p = P, dpr = cssDpr, w = cssW, h = cssH;
     var sx = w / W, sy = h / H; ctx.setTransform(dpr * sx, 0, 0, dpr * sy, 0, 0); ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < S.bricks.length; i++) {
       var b = S.bricks[i]; ctx.globalAlpha = b.hp > 1 ? 1 : 0.78; ctx.fillStyle = p.text;
@@ -37,9 +46,9 @@
   function launch() {
     if (!S.alive) return;
     if (S.paused) { S.paused = false; paintHud(); }
-    if (!S.stuck) return;
+    if (!S.stuck) { kick(); return; }
     S.stuck = false; var a = (Math.random() * 0.5 + 0.5) * (Math.PI / 3) * (Math.random() < 0.5 ? -1 : 1); var sp = 210 + (S.level - 1) * 18;
-    S.ball.vx = Math.sin(a) * sp; S.ball.vy = -Math.abs(Math.cos(a)) * sp; UP.sfx('tap'); setStatus('Ball in play.');
+    S.ball.vx = Math.sin(a) * sp; S.ball.vy = -Math.abs(Math.cos(a)) * sp; UP.sfx('tap'); setStatus('Ball in play.'); kick();
   }
   function resetBall() { S.stuck = true; S.ball.x = S.paddle + PW / 2; S.ball.y = H - 28; S.ball.vx = 0; S.ball.vy = 0; }
   function movePaddleTo(x) { S.paddle = Math.max(0, Math.min(W - PW, x - PW / 2)); if (S.stuck) { S.ball.x = S.paddle + PW / 2; S.ball.y = H - 28; } }
@@ -76,35 +85,41 @@
     }
     if (!S.bricks.length) { S.level++; S.bricks = newWall(S.level); resetBall(); UP.sfx('win'); setStatus('Level ' + S.level + '. Press Space to launch.'); paintHud(); }
   }
-  function endRun() { S.alive = false; paintHud(); setStatus('Out of lives.'); draw(); UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Score ' + S.score, text: 'You reached level ' + S.level + '. Best ' + best + '.', stats: [['Score', String(S.score)], ['Best', String(best)], ['Level', String(S.level)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); }); }
-  function newGame() { S = fresh(false); el.overlay.replaceChildren(); paintHud(); draw(); setStatus('Move the paddle and press Space to launch.'); }
-  function togglePause() { if (!S.alive) return; S.paused = !S.paused; paintHud(); setStatus(S.paused ? 'Paused.' : 'Ball in play.'); }
+  function endRun() { S.alive = false; stop(); paintHud(); setStatus('Out of lives.'); draw(); UP.result({ mount: el.overlay, kicker: 'Game over', title: 'Score ' + S.score, text: 'You reached level ' + S.level + '. Best ' + best + '.', stats: [['Score', String(S.score)], ['Best', String(best)], ['Level', String(S.level)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else { el.overlay.replaceChildren(); draw(); } }); }
+  function newGame() { stop(); S = fresh(false); el.overlay.replaceChildren(); paintHud(); draw(); setStatus('Move the paddle and press Space to launch.'); }
+  function togglePause() { if (!S.alive) return; S.paused = !S.paused; if (S.paused) { stop(); draw(); } else kick(); paintHud(); setStatus(S.paused ? 'Paused.' : 'Ball in play.'); }
+  function active() { return !!S && S.alive && !S.paused && !document.hidden && (!S.stuck || keys.left || keys.right); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(t) {
+    raf = 0;
+    if (!active()) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
     if (S) { tick(dt); draw(); }
-    requestAnimationFrame(loop);
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return; var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
     if (document.querySelector('dialog[open]') || !S) return;
     var k = e.key;
-    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); keys[k === 'ArrowLeft' ? 'left' : 'right'] = true; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); keys[k === 'ArrowLeft' ? 'left' : 'right'] = true; kick(); }
     else if (k === ' ') { e.preventDefault(); launch(); }
     else if (k === 'p' || k === 'P') { e.preventDefault(); togglePause(); }
     else if (k === 'n' || k === 'N') { e.preventDefault(); newGame(); }
   });
   document.addEventListener('keyup', function (e) { if (e.key === 'ArrowLeft') keys.left = false; if (e.key === 'ArrowRight') keys.right = false; });
   function pointerX(e) { var r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * W; }
-  cv.addEventListener('pointermove', function (e) { if (S.alive && e.pointerType !== 'touch') movePaddleTo(pointerX(e)); });
+  cv.addEventListener('pointermove', function (e) { if (S.alive && e.pointerType !== 'touch') { movePaddleTo(pointerX(e)); if (!active()) draw(); } });
   var touchDown = null;
-  cv.addEventListener('pointerdown', function (e) { if (!S.alive) return; movePaddleTo(pointerX(e)); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); if (e.pointerType === 'touch') touchDown = { x: e.clientX, moved: false }; else launch(); });
-  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons) { if (touchDown && Math.abs(e.clientX - touchDown.x) > 6) touchDown.moved = true; movePaddleTo(pointerX(e)); } });
+  cv.addEventListener('pointerdown', function (e) { if (!S.alive) return; movePaddleTo(pointerX(e)); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); if (e.pointerType === 'touch') touchDown = { x: e.clientX, moved: false }; else launch(); if (!active()) draw(); });
+  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons) { if (touchDown && Math.abs(e.clientX - touchDown.x) > 6) touchDown.moved = true; movePaddleTo(pointerX(e)); if (!active()) draw(); } });
   cv.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch') { var td = touchDown; touchDown = null; if (td && !td.moved) launch(); } });
   el.pause.addEventListener('click', togglePause);
   root.querySelector('[data-bk-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.alive && !S.paused && !S.stuck) { S.paused = true; paintHud(); } });
-  window.__bk = { get state() { return S; }, set: function (s) { Object.assign(S, s); paintHud(); draw(); }, launch: launch, tick: tick, newGame: newGame };
-  window.addEventListener('resize', draw);
-  newGame(); requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.alive && !S.paused && !S.stuck) { S.paused = true; paintHud(); draw(); } if (document.hidden) stop(); else kick(); });
+  window.__bk = { get state() { return S; }, set: function (s) { Object.assign(S, s); paintHud(); draw(); if (active()) kick(); }, launch: launch, tick: tick, newGame: newGame, kick: kick };
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+  if (window.MutationObserver) new MutationObserver(function () { readPalette(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  readPalette(); measure(); newGame();
 })();

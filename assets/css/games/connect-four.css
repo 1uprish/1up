@@ -319,3 +319,9 @@
 .game__panel:fullscreen .c4-stage {
   width: min(100%, 560px);
 }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .c4-seg__b { height: 44px; }
+  .g-c4 .hud__act .btn { min-height: 44px; }
+}

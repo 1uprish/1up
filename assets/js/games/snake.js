@@ -7,7 +7,7 @@
   var cv = root.querySelector('[data-sn-canvas]'), ctx = cv.getContext('2d');
   var el = { score: root.querySelector('[data-sn-score]'), best: root.querySelector('[data-sn-best]'), len: root.querySelector('[data-sn-len]'), pause: root.querySelector('[data-sn-pause]'), overlay: root.querySelector('[data-sn-overlay]'), status: root.querySelector('[data-sn-status]') };
   var best = Number(store.get('best', 0)) || 0;
-  var S = null, timer = 0, swipe = null, lastT = 0;
+  var S = null, timer = 0, swipe = null, lastT = 0, raf = 0, C = null, viewW = 0, viewH = 0, showW = 0;
   var DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   var OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -32,12 +32,21 @@
     el.pause.disabled = !S.alive;
   }
   function colors() {
+    if (C) return C;
     var cs = getComputedStyle(root);
-    return { line: cs.getPropertyValue('--ui-line').trim() || '#ccc', body: cs.getPropertyValue('--ui-text').trim() || '#111', head: cs.getPropertyValue('--ui-accent').trim() || '#f40', food: cs.getPropertyValue('--ui-warn').trim() || '#d90', bg: cs.getPropertyValue('--ui-surface').trim() || '#fff' };
+    C = { line: cs.getPropertyValue('--ui-line').trim() || '#ccc', body: cs.getPropertyValue('--ui-text').trim() || '#111', head: cs.getPropertyValue('--ui-accent').trim() || '#f40', food: cs.getPropertyValue('--ui-warn').trim() || '#d90', bg: cs.getPropertyValue('--ui-surface').trim() || '#fff' };
+    return C;
+  }
+  function measure() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 360, h = w * H / W;
+    viewW = w; viewH = h;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    showW = dpr;
   }
   function draw() {
-    var c = colors(), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 360, h = w * H / W;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    if (!viewW) measure();
+    var c = colors(), dpr = showW, w = viewW, h = viewH;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     var cw = w / W, ch = h / H;
@@ -66,7 +75,7 @@
     if (!S.alive) return;
     if (S.dir === d || OPP[S.dir] === d) { if (S.dir !== d) return; }
     if (OPP[S.dir] === d) return;
-    S.next = d; start();
+    S.next = d; start(); kick();
   }
   function step() {
     if (!S || !S.alive || S.paused) return;
@@ -92,17 +101,23 @@
       if (id === 'again') newGame(); else { el.overlay.replaceChildren(); }
     });
   }
-  function newGame() { S = fresh(); el.overlay.replaceChildren(); save(); paintHud(); draw(); setStatus('Use the arrows or swipe to start.'); lastT = 0; }
+  function newGame() { S = fresh(); el.overlay.replaceChildren(); save(); paintHud(); draw(); setStatus('Use the arrows or swipe to start.'); lastT = 0; stop(); }
   function togglePause() {
     if (!S.alive) return;
     S.paused = !S.paused; save(); paintHud(); setStatus(S.paused ? 'Paused.' : 'Go.'); lastT = 0;
+    if (S.paused) stop(); else kick();
   }
+  function active() { return !!S && S.alive && S.started && !S.paused && !document.hidden; }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(t) {
+    raf = 0;
+    if (!active()) return;
     if (!lastT) lastT = t;
     var dt = Math.min(120, t - lastT); lastT = t;
     if (S && S.alive && !S.paused && S.started) { timer += dt; var ms = stepMs(); if (timer >= ms) { timer -= ms; step(); } }
-    requestAnimationFrame(loop);
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
@@ -115,19 +130,21 @@
   root.querySelectorAll('[data-sn-dir]').forEach(function (b) { b.addEventListener('click', function () { if (S.paused) { S.paused = false; paintHud(); } turn(b.getAttribute('data-sn-dir')); }); });
   el.pause.addEventListener('click', togglePause);
   root.querySelector('[data-sn-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(); });
-  cv.addEventListener('pointerdown', function (e) { var wasPaused = S.paused; swipe = { x: e.clientX, y: e.clientY, t: Date.now(), resumed: wasPaused }; if (wasPaused) { S.paused = false; paintHud(); } });
+  cv.addEventListener('pointerdown', function (e) { var wasPaused = S.paused; swipe = { x: e.clientX, y: e.clientY, t: Date.now(), resumed: wasPaused }; if (wasPaused) { S.paused = false; paintHud(); kick(); } });
   cv.addEventListener('pointerup', function (e) {
     if (!swipe) return;
     var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, dist = Math.abs(dx) + Math.abs(dy);
     if (dist < 18) { if (Date.now() - swipe.t < 400 && !swipe.resumed) togglePause(); swipe = null; return; }
     turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); swipe = null;
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.alive && S.started && !S.paused) { S.paused = true; save(); paintHud(); } });
-  window.addEventListener('resize', function () { draw(); });
-  load(); paintHud(); draw();
+  document.addEventListener('visibilitychange', function () { if (document.hidden && S && S.alive && S.started && !S.paused) { S.paused = true; save(); paintHud(); } stop(); });
+  function resize() { measure(); draw(); }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
+  if (window.MutationObserver) new MutationObserver(function () { C = null; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  load(); paintHud(); measure(); draw();
   if (S.paused) setStatus('Paused. Press P or tap Resume to continue.');
   else if (!S.alive) setStatus('Game over. Press New game to play again.');
   else if (!S.started) setStatus('Use the arrows or swipe to start.');
   else setStatus('Score ' + S.score + '. Keep moving.');
-  requestAnimationFrame(loop);
+  kick();
 })();

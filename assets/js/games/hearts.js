@@ -423,6 +423,7 @@
   function showSummary() {
     var lh = st.lastHand;
     if (!lh) return;
+    clearHint();
     resultToken++;
     el.overlay.replaceChildren();
     var wrap = document.createElement('div');
@@ -485,6 +486,7 @@
   }
 
   function showResult(silent) {
+    clearHint();
     var tok = ++resultToken;
     var winners = st.winners || [];
     var human = winners.indexOf(0) >= 0;
@@ -698,12 +700,15 @@
 
     /* pass bar */
     if (st.phase === 'pass') {
-      el.bar.hidden = false;
+      el.bar.classList.remove('is-off');
+      el.bar.removeAttribute('aria-hidden');
       el.selCount.textContent = st.sel.length + ' of 3 selected';
       el.passBtn.disabled = st.sel.length !== 3;
       el.passBtn.textContent = st.sel.length === 3 ? 'Pass 3 cards' : 'Pass 3 cards (' + st.sel.length + '/3)';
     } else {
-      el.bar.hidden = true;
+      el.bar.classList.add('is-off');
+      el.bar.setAttribute('aria-hidden', 'true');
+      el.passBtn.disabled = true;
     }
 
     var m = msgText();
@@ -799,6 +804,7 @@
   });
   el.passBtn.addEventListener('click', doPass);
   el.newBtn.addEventListener('click', function () { startGame(false); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) clearHint(); });
 
   /* ---------- load ---------- */
   var savedStats = store.get('stats', null);

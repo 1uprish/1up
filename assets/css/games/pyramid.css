@@ -192,11 +192,20 @@
   background: color-mix(in srgb, var(--ui-accent) 10%, var(--py-card));
   box-shadow: 0 0 0 2px var(--py-ring);
 }
-.py-tab.is-hint .py-face,
-.py-waste.is-hint .py-face { animation: py-hint 620ms var(--ease-in-out) 2; }
+.py-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--py-ring);
+  opacity: 0;
+  pointer-events: none;
+}
+.py-tab.is-hint .py-face::after,
+.py-waste.is-hint .py-face::after { animation: py-hint 620ms var(--ease-in-out) 2; }
 @keyframes py-hint {
-  0%, 100% { box-shadow: inset 0 0 0 2px var(--py-ring); }
-  50% { box-shadow: inset 0 0 0 4px var(--py-ring); }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 .py-tab.is-shake { animation: py-shake 220ms var(--ease-out); }
 @keyframes py-shake {
@@ -386,4 +395,12 @@
 .game__panel:fullscreen .g-pyramid {
   width: min(100%, 620px);
   max-width: none;
+}
+
+/* touch targets */
+@media (pointer: coarse) {
+  .g-pyramid .hud__act .btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .py-tab.is-hint .py-face::after, .py-waste.is-hint .py-face::after { animation: none; opacity: 1; }
 }

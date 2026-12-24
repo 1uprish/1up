@@ -599,7 +599,7 @@
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) pause();
+    if (document.hidden) { pause(); clearHint(); }
     else if (started && !won && !over) resume();
   });
   window.addEventListener('pageshow', function () { if (started && !won && !over && !running) resume(); });

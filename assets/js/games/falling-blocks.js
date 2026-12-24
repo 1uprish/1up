@@ -111,7 +111,8 @@
   var dasT = 0, arrT = 0, prevDir = 0;
   var held = { left: false, right: false, soft: false };
   var flashes = [];
-  var rafId = 0, last = 0, dirty = false;
+  var rafId = 0, last = 0, dirty = false, drawDirty = true, hudDirty = false;
+  var sizes = new WeakMap();
   var resultToken = 0;
 
   /* ---------- helpers ---------- */
@@ -195,10 +196,15 @@
     pal.flash = v('--fb-flash', '#ffffff');
     pal.types = TYPES.map(function (t) { return v('--fb-' + t.toLowerCase(), '#888888'); });
   }
-  function fit(cv, lw, lh) {
+  function measure(cv) {
     var r = cv.getBoundingClientRect();
+    sizes.set(cv, { w: r.width, h: r.height });
+  }
+  function fit(cv, lw, lh) {
+    var sz = sizes.get(cv);
+    if (!sz) { measure(cv); sz = sizes.get(cv); }
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    var w = Math.max(1, Math.round(sz.w * dpr)), h = Math.max(1, Math.round(sz.h * dpr));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     var ctx = cv.getContext('2d');
     ctx.setTransform(w / lw, 0, 0, h / lh, 0, 0);
@@ -300,6 +306,7 @@
     for (i = 0; i < Math.min(5, queue.length); i++) {
       miniPiece(ctx, queue[i], (i % 3) * 2.8, Math.floor(i / 3) * 2.2, 2.8, 2.2, 0.58);
     }
+    drawDirty = false;
   }
 
   function paintHud() {
@@ -335,8 +342,8 @@
     var dt = last ? Math.min(60, ts - last) : 0;
     last = ts;
     update(dt);
-    if (dirty) paintHud();
-    draw(ts);
+    if (hudDirty) { paintHud(); hudDirty = false; }
+    if (drawDirty || flashes.length) draw(ts);
     if (!paused && !over) rafId = requestAnimationFrame(tick);
   }
 
@@ -359,7 +366,7 @@
         while (arrT >= ARR && guard++ < 10) {
           arrT -= ARR;
           if (collides(cur.t, cur.r, cur.c + dir, cur.rot)) { arrT = 0; break; }
-          cur.c += dir; afterMove(); dirty = true;
+          cur.c += dir; afterMove(); dirty = true; drawDirty = true;
         }
       }
     }
@@ -380,7 +387,7 @@
         cur.r++; lockAcc = 0; lockResets = 0; moved = true;
       }
     }
-    if (moved) dirty = true;
+    if (moved) { dirty = true; drawDirty = true; hudDirty = true; }
     if (collides(cur.t, cur.r + 1, cur.c, cur.rot)) {
       lockAcc += dt;
       if (lockAcc >= LOCK_MS) { lockPiece(); return; }
@@ -401,6 +408,7 @@
       lockAcc = 0; lockResets = 0;
     }
     dirty = true;
+    drawDirty = true;
   }
 
   function shift(dx) {
@@ -446,6 +454,7 @@
     UP.sfx('tap');
     if (collides(cur.t, cur.r, cur.c, cur.rot)) { endGame(); return; }
     dirty = true;
+    drawDirty = true;
     save();
     status('Held ' + t + '. Hold is locked until ' + next + ' lands.');
   }
@@ -497,6 +506,7 @@
     spawnNext();
     if (!over) save();
     paintHud();
+    drawDirty = true;
   }
 
   function endGame() {
@@ -715,17 +725,24 @@
       ensureLoop();
     }
   });
+  function remeasure() {
+    measure(el.canvas);
+    measure(el.holdCv);
+    measure(el.nextCv);
+    drawDirty = true;
+    if (grid) draw(now());
+  }
   if (window.MutationObserver) {
-    new MutationObserver(function () { readPalette(); if (grid) draw(now()); })
+    new MutationObserver(function () { readPalette(); drawDirty = true; if (grid) draw(now()); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
   if (window.ResizeObserver) {
-    var ro = new ResizeObserver(function () { if (grid) draw(now()); });
-    ro.observe(el.stage);
+    var ro = new ResizeObserver(function () { remeasure(); });
+    ro.observe(el.canvas);
     ro.observe(el.holdCv);
     ro.observe(el.nextCv);
   } else {
-    window.addEventListener('resize', function () { if (grid) draw(now()); });
+    window.addEventListener('resize', remeasure);
   }
 
   readPalette();

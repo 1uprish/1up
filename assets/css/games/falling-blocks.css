@@ -64,7 +64,7 @@
   .fblk-stage {
     width: auto;
     max-width: none;
-    height: clamp(300px, calc(100vh - 392px), 500px);
+    height: clamp(300px, calc(100svh - 392px), 500px);
     justify-self: stretch;
   }
 }

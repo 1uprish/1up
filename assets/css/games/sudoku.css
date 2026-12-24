@@ -329,3 +329,8 @@
   .gsu__hint { display: flex; margin-top: auto; }
 }
 .game__panel:fullscreen .gsu { max-width: none; width: min(100%, 760px); }
+
+/* coarse pointers: tabs, pad keys and tools meet the 44px touch target */
+@media (pointer: coarse) {
+  .gsu__tab, .gsu__key, .gsu__tool { height: 44px; }
+}

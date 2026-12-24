@@ -226,7 +226,8 @@ var bd = q('[data-board]'), wl = q('[data-walls]'), sl = q('[data-slots]'), pcs 
 var cellEls = [].slice.call(q('[data-cells]').children), pieceEls = [].slice.call(pcs.children), chipEls = [].slice.call(scs.children).map(function (d) { return { root: d, n: d.lastChild, tag: d.querySelector('.go-chip__tag') }; }), S = null, stats = null, shown = null, timer = 0, gen = 0, rtok = 0;
 var ui = { sel: -1, brk: -1, dest: -1, ks: -1, cur: 24 };
 function each(s, f) { [].forEach.call(root.querySelectorAll(s), f); }
-function pct(k) { return (k + 0.5) * 100 / 7 + '%'; }
+function tpos(k) { return (k + 0.5) * 100 / 7 / 0.112 + '%'; }
+function cpos(k) { return (k + 0.5) * 100 / 7 / 0.14286 + '%'; }
 function epos(e) { return e < 42 ? [((e % 6) + 1) * 100 / 7 + '%', (((e / 6) | 0) + 0.5) * 100 / 7 + '%'] : [(((e - 42) % 7) + 0.5) * 100 / 7 + '%', ((((e - 42) / 7) | 0) + 1) * 100 / 7 + '%']; }
 function sideAt(c, e) { for (var d = 0; d < 4; d++) if (eg(c, d) === e) return d; return -1; }
 function eLab(e) { var c = ec(e); return cn(c[0]) + '\u2013' + cn(c[1]); }
@@ -454,9 +455,10 @@ if (pe.hidden) continue;
 p = own(m, i); show = ui.sel === i && ui.dest >= 0 ? ui.dest : c;
 pe.className = 'go-piece go-p' + p + (ui.sel === i ? ' is-sel' : '');
 pe.textContent = GL[p];
-pe.style.left = pct(show % 7); pe.style.top = pct((show / 7) | 0);
+pe.dataset.cell = String(show);
+pe.style.translate = tpos(show % 7) + ' ' + tpos((show / 7) | 0);
 }
-cue.style.left = pct(ui.cur % 7); cue.style.top = pct((ui.cur / 7) | 0);
+cue.style.translate = cpos(ui.cur % 7) + ' ' + cpos((ui.cur / 7) | 0);
 tk.textContent = over ? 'Final' : S.phase === 'place' ? 'Place' : 'Turn';
 tv.textContent = over ? 'Finished' : NAMES[S.turn];
 tt.textContent = GL[tp]; tt.className = 'go-tok go-p' + tp;

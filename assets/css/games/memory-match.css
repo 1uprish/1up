@@ -1,6 +1,7 @@
 .g-memory { width: 100%; max-width: var(--stage-max, 340px); margin-inline: auto; }
 .mm-seg { display: inline-flex; padding: 2px; background: var(--ui-inset); border: 1px solid var(--ui-line); border-radius: var(--radius-lg); }
-.mm-seg__b { height: 28px; padding: 0 9px; font-family: var(--font-mono); font-size: 0.625rem; font-weight: 600; color: var(--ui-text-3); background: transparent; border: 0; border-radius: var(--radius-md); cursor: pointer; }
+.mm-seg__b { position: relative; height: 28px; padding: 0 9px; font-family: var(--font-mono); font-size: 0.625rem; font-weight: 600; color: var(--ui-text-3); background: transparent; border: 0; border-radius: var(--radius-md); cursor: pointer; }
+.mm-seg__b::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 .mm-seg__b.is-on { color: var(--ui-text); background: var(--ui-surface); box-shadow: var(--elev-1), inset 0 0 0 1px var(--ui-line-strong); }
 .mm-wrap { position: relative; }
 .mm-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -8,6 +9,8 @@
 .mm-card { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; min-width: 0; padding: 0; font-size: 1.5rem; font-weight: 650; line-height: 1; color: var(--ui-text); background: color-mix(in srgb, var(--ui-text) 7%, var(--ui-surface)); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-lg); cursor: pointer; user-select: none; -webkit-user-select: none; }
 .mm-board[data-size="6"] .mm-card { font-size: 1.05rem; border-radius: var(--radius-md); }
 .mm-card::after { content: ''; position: absolute; inset: 18%; border: 1px dashed var(--ui-line-strong); border-radius: 50%; opacity: 0.7; }
+.mm-face { opacity: 0; visibility: hidden; pointer-events: none; }
+.mm-card.is-open .mm-face, .mm-card.is-done .mm-face { opacity: 1; visibility: visible; }
 .mm-card.is-open, .mm-card.is-done { background: var(--ui-surface); border-color: var(--ui-text); }
 .mm-card.is-open::after, .mm-card.is-done::after { display: none; }
 .mm-card.is-done { border-style: solid; background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-surface)); }

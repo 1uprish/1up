@@ -366,3 +366,8 @@
   .gki__hint { display: flex; margin-top: auto; }
 }
 .game__panel:fullscreen .gki { max-width: none; width: min(100%, 760px); }
+
+/* coarse pointers: tabs, pad keys and tools meet the 44px touch target */
+@media (pointer: coarse) {
+  .gki__tab, .gki__key, .gki__tool { height: 44px; }
+}

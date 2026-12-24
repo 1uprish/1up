@@ -158,7 +158,8 @@ export default async function ({ page, ok, shot }) {
     ok(legal.length === (spades === 13 ? 13 : 13 - spades), 'on lead with spades intact only non-spades are legal');
     ok(!legal.some((c) => c[1] === 'S') || spades === 13, 'no spade is marked legal as a lead while spades are intact');
   }
-  ok(await page.locator('[data-sp-bidbar]').isHidden(), 'bid bar hides once play begins');
+  await page.waitForFunction(() => { const b = document.querySelector('[data-sp-bidbar]'); return b && b.classList.contains('is-off') && getComputedStyle(b).visibility === 'hidden'; }, null, { timeout: 2000 }).catch(() => {});
+  ok(await page.locator('[data-sp-bidbar]').evaluate((b) => b.classList.contains('is-off') && b.getAttribute('aria-hidden') === 'true' && getComputedStyle(b).visibility === 'hidden'), 'bid bar hides once play begins');
   ok((await msg()).includes('Spades not broken') || (await msg()).includes('Your lead'), 'status explains the lead and the spade rule');
   await shot('play');
 

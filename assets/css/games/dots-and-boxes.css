@@ -187,12 +187,12 @@
   background: transparent;
 }
 .dab-edge--h::after {
-  width: max(100%, 44px);
-  height: 44px;
+  width: max(100%, 36px);
+  height: 36px;
 }
 .dab-edge--v::after {
-  width: 44px;
-  height: max(100%, 44px);
+  width: 36px;
+  height: max(100%, 36px);
 }
 /* denser 7x7 board: keep targets from overlapping neighbouring line buttons */
 .dab-grid[data-n="7"] .dab-edge--h::after { width: max(100%, 34px); height: 34px; }
@@ -380,5 +380,12 @@
   max-width: none;
 }
 .game__panel:fullscreen .dab-board {
-  width: min(100%, 560px, calc(100vh - 250px));
+  width: min(100%, 560px, calc(100svh - 250px));
+}
+
+/* touch targets */
+@media (pointer: coarse) {
+  .dab-seg__b { height: 44px; }
+  .dab-sz__b { height: 44px; min-width: 44px; }
+  .g-dab .hud__act .btn { min-height: 44px; }
 }

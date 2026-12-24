@@ -35,7 +35,7 @@
   };
   var best = Math.max(0, Number(store.get('best', 0)) || 0), savedBest = best;
   var wins = Math.max(0, Number(store.get('wins', 0)) || 0);
-  var S = null, lastT = 0, resultToken = 0, frozen = false, PC = null, PCd = null;
+  var S = null, lastT = 0, resultToken = 0, frozen = false, PC = null, PCd = null, raf = 0, cssW = 0;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function overlayOpen() { return el.overlay.childElementCount > 0; }
@@ -61,7 +61,7 @@
     var tele = Math.max(0.34, fi.tele * Math.pow(0.92, sc));
     var wMin = Math.max(0.5, fi.wMin * Math.pow(0.9, sc)), wMax = Math.max(wMin + 0.12, fi.wMax * Math.pow(0.9, sc));
     return {
-      opp: opp, cycle: cycle, streak: streak, done: null, paused: false, t: 0, msg: '', msgT: 0, flash: 0, hitFx: 0, pFlash: 0, pswing: 0, shake: 0,
+      opp: opp, cycle: cycle, streak: streak, done: null, paused: false, ready: true, t: 0, msg: '', msgT: 0, flash: 0, hitFx: 0, pFlash: 0, pswing: 0, shake: 0,
       p: { hp: clamp(hp, 1, 100), st: 100, block: 0, window: 0, lock: 0 },
       a: { phase: 'wait', t: 1.7 + Math.random() * 0.5, t0: 1, st: 100, feint: false, feintAt: 0 },
       foe: { name: fi.name, hp: max, max: max, dmg: dmg, tele: tele, wMin: wMin, wMax: wMax, guard: Math.min(0.6, fi.guard + 0.03 * sc), feint: Math.min(0.45, fi.feint + 0.03 * sc) }
@@ -73,12 +73,19 @@
   }
   function start(opp, cycle, hp, streak) {
     resultToken++;
+    stop();
     el.overlay.replaceChildren();
     S = freshState(clamp(opp, 0, FOES.length - 1), clamp(cycle, 1, 99), Math.max(0, streak), clamp(hp, 1, 100));
     saveState(); lastT = 0; paintHud();
     S.msg = 'Bout ' + (S.opp + 1) + ' of 5: ' + S.foe.name; S.msgT = 2.0;
-    setStatus('Bout ' + (S.opp + 1) + ' of 5, gauntlet ' + S.cycle + ': ' + S.foe.name + '. Press J to strike, K to block, L to parry.');
+    setStatus('Ready. Press Strike (J), Block (K) or Parry (L) to begin.');
     draw();
+  }
+  function beginBout() {
+    if (!S || !S.ready) return;
+    S.ready = false; lastT = 0;
+    setStatus('Fighting ' + S.foe.name + '. Press J to strike, K to block, L to parry.');
+    kick();
   }
   function newRun() { UP.sfx('tap'); start(0, 1, 100, 0); }
   function paintHud() {
@@ -91,12 +98,20 @@
   function togglePause() {
     if (!S || S.done) return;
     S.paused = !S.paused; lastT = 0; paintHud(); UP.sfx('tap');
-    setStatus(S.paused ? 'Paused. Press P to resume.' : 'Fighting ' + S.foe.name + '.');
+    if (S.paused) {
+      stop();
+      setStatus('Paused. Press P to resume.');
+    } else {
+      if (!S.ready) setStatus('Fighting ' + S.foe.name + '.');
+      kick();
+    }
+    draw();
   }
 
   /* ---------- actions ---------- */
   function act(kind) {
     if (!S || S.paused || S.done || overlayOpen()) return;
+    if (S.ready) beginBout();
     var p = S.p, a = S.a, f = S.foe, cost = kind === 'strike' ? 20 : kind === 'block' ? 8 : 16;
     if (p.window > 0) return;
     if (p.lock > 0) { if (kind === 'parry') say('Still recovering from the last move.', 0.9); return; }
@@ -225,7 +240,7 @@
 
   /* ---------- simulation ---------- */
   function step(dt) {
-    if (!S) return;
+    if (!S || S.ready) return;
     dt = Math.min(0.05, dt);
     S.t += dt;
     if (S.msgT > 0) S.msgT = Math.max(0, S.msgT - dt);
@@ -261,11 +276,17 @@
     var fw = clamp(frac, 0, 1) * w;
     if (fw > 3) { rr(rtl ? x + w - fw : x, y, fw, h, h / 2); ctx.fillStyle = col; ctx.fill(); }
   }
+  function measure() {
+    var w = cv.clientWidth || 560, dpr = Math.min(2, window.devicePixelRatio || 1), h = w * H / W;
+    cssW = w;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  }
+  function resize() { measure(); if (S) draw(); }
   function draw() {
     if (!S) return;
+    if (!cssW) measure();
     var p = pal(), rm = UP.reducedMotion(), P = S.p, a = S.a, fc = p.foes[S.opp] || p.foes[0], i;
-    var w = cv.clientWidth || 560, dpr = Math.min(2, window.devicePixelRatio || 1), h = w * H / W;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (S.shake > 0 && !rm) ctx.translate((Math.random() - 0.5) * 7 * S.shake, (Math.random() - 0.5) * 5 * S.shake);
@@ -352,6 +373,13 @@
       ctx.fillStyle = '#f6f4ee'; ctx.font = '600 22px ' + SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('Duel lost. Press N for a new run', W / 2, H / 2);
     }
+    if (S.ready && !S.paused) {
+      ctx.fillStyle = 'rgba(12,12,11,0.55)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#f6f4ee'; ctx.font = '700 32px ' + SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Ready', W / 2, H / 2 - 14);
+      ctx.font = '500 17px ' + SANS; ctx.fillStyle = 'rgba(246,244,238,0.86)';
+      ctx.fillText('Strike J · Block K · Parry L to begin', W / 2, H / 2 + 22);
+    }
     if (S.paused) {
       ctx.fillStyle = 'rgba(12,12,11,0.6)'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#f6f4ee'; ctx.font = '700 32px ' + SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -362,14 +390,18 @@
   }
 
   /* ---------- flow + input ---------- */
+  function active() { return !!S && !S.ready && !S.paused && !S.done && !document.hidden; }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(t) {
-    requestAnimationFrame(loop);
-    if (!S) return;
+    raf = 0;
+    if (!active()) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = (t - lastT) / 1000; lastT = t;
     if (!S.paused && !frozen) step(dt);
     draw();
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
   function tapBtn(btn, kind) {
     btn.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); act(kind); });
     btn.addEventListener('click', function (e) { if (e.detail === 0) act(kind); });
@@ -390,13 +422,17 @@
     else if (k === 'n' || k === 'N') { if (open || e.repeat) return; e.preventDefault(); newRun(); }
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S && !S.paused && !S.done) { S.paused = true; lastT = 0; paintHud(); draw(); }
+    if (document.hidden) {
+      if (S && !S.ready && !S.paused && !S.done) { S.paused = true; lastT = 0; paintHud(); }
+      stop(); draw();
+    } else kick();
   });
-  if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(cv);
-  else window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+  else window.addEventListener('resize', resize);
+  if (window.MutationObserver) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   // Test hook: read state, act, step manually.
-  window.__bd = { get state() { return S; }, act: act, step: step, freeze: function (v) { frozen = !!v; }, newRun: newRun, pause: togglePause, foes: FOES.map(function (f) { return f.name; }) };
+  window.__bd = { get state() { return S; }, act: act, step: step, freeze: function (v) { frozen = !!v; }, newRun: newRun, pause: togglePause, begin: beginBout, foes: FOES.map(function (f) { return f.name; }) };
 
   // boot from saved state
   var st = store.get('state', null), opp = 0, cycle = 1, streak = 0, hp = 100;
@@ -406,6 +442,6 @@
     streak = Math.max(0, Math.floor(Number(st.streak) || 0));
     hp = clamp(Math.floor(Number(st.hp) || 100), 1, 100);
   }
+  measure();
   start(opp, cycle, hp, streak);
-  requestAnimationFrame(loop);
 })();

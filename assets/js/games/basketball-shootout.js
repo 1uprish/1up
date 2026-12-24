@@ -17,13 +17,21 @@
     fresh: root.querySelector('[data-new]'), modes: Array.prototype.slice.call(root.querySelectorAll('[data-mode]'))
   };
   var S = null, raf = 0, lastT = 0, dragId = null, resultToken = 0, shotIdx = 0, aim = { angle: -0.87, power: 0.66 };
-  var pal = null, palDark = null;
+  var pal = null, palDark = null, hudCache = {}, textCache = {}, bestCache = null;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function hypot(x, y) { return Math.sqrt(x * x + y * y); }
-  function setStatus(t) { el.status.textContent = t || ''; }
+  function setStatus(t) { t = t || ''; if (textCache.status !== t) { textCache.status = t; el.status.textContent = t; } }
+  function setText(node, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.textContent = v; } }
   function overlayOpen() { return el.overlay.childElementCount > 0; }
-  function bestFor(mode) { return Math.max(0, Math.floor(Number(store.get(mode === 'ten' ? 'best10' : 'best60', 0)) || 0)); }
+  function bestFor(mode) {
+    var k = mode === 'ten' ? 'best10' : 'best60';
+    if (bestCache && bestCache[k] !== undefined) return bestCache[k];
+    var v = Math.max(0, Math.floor(Number(store.get(k, 0)) || 0));
+    if (!bestCache) bestCache = {};
+    bestCache[k] = v;
+    return v;
+  }
 
   function palette() {
     var dark = document.documentElement.classList.contains('dark');
@@ -59,19 +67,24 @@
   }
   function paintHud() {
     if (!S) return;
-    el.score.textContent = String(S.score);
+    setText(el.score, 'score', String(S.score));
+    var low;
     if (S.mode === 'ten') {
-      el.thirdLabel.textContent = 'Shots';
-      el.third.textContent = Math.min(10, S.shots) + '/10';
-      el.third.classList.remove('is-low');
+      setText(el.thirdLabel, 'thirdLabel', 'Shots');
+      setText(el.third, 'third', Math.min(10, S.shots) + '/10');
+      low = false;
     } else {
-      el.thirdLabel.textContent = 'Time';
-      el.third.textContent = UP.fmt.time(Math.ceil(S.timeLeft));
-      el.third.classList.toggle('is-low', S.started && S.timeLeft <= 10.5);
+      setText(el.thirdLabel, 'thirdLabel', 'Time');
+      setText(el.third, 'third', UP.fmt.time(Math.ceil(S.timeLeft)));
+      low = !!(S.started && S.timeLeft <= 10.5);
     }
+    if (hudCache.low !== low) { hudCache.low = low; el.third.classList.toggle('is-low', low); }
     var b = bestFor(S.mode);
-    el.best.textContent = b ? String(b) : '–';
-    el.modes.forEach(function (m) { m.setAttribute('aria-pressed', String(m.getAttribute('data-mode') === S.mode)); });
+    setText(el.best, 'best', b ? String(b) : '–');
+    el.modes.forEach(function (m, i) {
+      var pressed = String(m.getAttribute('data-mode') === S.mode);
+      if (hudCache['mp' + i] !== pressed) { hudCache['mp' + i] = pressed; m.setAttribute('aria-pressed', pressed); }
+    });
   }
   function readyStatus() {
     if (!S || S.over) return '';
@@ -89,7 +102,7 @@
     S.phase = 'flight'; S.flightTime = 0; S.scoredThisShot = false; S.swishThis = false; S.touchedRim = false; S.touchedBoard = false;
     S.ball.x = START[0]; S.ball.y = START[1];
     S.ball.vx = Math.cos(angle) * MAXV * power; S.ball.vy = Math.sin(angle) * MAXV * power;
-    UP.sfx('tap'); setStatus('Shot away.'); paintHud();
+    UP.sfx('tap'); setStatus('Shot away.'); paintHud(); ensureLoop();
   }
   function made(hx, hy) {
     S.scoredThisShot = true; S.swishThis = !S.touchedRim && !S.touchedBoard;
@@ -151,9 +164,9 @@
 
   function endRun() {
     if (!S || S.over) return;
-    S.over = true; S.phase = 'over';
+    S.over = true; S.phase = 'over'; stopLoop();
     var key = S.mode === 'time' ? 'best60' : 'best10', prev = bestFor(S.mode), isBest = S.score > prev;
-    if (isBest) { prev = S.score; store.set(key, prev); }
+    if (isBest) { prev = S.score; bestCache[key] = prev; store.set(key, prev); }
     saveState(); paintHud(); draw();
     UP.sfx(isBest ? 'win' : 'lose');
     var txt = 'You scored ' + S.score + ' points from ' + S.made + ' of ' + S.shots + ' shots' + (S.swishes ? ', ' + S.swishes + ' of them swishes' : '') + '.';
@@ -246,26 +259,29 @@
   el.modes.forEach(function (m) { m.addEventListener('click', function () { newRun(m.getAttribute('data-mode'), true); }); });
 
   /* ---------- loop ---------- */
-  function ensureLoop() { if (!raf) { lastT = 0; raf = requestAnimationFrame(frame); } }
+  function needsLoop() {
+    return !!(S && !S.over && !overlayOpen() && (S.phase === 'flight' || S.phase === 'wait' || (S.mode === 'time' && S.started)));
+  }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; }
+  function ensureLoop() { if (!raf && needsLoop()) { lastT = 0; raf = requestAnimationFrame(frame); } }
   function frame(t) {
     raf = 0;
+    if (!needsLoop()) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
-    if (S && !S.over) {
-      S.clock += dt;
-      if (S.mode === 'time' && S.started) {
-        S.timeLeft = Math.max(0, S.timeLeft - dt);
-        if (S.timeLeft <= 0 && S.phase !== 'flight' && S.phase !== 'wait') { endRun(); }
-        else if (S.timeLeft <= 0 && S.phase === 'wait') { endShot(); }
-      }
-      if (S.phase === 'flight' || S.phase === 'wait') {
-        if (S.phase === 'flight') { S.flightTime += dt; if (S.flightTime > 3.4) toWait(0.2); }
-        stepBall(dt);
-      }
-      paintHud();
+    S.clock += dt;
+    if (S.mode === 'time' && S.started) {
+      S.timeLeft = Math.max(0, S.timeLeft - dt);
+      if (S.timeLeft <= 0 && S.phase !== 'flight' && S.phase !== 'wait') { endRun(); }
+      else if (S.timeLeft <= 0 && S.phase === 'wait') { endShot(); }
     }
+    if (S.phase === 'flight' || S.phase === 'wait') {
+      if (S.phase === 'flight') { S.flightTime += dt; if (S.flightTime > 3.4) toWait(0.2); }
+      stepBall(dt);
+    }
+    paintHud();
     draw();
-    if (S && !S.over) raf = requestAnimationFrame(frame); else lastT = 0;
+    if (needsLoop()) raf = requestAnimationFrame(frame); else lastT = 0;
   }
 
   /* ---------- drawing ---------- */
@@ -369,8 +385,8 @@
   if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
   if (window.MutationObserver) new MutationObserver(function () { pal = null; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; lastT = 0; } }
-    else if (S && !S.over) ensureLoop();
+    if (document.hidden) { stopLoop(); }
+    else ensureLoop();
   });
   load();
 })();

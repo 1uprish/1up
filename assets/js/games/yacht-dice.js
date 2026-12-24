@@ -39,14 +39,26 @@
   function bonusPts() { return upperTotal() >= 63 ? 35 : 0; }
   function grandTotal() { var t = bonusPts(); CATS.forEach(function (c) { if (typeof S.scores[c.id] === 'number') t += S.scores[c.id]; }); return t; }
   function setMsg(t) { el.msg.textContent = t || ''; }
-  function paintDice() {
+  function buildDice() {
     el.dice.replaceChildren(); dieEls = [];
+    for (var i = 0; i < 5; i++) {
+      (function (idx) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'yd-die'; b.setAttribute('data-yd-die', String(idx));
+        for (var k = 0; k < 9; k++) b.appendChild(document.createElement('i'));
+        b.addEventListener('click', function () { toggleHold(idx); });
+        el.dice.appendChild(b); dieEls.push(b);
+      })(i);
+    }
+  }
+  function paintDice() {
+    if (dieEls.length !== 5) buildDice();
     S.dice.forEach(function (v, i) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'yd-die' + (S.held[i] ? ' is-held' : ''); b.setAttribute('data-yd-die', String(i)); b.setAttribute('aria-pressed', String(S.held[i])); b.setAttribute('aria-label', 'Die ' + (i + 1) + ': ' + v + (S.held[i] ? ', held' : ''));
-      for (var k = 0; k < 9; k++) { var dot = document.createElement('i'); if (PIPS[v].indexOf(k) !== -1) dot.className = 'on'; b.appendChild(dot); }
+      var b = dieEls[i], pips = PIPS[v], dots = b.children;
+      b.classList.toggle('is-held', S.held[i]);
+      b.setAttribute('aria-pressed', String(S.held[i]));
+      b.setAttribute('aria-label', 'Die ' + (i + 1) + ': ' + v + (S.held[i] ? ', held' : ''));
       b.disabled = S.over || S.rolls === 3 || S.rolls === 0;
-      b.addEventListener('click', function () { toggleHold(i); });
-      el.dice.appendChild(b); dieEls.push(b);
+      for (var k = 0; k < 9; k++) dots[k].classList.toggle('on', pips.indexOf(k) !== -1);
     });
   }
   function buildCats() {

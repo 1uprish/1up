@@ -23,6 +23,8 @@
   Array.prototype.forEach.call(root.querySelectorAll('[data-mc-pit]'), function (e) { btnEls[Number(e.getAttribute('data-mc-pit'))] = e; });
   var S = null, wins = Math.max(0, Math.floor(Number(store.get('wins', 0)) || 0));
   var busy = false, disp = null, dropAt = -1, gen = 0, aiTimer = 0, animTimer = 0, resultToken = 0;
+  /* Short input locks: sow step, AI pause, capture hold, tail. */
+  var SOW_MS = 40, CAP_MS = 200, TAIL_MS = 30, AI_MS = 250, AI_EXTRA_MS = 20, AI_REDUCED_MS = 140, REDUCED_MS = 60;
 
   /* ---------- rules ---------- */
   function isOwn(player, idx) { return player === 0 ? idx >= 0 && idx <= 5 : idx >= 7 && idx <= 12; }
@@ -98,23 +100,25 @@
   function say(t) { S.msg = t; }
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
 
+  /* One pit or store (and its HUD mirror when it is a store). */
+  function paintSlot(i) {
+    if (!S) return;
+    var p = disp || S.pits, own = i <= 5;
+    if (numEls[i]) numEls[i].textContent = String(p[i]);
+    if (i === 6) el.you.textContent = String(p[i]);
+    else if (i === 13) el.ai.textContent = String(p[i]);
+    var b = btnEls[i];
+    if (!b) return;
+    b.classList.toggle('is-empty', p[i] === 0);
+    b.classList.toggle('is-sel', i === S.sel);
+    b.classList.toggle('is-drop', i === dropAt);
+    b.disabled = !own || busy || S.over || S.turn !== 0 || S.pits[i] === 0;
+    b.setAttribute('aria-label', (own ? 'Your pit ' + (i + 1) : 'Computer pit ' + (13 - i)) + ', ' + S.pits[i] + (S.pits[i] === 1 ? ' stone' : ' stones'));
+  }
   function paint() {
     if (!S) return;
-    var p = disp || S.pits, i;
-    for (i = 0; i < 14; i++) {
-      if (numEls[i]) numEls[i].textContent = String(p[i]);
-      var b = btnEls[i];
-      if (!b) continue;
-      var own = i <= 5;
-      b.classList.toggle('is-empty', p[i] === 0);
-      b.classList.toggle('is-sel', i === S.sel);
-      b.classList.toggle('is-drop', i === dropAt);
-      b.disabled = !own || busy || S.over || S.turn !== 0 || S.pits[i] === 0;
-      b.setAttribute('aria-label', (own ? 'Your pit ' + (i + 1) : 'Computer pit ' + (13 - i)) + ', ' + S.pits[i] + (S.pits[i] === 1 ? ' stone' : ' stones'));
-    }
+    for (var i = 0; i < 14; i++) paintSlot(i);
     el.turn.textContent = S.over ? 'Done' : S.turn === 0 ? 'You' : 'Computer';
-    el.you.textContent = String(p[6]);
-    el.ai.textContent = String(p[13]);
     el.wins.textContent = String(wins);
     UP.undoUi(el.undo, S.undos, S.hist.length > 0, busy || S.turn !== 0 || S.over);
     el.msg.textContent = S.msg || '';
@@ -140,18 +144,19 @@
   }
 
   /* ---------- moves and sowing animation ---------- */
-  function scheduleAi() {
+  function scheduleAi(wait) {
     clearTimeout(aiTimer);
     if (!S || S.over || S.turn !== 1 || busy) return;
     var g = gen;
-    aiTimer = setTimeout(function () { if (g === gen) aiTurn(); }, UP.reducedMotion() ? 200 : 700);
+    var ms = typeof wait === 'number' ? wait : (UP.reducedMotion() ? AI_REDUCED_MS : AI_MS);
+    aiTimer = setTimeout(function () { if (g === gen) aiTurn(); }, ms);
   }
   function aiTurn() {
     if (!S || S.over || busy || S.turn !== 1) return;
     startMove(1, aiPick());
   }
   function showMove(player, before, res, done) {
-    var g = gen, reduced = UP.reducedMotion(), k = 0, myStore = player === 0 ? 6 : 13;
+    var g = gen, reduced = UP.reducedMotion(), k = 0, myStore = player === 0 ? 6 : 13, prev = -1;
     clearTimeout(animTimer);
     disp = before.slice(); dropAt = -1;
     function finish() {
@@ -159,23 +164,27 @@
       disp = null; dropAt = -1; S.sel = -1; busy = false;
       done();
     }
-    if (reduced) { animTimer = setTimeout(finish, 80); return; }
+    if (reduced) { animTimer = setTimeout(finish, REDUCED_MS); return; }
+    paint();
     (function drop() {
       if (g !== gen) return;
       if (k < res.drops.length) {
+        prev = dropAt;
         dropAt = res.drops[k]; disp[dropAt]++; k++;
-        paint();
-        animTimer = setTimeout(drop, 85);
+        if (prev >= 0 && prev !== dropAt) paintSlot(prev);
+        paintSlot(dropAt);
+        animTimer = setTimeout(drop, SOW_MS);
         return;
       }
-      dropAt = -1;
+      prev = dropAt; dropAt = -1;
+      if (prev >= 0) paintSlot(prev);
       if (res.captured) {
         disp[res.capPit] = 0; disp[res.capOpp] = 0; disp[myStore] += res.captured;
-        paint();
-        animTimer = setTimeout(finish, 380);
+        paintSlot(res.capPit); paintSlot(res.capOpp); paintSlot(myStore);
+        animTimer = setTimeout(finish, CAP_MS);
         return;
       }
-      animTimer = setTimeout(finish, 130);
+      animTimer = setTimeout(finish, TAIL_MS);
     })();
   }
   function startMove(player, pit) {
@@ -206,7 +215,7 @@
         return;
       }
       if (S.turn === 0) { say(base + (res.extra ? ' Extra turn: play again.' : ' Your turn.')); UP.sfx(res.captured ? 'ok' : 'move'); paint(); }
-      else { say(base + (res.extra ? ' Extra turn for the computer.' : ' Computer is thinking.')); paint(); scheduleAi(); }
+      else { say(base + (res.extra ? ' Extra turn for the computer.' : ' Computer is thinking.')); paint(); scheduleAi(res.extra ? (UP.reducedMotion() ? 40 : AI_EXTRA_MS) : undefined); }
     });
   }
   function playPit(i) {

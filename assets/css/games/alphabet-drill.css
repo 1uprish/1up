@@ -282,17 +282,27 @@
 
 @media (max-width: 420px) {
   .ad-panel { padding: 10px 12px 12px; }
+  /* Reflow the keyboard into a 7-column grid that fits the column (space spans below). */
   .ad-kb {
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
   }
-  .ad-kb__row { width: max-content; }
-  .ad-kb__k { flex: 0 0 44px; min-width: 44px; height: 44px; font-size: 0.8125rem; }
-  .ad-kb__k--bs { flex: 0 0 44px; }
-  .ad-kb__k--space { flex: 0 0 136px; height: 44px; margin-inline: 0; }
+  .ad-kb__row { display: contents; }
+  .ad-kb__k {
+    width: auto;
+    min-width: 0;
+    height: 44px;
+    font-size: 0.8125rem;
+  }
+  .ad-kb__k--bs,
+  .ad-kb__k--space {
+    flex: none;
+    width: auto;
+    height: 44px;
+    margin-inline: 0;
+  }
+  .ad-kb__k--space { grid-column: 2 / span 5; padding-inline: 2px; font-size: 0.625rem; }
   .ad-phrase { min-height: 3.8em; }
   .ad-ptip { flex-basis: 150px; font-size: 0.6875rem; }
 }

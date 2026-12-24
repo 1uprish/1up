@@ -74,7 +74,7 @@ export default async function ({ page, ok, shot }) {
       dests: qa('.go-cell.is-dest').map((e) => +e.getAttribute('data-c')),
       targets: qa('.go-cell.is-target').map((e) => +e.getAttribute('data-c')),
       sealed: qa('.go-cell.is-sec').map((e) => [+e.getAttribute('data-c'), +e.getAttribute('data-own')]),
-      pieces: qa('.go-piece').filter((e) => !e.hidden).map((e) => ({ p: +/go-p(\d)/.exec(e.className)[1], c: Math.round(parseFloat(e.style.left) * 7 / 100 - 0.5) + 7 * Math.round(parseFloat(e.style.top) * 7 / 100 - 0.5), sel: e.classList.contains('is-sel'), t: e.textContent })),
+      pieces: qa('.go-piece').filter((e) => !e.hidden).map((e) => ({ p: +/go-p(\d)/.exec(e.className)[1], c: +e.dataset.cell, sel: e.classList.contains('is-sel'), t: e.textContent })),
       chips: qa('.go-chip').filter((e) => !e.hidden).map((e) => ({ n: e.querySelector('.go-chip__n').textContent, name: e.querySelector('b').textContent, tag: e.querySelector('.go-chip__tag').textContent, on: e.classList.contains('is-turn') })),
       overlay: !!q('.result'), kicker: q('.result__kicker')?.textContent || '', title: q('.result__title')?.textContent || '',
       text: q('.result__text')?.textContent || '', rstats: qa('.result__stat').map((e) => e.querySelector('dt').textContent + '=' + e.querySelector('dd').textContent),

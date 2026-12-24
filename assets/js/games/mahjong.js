@@ -388,6 +388,7 @@
 
   function clearResult() { resultToken++; el.overlay.replaceChildren(); }
   function showWinOverlay(isBest) {
+    clearHint();
     var tok = ++resultToken, used = MAX_SHUF - shufflesLeft;
     UP.result({
       mount: el.overlay,
@@ -408,6 +409,7 @@
     });
   }
   function showLoseOverlay() {
+    clearHint();
     var tok = ++resultToken, canUndo = history.length > 0 && undosLeft > 0;
     var actions = [{ id: 'new', label: 'New game', kind: 'primary' }];
     if (canUndo) actions.push({ id: 'undo', label: 'Undo last move', kind: 'secondary' });
@@ -711,6 +713,7 @@
   /* Hidden tab: pause the clock, save after a beat (not during reload teardown). */
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
+      clearHint();
       if (since) {
         accrue();
         if (tickId) { clearInterval(tickId); tickId = 0; }

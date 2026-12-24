@@ -304,6 +304,7 @@ ${robots ? `<meta name="robots" content="${robots}">` : ''}
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f1ec">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f0e">
 <meta name="color-scheme" content="light dark">
+<script>(function(){try{if(document.fullscreenEnabled&&document.documentElement.requestFullscreen)document.documentElement.classList.add('has-fs');}catch(e){}})();</script>
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="1UP Games">
 <meta property="og:title" content="${esc(ogTitle)}">
@@ -716,7 +717,7 @@ export function pageGame(g) {
       </div>
       <div class="play-head__act">
         <button class="btn btn--secondary btn--sm" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 15)}<span data-fav-label>Save</span></button>
-        <button class="btn btn--secondary btn--sm" type="button" data-fullscreen hidden>${icon('expand', 15)}<span data-fs-label>Fullscreen</span></button>
+        <button class="btn btn--secondary btn--sm" type="button" data-fullscreen>${icon('expand', 15)}<span data-fs-label>Fullscreen</span></button>
       </div>
     </div>
   </div>

@@ -282,3 +282,9 @@
 @media (prefers-reduced-motion: reduce) {
   .vp-slot, .vp-card, .vp-plate { transition: none; }
 }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .vp-bar .btn { height: 44px; }
+  .g-video-poker .hud__act .btn { min-height: 44px; }
+}

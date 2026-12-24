@@ -120,11 +120,15 @@
     return prefixes;
   }
 
-  /* Every dictionary word on the grid that the player did not find, best first. */
-  function missedWords() {
+  /* Every dictionary word on the grid for the current board, cached per board. */
+  var boardWords = null;
+  function allBoardWords() {
+    if (!st) return [];
+    var key = st.board.join(',');
+    if (boardWords && boardWords.key === key) return boardWords.words;
     var pre = prefixSet(), out = {};
     function walk(idx, mask, str) {
-      if (str.length >= 3 && dict.has(str) && !foundSet[str]) out[str] = 1;
+      if (str.length >= 3 && dict.has(str)) out[str] = 1;
       if (str.length >= 8) return;
       var r = Math.floor(idx / 4), c = idx % 4;
       for (var dr = -1; dr <= 1; dr++) {
@@ -140,7 +144,26 @@
       }
     }
     for (var i = 0; i < 16; i++) walk(i, 1 << i, st.board[i].toLowerCase());
-    return Object.keys(out).sort(function (a, b) {
+    boardWords = { key: key, words: Object.keys(out) };
+    return boardWords.words;
+  }
+
+  /* Precompute the board's word list during idle time so time-up never blocks. */
+  function prewarmBoard() {
+    if (!ready || !st || !dict) return;
+    allBoardWords();
+  }
+  function queuePrewarm() {
+    if (window.requestIdleCallback) window.requestIdleCallback(prewarmBoard, { timeout: 600 });
+    else setTimeout(prewarmBoard, 60);
+  }
+
+  /* Every dictionary word on the grid that the player did not find, best first. */
+  function missedWords() {
+    var out = [];
+    var words = allBoardWords();
+    for (var i = 0; i < words.length; i++) if (!foundSet[words[i]]) out.push(words[i]);
+    return out.sort(function (a, b) {
       return points(b.length) - points(a.length) || b.length - a.length || (a < b ? -1 : 1);
     });
   }
@@ -368,8 +391,18 @@
   }
 
   /* ---------- flow ---------- */
+  var tickId = 0;
+  function startTicker() {
+    if (tickId) return;
+    tickId = setInterval(tick, TICK);
+  }
+  function stopTicker() {
+    if (!tickId) return;
+    clearInterval(tickId);
+    tickId = 0;
+  }
   function tick() {
-    if (!ready || !st || over) return;
+    if (!ready || !st || over || document.hidden) return;
     if (Date.now() >= st.endAt) { renderTime(); endRound(false); return; }
     renderTime();
   }
@@ -377,6 +410,7 @@
   function endRound(silent) {
     if (!st || over) return;
     over = true;
+    stopTicker();
     drag = null;
     var tok = ++resultToken;
     sel = [];
@@ -439,15 +473,21 @@
     renderTime();
     setMsg('', '');
     save();
+    startTicker();
+    queuePrewarm();
     if (sfx) UP.sfx('tap');
     el.status.textContent = 'New board. ' + DUR + ' seconds. Find words of three letters or more by chaining touching squares.';
   }
 
   /* Wide stages put the board beside the selection and word list. */
+  var stageWide = null;
   function layoutStage() {
     var w = el.stage.clientWidth;
     if (!w) return;
-    el.stage.classList.toggle('is-wide', w >= 520);
+    var wide = w >= 520;
+    if (wide === stageWide) return;
+    stageWide = wide;
+    el.stage.classList.toggle('is-wide', wide);
   }
 
   /* ---------- boot ---------- */
@@ -455,6 +495,7 @@
     ready = true;
     root.setAttribute('data-ready', '1');
     layoutStage();
+    queuePrewarm();
     var saved = store.get('state', null);
     if (validState(saved)) {
       st = { board: saved.board.slice(), found: saved.found.slice(), score: saved.score, endAt: saved.endAt };
@@ -472,6 +513,7 @@
         over = false;
         endRound(true);
       } else {
+        startTicker();
         el.status.textContent = 'Round restored with ' + Math.ceil((st.endAt - Date.now()) / 1000) + ' seconds left. Score ' + st.score + ', ' + st.found.length + ' words.';
       }
       return;
@@ -615,11 +657,13 @@
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) tick();
+    if (document.hidden) { stopTicker(); return; }
+    if (over) return;
+    startTicker();
+    tick();
   });
 
   if (window.ResizeObserver) new ResizeObserver(layoutStage).observe(el.stage);
   window.addEventListener('resize', layoutStage);
-  setInterval(tick, TICK);
   loadData();
 })();

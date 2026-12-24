@@ -186,6 +186,7 @@
       state = 'play'; lastT = 0; queued = name; player.dir = name;
       setStatus('Go. Eat every dot.');
       UP.sfx('tap'); paintHud();
+      kick();
       return;
     }
     if (state !== 'play') return;
@@ -390,10 +391,10 @@
 
   function togglePause() {
     if (state === 'play' || state === 'ready') {
-      state = 'paused'; queued = null; UP.sfx('tap');
+      state = 'paused'; queued = null; UP.sfx('tap'); stop();
       setStatus('Paused. Press P or Resume to carry on.');
     } else if (state === 'paused') {
-      state = 'play'; lastT = 0; UP.sfx('tap');
+      state = 'play'; lastT = 0; UP.sfx('tap'); kick();
       setStatus('Back on. Eat every dot.');
     } else return;
     paintHud(); draw();
@@ -557,6 +558,8 @@
   }
 
   /* ---------- loop ---------- */
+  function active() { return !document.hidden && (state === 'play' || state === 'dying'); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(ts) {
     raf = 0;
     if (document.hidden) return;
@@ -565,9 +568,9 @@
     lastT = ts;
     if (state === 'play' || state === 'dying') step(dt);
     draw();
-    raf = requestAnimationFrame(loop);
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
-  function kick() { if (!raf && !document.hidden) { lastT = 0; raf = requestAnimationFrame(loop); } }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
 
   /* ---------- load ---------- */
   function load() {
@@ -636,7 +639,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       if (state === 'play' || state === 'ready') { if (state === 'play') { state = 'paused'; setStatus('Paused while the tab is hidden.'); paintHud(); draw(); } }
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      stop();
     } else kick();
   });
 

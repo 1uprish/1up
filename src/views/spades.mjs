@@ -35,7 +35,7 @@ export default function view() {
       <span class="sp-you__v" data-sp-you>Bid pending</span>
     </div>
     <div class="sp-hand" data-sp-hand role="group" aria-label="Your hand"></div>
-    <div class="sp-bidbar" data-sp-bidbar>
+    <div class="sp-bidbar is-off" data-sp-bidbar aria-hidden="true">
       <div class="sp-target" data-sp-targetrow role="group" aria-label="Match target">
         <span class="sp-target__k">Play to</span>
         <button class="sp-tbtn" type="button" data-sp-target="200" data-sp-fk="target-200" aria-pressed="false">200</button>

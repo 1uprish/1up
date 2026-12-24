@@ -26,7 +26,7 @@
     finishes: Array.prototype.slice.call(root.querySelectorAll('[data-finish]'))
   };
   var S = null, raf = 0, lastT = 0, aiTimer = 0, resultToken = 0, wins = Math.max(0, Math.floor(Number(store.get('wins', 0)) || 0));
-  var dpCache = {}, routeCache = {}, pal = null, palDark = null;
+  var dpCache = {}, routeCache = {}, pal = null, palDark = null, boardLayer = null, boardKey = '';
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function setStatus(t) { el.status.textContent = t || ''; }
@@ -177,7 +177,7 @@
       scheduleAi(750);
     } else {
       beginAngle();
-      saveState(); paintHud(); draw();
+      saveState(); paintHud(); draw(); ensureLoop();
       setStatus(turnStatus());
     }
   }
@@ -216,7 +216,7 @@
         scheduleAi(650);
       } else {
         beginAngle();
-        saveState(); paintHud(); draw();
+        saveState(); paintHud(); draw(); ensureLoop();
         setStatus(msg + ' ' + suggestion() + ' ' + S.left + ' dart' + (S.left === 1 ? '' : 's') + ' left.');
       }
     } else {
@@ -235,7 +235,7 @@
     return aimPoint(sg);
   }
   function gauss() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
-  function scheduleAi(ms) { clearTimeout(aiTimer); aiTimer = setTimeout(function () { aiTimer = 0; aiThrow(); }, ms); }
+  function scheduleAi(ms) { clearTimeout(aiTimer); stopLoop(); aiTimer = setTimeout(function () { aiTimer = 0; aiThrow(); }, ms); }
   function aiThrow() {
     if (!S || S.over || S.mode !== 'ai' || S.turn !== 1 || S.phase !== 'ai' || overlayOpen()) return;
     var pt = aiAim();
@@ -262,7 +262,7 @@
       text = pWon ? 'You checked out ' + S.start + ' in ' + S.dartsThrown + ' darts while the AI had ' + S.ai + ' left.' : 'The AI checked out ' + S.start + ' with ' + (S.aiDarts + 0) + ' darts while you had ' + S.p + ' left.';
       stats = [['Your score', String(S.p)], ['AI score', String(S.ai)], ['Wins vs AI', String(wins)]];
     }
-    paintHud(); draw();
+    stopLoop(); paintHud(); draw();
     if (!silent) UP.sfx(solo || pWon ? 'win' : 'lose');
     UP.result({ mount: el.overlay, kicker: kicker, title: title, text: text, stats: stats, actions: [{ id: 'again', label: 'New leg', kind: 'primary' }] }).then(function (id) {
       if (tok !== resultToken) return;
@@ -316,16 +316,17 @@
   el.finishes.forEach(function (b) { b.addEventListener('click', function () { setRule('finish', b.getAttribute('data-finish')); }); });
 
   /* ---------- loop ---------- */
-  function ensureLoop() { if (!raf) { lastT = 0; raf = requestAnimationFrame(frame); } }
+  function canRunLoop() { return !!(S && !S.over && !overlayOpen() && S.turn === 0 && (S.phase === 'angle' || S.phase === 'power')); }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; }
+  function ensureLoop() { if (!raf && canRunLoop()) { lastT = 0; raf = requestAnimationFrame(frame); } }
   function frame(t) {
     raf = 0;
+    if (!canRunLoop()) { lastT = 0; return; }
     if (!lastT) lastT = t;
     var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
-    if (S && !S.over) {
-      if (S.phase === 'angle' || S.phase === 'power') S.phaseT += dt;
-      draw();
-      raf = requestAnimationFrame(frame);
-    } else { lastT = 0; draw(); }
+    S.phaseT += dt;
+    draw();
+    if (canRunLoop()) raf = requestAnimationFrame(frame); else lastT = 0;
   }
 
   /* ---------- drawing ---------- */
@@ -335,38 +336,49 @@
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     draw();
   }
-  function wedge(a0, a1, r0, r1, fill) {
-    ctx.beginPath(); ctx.arc(CX, CY, r1, a0, a1); ctx.arc(CX, CY, r0, a1, a0, true); ctx.closePath();
-    ctx.fillStyle = fill; ctx.fill();
+  function wedge(g, a0, a1, r0, r1, fill) {
+    g.beginPath(); g.arc(CX, CY, r1, a0, a1); g.arc(CX, CY, r0, a1, a0, true); g.closePath();
+    g.fillStyle = fill; g.fill();
   }
-  function drawBoard() {
-    var a0, a1, light, i2, a, x, y;
-    ctx.beginPath(); ctx.arc(CX, CY, R_OUT + 5, 0, TAU); ctx.fillStyle = '#15130f'; ctx.fill();
+  function drawBoard(g, p) {
+    var a0, a1, light, i2, a, k;
+    g.fillStyle = p.inset; g.fillRect(0, 0, W, H);
+    g.beginPath(); g.arc(CX, CY, R_OUT + 5, 0, TAU); g.fillStyle = '#15130f'; g.fill();
     for (i2 = 0; i2 < 20; i2++) {
       a0 = -Math.PI / 2 + (i2 - 0.5) * WEDGE; a1 = a0 + WEDGE; light = i2 % 2 === 0;
-      wedge(a0, a1, R_BULL_O, R_T_IN, light ? '#e9e1cd' : '#25231d');
-      wedge(a0, a1, R_T_IN, R_T_OUT, light ? '#3f8f63' : '#bf4638');
-      wedge(a0, a1, R_T_OUT, R_D_IN, light ? '#e9e1cd' : '#25231d');
-      wedge(a0, a1, R_D_IN, R_OUT, light ? '#3f8f63' : '#bf4638');
+      wedge(g, a0, a1, R_BULL_O, R_T_IN, light ? '#e9e1cd' : '#25231d');
+      wedge(g, a0, a1, R_T_IN, R_T_OUT, light ? '#3f8f63' : '#bf4638');
+      wedge(g, a0, a1, R_T_OUT, R_D_IN, light ? '#e9e1cd' : '#25231d');
+      wedge(g, a0, a1, R_D_IN, R_OUT, light ? '#3f8f63' : '#bf4638');
     }
-    ctx.beginPath(); ctx.arc(CX, CY, R_BULL_O, 0, TAU); ctx.fillStyle = '#3f8f63'; ctx.fill();
-    ctx.beginPath(); ctx.arc(CX, CY, R_BULL_I, 0, TAU); ctx.fillStyle = '#bf4638'; ctx.fill();
-    ctx.strokeStyle = '#f3eee2'; ctx.globalAlpha = 0.42; ctx.lineWidth = 1;
-    [R_BULL_O, R_T_IN, R_T_OUT, R_D_IN, R_OUT].forEach(function (r) { ctx.beginPath(); ctx.arc(CX, CY, r, 0, TAU); ctx.stroke(); });
-    ctx.beginPath();
-    for (i2 = 0; i2 < 20; i2++) { a = -Math.PI / 2 + (i2 - 0.5) * WEDGE; ctx.moveTo(CX + Math.cos(a) * R_BULL_O, CY + Math.sin(a) * R_BULL_O); ctx.lineTo(CX + Math.cos(a) * R_OUT, CY + Math.sin(a) * R_OUT); }
-    ctx.stroke(); ctx.globalAlpha = 0.75; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(CX, CY, R_OUT, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+    g.beginPath(); g.arc(CX, CY, R_BULL_O, 0, TAU); g.fillStyle = '#3f8f63'; g.fill();
+    g.beginPath(); g.arc(CX, CY, R_BULL_I, 0, TAU); g.fillStyle = '#bf4638'; g.fill();
+    g.strokeStyle = '#f3eee2'; g.globalAlpha = 0.42; g.lineWidth = 1;
+    [R_BULL_O, R_T_IN, R_T_OUT, R_D_IN, R_OUT].forEach(function (r) { g.beginPath(); g.arc(CX, CY, r, 0, TAU); g.stroke(); });
+    g.beginPath();
+    for (i2 = 0; i2 < 20; i2++) { a = -Math.PI / 2 + (i2 - 0.5) * WEDGE; g.moveTo(CX + Math.cos(a) * R_BULL_O, CY + Math.sin(a) * R_BULL_O); g.lineTo(CX + Math.cos(a) * R_OUT, CY + Math.sin(a) * R_OUT); }
+    g.stroke(); g.globalAlpha = 0.75; g.lineWidth = 1.5; g.beginPath(); g.arc(CX, CY, R_OUT, 0, TAU); g.stroke(); g.globalAlpha = 1;
+    /* board numbers */
+    g.font = '700 10px "Geist Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = p.text;
+    for (k = 0; k < 20; k++) { a = -Math.PI / 2 + k * WEDGE; g.fillText(String(ORDER[k]), CX + Math.cos(a) * NUM_R, CY + Math.sin(a) * NUM_R + 0.5); }
+  }
+  function boardCanvas(p, sc) {
+    var key = (document.documentElement.classList.contains('dark') ? '1' : '0') + '|' + sc;
+    if (boardLayer && boardKey === key) return boardLayer;
+    var lc = document.createElement('canvas');
+    lc.width = Math.round(W * sc); lc.height = Math.round(H * sc);
+    var g = lc.getContext('2d');
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+    drawBoard(g, p);
+    boardLayer = lc; boardKey = key;
+    return lc;
   }
   function draw() {
     if (!S || !cv.width) return;
     var p = palette(), sc = cv.width / W, a, x, y, k, m, r;
     ctx.setTransform(sc, 0, 0, sc, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = p.inset; ctx.fillRect(0, 0, W, H);
-    drawBoard();
-    /* board numbers */
-    ctx.font = '700 10px "Geist Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.text;
-    for (k = 0; k < 20; k++) { a = -Math.PI / 2 + k * WEDGE; ctx.fillText(String(ORDER[k]), CX + Math.cos(a) * NUM_R, CY + Math.sin(a) * NUM_R + 0.5); }
+    ctx.drawImage(boardCanvas(p, sc), 0, 0, W, H);
     /* darts from this visit: player circles, AI diamonds */
     for (k = 0; k < S.marks.length; k++) {
       m = S.marks[k]; x = CX + Math.cos(m.a) * m.r; y = CY + Math.sin(m.a) * m.r;
@@ -436,5 +448,6 @@
       if (S.mode === 'ai' && S.turn === 1 && S.phase === 'ai' && !aiTimer && !overlayOpen()) scheduleAi(750);
     }
   });
+  window.__darts = { get state() { return S; }, press: pressThrow };
   load();
 })();

@@ -257,9 +257,10 @@
   .gs-card { border-radius: 6px; }
 }
 @media (pointer: coarse) {
-  .gs-redeal { min-height: 40px; }
-  .gs-mode { height: 34px; }
-  .gs-stock { min-width: 44px; }
+  .gs-redeal { min-height: 44px; }
+  .gs-mode { height: 44px; min-width: 44px; }
+  .gs-stock { min-width: 44px; min-height: 44px; }
+  .g-golf-solitaire .hud__act .btn { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gs-mode, .gs-back, .gs-col .gs-face { transition-duration: 0.01ms; }

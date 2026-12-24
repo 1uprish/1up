@@ -29,3 +29,9 @@
 .g-bingo .stat:first-child { padding-left: 2px; }
 .g-bingo .stat__v { font-size: 0.875rem; line-height: 1.25; }
 .g-bingo .hud__act .btn { height: 28px; padding: 0 7px; font-size: 0.6875rem; }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .bg-callact .btn { height: 44px; }
+  .g-bingo .hud__act .btn { height: 44px; padding: 0 10px; font-size: 0.75rem; }
+}

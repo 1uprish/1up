@@ -25,3 +25,10 @@
 .yd-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; }
 .yd-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 86%, transparent); border-radius: var(--radius-xl); }
 @media (max-width: 560px) { .g-yacht .stat { padding: 0 6px; } .yd-dice { gap: 5px; } .yd-cat { font-size: 0.6875rem; min-height: 30px; padding: 3px 5px; } .yd-cards { gap: 6px; } .yd-rollrow .btn { min-width: 92px; } }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .yd-cat { min-height: 44px; }
+  .yd-rollrow .btn { min-height: 44px; }
+  .g-yacht .hud__act .btn { min-height: 44px; }
+}

@@ -24,6 +24,8 @@
   };
   var S = null, wins = Math.max(0, Math.floor(Number(store.get('wins', 0)) || 0));
   var gen = 0, aiTimer = 0, resultToken = 0, diceSig = '';
+  var paintCache = { cls: [], aria: [], hatch: [], badge: [], txt: [], fs: [] };
+  function setText(node, txt) { if (node && node.__wcTxt !== txt) { node.__wcTxt = txt; node.textContent = txt; } }
 
   /* ---------- helpers ---------- */
   function ownCount(who) { var c = 0; for (var i = 0; i < N; i++) if (S.own[i] === who) c++; return c; }
@@ -94,13 +96,13 @@
   function paint() {
     if (!S) return;
     var i;
-    el.count.textContent = ownCount(1) + '/' + N;
-    el.troops.textContent = String(troopCount(1));
-    el.wins.textContent = String(wins);
+    setText(el.count, ownCount(1) + '/' + N);
+    setText(el.troops, String(troopCount(1)));
+    setText(el.wins, String(wins));
     var over = S.phase === 'won' || S.phase === 'lost';
+    var selOk = !over && (S.phase === 'attack' || S.phase === 'fortify');
     for (i = 0; i < N; i++) {
-      var t = terEls[i], own = S.own[i], cls = 'wc-ter' + (own === 2 ? ' is-ai' : '');
-      var selOk = !over && (S.phase === 'attack' || S.phase === 'fortify');
+      var t = terEls[i], own = S.own[i], tr = S.tr[i], cls = 'wc-ter' + (own === 2 ? ' is-ai' : '');
       var src = selOk && ((S.phase === 'attack' && canAttackFrom(i)) || (S.phase === 'fortify' && canFortifyFrom(i)));
       var target = false;
       if (selOk && S.sel >= 0 && S.sel !== i && adjacent(S.sel, i)) {
@@ -110,22 +112,26 @@
       if (src) cls += ' is-src';
       if (target) cls += ' is-target';
       if (selOk && S.sel === i) cls += ' is-sel';
-      t.setAttribute('class', cls);
-      t.setAttribute('aria-label', NAME[i] + ', ' + (own === 1 ? 'yours' : 'computer') + ', ' + S.tr[i] + (S.tr[i] === 1 ? ' troop' : ' troops') + (selOk && S.sel === i ? ', selected' : '') + '. Borders ' + ADJ[i].map(function (j) { return NAME[j]; }).join(', ') + '.');
-      hatchEls[i].classList.toggle('is-on', own === 2);
-      var b = badgeEls[i];
-      b.setAttribute('class', 'wc-badge' + (own === 2 ? ' is-a' : '') + (selOk && S.sel === i ? ' is-sel' : ''));
-      b.lastChild.textContent = String(S.tr[i]);
-      b.lastChild.setAttribute('font-size', String(S.tr[i]).length > 2 ? '8.5' : '11.5');
+      if (paintCache.cls[i] !== cls) { paintCache.cls[i] = cls; t.setAttribute('class', cls); }
+      var aria = NAME[i] + ', ' + (own === 1 ? 'yours' : 'computer') + ', ' + tr + (tr === 1 ? ' troop' : ' troops') + (selOk && S.sel === i ? ', selected' : '') + '. Borders ' + ADJ[i].map(function (j) { return NAME[j]; }).join(', ') + '.';
+      if (paintCache.aria[i] !== aria) { paintCache.aria[i] = aria; t.setAttribute('aria-label', aria); }
+      if (paintCache.hatch[i] !== own) { paintCache.hatch[i] = own; hatchEls[i].classList.toggle('is-on', own === 2); }
+      var b = badgeEls[i], bCls = 'wc-badge' + (own === 2 ? ' is-a' : '') + (selOk && S.sel === i ? ' is-sel' : '');
+      if (paintCache.badge[i] !== bCls) { paintCache.badge[i] = bCls; b.setAttribute('class', bCls); }
+      var bTxt = String(tr);
+      if (paintCache.txt[i] !== bTxt) { paintCache.txt[i] = bTxt; b.lastChild.textContent = bTxt; }
+      var bFs = bTxt.length > 2 ? '8.5' : '11.5';
+      if (paintCache.fs[i] !== bFs) { paintCache.fs[i] = bFs; b.lastChild.setAttribute('font-size', bFs); }
     }
     paintDice();
-    el.msg.textContent = S.msg;
+    setText(el.msg, S.msg);
     var label = 'End attacks', dis = false;
     if (S.phase === 'reinforce') { dis = true; label = 'Place ' + S.left + (S.left === 1 ? ' troop' : ' troops'); }
     else if (S.phase === 'fortify') label = canFortify() ? 'Skip fortify' : 'End turn';
     else if (S.phase === 'ai') { dis = true; label = 'Computer turn'; }
     else if (over) { dis = true; label = 'Game over'; }
-    el.act.textContent = label; el.act.disabled = dis;
+    setText(el.act, label);
+    if (el.act.disabled !== dis) el.act.disabled = dis;
   }
 
   /* ---------- battles ---------- */

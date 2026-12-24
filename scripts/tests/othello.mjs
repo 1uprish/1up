@@ -41,6 +41,7 @@ export default async function ({ page, ok, shot }) {
   }, ROOT);
   const reload = async () => {
     await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => typeof window.__otIdle !== 'function' || window.__otIdle(), null, { timeout: 8000 });
     await page.waitForTimeout(40);
   };
   const craft = async (state, scores, hints) => {
@@ -282,6 +283,8 @@ export default async function ({ page, ok, shot }) {
   const segH = await page.evaluate((root) => Math.round(document.querySelector(root + ' .ot-seg__b').getBoundingClientRect().height), ROOT);
   ok(segH >= 36, `mode and level buttons meet the 36px target (${segH}px)`);
   await page.click(cell(10)); // Black c2 flips c3; Hard answers c5 flips d5
+  await page.waitForFunction(() => window.__otIdle && window.__otIdle(), null, { timeout: 8000 });
+  await page.waitForTimeout(40);
   v = await view();
   ok(v.board.join('') === AFTER_C4_C2_C5 && v.stats.slice(0, 2).join('|') === '4|4', 'mobile tap flips c3 and Hard answers c5 at d5');
   ok(v.legal.join(',') === '42,44,45' && v.status === 'Your turn. Place a black disc.' && v.last === 34, `after the reply Black can play c6, e6 or f6 (${v.legal.join(',')})`);

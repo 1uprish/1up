@@ -339,6 +339,10 @@
   gap: 10px;
   min-height: 40px;
 }
+.hrt-bar.is-off {
+  visibility: hidden;
+  pointer-events: none;
+}
 .hrt-bar__count {
   font-family: var(--font-mono);
   font-size: 0.625rem;
@@ -471,4 +475,12 @@
 @media (prefers-reduced-motion: reduce) {
   .hrt-summary { animation: none; }
   .hrt-card { transition: none; }
+}
+
+/* touch targets */
+@media (pointer: coarse) {
+  .g-hearts .hud__act .btn { height: 44px; }
+  .hrt-bar { min-height: 44px; }
+  .hrt-pass { min-height: 44px; }
+  .hrt-summary__btn { height: 44px; }
 }

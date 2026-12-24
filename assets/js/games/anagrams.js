@@ -146,13 +146,6 @@
   function shuffleWith(a, rnd) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function canMake(word, rack) { var c = {}; for (var i = 0; i < rack.length; i++) c[rack[i]] = (c[rack[i]] || 0) + 1; for (var k = 0; k < word.length; k++) { var ch = word[k]; if (!c[ch]) return false; c[ch]--; } return true; }
   function points(w) { return w.length === 4 ? 1 : w.length === 5 ? 2 : w.length === 6 ? 3 : w.length >= 7 ? 5 : 0; }
-  function buildRacks() {
-    var bases = [];
-    DICT.forEach(function (w) { if (w.length === 7 && /^[a-z]+$/.test(w)) bases.push(w.toUpperCase()); });
-    var scored = bases.map(function (b) { return { base: b, count: dictWordsFor(b).length }; });
-    scored.sort(function (x, y) { return y.count - x.count || (x.base < y.base ? -1 : 1); });
-    RACKS = scored.slice(0, 1000);
-  }
   function rackFor(seed) { var rnd = UP.daily.rng('anagrams:practice:' + seed), rk = RACKS[Math.floor(rnd() * RACKS.length)].base.split(''); return UP.daily.shuffle(rk, 'anagrams:shuffle:' + seed).join(''); }
   function rackForDaily(day) { var idx = UP.daily.pick(RACKS.length, 'anagrams', day - 1); return UP.daily.shuffle(RACKS[idx].base.split(''), 'anagrams:rack:' + day).join(''); }
   function dictWordsFor(rack) {
@@ -288,10 +281,15 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) pauseClock(); else resumeClock(); });
   window.addEventListener('pagehide', pauseClock);
   window.__an = { get state() { return S; }, submit: submit, validWords: function () { return validWordsFor(cur().rack); }, end: function () { var s = cur(); if (!s || s.done) return; if (!s.started) { s.started = true; } s.paused = false; s.left = 0; s.endAt = now() - 1; tickFn(); } };
-  fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) {
-    if (!d || typeof d.w !== 'string') throw new Error('bad');
+  Promise.all([
+    fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }),
+    fetch('/assets/data/anagrams-racks.json').then(function (r) { if (!r.ok) throw new Error('http racks'); return r.json(); })
+  ]).then(function (res) {
+    var d = res[0], racks = res[1];
+    if (!d || typeof d.w !== 'string' || !Array.isArray(racks) || !racks.length) throw new Error('bad');
     decode(d.w).forEach(function (w) { DICT.add(w); if (w.length >= MIN && w.length <= MAX) { var k = w.split('').sort().join(''); var arr = SIG.get(k); if (!arr) { arr = []; SIG.set(k, arr); } arr.push(w.toUpperCase()); } });
-    buildRacks(); ready = true; load(); paint();
+    RACKS = racks.map(function (b) { return { base: b, count: 0 }; });
+    ready = true; load(); paint();
     setMsg(cur().done ? 'Time!' : 'Type a word of four letters or more.');
     if (cur().done) { if (!cur().dismissed) { clearTimeout(endTimer); endTimer = setTimeout(showEndAgain, 0); } }
     else if (cur().started) { stopTick(); if (!cur().paused) { tick = setInterval(tickFn, 250); } else if (!document.hidden) { resumeClock(); } }

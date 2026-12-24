@@ -40,7 +40,7 @@ export default async function ({ page, ok, shot }) {
   ok((await txt('[data-bk-level]')) === '2', 'clearing the wall advances to level 2');
   ok((await page.evaluate(() => localStorage.getItem('1up:v1:breakout:best'))) === '15', 'best score is saved');
   // losing a ball costs a life
-  await page.evaluate(() => { const S = window.__bk.state; S.stuck = false; S.ball.x = 180; S.ball.y = 260; S.ball.vx = 0; S.ball.vy = 260; });
+  await page.evaluate(() => { const S = window.__bk.state; S.stuck = false; S.ball.x = 180; S.ball.y = 260; S.ball.vx = 0; S.ball.vy = 260; window.__bk.kick(); });
   await page.waitForTimeout(220);
   ok((await txt('[data-bk-lives]')) === '2' && (await page.evaluate(() => window.__bk.state.stuck)) === true, 'missing the ball costs a life and re-serves');
   // pause freezes the ball

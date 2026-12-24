@@ -255,15 +255,15 @@ export default async function ({ page, ok, shot }) {
     return { flip: e.classList.contains('is-flip'), name: cs.animationName, delay: cs.animationDelay, dur: cs.animationDuration };
   }));
   ok(flips.every((f) => f.flip && f.name.includes('wdl-flip')), 'submitted row tiles flip');
-  ok(flips.map((f) => f.delay).join(',') === '0s,0.26s,0.52s,0.78s,1.04s', `flip is staggered ~260ms per tile (${flips.map((f) => f.delay).join(' ')})`);
-  ok(flips.every((f) => f.dur === '0.5s'), 'each flip lasts 500ms');
+  ok(flips.map((f) => f.delay).join(',') === '0s,0.12s,0.24s,0.36s,0.48s', `flip is staggered ~120ms per tile (${flips.map((f) => f.delay).join(' ')})`);
+  ok(flips.every((f) => f.dur === '0.26s'), 'each flip lasts 260ms');
   s = await state();
   ok(s.daily.g.length === 1 && s.daily.g[0].w === G1 && s.daily.g[0].r.join('') === score(G1, dailyAnswer).join('') && s.daily.cur === '', 'guess and exact two-pass result are saved immediately');
   ok((await keys())[G1[0]].s === '' || (await keys())[G1[0]].s === keyMap([[G1, dailyAnswer]])[G1[0]], 'keyboard result waits for the flip to finish');
   // fast typing during the flip animation is queued and lands when the reveal ends
   await page.keyboard.press('x');
   ok((await state()).daily.cur === '', 'fast typing is queued, not applied, while the reveal is running');
-  await page.waitForTimeout(1600);
+  await page.waitForTimeout(900);
   ok((await state()).daily.cur === 'x', 'the queued keystroke lands when the reveal finishes');
   await page.keyboard.press('Backspace');
   ok((await state()).daily.cur === '' && (await rowWord(1)) === '', 'Backspace removes the queued letter');

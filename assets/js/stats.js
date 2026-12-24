@@ -341,7 +341,7 @@
     }
     if (heatEmpty) heatEmpty.hidden = !!(views || clicks.length || scroll.length);
   }
-  var heatToken = 0;
+  var heatToken = 0, heatHtmlCache = {};
   function loadHeat() {
     var page = heatPage ? heatPage.value : 'home';
     var device = heatDevice ? heatDevice.value : 'desktop';
@@ -352,11 +352,25 @@
       if (heatIframe.getAttribute('data-src') !== src) {
         heatIframe.setAttribute('data-src', src);
         heatIframe.removeAttribute('srcdoc');
-        fetch(src, { cache: 'no-store', credentials: 'omit' })
+        var showHtml = function (html) {
+          if (token !== heatToken) return;
+          heatIframe.srcdoc = html;
+        };
+        if (heatHtmlCache[src]) showHtml(heatHtmlCache[src]);
+        else fetch(src, { cache: 'no-store', credentials: 'omit' })
           .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
           .then(function (html) {
-            if (token !== heatToken) return;
-            heatIframe.srcdoc = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+            html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+            /* Only the first viewport is visible behind the click grid; avoid laying out 100+ cards / 340 SVGs in the preview. */
+            if (src.indexOf('/games/') === 0) {
+              var kept = 0;
+              html = html.replace(/<article\b[^>]*class="[^"]*gcard[^"]*"[\s\S]*?<\/article>/gi, function (m) {
+                kept++;
+                return kept <= 8 ? m : '';
+              });
+            }
+            heatHtmlCache[src] = html;
+            showHtml(html);
           })
           .catch(function () {});
       }

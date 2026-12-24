@@ -73,7 +73,8 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   ok(s.onGround && s.py === 0 && s.airJumps === 1, 'runner lands and regains the double jump');
   ok(s.dist > 0 && s.score > 0, `distance and score rise while running (score ${s.score})`);
-  ok(Number(await txt('[data-dr-score]')) === s.score && Number(await txt('[data-dr-best]')) === s.score, 'HUD score and best update live');
+  const live = await page.evaluate(() => { const st = window.__dr.state; return { score: st.score, hud: Number(document.querySelector('[data-dr-score]').textContent), best: Number(document.querySelector('[data-dr-best]').textContent) }; });
+  ok(live.hud === live.score && live.best === live.score, `HUD score and best update live (${live.hud}/${live.best} vs ${live.score})`);
 
   // held jump clears a crate
   await place([{ type: 'crate', x: 240, w: 36, h: 50 }]);

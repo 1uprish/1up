@@ -60,7 +60,7 @@
   var costEls = Array.prototype.slice.call(root.querySelectorAll('[data-td-cost]'));
 
   var S = null, best = Math.max(0, Math.min(WAVE_COUNT, Math.floor(Number(store.get('best', 0)) || 0)));
-  var resultToken = 0, gen = 0, raf = 0, lastT = 0, hudSig = '', tracers = [], pops = [], hover = null, showCursor = false;
+  var resultToken = 0, gen = 0, raf = 0, lastT = 0, hudSig = '', tracers = [], pops = [], hover = null, showCursor = false, paletteCache = null;
 
   /* ---------- helpers ---------- */
   function posAt(d) {
@@ -148,7 +148,7 @@
     S.paused = false;
     S.snap = { coins: S.coins, lives: S.lives, towers: S.towers.map(strip) };
     S.selType = -1; S.selTower = -1;
-    save(); paintHud(); paintInfo(); sfx('ok');
+    save(); paintHud(); paintInfo(); sfx('ok'); sync();
     setStatus('Wave ' + (S.cleared + 1) + ' started.');
   }
   function spawn(q) {
@@ -220,6 +220,7 @@
     S.coins += bonus;
     S.cleared++;
     S.enemies = []; S.queue = []; S.snap = null; S.selType = -1; S.selTower = -1;
+    tracers = []; pops = [];
     if (S.cleared > best) { best = S.cleared; }
     if (S.cleared >= WAVE_COUNT) {
       S.phase = 'won';
@@ -234,6 +235,7 @@
   }
   function lose() {
     S.phase = 'lost'; S.enemies = []; S.queue = []; S.snap = null; S.selType = -1; S.selTower = -1;
+    tracers = []; pops = [];
     save(); paintHud(); paintInfo(); sfx('lose');
     setStatus('The base was overrun on wave ' + Math.min(WAVE_COUNT, S.cleared + 1) + '.');
     showResult(false);
@@ -259,7 +261,7 @@
   function newGame(focus) {
     gen++; clearResult();
     S = fresh(); tracers = []; pops = []; hover = null; showCursor = false;
-    save(); paintHud(); paintInfo(); draw(); sfx('tap');
+    save(); paintHud(); paintInfo(); sync(); sfx('tap');
     setStatus('New game. Pick a tower, then tap a square beside the path.');
     if (focus) focusCanvas();
   }
@@ -272,7 +274,7 @@
     showCursor = S.selType >= 0;
     if (S.selType >= 0) setStatus(TOWERS[t].name + ' tower selected (' + TOWERS[t].cost + ' coins). Tap a square beside the path to build.');
     else setStatus('Tower selection cleared.');
-    sfx('tap'); paintHud(); paintInfo(); draw();
+    sfx('tap'); paintHud(); paintInfo(); sync();
   }
   function fail(msg) { setStatus(msg); UP.toast(msg); sfx('bad'); }
   function place(c, r) {
@@ -287,7 +289,7 @@
     if (S.phase === 'build') save();
     sfx('ok');
     setStatus(def.name + ' tower built at column ' + (c + 1) + ', row ' + (r + 1) + '. ' + S.coins + ' coins left.');
-    paintHud(); paintInfo(); draw();
+    paintHud(); paintInfo(); sync();
     return true;
   }
   function upgrade() {
@@ -302,7 +304,7 @@
     if (S.phase === 'build') save();
     sfx('ok');
     setStatus(def.name + ' tower upgraded to level ' + (tw.lvl + 1) + '. ' + S.coins + ' coins left.');
-    paintHud(); paintInfo(); draw();
+    paintHud(); paintInfo(); sync();
   }
   function sell() {
     if (!S || S.selTower < 0 || S.phase === 'won' || S.phase === 'lost') return;
@@ -315,7 +317,7 @@
     if (S.phase === 'build') save();
     sfx('tap');
     setStatus(name + ' tower sold for ' + refund + ' coins.');
-    paintHud(); paintInfo(); draw();
+    paintHud(); paintInfo(); sync();
   }
   function clickCell(c, r) {
     if (!S || !inGrid(c, r) || S.phase === 'won' || S.phase === 'lost') return;
@@ -329,12 +331,12 @@
         setStatus(def.name + ' tower, level ' + (tw.lvl + 1) + '. Damage ' + def.lv[tw.lvl].dmg + ', range ' + def.lv[tw.lvl].range + '.');
         sfx('tap');
       } else setStatus('Tower deselected.');
-      paintHud(); paintInfo(); draw();
+      paintHud(); paintInfo(); sync();
       return;
     }
     S.selTower = -1;
     if (S.selType >= 0) place(c, r);
-    else { paintHud(); paintInfo(); draw(); }
+    else { paintHud(); paintInfo(); sync(); }
   }
   function actAtCursor() {
     if (!S || S.phase === 'won' || S.phase === 'lost') return;
@@ -357,12 +359,12 @@
     else if (isPath(S.cursor.c, S.cursor.r)) txt += 'road, cannot build';
     else txt += 'grass';
     setStatus(txt + '.');
-    draw();
+    sync();
   }
   function togglePause() {
     if (!S || S.phase !== 'wave') return;
     S.paused = !S.paused;
-    sfx('tap'); paintHud(); draw();
+    sfx('tap'); paintHud(); sync();
     setStatus(S.paused ? 'Paused.' : 'Resumed.');
   }
   function toggleSpeed() {
@@ -418,14 +420,16 @@
 
   /* ---------- canvas ---------- */
   function pal() {
+    if (paletteCache) return paletteCache;
     var cs = getComputedStyle(root);
     function v(n) { return cs.getPropertyValue(n).trim(); }
-    return {
+    paletteCache = {
       field: v('--td-field'), dot: v('--td-dot'), road: v('--td-road'), roadEdge: v('--td-road-edge'),
       grunt: v('--td-grunt'), runner: v('--td-runner'), brute: v('--td-brute'), boss: v('--td-boss'),
       ink: v('--td-ink'), edge: v('--td-edge'), hpBg: v('--td-hp-bg'), hp: v('--td-hp'), hpLow: v('--td-hp-low'),
       base: v('--td-base'), fo: v('--ui-focus'), accent: v('--ui-accent'), tc: [v('--td-dart'), v('--td-cannon'), v('--td-frost')]
     };
+    return paletteCache;
   }
   function rr(x, y, w, h, r) {
     ctx.beginPath();
@@ -547,17 +551,28 @@
   }
 
   /* ---------- frame loop ---------- */
+  function loopWanted() { return !!S && S.phase === 'wave' && !S.paused; }
+  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; }
+  /* Draw once on any state/input change; request frames only while a wave is running. */
+  function sync() {
+    if (!S) return;
+    if (loopWanted()) {
+      if (!raf) { lastT = 0; raf = requestAnimationFrame(frame); }
+    } else stopLoop();
+    draw();
+  }
   function frame(t) {
     raf = 0;
+    if (!S || !loopWanted()) { lastT = 0; draw(); return; }
     var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
     lastT = t;
-    if (S) {
-      if (S.phase === 'wave' && !S.paused) step(dt * S.speed);
-      fx(dt);
-      if (hudSig !== S.coins + '|' + S.lives + '|' + S.cleared + '|' + S.phase) { paintHud(); paintInfo(); }
-      draw();
-    }
-    raf = requestAnimationFrame(frame);
+    step(dt * S.speed);
+    if (!S) return;
+    fx(dt);
+    if (hudSig !== S.coins + '|' + S.lives + '|' + S.cleared + '|' + S.phase) { paintHud(); paintInfo(); }
+    draw();
+    if (loopWanted()) raf = requestAnimationFrame(frame);
+    else lastT = 0;
   }
 
   /* ---------- input ---------- */
@@ -572,12 +587,12 @@
     if (p) { showCursor = false; hover = null; clickCell(p.c, p.r); }
   });
   cv.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse' || !S || S.selType < 0) { if (hover) { hover = null; draw(); } return; }
+    if (e.pointerType !== 'mouse' || !S || S.selType < 0) { if (hover) { hover = null; sync(); } return; }
     var p = canvasCell(e);
-    if (p && (!hover || hover.c !== p.c || hover.r !== p.r)) { hover = p; draw(); }
+    if (p && (!hover || hover.c !== p.c || hover.r !== p.r)) { hover = p; sync(); }
   });
-  cv.addEventListener('pointerleave', function () { if (hover) { hover = null; draw(); } });
-  cv.addEventListener('focus', function () { showCursor = true; draw(); });
+  cv.addEventListener('pointerleave', function () { if (hover) { hover = null; sync(); } });
+  cv.addEventListener('focus', function () { showCursor = true; sync(); });
   picks.forEach(function (b) {
     b.addEventListener('click', function () { pickType(Number(b.getAttribute('data-td-pick'))); if (b.getAttribute('aria-pressed') === 'true') focusCanvas(); });
   });
@@ -593,24 +608,42 @@
     if (document.querySelector('dialog[open]') || !S) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-    var k = e.key, isBtn = tag === 'BUTTON' || tag === 'A';
-    if (k === '1' || k === '2' || k === '3') { e.preventDefault(); pickType(Number(k) - 1); return; }
+    var k = e.key;
+    var onCtl = !!(t && t.closest && t.closest('button, a[href], summary, [role="button"], [role="link"], [contenteditable="true"]'));
+    if (k === '1' || k === '2' || k === '3') {
+      e.preventDefault(); pickType(Number(k) - 1);
+      if (S.selType >= 0) focusCanvas();
+      return;
+    }
+    /* Let Space and Enter activate a focused button, link or other control natively. */
+    if (onCtl && (k === 'Enter' || k === ' ')) return;
     if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
       e.preventDefault(); hover = null;
       moveCursor(k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0, k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0);
       return;
     }
-    if (k === 'Enter') { if (isBtn) return; e.preventDefault(); showCursor = true; actAtCursor(); return; }
+    if (k === 'Enter') { e.preventDefault(); showCursor = true; actAtCursor(); return; }
     if (k === ' ') { e.preventDefault(); togglePause(); return; }
-    if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); if (k === 'Escape') { S.selType = -1; S.selTower = -1; showCursor = false; paintHud(); paintInfo(); draw(); } else togglePause(); return; }
+    if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); if (k === 'Escape') { S.selType = -1; S.selTower = -1; showCursor = false; paintHud(); paintInfo(); sync(); } else togglePause(); return; }
     if (k === 'u' || k === 'U') { e.preventDefault(); upgrade(); return; }
     if (k === 's' || k === 'S') { e.preventDefault(); sell(); return; }
     if (k === 'f' || k === 'F') { e.preventDefault(); toggleSpeed(); return; }
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S && S.phase === 'wave' && !S.paused) { S.paused = true; paintHud(); draw(); }
+    if (document.hidden && S && S.phase === 'wave' && !S.paused) { S.paused = true; paintHud(); sync(); }
   });
-  if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(cv); else window.addEventListener('resize', draw);
+  function dropPalette() { paletteCache = null; if (S) sync(); }
+  if (window.MutationObserver) {
+    var themeMO = new MutationObserver(dropPalette);
+    themeMO.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+    themeMO.observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', dropPalette);
+    else if (mq.addListener) mq.addListener(dropPalette);
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { sync(); }).observe(cv); else window.addEventListener('resize', sync);
 
   function focusCanvas() { try { cv.focus({ preventScroll: true }); } catch (err) { cv.focus(); } }
 
@@ -622,18 +655,17 @@
       var steps = Math.round(sec / (1 / 60));
       S.paused = false;
       for (var n = 0; n < steps; n++) { if (S.phase !== 'wave') break; step(1 / 60); }
-      fx(0.016); paintHud(); paintInfo(); draw();
+      fx(0.016); paintHud(); paintInfo(); sync();
     },
     towerInfo: TOWERS
   };
 
   load();
-  paintHud(); paintInfo(); draw();
+  paintHud(); paintInfo(); sync();
   if (S.phase === 'won' || S.phase === 'lost') {
     setStatus(S.phase === 'won' ? 'All 12 waves cleared.' : 'Game over.');
     showResult(S.phase === 'won', true);
   } else {
     setStatus(S.phase === 'wave' ? 'Wave in progress.' : 'Pick a tower, then tap a square beside the path.');
   }
-  raf = requestAnimationFrame(frame);
 })();

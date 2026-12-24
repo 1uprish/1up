@@ -46,22 +46,44 @@
     el.call.disabled = S.done || S.called.length >= 75;
     el.auto.textContent = 'Auto: ' + (S.auto ? 'on' : 'off'); el.auto.setAttribute('aria-pressed', String(S.auto)); el.auto.disabled = S.done;
   }
+  var cardKey = '', cellEls = [];
+  function buildCard() {
+    var frag = document.createDocumentFragment(), c, k;
+    cellEls = [];
+    for (c = 0; c < 5; c++) { var h = document.createElement('div'); h.className = 'bg-head'; h.textContent = LETTERS[c]; frag.appendChild(h); }
+    for (k = 0; k < 25; k++) {
+      (function (i) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-bg-i', String(i)); b.setAttribute('role', 'gridcell');
+        b.addEventListener('click', function () { daub(i); });
+        cellEls[i] = b; frag.appendChild(b);
+      })(k);
+    }
+    el.card.replaceChildren(frag);
+    cardKey = S.card.join(',');
+  }
   function paintCard() {
-    el.card.replaceChildren();
-    for (var c = 0; c < 5; c++) { var h = document.createElement('div'); h.className = 'bg-head'; h.textContent = LETTERS[c]; el.card.appendChild(h); }
-    for (var i = 0; i < 25; i++) {
-      (function (k) {
-        var v = S.card[k], b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-bg-i', String(k)); b.setAttribute('role', 'gridcell');
-        if (v === 0) { b.className = 'bg-cell is-free is-daubed'; b.textContent = 'FREE'; b.disabled = true; b.setAttribute('aria-label', 'Free centre square, marked'); }
-        else {
-          var called = S.called.indexOf(v) !== -1, daubed = S.daubed[k];
-          b.className = 'bg-cell' + (called ? ' is-called' : '') + (daubed ? ' is-daubed' : '');
-          b.textContent = String(v); b.setAttribute('aria-pressed', String(daubed));
-          b.setAttribute('aria-label', LETTERS[k % 5] + ' column, number ' + v + (daubed ? ', daubed' : called ? ', called' : ', not called'));
-          b.addEventListener('click', function () { daub(k); });
-        }
-        el.card.appendChild(b);
-      })(i);
+    var key = S.card.join(',');
+    if (key !== cardKey || cellEls.length !== 25) buildCard();
+    for (var k = 0; k < 25; k++) {
+      var v = S.card[k], b = cellEls[k];
+      if (v === 0) {
+        if (b.className !== 'bg-cell is-free is-daubed') b.className = 'bg-cell is-free is-daubed';
+        if (b.textContent !== 'FREE') b.textContent = 'FREE';
+        b.disabled = true;
+        b.removeAttribute('aria-pressed');
+        if (b.getAttribute('aria-label') !== 'Free centre square, marked') b.setAttribute('aria-label', 'Free centre square, marked');
+        continue;
+      }
+      var called = S.called.indexOf(v) !== -1, daubed = S.daubed[k];
+      var cls = 'bg-cell' + (called ? ' is-called' : '') + (daubed ? ' is-daubed' : '');
+      if (b.className !== cls) b.className = cls;
+      var txt = String(v);
+      if (b.textContent !== txt) b.textContent = txt;
+      b.disabled = false;
+      var pr = String(daubed);
+      if (b.getAttribute('aria-pressed') !== pr) b.setAttribute('aria-pressed', pr);
+      var lab = LETTERS[k % 5] + ' column, number ' + v + (daubed ? ', daubed' : called ? ', called' : ', not called');
+      if (b.getAttribute('aria-label') !== lab) b.setAttribute('aria-label', lab);
     }
   }
   function paint() { paintHud(); paintCard(); }

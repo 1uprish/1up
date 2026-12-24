@@ -129,7 +129,7 @@
 /* Stage + board ------------------------------------------------------------ */
 .ld-stage {
   position: relative;
-  width: min(100%, 460px, max(240px, calc(100vh - 436px)));
+  width: min(100%, 460px, max(240px, calc(100svh - 436px)));
   margin-inline: auto;
   aspect-ratio: 1;
 }
@@ -178,7 +178,7 @@
   pointer-events: none;
 }
 .ld-chip--yard { width: calc(var(--ld-cell) * 1.42); height: calc(var(--ld-cell) * 1.42); font-size: calc(var(--ld-cell) * 0.72); }
-.ld-chip--sm { width: calc(var(--ld-cell) * 0.69); height: calc(var(--ld-cell) * 0.69); font-size: calc(var(--ld-cell) * 0.38); }
+.ld-chip--sm { width: calc(var(--ld-cell) * 0.64); height: calc(var(--ld-cell) * 0.64); font-size: calc(var(--ld-cell) * 0.34); }
 .ld-glyph { pointer-events: none; }
 .ld-badge {
   position: absolute;
@@ -355,4 +355,10 @@
 @media (max-width: 420px) {
   .ld-hud__act .btn { padding: 0 10px; }
   .ld-seg__b { min-width: 26px; padding: 0 5px; }
+}
+
+/* touch targets */
+@media (pointer: coarse) {
+  .ld-seg__b { height: 44px; min-width: 44px; }
+  .ld-hud__act .btn { min-height: 44px; }
 }

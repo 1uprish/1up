@@ -84,6 +84,8 @@
 .tj-cars { position: absolute; inset: 3px; z-index: 2; pointer-events: none; }
 .tj-car {
   position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
   place-items: center;
   box-sizing: border-box;
@@ -95,8 +97,8 @@
   color: #121211;
   border: 1px solid rgb(18 18 17 / 0.35);
   border-radius: 9px;
-  transition: left 100ms var(--ease-out), top 100ms var(--ease-out), scale 100ms var(--ease-out), box-shadow 100ms linear;
-  will-change: left, top;
+  transition: transform 100ms var(--ease-out), scale 100ms var(--ease-out), box-shadow 100ms linear;
+  will-change: transform;
 }
 .tj-car--red { z-index: 3; font-size: 0.625rem; letter-spacing: 0.09em; color: #121211; background: var(--ui-accent); }
 .tj-car--c0 { background: var(--tj-a); }

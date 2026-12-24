@@ -101,12 +101,17 @@
       el.cars.appendChild(d); carEls.push(d);
     }
   }
+  function carXY(i, r, c) {
+    var car = P.c[i], len = car[2];
+    return car[3]
+      ? 'translate(' + (c * 100) + '%, ' + (r / len * 100) + '%)'
+      : 'translate(' + (c / len * 100) + '%, ' + (r * 100) + '%)';
+  }
   function placeCar(i, r, c) {
     var car = P.c[i], d = carEls[i];
-    d.style.left = (c / N * 100) + '%';
-    d.style.top = (r / N * 100) + '%';
     d.style.width = ((car[3] ? 1 : car[2]) / N * 100) + '%';
     d.style.height = ((car[3] ? car[2] : 1) / N * 100) + '%';
+    d.style.transform = carXY(i, r, c);
   }
   function paint() {
     if (!S || !P) return;
@@ -269,8 +274,8 @@
     if (off === drag.off) return;
     drag.off = off;
     var ce = carEls[drag.car];
-    if (drag.axis === 0) ce.style.left = ((drag.start[1] + off) / N * 100) + '%';
-    else ce.style.top = ((drag.start[0] + off) / N * 100) + '%';
+    if (drag.axis === 0) ce.style.transform = carXY(drag.car, drag.start[0], drag.start[1] + off);
+    else ce.style.transform = carXY(drag.car, drag.start[0] + off, drag.start[1]);
     ce.classList.add('is-drag');
   });
   function endDrag(e) {

@@ -168,8 +168,8 @@
 .wdl-key[data-s="a"]::after { top: 7px; height: 2px; border-radius: 1px; }
 
 .wdl-tile.is-flip {
-  animation: wdl-flip 500ms var(--ease-in-out) both;
-  animation-delay: calc(var(--i, 0) * 260ms);
+  animation: wdl-flip 260ms var(--ease-in-out) both;
+  animation-delay: calc(var(--i, 0) * 120ms);
 }
 @keyframes wdl-flip {
   0% {

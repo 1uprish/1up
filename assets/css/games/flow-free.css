@@ -14,3 +14,8 @@
 .ff-actions { display: flex; gap: 6px; margin-top: 8px; }
 .ff-actions .btn { flex: 1 1 0; height: 36px; }
 @media (max-width: 560px) { .g-flow .stat { padding: 0 6px; } .ff-board { gap: 3px; padding: 4px; } .ff-cell { font-size: 0.75rem; } .ff-seg__b { padding: 0 6px; } }
+
+@media (pointer: coarse) {
+  .ff-seg__b { height: 44px; }
+  .ff-actions .btn { height: 44px; }
+}

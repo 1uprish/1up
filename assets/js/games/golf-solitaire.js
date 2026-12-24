@@ -49,7 +49,7 @@
     status: root.querySelector('[data-status]'),
     overlay: root.querySelector('[data-overlay]')
   };
-  var S = null, colsEl = [], best = 0, bestRun = 0, resultToken = 0, ready = false;
+  var S = null, colsEl = [], colNodes = [], wasteFace = null, best = 0, bestRun = 0, resultToken = 0, ready = false;
 
   /* ---------- cards ---------- */
   function rankOf(id) { return id >> 2; }
@@ -122,40 +122,52 @@
     if (colIndex === undefined) node.setAttribute('role', 'img');
     return node;
   }
+  function setFaceContent(node, id) {
+    var r = node.firstChild, su = node.lastChild;
+    var rank = RANKS[rankOf(id)], suit = SUITS[suitOf(id)];
+    if (r.textContent !== rank) r.textContent = rank;
+    if (su.textContent !== suit) su.textContent = suit;
+    node.classList.toggle('is-red', isRed(id));
+  }
   function paintColumns() {
-    var i, k, col, cards, n, m, btn, back, playable;
+    var i, k, col, cards, n, st, back, playable;
     for (i = 0; i < COLS; i++) {
-      col = colsEl[i]; cards = S.cols[i]; n = cards.length;
-      col.replaceChildren();
+      col = colsEl[i]; cards = S.cols[i]; n = cards.length; st = colNodes[i];
       col.className = 'gs-col' + (n ? '' : ' is-empty');
       col.setAttribute('aria-label', 'Column ' + (i + 1) + ', ' + n + ' card' + (n === 1 ? '' : 's') + (n ? ', foot card ' + nameOf(cards[n - 1]) : ', empty'));
-      for (k = 0; k < n - 1; k++) {
+      var need = Math.max(0, n - 1), faceIn = st.face.parentNode === col;
+      while (st.backs.length < need) {
         back = document.createElement('span');
         back.className = 'gs-card gs-card--back';
-        back.style.setProperty('--i', String(k));
         back.setAttribute('aria-hidden', 'true');
-        col.appendChild(back);
+        col.insertBefore(back, faceIn ? st.face : null);
+        st.backs.push(back);
+      }
+      while (st.backs.length > need) {
+        back = st.backs.pop();
+        if (back.parentNode) back.parentNode.removeChild(back);
+      }
+      for (k = 0; k < st.backs.length; k++) {
+        var ki = String(k);
+        if (st.backs[k].style.getPropertyValue('--i') !== ki) st.backs[k].style.setProperty('--i', ki);
       }
       if (!n) {
-        var empty = document.createElement('span'); empty.className = 'gs-empty'; empty.setAttribute('aria-hidden', 'true'); empty.textContent = '–';
-        col.appendChild(empty);
+        if (st.face.parentNode) st.face.parentNode.removeChild(st.face);
+        if (st.empty.parentNode !== col) col.appendChild(st.empty);
         continue;
       }
-      btn = faceNode(cards[n - 1], true, i);
-      btn.style.setProperty('--i', String(n - 1));
-      btn.setAttribute('data-col', String(i));
-      playable = !S.over && canPlay(rankOf(cards[n - 1]), rankOf(topWaste()));
-      btn.classList.toggle('is-play', playable);
-      btn.classList.toggle('is-off', !playable);
-      btn.disabled = !playable;
-      btn.setAttribute('aria-label', 'Column ' + (i + 1) + ': ' + nameOf(cards[n - 1]) + (playable ? ', playable' : ', cannot be played'));
-      (function (ci) {
-        btn.addEventListener('click', function (e) {
-          if (e && e.detail > 0) { try { btn.blur(); } catch (err) {} }
-          playCol(ci);
-        });
-      })(i);
-      col.appendChild(btn);
+      if (st.empty.parentNode) st.empty.parentNode.removeChild(st.empty);
+      if (st.face.parentNode !== col) col.appendChild(st.face);
+      var top = cards[n - 1];
+      setFaceContent(st.face, top);
+      st.face.style.setProperty('--i', String(n - 1));
+      st.face.setAttribute('data-col', String(i));
+      playable = !S.over && canPlay(rankOf(top), rankOf(topWaste()));
+      st.face.classList.toggle('is-play', playable);
+      st.face.classList.toggle('is-off', !playable);
+      st.face.disabled = !playable;
+      var lab = 'Column ' + (i + 1) + ': ' + nameOf(top) + (playable ? ', playable' : ', cannot be played');
+      if (st.face.getAttribute('aria-label') !== lab) st.face.setAttribute('aria-label', lab);
     }
   }
   function paint() {
@@ -180,13 +192,18 @@
     el.stock.disabled = S.over || !S.stock.length;
     el.stockn.textContent = String(S.stock.length);
     el.stock.setAttribute('aria-label', 'Stock, ' + S.stock.length + ' card' + (S.stock.length === 1 ? '' : 's') + ' left.' + (S.stock.length ? ' Draw the next card.' : ' Empty.'));
-    var disc = faceNode(topWaste(), false);
-    disc.classList.add('gs-face--static');
-    disc.setAttribute('aria-label', 'Waste pile top card: ' + nameOf(topWaste()));
-    el.waste.replaceChildren(disc);
+    setFaceContent(wasteFace, topWaste());
+    wasteFace.setAttribute('aria-label', 'Waste pile top card: ' + nameOf(topWaste()));
+    if (wasteFace.parentNode !== el.waste) el.waste.replaceChildren(wasteFace);
     el.left.textContent = 'Cards left: ' + (35 - S.cleared);
     el.redeals.textContent = S.redeals > 0 ? 'Redeal: ' + S.redeals + ' left' : 'Redeal: used';
+    var activeFace = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('gs-face') && el.tableau.contains(document.activeElement) ? document.activeElement : null;
     paintColumns();
+    if (activeFace && !activeFace.isConnected) {
+      var next = el.tableau.querySelector('.gs-face.is-play:not(:disabled)');
+      if (next) { try { next.focus({ preventScroll: true }); } catch (err) { next.focus(); } }
+      else focusTableau();
+    }
     play = S.over ? 0 : playableCols().length;
     el.status.textContent = play ? play + ' playable card' + (play === 1 ? '' : 's') + '.' : S.over ? (S.won ? 'Deal cleared.' : 'No moves left.') : 'No playable card. Draw from the stock.';
   }
@@ -427,6 +444,8 @@
     else if (up === 'R') { e.preventDefault(); redeal(); }
   });
 
+  wasteFace = faceNode(0, false);
+  wasteFace.classList.add('gs-face--static');
   for (var ci = 0; ci < COLS; ci++) {
     var c = document.createElement('div');
     c.className = 'gs-col';
@@ -434,6 +453,16 @@
     c.setAttribute('data-colwrap', String(ci));
     el.tableau.appendChild(c);
     colsEl.push(c);
+    var empty = document.createElement('span'); empty.className = 'gs-empty'; empty.setAttribute('aria-hidden', 'true'); empty.textContent = '–';
+    var face = faceNode(0, true, ci);
+    face.setAttribute('data-col', String(ci));
+    (function (idx, btn) {
+      btn.addEventListener('click', function (e) {
+        if (e && e.detail > 0) { try { btn.blur(); } catch (err) {} }
+        playCol(idx);
+      });
+    })(ci, face);
+    colNodes.push({ face: face, empty: empty, backs: [] });
   }
 
   window.__gs = {

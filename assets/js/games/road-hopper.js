@@ -128,21 +128,22 @@
 
   function newGame() {
     clearResult();
+    stop();
     score = 0; lives = 3; round = 1;
     filled = [false, false, false, false, false];
     buildLanes(); respawn();
     state = 'ready';
-    paintHud(); save();
+    paintHud(); save(); draw();
     setStatus('New game. Swipe or use the arrow keys to hop.');
     UP.sfx('tap'); focusCanvas();
   }
 
   function togglePause() {
     if (state === 'play' || state === 'ready') {
-      state = 'paused'; UP.sfx('tap');
+      state = 'paused'; UP.sfx('tap'); stop();
       setStatus('Paused. Press P or Resume to carry on.');
     } else if (state === 'paused') {
-      state = 'play'; lastT = 0; UP.sfx('tap');
+      state = 'play'; lastT = 0; UP.sfx('tap'); kick();
       setStatus('Back on. Watch the traffic before you hop.');
     } else return;
     paintHud(); draw();
@@ -167,7 +168,7 @@
     }
     if (state === 'ready') { state = 'play'; lastT = 0; }
     frog.hop = { fx: frog.x, fy: frog.row * T + T / 2, tx: nx, ty: nr * T + T / 2, t: 0, dur: reduce ? 0.012 : 0.075, toRow: nr, toX: nx, toBay: bay };
-    UP.sfx('tap');
+    UP.sfx('tap'); kick();
   }
 
   function moveStatus() {
@@ -263,7 +264,7 @@
       filled = [false, false, false, false, false];
       buildLanes(); respawn();
       state = 'ready';
-      paintHud(); save();
+      paintHud(); save(); draw();
       setStatus('Round ' + round + '. Traffic is faster. Hop to start.');
       focusCanvas();
     });
@@ -449,6 +450,8 @@
   }
 
   /* ---------- loop ---------- */
+  function active() { return !document.hidden && (state === 'play' || state === 'dying'); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(ts) {
     raf = 0;
     if (document.hidden) return;
@@ -457,9 +460,9 @@
     lastT = ts;
     if (state === 'play' || state === 'dying') step(dt);
     draw();
-    raf = requestAnimationFrame(loop);
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
-  function kick() { if (!raf && !document.hidden) { lastT = 0; raf = requestAnimationFrame(loop); } }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
 
   /* ---------- load ---------- */
   function load() {
@@ -518,7 +521,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       if (state === 'play') { state = 'paused'; setStatus('Paused while the tab is hidden.'); paintHud(); draw(); }
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      stop();
     } else kick();
   });
 

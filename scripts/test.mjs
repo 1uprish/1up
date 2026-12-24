@@ -54,11 +54,12 @@ async function auditPages(viewport, name) {
     const h1s = await page.locator('h1').count();
     const a11y = await page.evaluate(() => {
       const bad = [];
+      const hidden = (el) => el.hidden || !!el.closest('[hidden], [aria-hidden="true"]');
       document.querySelectorAll('button').forEach((b) => {
-        if (!(b.getAttribute('aria-label') || b.textContent.trim())) bad.push('button');
+        if (!hidden(b) && !(b.getAttribute('aria-label') || b.textContent.trim())) bad.push('button');
       });
       document.querySelectorAll('a').forEach((a) => {
-        if (!(a.getAttribute('aria-label') || a.textContent.trim())) bad.push('a:' + a.getAttribute('href'));
+        if (!hidden(a) && !(a.getAttribute('aria-label') || a.textContent.trim())) bad.push('a:' + a.getAttribute('href'));
       });
       const ids = new Set();
       document.querySelectorAll('[id]').forEach((el) => {

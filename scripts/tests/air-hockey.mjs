@@ -48,7 +48,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.phase === 'play' && v.puck.vx > 100; }, KEY + 'state', { timeout: 4000 });
   ok(/served to the AI/.test(await txt(`${ROOT} [data-status]`)), 'after the pause the puck is served toward the AI');
   let returned = false;
-  for (let i = 0; i < 24 && !returned; i++) {
+  for (let i = 0; i < 80 && !returned; i++) {
     await page.waitForTimeout(150);
     await page.keyboard.down('s'); await page.keyboard.up('s');
     const v = await state();

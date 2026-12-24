@@ -328,5 +328,5 @@
   max-width: none;
 }
 .game__panel:fullscreen .ot-stage {
-  width: min(100%, 560px, calc(100vh - 260px));
+  width: min(100%, 560px, calc(100svh - 260px));
 }

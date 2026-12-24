@@ -237,10 +237,19 @@
 }
 
 .tp-tab.is-ok:active { scale: 0.96; }
-.tp-tab.is-hint .tp-card__front { animation: tp-hint 620ms var(--ease-in-out) 2; }
+.tp-card__front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--tp-ring);
+  opacity: 0;
+  pointer-events: none;
+}
+.tp-tab.is-hint .tp-card__front::after { animation: tp-hint 620ms var(--ease-in-out) 2; }
 @keyframes tp-hint {
-  0%, 100% { box-shadow: inset 0 0 0 2px var(--tp-ring); }
-  50% { box-shadow: inset 0 0 0 4px var(--tp-ring); }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 .tp-tab.is-shake { animation: tp-shake 220ms var(--ease-out); }
 @keyframes tp-shake {
@@ -421,4 +430,12 @@
 .game__panel:fullscreen .g-tripeaks {
   width: min(100%, 700px);
   max-width: none;
+}
+
+/* touch targets */
+@media (pointer: coarse) {
+  .g-tripeaks .hud__act .btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-tab.is-hint .tp-card__front::after { animation: none; opacity: 1; }
 }

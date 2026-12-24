@@ -514,7 +514,7 @@
     column-gap: 12px;
   }
   .ch-boardwrap {
-    width: min(540px, calc(100vh - 364px), calc(100vw - 340px));
+    width: min(540px, calc(100svh - 364px), calc(100vw - 340px));
     margin: 0;
     align-self: start;
   }
@@ -574,7 +574,7 @@
 }
 @media (min-width: 940px) {
   .ch-boardwrap {
-    width: min(540px, calc(100vh - 364px), calc(100vw - 665px));
+    width: min(540px, calc(100svh - 364px), calc(100vw - 665px));
   }
 }
 
@@ -593,5 +593,5 @@
   max-width: none;
 }
 .game__panel:fullscreen .ch-boardwrap {
-  width: min(540px, calc(100vh - 230px), 100vw - 380px);
+  width: min(540px, calc(100svh - 230px), 100vw - 380px);
 }

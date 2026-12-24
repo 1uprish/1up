@@ -333,3 +333,10 @@
 
 /* Fullscreen: keep both boards side by side and compact */
 .game__panel:fullscreen .g-bs { max-width: 860px; }
+
+/* touch targets (grid cells keep their board geometry) */
+@media (pointer: coarse) {
+  .bs-seg__b { height: 44px; min-width: 44px; }
+  .bs-hud__act .btn { min-height: 44px; }
+  .bs-tab { height: 44px; }
+}

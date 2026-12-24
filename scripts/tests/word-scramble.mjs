@@ -100,10 +100,13 @@ export default async function ({ page, ok, shot }) {
   s = await state();
   ok(s.round === 1 && (await text('[data-round]')) === '2/10' && (await steps())[0] === '✓', 'round 2 starts and round 1 is ticked');
   ok((await page.locator('[data-steps] .wsc-step').nth(0).getAttribute('class')).includes('is-done'), 'solved step carries the done class');
-  ok((await inputVal()) === '' && !(await page.locator('[data-input]').isDisabled()), 'answer box is empty and enabled for round 2');
+  ok((await inputVal()) === 'Z' && !(await page.locator('[data-input]').isDisabled()), 'answer box enables for round 2 with the buffered key');
   ok(await page.evaluate(() => document.activeElement && document.activeElement.matches('[data-input]')), 'answer box is focused for the new round on desktop');
   const w2 = wordOf(s);
   ok(w2 !== w1 && isScrambled(await tiles(), w2), `round 2 word differs and is scrambled (${w2})`);
+  ok((await inputVal()) === 'Z', 'a key typed during the solved feedback is buffered into the next round, not dropped');
+  await page.keyboard.press('Backspace');
+  ok((await inputVal()) === '', 'Backspace clears the buffered letter');
   const shuffled2 = s.shuffled;
   await page.keyboard.type(shuffled2.toLowerCase());
   await page.keyboard.press('Enter');

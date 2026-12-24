@@ -411,3 +411,8 @@
   .bg-hud__act .btn { padding: 0 10px; }
 }
 
+/* touch targets */
+@media (pointer: coarse) {
+  .bg-seg__b { height: 44px; min-width: 44px; }
+  .bg-hud__act .btn { min-height: 44px; }
+}

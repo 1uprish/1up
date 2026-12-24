@@ -86,33 +86,44 @@
     lose: [[392, null, 0, 0.16, 'sine', 0.42], [330, null, 0.12, 0.18, 'sine', 0.4], [262, null, 0.24, 0.34, 'triangle', 0.4]]
   };
 
+  function ensureAudio() {
+    if (ac) return ac;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+      audioOut = ac.createGain();
+      audioOut.gain.value = 0.8;
+      var lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 4800;
+      lp.Q.value = 0.3;
+      audioOut.connect(lp);
+      lp.connect(ac.destination);
+    } catch (e) { ac = null; audioOut = null; }
+    return ac;
+  }
+  function primeAudio() {
+    if (!prefs.sound) return;
+    var a = ensureAudio();
+    if (a && a.state === 'suspended' && a.resume) { try { a.resume(); } catch (e) {} }
+  }
   function sfx(name) {
     if (!prefs.sound) return;
     var p = PRESETS[name];
     if (!p) return;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!ac) {
-        ac = new AC();
-        audioOut = ac.createGain();
-        audioOut.gain.value = 0.8;
-        var lp = ac.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 4800;
-        lp.Q.value = 0.3;
-        audioOut.connect(lp);
-        lp.connect(ac.destination);
-      }
-      if (ac.state === 'suspended' && ac.resume) ac.resume();
+      var a = ensureAudio();
+      if (!a) return;
+      if (a.state === 'suspended' && a.resume) a.resume();
       var now = (window.performance && performance.now) ? performance.now() : Date.now();
       if (lastSfx[name] && now - lastSfx[name] < 28) return;
       lastSfx[name] = now;
-      var t0 = ac.currentTime + 0.006, i, t, f, to, at, dur, wave, level, o, g;
+      var t0 = a.currentTime + 0.006, i, t, f, to, at, dur, wave, level, o, g;
       for (i = 0; i < p.length; i++) {
         f = p[i][0]; to = p[i][1]; at = p[i][2]; dur = p[i][3]; wave = p[i][4]; level = p[i][5];
-        o = ac.createOscillator();
-        g = ac.createGain();
+        o = a.createOscillator();
+        g = a.createGain();
         o.type = wave === 'triangle' ? 'triangle' : 'sine';
         o.frequency.setValueAtTime(f, t0 + at);
         if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + at + dur);
@@ -127,6 +138,18 @@
       }
     } catch (e) {}
   }
+
+  /* Warm WebAudio off the input path: constructing the AudioContext inside the
+     first tap/keypress stalls the main thread on phones. Create it suspended
+     during idle, and resume on the first real gesture. */
+  (function warmAudio() {
+    if (!prefs.sound) return;
+    var run = function () { if (!ac) ensureAudio(); };
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 80);
+    doc.addEventListener('pointerdown', primeAudio, { capture: true, passive: true });
+    doc.addEventListener('keydown', primeAudio, { capture: true, passive: true });
+  })();
 
   /* ---------- toast ---------- */
   function toast(msg, action) {
@@ -171,6 +194,11 @@
       mount.replaceChildren();
       var wrap = doc.createElement('div');
       wrap.className = 'result';
+      wrap.setAttribute('popover', 'manual');
+      var armed = false;
+      wrap.addEventListener('pointerdown', function (e) {
+        if (e.target && (e.target === wrap || panel.contains(e.target))) armed = true;
+      }, true);
       var panel = doc.createElement('div');
       panel.className = 'result__panel';
       panel.setAttribute('role', 'dialog');
@@ -205,6 +233,8 @@
       }
       function close(id) {
         doc.removeEventListener('keydown', onKey);
+        window.removeEventListener('resize', place);
+        window.removeEventListener('scroll', place, true);
         var rect = panel.getBoundingClientRect();
         if (!reducedMotion() && rect.width) {
           var ghost = doc.createElement('div');
@@ -240,12 +270,32 @@
         b.className = 'btn ' + (a.kind === 'primary' ? 'btn--primary' : a.kind === 'ghost' ? 'btn--ghost' : 'btn--secondary');
         b.textContent = a.label;
         if (!first) first = b;
-        b.addEventListener('click', function () { sfx('tap'); close(a.id); });
+        b.addEventListener('click', function (e) {
+          if (e.detail !== 0 && !armed) return;
+          sfx('tap');
+          close(a.id);
+        });
         actions.appendChild(b);
       });
       panel.appendChild(actions);
       wrap.appendChild(panel);
       mount.appendChild(wrap);
+      function place() {
+        try {
+          var mr = mount.getBoundingClientRect();
+          if (!mr.width || !mr.height) return;
+          wrap.style.left = Math.round(mr.left) + 'px';
+          wrap.style.top = Math.round(mr.top) + 'px';
+          wrap.style.right = 'auto';
+          wrap.style.bottom = 'auto';
+          wrap.style.width = Math.round(mr.width) + 'px';
+          wrap.style.height = Math.round(mr.height) + 'px';
+        } catch (e) {}
+      }
+      place();
+      try { if (wrap.showPopover) wrap.showPopover(); } catch (e) {}
+      window.addEventListener('resize', place);
+      window.addEventListener('scroll', place, true);
       doc.addEventListener('keydown', onKey);
       if (first) requestAnimationFrame(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } });
     });
@@ -255,6 +305,8 @@
     prefs: prefs,
     store: gameStore,
     sfx: sfx,
+    ensureAudio: ensureAudio,
+    primeAudio: primeAudio,
     result: result,
     toast: toast,
     fmt: fmt,
@@ -361,6 +413,10 @@
 
   function applyTheme(dark) {
     root.classList.toggle('dark', !!dark);
+    $$('meta[name="theme-color"]').forEach(function (m) {
+      m.removeAttribute('media');
+      m.setAttribute('content', dark ? '#0f0f0e' : '#f2f1ec');
+    });
     $$('[data-theme-toggle]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(!!dark));
       b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -607,7 +663,7 @@
     var btn = $('[data-fullscreen]');
     var panel = $('[data-game-panel]');
     if (!btn || !panel || !doc.fullscreenEnabled || !panel.requestFullscreen) return;
-    btn.hidden = false;
+    root.classList.add('has-fs');
     var label = $('[data-fs-label]', btn);
     $$('[data-fs-exit]').forEach(function (x) { x.addEventListener('click', function () { if (doc.fullscreenElement) doc.exitFullscreen(); }); });
     btn.addEventListener('click', function () {

@@ -149,6 +149,7 @@
 
 /* ---- bidding bar ---- */
 .sp-bidbar { grid-area: b; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sp-bidbar.is-off { visibility: hidden; pointer-events: none; }
 .sp-target { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 5px; }
 .sp-target__k, .sp-target__note {
   font-family: var(--font-mono); font-size: 0.5625rem; font-weight: 500; letter-spacing: 0.07em;
@@ -164,7 +165,7 @@
 .sp-tbtn { height: 36px; min-width: 40px; padding: 0 8px; font-size: 0.75rem; color: var(--ui-text-2); background: transparent; }
 .sp-tbtn.is-on { color: var(--ui-accent-text); background: color-mix(in srgb, var(--ui-accent) 10%, transparent); border-color: var(--ui-accent); }
 .sp-tbtn:focus-visible, .sp-bidbtn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
-.sp-bidrow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-height: 38px; }
+.sp-bidrow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-height: 80px; }
 .sp-bidrow--wait { display: block; }
 .sp-bidbtn { height: 38px; min-width: 0; padding: 0 2px; font-size: 0.8125rem; color: var(--ui-text); background: var(--ui-surface); }
 .sp-bidbtn.is-cur {
@@ -255,4 +256,16 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-summary { animation: none; }
   .sp-card { transition: none; }
+}
+
+/* touch targets */
+@media (pointer: coarse) {
+  .g-spades .hud__act .btn { min-height: 44px; }
+  .sp-tbtn { min-height: 44px; height: 44px; }
+  .sp-bidbtn, .sp-bidwait { min-height: 44px; height: 44px; }
+  .sp-bidrow { min-height: 92px; }
+  .sp-summary__btn { height: 44px; }
+}
+@media (pointer: coarse) and (min-width: 620px) {
+  .sp-bidrow { min-height: 44px; }
 }

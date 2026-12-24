@@ -515,7 +515,8 @@
     el.you.textContent = (st.bids[0] === null ? 'Bid pending' : 'Bid ' + bidText(st.bids[0])) + ' · ' + st.tricks[0] + (st.tricks[0] === 1 ? ' trick' : ' tricks');
 
     if (st.phase === 'bid') {
-      el.bidBar.hidden = false;
+      el.bidBar.classList.remove('is-off');
+      el.bidBar.removeAttribute('aria-hidden');
       for (i = 0; i < 3; i++) {
         var on = TARGETS[i] === st.target;
         el.targetBtns[i].setAttribute('aria-pressed', on); el.targetBtns[i].classList.toggle('is-on', on);
@@ -536,7 +537,10 @@
         el.bidRow.removeAttribute('aria-label');
         el.bidRow.innerHTML = '<p class="sp-bidwait">' + (st.bids[0] !== null ? 'You bid ' + bidText(st.bids[0]) + '. ' : '') + NAMES[st.turn] + ' is bidding…</p>';
       }
-    } else el.bidBar.hidden = true;
+    } else {
+      el.bidBar.classList.add('is-off');
+      el.bidBar.setAttribute('aria-hidden', 'true');
+    }
 
     var m = msgText();
     if (el.msg.textContent !== m) el.msg.textContent = m;

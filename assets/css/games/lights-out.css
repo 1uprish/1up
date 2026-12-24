@@ -131,17 +131,18 @@
   box-shadow: var(--lo-off-shadow);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), scale 90ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), scale 90ms var(--ease-out);
 }
 /* core cue: hollow ring when off, solid bright dot when on (shape + fill, not colour alone) */
 .lo-cell::after {
   content: '';
-  width: 24%;
+  width: 34%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px solid var(--lo-off-core);
+  border: 3px solid var(--lo-off-core);
   background: transparent;
-  transition: width 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  transform: scale(0.7);
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .lo-cell:not(.is-on):hover {
@@ -161,7 +162,7 @@
   box-shadow: var(--lo-on-shadow);
 }
 .lo-cell.is-on::after {
-  width: 34%;
+  transform: scale(1);
   background: var(--lo-on-core);
   border-color: var(--lo-on-core);
   box-shadow: 0 0 10px 2px var(--lo-on-core);
@@ -225,5 +226,10 @@
   max-width: none;
 }
 .game__panel:fullscreen .lo-board {
-  width: min(100%, calc(100vh - 230px), 620px);
+  width: min(100%, calc(100svh - 230px), 620px);
+}
+
+/* coarse pointers: mode tabs meet the 44px touch target */
+@media (pointer: coarse) {
+  .lo-mode { height: 44px; }
 }

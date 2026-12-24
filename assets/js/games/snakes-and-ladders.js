@@ -42,7 +42,7 @@
   var botBtns = Array.prototype.slice.call(root.querySelectorAll('[data-sl-bots]'));
   var modeSeg = botBtns.length ? botBtns[0].parentNode : null;
   var S = null, wins = Math.max(0, Math.floor(Number(store.get('wins', 0)) || 0));
-  var busy = false, anim = null, dieFace = 0, timer = 0, botTimer = 0, gen = 0, resultToken = 0;
+  var busy = false, anim = null, dieFace = 0, timer = 0, botTimer = 0, gen = 0, resultToken = 0, unit = 0;
 
   function pname(i) { return S.bots ? (i === 0 ? 'You' : 'Bot ' + (i + 1)) : 'Player ' + (i + 1); }
   function save() { if (S) store.set('state', S); }
@@ -56,6 +56,8 @@
   function layoutTokens() {
     if (!S) return;
     var view = [], groups = {}, i;
+    var w = el.tokens.clientWidth;
+    if (w) unit = w / 100;
     for (i = 0; i < 4; i++) view.push(anim && anim.who === i ? anim.at : S.pos[i]);
     for (i = 0; i < S.n; i++) { (groups[view[i]] = groups[view[i]] || []).push(i); }
     for (i = 0; i < 4; i++) {
@@ -63,8 +65,7 @@
       if (i >= S.n) { tok.classList.add('is-off'); continue; }
       tok.classList.remove('is-off');
       var p = view[i], grp = groups[p], ox = OFF[grp.length][grp.indexOf(i)], c = centre(p);
-      tok.style.left = (c[0] + ox[0]) + '%';
-      tok.style.top = (c[1] + ox[1]) + '%';
+      tok.style.transform = 'translate(' + ((c[0] + ox[0]) * unit).toFixed(2) + 'px,' + ((c[1] + ox[1]) * unit).toFixed(2) + 'px)';
       tok.className = 'sl-token sl-token--' + i + (i === S.cur && !S.over ? ' is-turn' : '');
       tok.setAttribute('data-pos', String(p));
     }
@@ -201,10 +202,23 @@
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     var k = e.key;
+    /* Leave Space and number keys to a focused control so it activates natively. */
+    var onCtl = !!(t && t.closest && t.closest('button, a[href], summary, input, select, textarea, [role="button"], [contenteditable="true"]'));
     if (k === 'r' || k === 'R') { e.preventDefault(); startRoll(); }
-    else if (k === ' ') { e.preventDefault(); startRoll(); }
-    else if (k >= '1' && k <= '4') { e.preventDefault(); if (S.n !== Number(k)) newGame(Number(k)); }
+    else if (k === ' ') { if (onCtl) return; e.preventDefault(); startRoll(); }
+    else if (k >= '1' && k <= '4') { if (onCtl) return; e.preventDefault(); if (S.n !== Number(k)) newGame(Number(k)); }
   });
+
+  /* Keep pixel transforms in step with the responsive square board without animating a resize. */
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      el.tokens.classList.add('is-snap');
+      layoutTokens();
+      requestAnimationFrame(function () { el.tokens.classList.remove('is-snap'); });
+    }).observe(el.tokens);
+  } else {
+    window.addEventListener('resize', function () { layoutTokens(); });
+  }
 
   window.__sl = { get state() { return S; }, get busy() { return busy; } };
 

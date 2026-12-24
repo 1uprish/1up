@@ -398,6 +398,10 @@
 @media (hover: none) and (pointer: coarse) {
   .ng-hint__mouse { display: none; }
   .ng-hint__touch { display: inline; }
+  .ng-mode { height: 44px; }
+  .ng-nav { width: 44px; height: 44px; }
+  .ng-name { height: 44px; }
+  .ng-item { height: 44px; }
 }
 .ng-sr {
   position: absolute;

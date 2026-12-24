@@ -53,6 +53,7 @@
   var ms = 0, t0 = 0, running = false, timerId = 0;
   var resultToken = 0;
   var slots = { s: null, f: [], c: [] };
+  var cardEls = { s: [], c: [[], [], [], [], [], [], [], [], [], []] };
   var L = { W: 0, H: 0, cw: 0, ch: 0, pad: 9, gap: 7, rowGap: 10, tabY: 0, ds: 8, us: 22, baseColH: 0, colH: 0 };
   var ptr = null, drag = null;
 
@@ -139,31 +140,42 @@
     for (i = 0; i < 8; i++) slots.f[i].style.transform = tf(L.pad + (i + 2) * (L.cw + L.gap), L.pad);
     for (i = 0; i < 10; i++) slots.c[i].style.transform = tf(L.pad + i * (L.cw + L.gap), L.tabY);
   }
-  function cardNode(id, up, pile, col, idx, x, y, z, extra) {
+  function makeCardEl() {
     var e = document.createElement('div');
-    var cls = 'sp-card' + (up ? '' : ' is-down');
-    if (up) { if (isRed(id)) cls += ' is-red'; if (rankOf(id) >= 9) cls += ' is-court'; }
-    if (extra) cls += ' ' + extra;
-    e.className = cls;
-    e.dataset.c = String(id); e.dataset.pile = pile; e.dataset.col = String(col); e.dataset.i = String(idx);
-    e.style.transform = tf(x, y); e.style.zIndex = z;
-    var box = document.createElement('div'), ix, b, su, big, mk;
+    e.className = 'sp-card';
+    e.appendChild(document.createElement('div'));
+    return e;
+  }
+  function setCardFace(e, id, up) {
+    var sig = (up ? 'u' : 'd') + ':' + id;
+    if (e.dataset.face === sig) return;
+    e.dataset.face = sig;
+    var box = e.firstChild;
+    box.replaceChildren();
     if (up) {
       box.className = 'sp-card__front';
-      ix = document.createElement('span'); ix.className = 'sp-card__ix';
-      b = document.createElement('b'); b.textContent = RANKS[rankOf(id)];
-      su = document.createElement('i'); su.textContent = SUITS[suitOf(id)];
+      var ix = document.createElement('span'); ix.className = 'sp-card__ix';
+      var b = document.createElement('b'); b.textContent = RANKS[rankOf(id)];
+      var su = document.createElement('i'); su.textContent = SUITS[suitOf(id)];
       ix.appendChild(b); ix.appendChild(su);
-      big = document.createElement('span'); big.className = 'sp-card__big'; big.textContent = SUITS[suitOf(id)];
+      var big = document.createElement('span'); big.className = 'sp-card__big'; big.textContent = SUITS[suitOf(id)];
       box.appendChild(ix); box.appendChild(big);
     } else {
       box.className = 'sp-card__back';
-      mk = document.createElement('span'); mk.className = 'sp-card__mark';
+      var mk = document.createElement('span'); mk.className = 'sp-card__mark';
       box.appendChild(mk);
     }
-    e.appendChild(box);
+  }
+  function placeCard(e, id, up, pile, col, idx, x, y, z, extra) {
+    var cls = 'sp-card' + (up ? '' : ' is-down');
+    if (up) { if (isRed(id)) cls += ' is-red'; if (rankOf(id) >= 9) cls += ' is-court'; }
+    if (extra) cls += ' ' + extra;
+    if (e.className !== cls) e.className = cls;
+    setCardFace(e, id, up);
+    e.dataset.c = String(id); e.dataset.pile = pile; e.dataset.col = String(col); e.dataset.i = String(idx);
+    e.style.transform = tf(x, y);
+    e.style.zIndex = String(z);
     if (pile === 'c') { e.dataset.x = x.toFixed(2); e.dataset.y = y.toFixed(2); }
-    return e;
   }
   function paintStats() {
     var b = stats.best[mode];
@@ -183,7 +195,8 @@
       if (n) colH = Math.max(colH, last + L.ch);
     }
     L.colH = colH;
-    H = L.tabY + colH + L.pad;
+    // Reserve room for the five stock deals (worst case: one card per deal lands on the same column).
+    H = L.tabY + Math.max(colH, L.baseColH + L.ds + 3 * L.us) + L.pad;
     if (L.H !== H) { L.H = H; el.board.style.height = H + 'px'; }
     for (c = 0; c < 10; c++) {
       var sl = slots.c[c];
@@ -197,29 +210,43 @@
       slots.f[i].classList.toggle('is-on', on);
       slots.f[i].firstChild.textContent = on ? 'K' + SUITS[runs[i] !== undefined ? runs[i] : MODE_SUITS[mode][i % MODE_SUITS[mode].length]] : '';
     }
-    var frag = document.createDocumentFragment();
     var deals = Math.round(stock.length / 10);
-    for (i = 0; i < deals; i++) frag.appendChild(cardNode(-1, false, 's', 0, i, L.pad + i * 2, L.pad + i * 2, 10 + i, 'sp-card--stock'));
+    while (cardEls.s.length < deals) {
+      var sn = makeCardEl();
+      el.cards.appendChild(sn);
+      cardEls.s.push(sn);
+    }
+    while (cardEls.s.length > deals) {
+      var rx = cardEls.s.pop();
+      if (rx.parentNode) rx.parentNode.removeChild(rx);
+    }
+    for (i = 0; i < deals; i++) {
+      placeCard(cardEls.s[i], -1, false, 's', 0, i, L.pad + i * 2, L.pad + i * 2, 10 + i, 'sp-card--stock');
+    }
     for (c = 0; c < 10; c++) {
       col = cols[c]; x = L.pad + c * (L.cw + L.gap);
-      for (i = 0; i < col.length; i++) {
+      var nodes = cardEls.c[c], len = col.length;
+      while (nodes.length < len) {
+        var nn = makeCardEl();
+        el.cards.appendChild(nn);
+        nodes.push(nn);
+      }
+      while (nodes.length > len) {
+        var rn = nodes.pop();
+        if (rn.parentNode) rn.parentNode.removeChild(rn);
+      }
+      for (i = 0; i < len; i++) {
         var v = col[i], up = v >= 0, id = up ? v : -v - 1;
-        frag.appendChild(cardNode(id, up, 'c', c, i, x, L.tabY + offs[c][i], 20 + i, ''));
+        placeCard(nodes[i], id, up, 'c', c, i, x, L.tabY + offs[c][i], 20 + i, '');
       }
     }
-    el.cards.replaceChildren(frag);
     if (sel) {
-      for (i = sel.k; i < cols[sel.c].length; i++) {
-        var e = el.cards.querySelector('.sp-card[data-pile="c"][data-col="' + sel.c + '"][data-i="' + i + '"]');
-        if (e) e.classList.add('is-sel');
-      }
+      var snodes = cardEls.c[sel.c];
+      for (i = sel.k; i < cols[sel.c].length; i++) if (snodes[i]) snodes[i].classList.add('is-sel');
       for (c = 0; c < 10; c++) if (canMove(sel, c)) {
         slots.c[c].classList.add('is-ok');
         n = cols[c].length;
-        if (n) {
-          var te = el.cards.querySelector('.sp-card[data-pile="c"][data-col="' + c + '"][data-i="' + (n - 1) + '"]');
-          if (te) te.classList.add('is-ok');
-        }
+        if (n) { var te = cardEls.c[c][n - 1]; if (te) te.classList.add('is-ok'); }
       }
     }
     el.score.textContent = UP.fmt.num(score());

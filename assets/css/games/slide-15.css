@@ -218,5 +218,10 @@
   max-width: none;
 }
 .game__panel:fullscreen .s15-board {
-  width: min(100%, calc(100vh - 230px), 620px);
+  width: min(100%, calc(100svh - 230px), 620px);
+}
+
+/* coarse pointers: mode tabs meet the 44px touch target */
+@media (pointer: coarse) {
+  .s15-mode { height: 44px; }
 }

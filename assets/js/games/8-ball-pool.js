@@ -28,7 +28,7 @@
   };
   var wins = Math.max(0, Math.floor(Number(store.get('wins', 0)) || 0));
   var losses = Math.max(0, Math.floor(Number(store.get('losses', 0)) || 0));
-  var S = null, shot = null, moving = false, raf = 0, lastT = 0, dragId = null, dragStart = null;
+  var S = null, shot = null, moving = false, raf = 0, lastT = 0, dragId = null, dragStart = null, aimRaf = 0;
   var aiTimer = 0, resultToken = 0, aim = { angle: 0, power: 0.55 };
   var pal = null, palDark = null;
 
@@ -372,12 +372,18 @@
     aimAt(dragStart); cv.classList.add('is-aiming'); draw();
     e.preventDefault();
   });
+  function cancelAimDraw() { if (aimRaf) { cancelAnimationFrame(aimRaf); aimRaf = 0; } }
+  function scheduleDraw() {
+    if (aimRaf) return;
+    aimRaf = requestAnimationFrame(function () { aimRaf = 0; draw(); });
+  }
   cv.addEventListener('pointermove', function (e) {
     if (dragId !== e.pointerId) return;
-    if (aimAt(pos(e))) draw();
+    if (aimAt(pos(e))) scheduleDraw();
   });
   function endDrag(e, cancel) {
     if (dragId !== e.pointerId) return;
+    cancelAimDraw();
     dragId = null; cv.classList.remove('is-aiming');
     if (cancel || !canShoot()) { dragStart = null; draw(); return; }
     var p = pos(e), cue = ball(0), len = hypot(p.x - cue.x, p.y - cue.y);
@@ -507,13 +513,13 @@
   function setMode(mode) {
     if (mode !== 'ai' && mode !== '2p') return;
     clearTimeout(aiTimer); aiTimer = 0;
-    resultToken++; el.overlay.replaceChildren();
+    resultToken++; el.overlay.replaceChildren(); cancelAimDraw();
     S = fresh(mode); moving = false; shot = null; dragId = null; aim.angle = 0; aim.power = 0.55;
     paintHud(); save(); draw(); turnStatus(); UP.sfx('tap');
   }
   function newGame(focus) {
     clearTimeout(aiTimer); aiTimer = 0;
-    resultToken++; el.overlay.replaceChildren();
+    resultToken++; el.overlay.replaceChildren(); cancelAimDraw();
     S = fresh(S ? S.mode : 'ai'); moving = false; shot = null; dragId = null; aim.angle = 0; aim.power = 0.55;
     paintHud(); save(); draw(); turnStatus();
     if (focus) { UP.sfx('tap'); try { cv.focus({ preventScroll: true }); } catch (e) { cv.focus(); } }

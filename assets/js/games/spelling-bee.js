@@ -209,7 +209,7 @@
     el.rankName.textContent = RANKS[r][0];
     el.rankNext.textContent = top ? 'All words found' : 'Next: ' + RANKS[r + 1][0];
     var pct = top ? 100 : Math.max(0, Math.min(100, Math.round((score - curTh[r]) / (curTh[r + 1] - curTh[r]) * 100)));
-    el.rankFill.style.width = pct + '%';
+    el.rankFill.style.transform = 'scaleX(' + (pct / 100) + ')';
     el.rankBar.setAttribute('aria-valuenow', String(pct));
     el.rankBar.setAttribute('aria-valuetext', RANKS[r][0] + '. ' + (top ? 'Top rank.' : 'Next rank ' + RANKS[r + 1][0] + ' at ' + curTh[r + 1] + ' points.'));
   }
@@ -343,7 +343,6 @@
     if (!canPlay()) return;
     if (typed.length >= MAXLEN) return;
     typed += ch;
-    el.word.classList.add('is-typing');
     renderWord();
     if (el.msg.classList.contains('is-bad')) setMsg('', '');
   }
@@ -472,10 +471,14 @@
   }
 
   /* Wide stages put the honeycomb beside the rank bar and found words. */
+  var stageWide = null;
   function layoutStage() {
     var w = el.stage.clientWidth;
     if (!w) return;
-    el.stage.classList.toggle('is-wide', w >= 520);
+    var wide = w >= 520;
+    if (wide === stageWide) return;
+    stageWide = wide;
+    el.stage.classList.toggle('is-wide', wide);
   }
 
   /* ---------- boot ---------- */

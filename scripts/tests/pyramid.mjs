@@ -908,13 +908,14 @@ export default async function ({ page, ok, shot }) {
   const gPost = await getState();
   ok(gPost.t.filter((v) => v >= 0).length === 28 && gPost.s.length === 24 && gPost.sc === 0 && gPost.mv === 0 && (await getStats()).played === 2 && (await hud()).left === '28', 'the overlay primary action deals a fresh game and counts it');
 
-  // New deal button mid-game.
-  await clickIdx(21);
+  // New deal button mid-game: pick an exposed bottom-row card that is not a King (Kings leave on click).
+  const pickIdx = [21, 22, 23, 24, 25, 26, 27].find((i) => gPost.t[i] >= 0 && ((gPost.t[i] % 13) + 1) !== 13);
+  await clickIdx(pickIdx);
   await page.waitForTimeout(25);
   await clickStock();
   await page.waitForTimeout(25);
   const preNew = await getState();
-  ok(preNew.mv === 1 && preNew.w.length === 1 && preNew.s.length === 23 && preNew.t[21] >= 0, 'a stock draw has been made before New deal (the selected card stays in the pyramid)');
+  ok(preNew.mv === 1 && preNew.w.length === 1 && preNew.s.length === 23 && preNew.t[pickIdx] >= 0, 'a stock draw has been made before New deal (the selected card stays in the pyramid)');
   const preNewStats = await getStats();
   await top();
   await page.click('[data-new]');

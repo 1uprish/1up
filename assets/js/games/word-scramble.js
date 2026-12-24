@@ -116,6 +116,7 @@
   var bestAtStart = best;
   var roundStart = 0; // timestamp while the round clock runs; 0 while paused or stopped
   var advanceTimer = 0;
+  var typeAhead = '';
   var resultToken = 0;
   var gameOver = false;
 
@@ -271,7 +272,8 @@
     state.elapsed = 0;
     state.shuffled = scramble(cur[0]);
     roundStart = Date.now();
-    el.input.value = '';
+    el.input.value = typeAhead.slice(0, cur[0].length);
+    typeAhead = '';
     setMsg('', '');
     render();
     save();
@@ -283,6 +285,7 @@
     resultToken++;
     clearTimeout(advanceTimer);
     advanceTimer = 0;
+    typeAhead = '';
     el.overlay.replaceChildren();
     gameOver = false;
     roundStart = 0;
@@ -318,6 +321,7 @@
 
   function finish() {
     gameOver = true;
+    typeAhead = '';
     state.phase = 'done';
     roundStart = 0;
     var okN = 0, skipN = 0;
@@ -388,7 +392,7 @@
     el.status.textContent = 'Correct. The word was ' + w + '. Plus ' + points + ' points' +
       (hints ? ' after ' + hints + ' hint' + (hints === 1 ? '' : 's') : '') + '. Score ' + state.score + '.';
     clearTimeout(advanceTimer);
-    advanceTimer = setTimeout(nextRound, 850);
+    advanceTimer = setTimeout(nextRound, 650);
   }
 
   function useHint() {
@@ -421,7 +425,7 @@
     setMsg('Skipped. The word was ' + w + '.', 'bad');
     el.status.textContent = 'Skipped. The word was ' + w + '. Streak reset.';
     clearTimeout(advanceTimer);
-    advanceTimer = setTimeout(nextRound, 900);
+    advanceTimer = setTimeout(nextRound, 650);
   }
 
   /* ---------- boot ---------- */
@@ -523,9 +527,19 @@
   window.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.querySelector('dialog[open]')) return;
-    if (gameOver || !state || overlayOpen() || state.phase !== 'playing') return;
+    if (gameOver || !state || overlayOpen()) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (state.phase !== 'playing') {
+      if (state.phase === 'done') return;
+      // Buffer keys typed during the solved/skipped feedback for the next word.
+      if (e.key === 'Backspace') { e.preventDefault(); typeAhead = typeAhead.slice(0, -1); return; }
+      if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
+        e.preventDefault();
+        if (typeAhead.length < 16) typeAhead += e.key.toUpperCase();
+      }
+      return;
+    }
     if (e.key === 'Enter') {
       if (tag === 'BUTTON' || tag === 'A') return;
       e.preventDefault();

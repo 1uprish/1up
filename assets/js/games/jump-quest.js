@@ -194,7 +194,7 @@
     overlay: root.querySelector('[data-jq-overlay]'), left: root.querySelector('[data-jq-left]'), right: root.querySelector('[data-jq-right]'), jump: root.querySelector('[data-jq-jump]')
   };
   var keys = { left: false, right: false };
-  var S = null, lastT = 0, resultToken = 0, frozen = false, PC = null, PCd = null, timers = [];
+  var S = null, lastT = 0, resultToken = 0, frozen = false, PC = null, PCd = null, timers = [], raf = 0, cssW = 0;
   var unlocked = 1, bank = 0;
 
   /* ---------- helpers ---------- */
@@ -243,6 +243,13 @@
     p.x = b.spawn.x; p.y = b.spawn.y; p.vx = 0; p.vy = 0; p.onGround = false; p.ground = null; p.face = 1;
   }
   function saveProgress(lv) { store.set('progress', { level: lv, unlocked: unlocked, bank: bank }); }
+  function measure() {
+    var w = cv.clientWidth || 580, dpr = Math.min(2, window.devicePixelRatio || 1), h = w * H / W;
+    cssW = w;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  }
+  function resize() { measure(); if (S) draw(); }
   function goLevel(idx) {
     resultToken++;
     el.overlay.replaceChildren();
@@ -251,12 +258,14 @@
     saveProgress(S.level);
     paintHud(); draw();
     setStatus('Level ' + (S.level + 1) + ', ' + NAMES[S.level] + '. Move with the arrows or A and D, jump with Space. Coins ' + S.got + ' of ' + S.coins.length + '.');
+    kick();
   }
   function restartLevel() {
     if (!S || overlayOpen()) return; resultToken++;
     el.overlay.replaceChildren();
     S.paused = false; respawn(); paintHud(); draw();
     setStatus('Level ' + (S.level + 1) + ' restarted.');
+    kick();
   }
   function paintHud() {
     if (!S) return;
@@ -276,6 +285,7 @@
     if (!S || S.won || S.dead) return;
     S.paused = !S.paused; S.jumpHeld = false; keys.left = false; keys.right = false; lastT = 0;
     paintHud(); UP.sfx('tap'); setStatus(S.paused ? 'Paused. Press P to resume.' : 'Level ' + (S.level + 1) + ', ' + NAMES[S.level] + '.');
+    if (S.paused) { stop(); draw(); } else kick();
   }
   function die() {
     if (S.dead || S.won) return;
@@ -284,7 +294,7 @@
   }
   function win() {
     if (S.won || S.dead) return;
-    S.won = true; S.p.vx = 0; S.p.vy = 0; S.jumpHeld = false; keys.left = keys.right = false; UP.sfx('win');
+    S.won = true; stop(); S.p.vx = 0; S.p.vy = 0; S.jumpHeld = false; keys.left = keys.right = false; UP.sfx('win');
     var last = S.level === LEVELS.length - 1, got = S.got, tot = S.coins.length, num = S.level + 1;
     bank += got;
     if (last) unlocked = LEVELS.length; else if (unlocked < num + 1) unlocked = num + 1;
@@ -514,9 +524,8 @@
   }
   function draw() {
     if (!S) return;
+    if (!cssW) measure();
     var p = pal(), rm = UP.reducedMotion();
-    var w = cv.clientWidth || 580, dpr = Math.min(2, window.devicePixelRatio || 1), h = w * H / W;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
     ctx.clearRect(0, 0, W, H);
     drawBg(p); drawTiles(p); drawGoal(p); drawSpikes(p); drawCoins(p); drawPlats(p); drawEnemies(p); drawPlayer(p);
@@ -531,14 +540,19 @@
   }
 
   /* ---------- loop + events ---------- */
+  function active() { return !!S && !S.paused && !S.won && !document.hidden && !frozen; }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(t) {
-    requestAnimationFrame(loop);
+    raf = 0;
+    if (!active()) { lastT = 0; return; }
     if (!S) return;
     if (!lastT) lastT = t;
     var dt = (t - lastT) / 1000; lastT = t;
     if (!S.paused && !frozen) step(dt);
     draw();
+    if (active()) raf = requestAnimationFrame(loop); else lastT = 0;
   }
+  function kick() { if (!raf && active()) { lastT = 0; raf = requestAnimationFrame(loop); } }
   function hold(btn, on, off) {
     btn.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -582,15 +596,19 @@
     else if (k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'w' || k === 'W') jumpRelease();
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S && !S.paused && !S.won && !S.dead) { S.paused = true; keys.left = keys.right = false; jumpRelease(); lastT = 0; paintHud(); draw(); }
+    if (document.hidden) {
+      if (S && !S.paused && !S.won && !S.dead) { S.paused = true; keys.left = keys.right = false; jumpRelease(); lastT = 0; paintHud(); draw(); }
+      stop();
+    } else kick();
   });
   window.addEventListener('blur', function () { keys.left = keys.right = false; jumpRelease(); });
-  if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(cv);
-  else window.addEventListener('resize', draw);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+  else window.addEventListener('resize', resize);
+  if (window.MutationObserver) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   // Test hook: read state, drive steps manually, press controls.
   window.__jq = {
-    get state() { return S; }, keys: keys, step: step, freeze: function (v) { frozen = !!v; }, jumpPress: jumpPress, jumpRelease: jumpRelease,
+    get state() { return S; }, keys: keys, step: step, freeze: function (v) { frozen = !!v; if (!frozen) kick(); }, jumpPress: jumpPress, jumpRelease: jumpRelease,
     goLevel: goLevel, restart: restartLevel, pause: togglePause, names: NAMES,
     snap: function () {
       return { p: { x: S.p.x, y: S.p.y, vx: S.p.vx, vy: S.p.vy, onGround: S.p.onGround, ground: S.p.ground, face: S.p.face },
@@ -617,5 +635,4 @@
   S = { level: startLevel, got: 0, t: 0, dead: false, deadT: 0, won: false, paused: false, jumpBuf: 0, coyote: 0, jumpHeld: false,
     p: { x: 0, y: 0, vx: 0, vy: 0, onGround: false, ground: null, face: 1 }, grid: null, solid: null, coins: [], enemies: [], plats: [], spikes: [], spawn: null, goal: null };
   goLevel(startLevel);
-  requestAnimationFrame(loop);
 })();

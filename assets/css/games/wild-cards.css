@@ -369,3 +369,8 @@
   .wc-hand .wc-card.is-play:active { scale: 1; }
   .wc-pile:not(:disabled):active .wc-back { scale: 1; }
 }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .g-wild-cards .hud__act .btn { min-height: 44px; }
+}

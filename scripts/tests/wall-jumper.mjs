@@ -164,7 +164,7 @@ export default async function ({ page, ok, shot }) {
 
   // mobile result overlay fits
   await page.evaluate(() => { const st = window.__wj.state; st.y = st.haz - 2; });
-  await page.waitForTimeout(260);
+  await page.waitForSelector(ROOT + ' .result', { timeout: 5000 }).catch(() => {});
   ok((await page.locator(ROOT + ' .result').count()) === 1, 'mobile surge death opens the result overlay');
   b = await panelInRoot();
   ok(b.inside, `mobile result panel fits inside the game root (${b.ph} of ${b.rh}px)`);

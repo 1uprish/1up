@@ -173,15 +173,21 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(200);
   await shot('loss');
   await page.locator('.result__actions button', { hasText: 'Play again' }).click();
-  await page.waitForTimeout(120);
+  await page.waitForFunction(() => { const w = window.__wc; return w && w.g && !w.g.over && w.g.turn === 0; }, null, { timeout: 5000 });
+  await page.waitForTimeout(40);
   g = await G();
-  ok(!g.over && g.hands[0].length === 7 && g.hands.flat().length + g.deck.length + g.discard.length === 104, 'Play again deals a fresh 104-card game');
+  ok(!g.over && g.hands.length === 3 && g.hands[0].length >= 7 && g.hands.flat().length + g.deck.length + g.discard.length === 104, `Play again deals a fresh 104-card game (hand ${g.hands[0].length})`);
   ok((await M()).undos === 3 && (await page.locator(`${ROOT} .result`).count()) === 0, 'Play again resets undos and closes the overlay');
 
   /* ---- human win with the last card and the Wild colour chooser ---- */
   await craft({ hands: [[9, 77], [17, 18, 19, 20, 21], [22, 23, 24, 26, 27]], deck: [34, 35, 36, 37, 38, 40], log: 'Your turn: play a card or draw.' });
-  await play(9);
-  ok((await txt('[data-wc-msg]')).includes('one card left'), 'message warns when you are down to one card');
+  const warnMsg = await page.evaluate(() => {
+    const btn = document.querySelector('.wc-hand .wc-card[data-card="9"]');
+    if (!btn) return '';
+    btn.click();
+    return document.querySelector('[data-wc-msg]').textContent;
+  });
+  ok(warnMsg.includes('one card left'), 'message warns when you are down to one card');
   await waitHuman();
   if ((await G()).turn === 0) await waitHuman();
   g = await G();

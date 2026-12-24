@@ -62,18 +62,17 @@
 .conn-msg.is-alert { font-weight: 650; color: var(--ui-text); }
 .conn-msg.is-ok { color: var(--ui-text); }
 
-/* solved / revealed banners */
+/* solved / revealed banners: tile row height stays fixed (52px) once any group locks */
 .conn-solved { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 5px; }
 .conn-solved:not(:empty) { margin-bottom: 5px; }
 .conn-solved > :only-child { grid-column: 1 / -1; }
 .conn-solved:not(:empty) + .conn-grid { --conn-row: 52px; }
-.conn-solved:has(.conn-group:nth-child(3)) + .conn-grid { --conn-row: 46px; }
 .conn-group {
   --tb: var(--tb-yellow); --tf: var(--tf-yellow);
-  display: flex; align-items: center; gap: 5px; padding: 3px 8px 4px 7px; color: var(--tf); background: var(--tb);
+  display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 7px; color: var(--tf); background: var(--tb);
   border: 1px solid color-mix(in srgb, var(--tf) 20%, transparent); border-radius: var(--radius-lg);
-  animation: conn-in var(--dur-2) var(--ease-out);
 }
+.conn-group.is-new { animation: conn-in var(--dur-2) var(--ease-out); }
 .conn-group[data-tier="green"] { --tb: var(--tb-green); --tf: var(--tf-green); }
 .conn-group[data-tier="blue"] { --tb: var(--tb-blue); --tf: var(--tf-blue); }
 .conn-group[data-tier="purple"] { --tb: var(--tb-purple); --tf: var(--tf-purple); }
@@ -216,11 +215,11 @@
   .conn-arch { gap: 4px; max-height: 214px; }
   .conn-arch__btn { height: 42px; }
   .conn-solved { gap: 4px; }
-  .conn-group { padding: 3px 6px 4px 5px; gap: 4px; }
+  .conn-group { padding: 2px 6px 2px 5px; gap: 4px; }
   .conn-group__cat { font-size: 0.6875rem; }
   .conn-group__words { font-size: 0.5625rem; }
-  .conn-solved:not(:empty) + .conn-grid, .conn-solved:has(.conn-group:nth-child(3)) + .conn-grid { --conn-row: 58px; }
+  .conn-solved:not(:empty) + .conn-grid { --conn-row: 58px; }
 }
 @media (max-width: 360px) { .conn-arch__btn { height: 42px; } }
-@media (prefers-reduced-motion: reduce) { .conn-group, .conn-panel, .conn-word.is-shake { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .conn-group.is-new, .conn-panel, .conn-word.is-shake { animation: none !important; } }
 .game__panel:fullscreen .gconn { width: min(100%, 520px); max-width: none; --conn-row: 72px; }

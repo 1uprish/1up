@@ -332,3 +332,10 @@
 .game__panel:fullscreen .sol__board {
   max-width: 720px;
 }
+
+/* touch targets */
+@media (pointer: coarse) {
+  .sol__seg { height: 50px; }
+  .sol__segbtn { height: 44px; min-width: 44px; }
+  .sol__act .btn { min-height: 44px; }
+}

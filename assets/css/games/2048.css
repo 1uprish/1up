@@ -143,6 +143,6 @@
   max-width: none;
 }
 .game__panel:fullscreen .b2048 {
-  width: min(100%, calc(100vh - 190px), 640px);
+  width: min(100%, calc(100svh - 190px), 640px);
   margin-inline: auto;
 }

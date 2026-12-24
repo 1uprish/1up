@@ -557,7 +557,7 @@ export default async function ({ page, ok, shot }) {
     const wrap = document.querySelector('[data-wrap]');
     return { game: r('[data-game]'), board: r('[data-board]'), tile: r('.mj-tile'), wrap: { cw: wrap.clientWidth, sw: wrap.scrollWidth, left: Math.round(wrap.scrollLeft) }, docW: document.documentElement.scrollWidth, winW: window.innerWidth };
   });
-  ok(m.docW <= m.winW, '390×844: no horizontal page overflow (board pans inside its wrapper)');
+  ok(m.docW <= m.winW && m.wrap.sw <= m.wrap.cw + 1, '390×844: no horizontal overflow; the whole board fits its wrapper');
   ok(m.game.bottom <= 844, `390×844: game fits above the fold (bottom ${m.game.bottom})`);
   ok(m.tile.width >= 20 && m.tile.width <= 34, `390×844: tile is ${Math.round(m.tile.width)}×${Math.round(m.tile.height)}px`);
   ok(m.tile.height >= 28, '390×844: tile height is at least 28px');
@@ -567,7 +567,6 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(150);
   ok((await page.locator('.mj-tile.is-sel').count()) === 1, '390×844: tapping a free tile selects it');
   await shot('mobile');
-  await page.evaluate(() => { document.querySelector('[data-wrap]').scrollLeft = 0; });
   await page.waitForTimeout(100);
   await shot('mobile-left');
   ok(await page.evaluate(() => [...document.querySelectorAll('.mj-tile.is-free')].every((t) => { const r = t.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; })), '390×844: all free tiles stay inside the viewport');

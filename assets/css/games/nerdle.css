@@ -403,3 +403,8 @@
     animation: none;
   }
 }
+
+/* coarse pointers: mode buttons and on-screen keys meet the 44px touch target */
+@media (pointer: coarse) {
+  .nerdle-seg__b, .nerdle-key { height: 44px; }
+}

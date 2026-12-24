@@ -5,7 +5,7 @@
   var UP = window.UP, store = UP.store('memory-match');
   var GLYPHS = ['★', '◆', '●', '▲', '■', '✦', '☾', '☀', '♠', '♣', '♥', '♦', '⚑', '✿', '⬟', '⬢', '❄', '♪', '⚓', '✈', '⚙', '☂', '✚', '☘'];
   var el = { moves: root.querySelector('[data-mm-moves]'), pairs: root.querySelector('[data-mm-pairs]'), time: root.querySelector('[data-mm-time]'), best: root.querySelector('[data-mm-best]'), board: root.querySelector('[data-mm-board]'), overlay: root.querySelector('[data-mm-overlay]'), status: root.querySelector('[data-mm-status]'), segs: Array.prototype.slice.call(root.querySelectorAll('[data-mm-size]')) };
-  var S = null, busy = false, timer = 0, runSince = 0, endTimer = 0, btns = [], gen = 0;
+  var S = null, busy = false, timer = 0, runSince = 0, endTimer = 0, uiTimer = 0, btns = [], faces = [], gen = 0;
   function bestKey(size) { return 'best' + size; }
   function getBest(size) { var v = Number(store.get(bestKey(size), 0)); return v > 0 ? v : null; }
   function pairsFor(size) { return size === 4 ? 8 : 18; }
@@ -43,46 +43,56 @@
     el.segs.forEach(function (b) { var on = Number(b.getAttribute('data-mm-size')) === S.size; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
   }
   function build() {
-    el.board.replaceChildren(); btns = [];
+    el.board.replaceChildren(); btns = []; faces = [];
     el.board.setAttribute('data-size', String(S.size));
     el.board.setAttribute('aria-label', 'Memory board, ' + S.size + ' by ' + S.size);
+    var frag = document.createDocumentFragment();
     for (var i = 0; i < S.cards.length; i++) {
-      (function (k) {
+      (function (k, glyph) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'mm-card'; b.setAttribute('data-mm-i', String(k)); b.setAttribute('aria-label', 'Card ' + (k + 1) + ', face down');
+        var sp = document.createElement('span'); sp.className = 'mm-face'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = glyph;
+        b.appendChild(sp);
         b.addEventListener('click', function () { flip(k); });
-        el.board.appendChild(b); btns.push(b);
-      })(i);
+        frag.appendChild(b); btns.push(b); faces.push(glyph);
+      })(i, GLYPHS[S.cards[i] % GLYPHS.length]);
     }
+    el.board.appendChild(frag);
+  }
+  function paintCard(i) {
+    var b = btns[i], done = S.matched.indexOf(i) !== -1, open = S.open.indexOf(i) !== -1, g = faces[i];
+    var cls = 'mm-card' + (done ? ' is-done' : open ? ' is-open' : '');
+    if (b.className !== cls) b.className = cls;
+    var lab = 'Card ' + (i + 1) + (done ? ', matched ' + g : open ? ', ' + g : ', face down');
+    if (b.getAttribute('aria-label') !== lab) b.setAttribute('aria-label', lab);
+    if (b.disabled !== done) b.disabled = done;
   }
   function paint() {
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i], done = S.matched.indexOf(i) !== -1, open = S.open.indexOf(i) !== -1, g = GLYPHS[S.cards[i] % GLYPHS.length];
-      b.className = 'mm-card' + (done ? ' is-done' : open ? ' is-open' : '');
-      b.textContent = done || open ? g : '';
-      b.setAttribute('aria-label', 'Card ' + (i + 1) + (done ? ', matched ' + g : open ? ', ' + g : ', face down'));
-      b.disabled = done;
-    }
+    for (var i = 0; i < btns.length; i++) paintCard(i);
   }
-  function startTimer() { if (!S.started) { S.started = true; runSince = nowMs(); } }
-  function stopTimer() { if (runSince) { S.elapsed = elapsed(); runSince = 0; } }
+  function startTimer() { if (!S.started) { S.started = true; runSince = nowMs(); startTick(); } }
+  function stopTimer() { if (runSince) { S.elapsed = elapsed(); runSince = 0; } stopTick(); }
+  function startTick() { if (!uiTimer) uiTimer = setInterval(paintTime, 250); }
+  function stopTick() { if (uiTimer) { clearInterval(uiTimer); uiTimer = 0; } }
   function flip(i) {
     if (!S || S.done || busy || S.matched.indexOf(i) !== -1 || S.open.indexOf(i) !== -1) return;
-    startTimer();
-    S.open.push(i); UP.sfx('tap'); paint(); paintHud();
-    if (S.open.length < 2) { save(); setStatus('Pick a second card.'); return; }
+    if (S.open.length === 0) startTimer();
+    S.open.push(i); UP.sfx('tap');
+    if (S.open.length < 2) { paintCard(i); paintHud(); save(); setStatus('Pick a second card.'); return; }
     S.moves++;
     var a = S.open[0], b = S.open[1];
+    paintCard(a); paintCard(b);
     if (S.cards[a] === S.cards[b]) {
-      S.matched.push(a, b); S.open = []; UP.sfx('ok'); save(); paint(); paintHud();
+      S.matched.push(a, b); S.open = []; UP.sfx('ok');
+      paintCard(a); paintCard(b); paintHud(); save();
       if (S.matched.length === S.cards.length) { win(); return; }
       setStatus('Match! ' + (S.matched.length / 2) + ' of ' + pairsFor(S.size) + ' pairs.');
       return;
     }
-    busy = true; paint(); paintHud();
+    busy = true; paintHud();
     btns[a].classList.add('is-bad'); btns[b].classList.add('is-bad');
     setStatus('Not a match. Remember those two.');
     var wait = UP.reducedMotion() ? 30 : 760, myGen = gen;
-    endTimer = setTimeout(function () { endTimer = 0; if (myGen !== gen || !S || S.done) return; busy = false; S.open = []; save(); paint(); setStatus('Pick a card.'); }, wait);
+    endTimer = setTimeout(function () { endTimer = 0; if (myGen !== gen || !S || S.done) return; busy = false; S.open = []; save(); paintCard(a); paintCard(b); paintHud(); setStatus('Pick a card.'); }, wait);
   }
   function win() {
     stopTimer(); S.done = true; save();
@@ -94,22 +104,21 @@
     UP.result({ mount: el.overlay, kicker: 'Board cleared', title: 'All matched.', text: (isBest ? 'New best for ' + S.size + '×' + S.size + '! ' : 'Best for ' + S.size + '×' + S.size + ': ' + prev + ' moves. ') + 'You needed ' + S.moves + ' moves.', stats: [['Moves', String(S.moves)], ['Time', secs], ['Best moves', String(isBest ? S.moves : prev)], ['Board', S.size + '×' + S.size]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.size); else el.overlay.replaceChildren(); });
   }
   function newGame(size) {
-    gen++; S = fresh(size || S.size); busy = false; runSince = 0; el.overlay.replaceChildren();
+    gen++; stopTick(); S = fresh(size || S.size); busy = false; runSince = 0; el.overlay.replaceChildren();
     if (endTimer) { clearTimeout(endTimer); endTimer = 0; }
     save(); build(); paint(); paintHud(); setStatus('Flip two cards to find a pair.');
   }
-  function tick() {
-    if (S && S.started && !S.done && !runSince && !document.hidden) runSince = nowMs();
-    if (S) paintTime();
-    if (S && S.started && !S.done) save();
-  }
-  setInterval(tick, 500);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (runSince) { S.elapsed = elapsed(); runSince = 0; save(); } } else if (S && S.started && !S.done) runSince = nowMs(); });
-  window.addEventListener('pagehide', function () { if (S && runSince) { S.elapsed = elapsed(); runSince = 0; save(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (runSince) { S.elapsed = elapsed(); runSince = 0; save(); }
+      stopTick();
+    } else if (S && S.started && !S.done) { runSince = nowMs(); startTick(); }
+  });
+  window.addEventListener('pagehide', function () { stopTick(); if (S && runSince) { S.elapsed = elapsed(); runSince = 0; save(); } else if (S) save(); });
   el.segs.forEach(function (b) { b.addEventListener('click', function () { var sz = Number(b.getAttribute('data-mm-size')); if (sz !== S.size) { UP.sfx('tap'); newGame(sz); } }); });
   root.querySelector('[data-mm-new]').addEventListener('click', function () { UP.sfx('tap'); newGame(S.size); });
   window.__mm = { get state() { return S; }, flip: flip, newGame: newGame };
   load(); build(); paint(); paintHud();
-  if (S.started && !S.done) runSince = nowMs();
-  if (S.done) { paintHud(); setTimeout(function () { win(); }, 0); } else setStatus('Flip two cards to find a pair.');
+  if (S.started && !S.done) { runSince = nowMs(); startTick(); }
+  if (S.done) { runSince = 0; setTimeout(function () { win(); }, 0); } else setStatus('Flip two cards to find a pair.');
 })();

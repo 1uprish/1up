@@ -31,12 +31,12 @@
     status: root.querySelector('[data-status]'), fresh: root.querySelector('[data-new]')
   };
   var best = Math.max(0, Math.floor(Number(store.get('best', 0)) || 0));
-  var S = null, raf = 0, lastT = 0, dragId = null, resultToken = 0, advanceTimer = 0;
-  var pal = null, palDark = null;
+  var S = null, raf = 0, lastT = 0, dragId = null, resultToken = 0, advanceTimer = 0, aimRaf = 0;
+  var pal = null, palDark = null, courseLayer = null, courseKey = '', lastStatus = '';
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function hypot(x, y) { return Math.sqrt(x * x + y * y); }
-  function setStatus(t) { el.status.textContent = t || ''; }
+  function setStatus(t) { t = t || ''; if (lastStatus !== t) { lastStatus = t; el.status.textContent = t; } }
   function overlayOpen() { return el.overlay.childElementCount > 0; }
   function cur() { return HOLES[S.hole]; }
 
@@ -184,7 +184,8 @@
   function newRound(focus) {
     clearTimeout(advanceTimer); advanceTimer = 0;
     resultToken++; el.overlay.replaceChildren();
-    dragId = null; raf && cancelAnimationFrame(raf); raf = 0; lastT = 0;
+    dragId = null; if (aimRaf) { cancelAnimationFrame(aimRaf); aimRaf = 0; }
+    raf && cancelAnimationFrame(raf); raf = 0; lastT = 0;
     S = fresh();
     save(); paintHud(); draw();
     if (focus) { UP.sfx('tap'); holeIntro(); try { cv.focus({ preventScroll: true }); } catch (e) { cv.focus(); } }
@@ -219,10 +220,18 @@
   cv.addEventListener('pointermove', function (e) {
     if (dragId !== e.pointerId) return;
     var p = pos(e);
-    if (aimAt(p.x, p.y)) { draw(); setStatus('Aim ' + aimDeg() + ', power ' + Math.round(S.power * 100) + '%. Release to putt.'); }
+    if (aimAt(p.x, p.y) && !aimRaf) {
+      aimRaf = requestAnimationFrame(function () {
+        aimRaf = 0;
+        if (dragId === null || !S) return;
+        draw();
+        setStatus('Aim ' + aimDeg() + ', power ' + Math.round(S.power * 100) + '%. Release to putt.');
+      });
+    }
   });
   function endDrag(e, cancel) {
     if (dragId !== e.pointerId) return;
+    if (aimRaf) { cancelAnimationFrame(aimRaf); aimRaf = 0; }
     dragId = null; cv.classList.remove('is-aiming');
     if (cancel || !S || !canAct()) { draw(); return; }
     var p = pos(e), len = hypot(p.x - S.ball.x, p.y - S.ball.y);
@@ -257,10 +266,10 @@
   el.fresh.addEventListener('click', function () { newRound(true); });
 
   /* ---------- rendering ---------- */
-  function rr(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  function rr(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
   function resize() {
     var cw = cv.clientWidth || W, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -268,46 +277,58 @@
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     draw();
   }
-  function draw() {
-    if (!S || !cv.width) return;
-    var p = palette(), h = cur(), b = S.ball, i, r, sc = cv.width / W;
-    ctx.setTransform(sc, 0, 0, sc, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = p.rough; ctx.fillRect(0, 0, W, H);
+  function staticLayer(p, h, sc) {
+    var key = S.hole + '|' + (document.documentElement.classList.contains('dark') ? '1' : '0') + '|' + sc;
+    if (courseLayer && courseKey === key) return courseLayer;
+    var lc = document.createElement('canvas'), i, r, g;
+    lc.width = Math.round(W * sc); lc.height = Math.round(H * sc);
+    g = lc.getContext('2d');
+    g.setTransform(sc, 0, 0, sc, 0, 0);
+    g.fillStyle = p.rough; g.fillRect(0, 0, W, H);
     /* rough tick marks so the cut grass is a pattern, not just a colour */
-    ctx.fillStyle = p.roughLine || 'rgba(0,0,0,0.06)';
-    for (i = 20; i < W; i += 26) for (var j = 28; j < H - 14; j += 26) ctx.fillRect(i + ((j / 26) % 2 ? 9 : 0), j, 5, 2);
-    for (i = 0; i < h.fair.length; i++) { r = h.fair[i]; rr(r[0], r[1], r[2], r[3], 12); ctx.fillStyle = p.fair; ctx.fill(); }
+    g.fillStyle = p.roughLine || 'rgba(0,0,0,0.06)';
+    for (i = 20; i < W; i += 26) for (var j = 28; j < H - 14; j += 26) g.fillRect(i + ((j / 26) % 2 ? 9 : 0), j, 5, 2);
+    for (i = 0; i < h.fair.length; i++) { r = h.fair[i]; rr(g, r[0], r[1], r[2], r[3], 12); g.fillStyle = p.fair; g.fill(); }
     for (i = 0; i < h.sand.length; i++) {
-      r = h.sand[i]; rr(r[0], r[1], r[2], r[3], 10); ctx.fillStyle = p.sand; ctx.fill();
-      ctx.strokeStyle = p.sandDot; ctx.lineWidth = 1; ctx.beginPath();
-      for (var sx = r[0] + 8; sx < r[0] + r[2] - 4; sx += 12) for (var sy = r[1] + 8; sy < r[1] + r[3] - 4; sy += 12) { ctx.moveTo(sx + 1.2, sy); ctx.arc(sx, sy, 1.2, 0, 6.2832); }
-      ctx.stroke();
-      rr(r[0] + 0.5, r[1] + 0.5, r[2] - 1, r[3] - 1, 10); ctx.strokeStyle = p.sandEdge; ctx.lineWidth = 1; ctx.stroke();
+      r = h.sand[i]; rr(g, r[0], r[1], r[2], r[3], 10); g.fillStyle = p.sand; g.fill();
+      g.strokeStyle = p.sandDot; g.lineWidth = 1; g.beginPath();
+      for (var sx = r[0] + 8; sx < r[0] + r[2] - 4; sx += 12) for (var sy = r[1] + 8; sy < r[1] + r[3] - 4; sy += 12) { g.moveTo(sx + 1.2, sy); g.arc(sx, sy, 1.2, 0, 6.2832); }
+      g.stroke();
+      rr(g, r[0] + 0.5, r[1] + 0.5, r[2] - 1, r[3] - 1, 10); g.strokeStyle = p.sandEdge; g.lineWidth = 1; g.stroke();
     }
     for (i = 0; i < h.water.length; i++) {
-      r = h.water[i]; ctx.fillStyle = p.water; ctx.fillRect(r[0], r[1], r[2], r[3]);
-      ctx.strokeStyle = p.wline; ctx.lineWidth = 1.5; ctx.beginPath();
-      for (var wy = r[1] + 10; wy < r[1] + r[3] - 3; wy += 11) for (var wx = r[0] + 8; wx < r[0] + r[2] - 14; wx += 24) { ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 4, wy - 3, wx + 8, wy); ctx.quadraticCurveTo(wx + 12, wy + 3, wx + 16, wy); }
-      ctx.stroke();
+      r = h.water[i]; g.fillStyle = p.water; g.fillRect(r[0], r[1], r[2], r[3]);
+      g.strokeStyle = p.wline; g.lineWidth = 1.5; g.beginPath();
+      for (var wy = r[1] + 10; wy < r[1] + r[3] - 3; wy += 11) for (var wx = r[0] + 8; wx < r[0] + r[2] - 14; wx += 24) { g.moveTo(wx, wy); g.quadraticCurveTo(wx + 4, wy - 3, wx + 8, wy); g.quadraticCurveTo(wx + 12, wy + 3, wx + 16, wy); }
+      g.stroke();
     }
-    ctx.fillStyle = p.wall; ctx.fillRect(0, 0, W, 14); ctx.fillRect(0, H - 14, W, 14); ctx.fillRect(0, 0, 14, H); ctx.fillRect(W - 14, 0, 14, H);
-    ctx.strokeStyle = p.line; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
-    ctx.strokeRect(14.5, 14.5, W - 29, H - 29); ctx.globalAlpha = 1;
+    g.fillStyle = p.wall; g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14); g.fillRect(0, 0, 14, H); g.fillRect(W - 14, 0, 14, H);
+    g.strokeStyle = p.line; g.globalAlpha = 0.28; g.lineWidth = 1;
+    g.strokeRect(14.5, 14.5, W - 29, H - 29); g.globalAlpha = 1;
     for (i = 0; i < h.walls.length; i++) {
-      r = h.walls[i]; ctx.fillStyle = p.wall; rr(r[0], r[1], r[2], r[3], 6); ctx.fill();
-      ctx.strokeStyle = p.line; ctx.lineWidth = 1.5; ctx.stroke();
+      r = h.walls[i]; g.fillStyle = p.wall; rr(g, r[0], r[1], r[2], r[3], 6); g.fill();
+      g.strokeStyle = p.line; g.lineWidth = 1.5; g.stroke();
     }
+    /* cup and flag */
+    g.fillStyle = p.ink; g.beginPath(); g.arc(h.cup[0], h.cup[1], CUP_R, 0, 6.2832); g.fill();
+    g.strokeStyle = p.line; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = p.line; g.lineWidth = 2; g.beginPath(); g.moveTo(h.cup[0], h.cup[1]); g.lineTo(h.cup[0], h.cup[1] - 28); g.stroke();
+    g.fillStyle = p.flag; g.beginPath(); g.moveTo(h.cup[0], h.cup[1] - 28); g.lineTo(h.cup[0] + 20, h.cup[1] - 22); g.lineTo(h.cup[0], h.cup[1] - 16); g.closePath(); g.fill();
+    g.strokeStyle = p.ink; g.lineWidth = 1; g.stroke();
+    courseLayer = lc; courseKey = key;
+    return lc;
+  }
+  function draw() {
+    if (!S || !cv.width) return;
+    var p = palette(), h = cur(), b = S.ball, sc = cv.width / W;
+    var layer = staticLayer(p, h, sc);
+    ctx.setTransform(sc, 0, 0, sc, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(layer, 0, 0, W, H);
     /* tee marker */
     if (!S.moving && Math.abs(b.x - h.tee[0]) < 1 && Math.abs(b.y - h.tee[1]) < 1) {
       ctx.strokeStyle = p.line; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(h.tee[0], h.tee[1], R + 5, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
     }
-    /* cup and flag */
-    ctx.fillStyle = p.ink; ctx.beginPath(); ctx.arc(h.cup[0], h.cup[1], CUP_R, 0, 6.2832); ctx.fill();
-    ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(h.cup[0], h.cup[1]); ctx.lineTo(h.cup[0], h.cup[1] - 28); ctx.stroke();
-    ctx.fillStyle = p.flag; ctx.beginPath(); ctx.moveTo(h.cup[0], h.cup[1] - 28); ctx.lineTo(h.cup[0] + 20, h.cup[1] - 22); ctx.lineTo(h.cup[0], h.cup[1] - 16); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = p.ink; ctx.lineWidth = 1; ctx.stroke();
     /* aim line */
     if (canAct()) {
       var dx = Math.cos(S.angle), dy = Math.sin(S.angle), l1 = R + 8, l2 = 26 + S.power * 92;

@@ -18,11 +18,12 @@
   function tone(i) {
     if (localStorage.getItem('1up:sound') === 'false') return;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      audio = audio || new AC();
-      var o = audio.createOscillator(), g = audio.createGain(), f = [329.6, 392, 493.9, 587.3][i];
-      o.type = 'sine'; o.frequency.value = f; g.gain.value = 0.06; o.connect(g); g.connect(audio.destination);
-      o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.16); o.stop(audio.currentTime + 0.18);
+      var a = window.UP && UP.ensureAudio ? UP.ensureAudio() : null;
+      if (!a) return;
+      if (a.state === 'suspended' && a.resume) { try { a.resume(); } catch (e) {} }
+      var o = a.createOscillator(), g = a.createGain(), f = [329.6, 392, 493.9, 587.3][i];
+      o.type = 'sine'; o.frequency.value = f; g.gain.value = 0.06; o.connect(g); g.connect(a.destination);
+      o.start(); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.16); o.stop(a.currentTime + 0.18);
     } catch (e) {}
   }
   function flashPad(i, ms, after) {

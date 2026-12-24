@@ -21,7 +21,7 @@ export default async function ({ page, ok, shot }) {
     for (let i = 0; i < max; i++) {
       if ((await page.locator(`${ROOT} .result`).count()) > 0) return i;
       await page.keyboard.press('Space');
-      await page.waitForTimeout(1950);
+      await page.evaluate(() => { window.__darts.state.phaseT = 1.97; });
       await page.keyboard.press('Space');
       await page.waitForTimeout(80);
     }
@@ -43,7 +43,9 @@ export default async function ({ page, ok, shot }) {
 
   // pointer/tap: two clicks on the board lock angle then power
   const c = await cpt({ x: 250, y: 177 });
-  await page.mouse.click(c.x, c.y); await page.waitForTimeout(650); await page.mouse.click(c.x, c.y);
+  await page.mouse.click(c.x, c.y);
+  await page.evaluate(() => { window.__darts.state.phaseT = 0.5; });
+  await page.mouse.click(c.x, c.y);
   await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.dartsThrown === 1; }, KEY + 'state', { timeout: 3000 });
   s = await stat();
   ok(s.darts === '1' && Number(s.p) < 501 && Number(s.p) >= 441, `two board taps throw one scoring dart (score ${s.p})`);

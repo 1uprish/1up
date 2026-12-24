@@ -26,3 +26,7 @@
 .g-kakuro .stat:first-child { padding-left: 2px; }
 .g-kakuro .stat__v { font-size: 0.875rem; line-height: 1.25; }
 .g-kakuro .hud__act .btn { height: 28px; padding: 0 7px; font-size: 0.6875rem; }
+
+@media (pointer: coarse) {
+  .kk-key { height: 44px; }
+}

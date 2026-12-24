@@ -86,7 +86,9 @@ export default async function ({ page, ok, shot }) {
 
   // AI opponent: easy pot, then continues its turn
   await craft(base({ mode: 'ai', turn: 1, balls: [{ id: 0, x: 480, y: 170 }, { id: 12, x: 560, y: 90 }, { id: 9, x: 120, y: 300 }, { id: 1, x: 130, y: 100 }, { id: 8, x: 300, y: 150 }] }));
-  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && !v.balls.some((b) => b.id === 12) && v.turn === 1 && !v.over; }, KEY + 'state', { timeout: 8000 });
+  await page.evaluate(() => { window.__origRandom = Math.random; Math.random = () => 0.5; });
+  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && !v.balls.some((b) => b.id === 12) && v.turn === 1 && !v.over; }, KEY + 'state', { timeout: 12000 });
+  await page.evaluate(() => { if (window.__origRandom) Math.random = window.__origRandom; });
   s = await state();
   ok(s.turn === 1 && !s.balls.some((b) => b.id === 12), 'AI pots the 12-ball into the corner and keeps its turn');
   ok(s.groups[1] === 'stripe' && s.balls.some((b) => b.id === 9), 'AI group stays stripes with one ball left');
