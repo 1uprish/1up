@@ -2947,15 +2947,9 @@ body[data-page="home"] .hero { border-bottom: 0; }
 }
 
 /* Footer contact row and copy button */
-.ftr__list li.ftr__contact { height: auto; min-height: 30px; flex-wrap: nowrap; gap: 5px; padding: 1px 0; }
-.ftr__contact > a { font-size: 0.8125rem; white-space: nowrap; }
-.ftr__copy { position: relative; display: inline-grid; place-items: center; flex: none; width: 25px; height: 25px; padding: 0; border: 1px solid color-mix(in srgb, var(--ui-on-accent) 44%, transparent); border-radius: var(--radius-sm); background: transparent; color: var(--ui-on-accent); cursor: pointer; transition: scale var(--dur-1); }
-.ftr__copy:active { scale: 0.94; }
-@media (hover: hover) and (pointer: fine) { .ftr__copy:hover { background: var(--ui-on-accent); color: var(--ui-accent); } }
-.ftr__copy:focus-visible { outline: 2px solid var(--ui-on-accent); outline-offset: 2px; }
-.ftr__copy .ico { display: block; }
-.ftr__copy .ftr__check-ico { display: none; }
-.ftr__copy.is-copied { background: var(--ui-on-accent); color: var(--ui-accent); }
-.ftr__copy.is-copied .ftr__copy-ico { display: none; }
-.ftr__copy.is-copied .ftr__check-ico { display: block; }
-@media (pointer: coarse) { .ftr__copy { width: 36px; height: 36px; } }
+
+/* Game cards: if players + time is too long for one row, wrap it onto the line below the shelf tag */
+.gcard__meta { flex-wrap: wrap; gap: 4px 8px; }
+.gcard__spec { max-width: 100%; }
+/* Footer: divider between site links and social handles */
+.ftr__list li.ftr__sep { height: 1px; min-height: 1px; width: 100%; margin: 7px 0; background: color-mix(in srgb, var(--ui-on-accent) 32%, transparent); }

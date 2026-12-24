@@ -45,7 +45,7 @@ export default {
     ['Move a token', ['Tab', 'Enter'], 'highlighted tokens and squares are buttons'],
     ['New game', ['New game'], 'button above the board'],
   ],
-  meta: { players: '1 vs computer (2–4 colours)', time: '5–15 min', offline: true },
+  meta: { players: '1 player vs computer', time: '5–15 min', offline: true },
   stageMax: '460px',
   js: 'games/ludo.js',
   css: 'games/ludo.css',
