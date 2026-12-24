@@ -256,3 +256,6 @@
   .hng-key { height: 38px; gap: 3px; font-size: 0.875rem; }
   .hng-hint { margin-top: 8px; font-size: 0.6875rem; }
 }
+
+/* Keep the result panel inside the game bounds on mobile */
+.hng-overlay .result { padding: 0; }

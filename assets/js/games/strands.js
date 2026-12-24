@@ -88,7 +88,8 @@
   /* ---------- dictionary decode (front-coded + tokenised) ---------- */
   function decode(enc, tokens) {
     var tok = {}, i, ch;
-    for (i = 0; i < tokens.length; i++) tok[TOKCH.charAt(i)] = tokens[i];
+    var list = typeof tokens === 'string' ? tokens.split(' ') : tokens;
+    for (i = 0; i < list.length; i++) tok[TOKCH.charAt(i)] = list[i];
     var out = [], prev = '', cur = '', n = enc.length;
     for (i = 0; i < n; i++) {
       ch = enc.charAt(i);

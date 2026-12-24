@@ -13,6 +13,7 @@ export default function view() {
       <button class="btn btn--ghost btn--sm mj-ico" type="button" data-undo aria-label="Undo last move" title="Undo last move (U)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="btn btn--secondary btn--sm mj-ico" type="button" data-new aria-label="New game" title="New game (N)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
+    <span class="mj-record" data-record>Won 0 · Streak 0</span>
   </div>
   <div class="mj-wrap" data-wrap>
     <div class="mj-board" data-board role="group" tabindex="0" aria-label="Mahjong solitaire, Turtle layout. Arrow keys move between free tiles, Enter selects, H hints, S shuffles, U undoes."></div>

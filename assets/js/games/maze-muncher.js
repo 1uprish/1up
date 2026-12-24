@@ -183,7 +183,7 @@
   function inputDir(name) {
     if (!DIRS[name]) return;
     if (state === 'ready') {
-      state = 'play'; lastT = 0; queued = name;
+      state = 'play'; lastT = 0; queued = name; player.dir = name;
       setStatus('Go. Eat every dot.');
       UP.sfx('tap'); paintHud();
       return;

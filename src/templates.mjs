@@ -1087,7 +1087,7 @@ export function pageStats() {
         <li><strong>Visits:</strong> one per browser tab session, recorded as a daily UTC total. This is not a count of people.</li>
         <li><strong>Unique visitors:</strong> once per UTC day, using a SHA-256 hash of the day, a random daily salt, the connection IP and browser string. Only the day's count is kept; the hashes and salts are deleted after 48 hours. No raw IP or browser string is stored.</li>
         <li><strong>Games played:</strong> one per game per tab session, on the first click, tap or key press inside that game. Stored as a total and a daily count per game.</li>
-        <li><strong>Page views:</strong> one for each page load, grouped by path and daily UTC total. The stats page itself is not counted.</li>
+        <li><strong>Page views:</strong> one for each page load, grouped by path and daily UTC total. The stats page itself is not counted. Obvious bots and command-line clients are skipped.</li>
         <li><strong>Visitor details:</strong> each page view also adds aggregate totals for country code (from Cloudflare’s edge), device class, browser family, operating system family, primary language and referring host. We never store raw IP addresses, precise locations, full browser strings or full referrer URLs.</li>
         <li>No cookies, names, emails, locations, game results or cross-site data are collected. Counts live in Cloudflare D1 and are served only from the Cloudflare site; the GitHub Pages mirror and offline play are not counted.</li>
       </ul>

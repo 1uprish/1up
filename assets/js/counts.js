@@ -42,7 +42,7 @@
 
   /* Anonymous heat buckets: viewport clicks outside games/dialogs + max scroll depth. */
   if (group !== 'other') {
-    var clicks = {}, sent = false, maxDepth = 0;
+    var clicks = {}, sentDepth = false, maxDepth = 0;
     function depth() {
       var d = document.documentElement;
       var max = d.scrollHeight - window.innerHeight;
@@ -60,13 +60,14 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     function flush() {
-      if (sent) return;
       onScroll();
       var keys = Object.keys(clicks);
-      if (!keys.length && maxDepth <= 0) return;
-      sent = true;
+      var sendDepth = !sentDepth;
+      if (!keys.length && !sendDepth) return;
       var arr = keys.slice(0, 40).map(function (k) { var p = k.split(','); return [+p[0], +p[1], clicks[k]]; });
-      send('/api/heat', { page: group, device: device, depth: maxDepth, clicks: arr }, true);
+      clicks = {};
+      if (sendDepth) sentDepth = true;
+      send('/api/heat', { page: group, device: device, depth: sendDepth ? maxDepth : null, clicks: arr }, true);
     }
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });

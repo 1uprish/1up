@@ -1,3 +1,4 @@
+const BOT_RE = /bot|crawler|spider|slurp|headless|lighthouse|pagespeed|curl\/|wget\/|python-|httpx|axios|node-fetch|go-http-client|java\/|okhttp|libwww|scrapy/i;
 function json(data, status) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
@@ -62,6 +63,7 @@ export async function onRequestPost({ request, env }) {
     const group = pageGroup(path);
     const day = new Date().toISOString().slice(0, 10);
     const ua = request.headers.get('User-Agent') || '';
+    if (BOT_RE.test(ua)) return json({ ok: true, skipped: 'bot' });
     const tech = classifyUA(ua);
     let cc = request.headers.get('CF-IPCountry') || (request.cf && request.cf.country) || 'XX';
     cc = /^[A-Z]{2}$/.test(cc) ? cc : 'XX';

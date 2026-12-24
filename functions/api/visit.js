@@ -1,3 +1,4 @@
+const BOT_RE = /bot|crawler|spider|slurp|headless|lighthouse|pagespeed|curl\/|wget\/|python-|httpx|axios|node-fetch|go-http-client|java\/|okhttp|libwww|scrapy/i;
 function json(data, status) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
@@ -12,6 +13,7 @@ export async function onRequestPost({ request, env }) {
     const day = new Date().toISOString().slice(0, 10);
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const ua = request.headers.get('User-Agent') || '';
+    if (BOT_RE.test(ua)) return json({ ok: true, skipped: 'bot' });
     await env.DB.prepare('INSERT INTO visits (day, count) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1').bind(day).run();
     await env.DB.prepare('INSERT OR IGNORE INTO daily_salts (day, salt) VALUES (?, ?)').bind(day, crypto.randomUUID() + crypto.randomUUID()).run();
     const saltRow = await env.DB.prepare('SELECT salt FROM daily_salts WHERE day = ?').bind(day).first();

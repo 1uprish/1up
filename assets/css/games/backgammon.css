@@ -372,6 +372,8 @@
     aspect-ratio: 3 / 2;
     padding: 4px;
     grid-template-columns: 6fr 1fr 6fr 1.15fr;
+    max-width: 318px;
+    margin-inline: auto;
   }
   .bg-pt--top { padding-top: 10px; }
   .bg-pt--bot { padding-bottom: 10px; }

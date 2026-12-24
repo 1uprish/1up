@@ -7,7 +7,7 @@ function json(data, status) {
 const toMap = (rows) => Object.fromEntries((rows || []).map((r) => [r.day, Number(r.count) || 0]));
 export async function onRequestGet({ env }) {
   try {
-    const [v, u, p, pd, tp, dp, geo, br, os, ref, lang, dev] = await Promise.all([
+    const [v, u, p, pd, tp, dp, geo, br, os, ref, lang, dev, vt, pt] = await Promise.all([
       env.DB.prepare('SELECT day, count FROM visits ORDER BY day DESC LIMIT 90').all(),
       env.DB.prepare('SELECT day, count FROM unique_visitors ORDER BY day DESC LIMIT 90').all(),
       env.DB.prepare('SELECT slug, count FROM plays ORDER BY count DESC, slug ASC').all(),
@@ -20,6 +20,8 @@ export async function onRequestGet({ env }) {
       env.DB.prepare('SELECT host, count FROM referrer_stats ORDER BY count DESC, host ASC LIMIT 12').all(),
       env.DB.prepare('SELECT lang, count FROM language_stats ORDER BY count DESC, lang ASC LIMIT 10').all(),
       env.DB.prepare('SELECT device, SUM(count) AS count FROM pageviews_device GROUP BY device ORDER BY count DESC').all(),
+      env.DB.prepare('SELECT COALESCE(SUM(count), 0) AS total FROM visits').first(),
+      env.DB.prepare('SELECT COALESCE(SUM(count), 0) AS total FROM pageviews').first(),
     ]);
     const visits = toMap(v.results);
     const unique = toMap(u.results);
@@ -39,13 +41,13 @@ export async function onRequestGet({ env }) {
     const sum = (map) => Object.values(map).reduce((a, n) => a + n, 0);
     return json({
       ok: true,
-      totalVisits: sum(visits),
+      totalVisits: vt && vt.total !== undefined ? Number(vt.total) || 0 : sum(visits),
       todayVisits: visits[today] || 0,
       uniqueToday: unique[today] || 0,
       todayUniqueVisitors: unique[today] || 0,
       totalPlays: games.reduce((a, g) => a + g.plays, 0),
       todayPlays: playsByDay[today] || 0,
-      totalPageviews: (tp.results || []).reduce((a, r) => a + (Number(r.count) || 0), 0),
+      totalPageviews: pt && pt.total !== undefined ? Number(pt.total) || 0 : (tp.results || []).reduce((a, r) => a + (Number(r.count) || 0), 0),
       todayPageviews: pageviewsByDay[today] || 0,
       games,
       topPages,

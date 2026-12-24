@@ -459,7 +459,7 @@ await off.setOffline(false);
     const gslug = f.replace(/\.mjs$/, '');
     if (only && !only.includes(gslug)) continue;
     console.log('\n— game test: ' + gslug);
-    const gctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'light', reducedMotion: 'no-preference' });
+    const gctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'light', reducedMotion: 'no-preference', serviceWorkers: 'block' });
     const gp = await gctx.newPage();
     const gerrs = [];
     gp.on('pageerror', (e) => gerrs.push(String(e)));

@@ -319,6 +319,7 @@
 
 /* Mobile ------------------------------------------------------------------- */
 @media (max-width: 719.98px) {
+  .ld-stage { max-width: 320px; }
   .ld-hud { margin-bottom: 6px; }
   .ld-players { margin-bottom: 6px; gap: 4px; }
   .ld-pl { padding: 3px 4px; gap: 4px; }

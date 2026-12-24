@@ -46,7 +46,7 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   ok(s.phase === 'count' && s.tick === 1, 'countdown ticks down through one');
   ok(s.karts[0].speed === 0 && s.karts[1].speed === 0, 'karts stay still during the countdown');
-  await sim(36); // past 2.4 s
+  await sim(42); // past 2.4 s, with a few frames of race time
   s = await S();
   ok(s.phase === 'race' && s.raceT > 0.1 && s.raceT < 0.4, `countdown hands over to the race (raceT ${s.raceT.toFixed(2)})`);
   await sim(24);

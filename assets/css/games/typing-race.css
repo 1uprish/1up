@@ -310,3 +310,6 @@
   .tr-car { transition: none; }
 }
 .game__panel:fullscreen .gtr { max-width: 820px; }
+
+/* Give the result panel enough room inside the game on short viewports */
+.gtr:has(.tr-overlay:not(:empty)) { min-height: 400px; }
