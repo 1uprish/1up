@@ -15,7 +15,7 @@ export async function onRequestGet({ env }) {
       env.DB.prepare('SELECT path, count FROM pageviews ORDER BY count DESC, path ASC LIMIT 12').all(),
       env.DB.prepare('SELECT day, SUM(count) AS count FROM pageviews_daily GROUP BY day ORDER BY day DESC LIMIT 90').all(),
       env.DB.prepare('SELECT code, count FROM geo_countries ORDER BY count DESC, code ASC LIMIT 12').all(),
-      env.DB.prepare('SELECT name, count FROM browser_stats ORDER BY count DESC, name ASC LIMIT 8').all(),
+      env.DB.prepare('SELECT name, count FROM browser_stats ORDER BY count DESC, name ASC LIMIT 12').all(),
       env.DB.prepare('SELECT name, count FROM os_stats ORDER BY count DESC, name ASC LIMIT 8').all(),
       env.DB.prepare('SELECT host, count FROM referrer_stats ORDER BY count DESC, host ASC LIMIT 12').all(),
       env.DB.prepare('SELECT lang, count FROM language_stats ORDER BY count DESC, lang ASC LIMIT 10').all(),

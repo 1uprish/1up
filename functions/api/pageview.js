@@ -24,13 +24,41 @@ function pageGroup(path) {
 function classifyUA(ua) {
   ua = String(ua || '');
   let browser = 'Other';
-  if (/Edg\//.test(ua)) browser = 'Edge';
-  else if (/OPR\/|Opera/.test(ua)) browser = 'Opera';
-  else if (/Firefox\/|FxiOS\//.test(ua)) browser = 'Firefox';
-  else if (/CriOS\//.test(ua)) browser = 'Chrome';
-  else if (/Chrome\//.test(ua) && !/Chromium/.test(ua)) browser = 'Chrome';
-  else if (/Chromium\//.test(ua)) browser = 'Chromium';
-  else if (/Safari\//.test(ua) && !/Chrome|Chromium|Android/.test(ua)) browser = 'Safari';
+  // AI browsers first: many Chromium-based ones also contain Chrome/ tokens
+  if (/ChatGPT|Atlas\/|OpenAI/i.test(ua)) browser = 'ChatGPT Atlas';
+  else if (/Perplexity|Comet\//i.test(ua)) browser = 'Perplexity Comet';
+  else if (/\bDia\//i.test(ua)) browser = 'Dia';
+  else if (/\bArc\//i.test(ua)) browser = 'Arc';
+  else if (/\bSigma\//i.test(ua)) browser = 'Sigma';
+  else if (/Genspark/i.test(ua)) browser = 'Genspark';
+  // In-app browsers and webviews before the native browser tokens they embed
+  else if (/Instagram/i.test(ua)) browser = 'Instagram in-app';
+  else if (/FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) browser = 'Facebook in-app';
+  else if (/TikTok|musical_ly|Bytedance|Trill/i.test(ua)) browser = 'TikTok in-app';
+  else if (/WhatsApp/i.test(ua)) browser = 'WhatsApp in-app';
+  else if (/Twitter|TweetDeck/i.test(ua)) browser = 'X in-app';
+  else if (/Telegram/i.test(ua)) browser = 'Telegram in-app';
+  else if (/LinkedInApp|LinkedIn/i.test(ua)) browser = 'LinkedIn in-app';
+  else if (/Snapchat/i.test(ua)) browser = 'Snapchat in-app';
+  else if (/Pinterest/i.test(ua)) browser = 'Pinterest in-app';
+  else if (/GSA\//.test(ua)) browser = 'Google app';
+  else if (/; wv\)/.test(ua)) browser = 'In-app WebView';
+  // Alternative browsers
+  else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Internet';
+  else if (/Vivaldi/i.test(ua)) browser = 'Vivaldi';
+  else if (/YaBrowser/i.test(ua)) browser = 'Yandex';
+  else if (/UCBrowser|UCWEB/i.test(ua)) browser = 'UC Browser';
+  else if (/DuckDuckGo|Ddg\//i.test(ua)) browser = 'DuckDuckGo';
+  else if (/MiuiBrowser|XiaoMi/i.test(ua)) browser = 'Mi Browser';
+  else if (/HuaweiBrowser/i.test(ua)) browser = 'Huawei Browser';
+  // Mainstream browsers
+  else if (/Edg\/|EdgiOS|EdgA\//i.test(ua)) browser = 'Edge';
+  else if (/OPR\/|Opera|OPiOS/i.test(ua)) browser = 'Opera';
+  else if (/Firefox\/|FxiOS\/|Focus\//i.test(ua)) browser = 'Firefox';
+  else if (/CriOS\//i.test(ua)) browser = 'Chrome';
+  else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) browser = 'Chrome';
+  else if (/Chromium\//i.test(ua)) browser = 'Chromium';
+  else if (/Safari\//i.test(ua) && !/Chrome|Chromium|Android/i.test(ua)) browser = 'Safari';
   let os = 'Other';
   if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
   else if (/Android/.test(ua)) os = 'Android';
