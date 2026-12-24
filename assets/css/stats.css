@@ -21,7 +21,9 @@
 .stats-list__bar { display: block; height: 100%; background: var(--ui-accent); border-radius: 999px; }
 .stats-list__count { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.875rem; color: var(--ui-text); }
 .stats-bars { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); align-items: end; gap: 3px; height: 180px; padding: 18px 18px 10px; }
-.stats-bars__col { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; background: linear-gradient(to top, var(--ui-inset) 0 1px, transparent 1px); }
+.stats-bars__col { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; min-width: 0; padding: 0; margin: 0; border: 0; border-radius: 3px; appearance: none; background: linear-gradient(to top, var(--ui-inset) 0 1px, transparent 1px); font: inherit; cursor: default; }
+.stats-bars__col:hover, .stats-bars__col:focus-visible { background-color: var(--ui-hover); }
+.stats-bars__col:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
 .stats-bars__bar { width: 42%; min-height: 2px; background: var(--ui-accent); border-radius: 2px 2px 0 0; }
 .stats-bars__bar--u { background: var(--ui-text-4); }
 .stats-bars__bar.is-today { background: var(--ui-accent); }
@@ -87,3 +89,14 @@
 @media (max-width: 900px) {
   .stats-heat__body { grid-template-columns: 1fr; }
 }
+
+.chart-tip { position: fixed; z-index: 90; display: grid; gap: 5px; min-width: 118px; padding: 9px 11px; background: var(--ui-surface); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-md); box-shadow: var(--elev-2); color: var(--ui-text); pointer-events: none; }
+.chart-tip[hidden] { display: none; }
+.chart-tip__date { font-family: var(--font-mono); font-size: 0.625rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ui-text-3); }
+.chart-tip__row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 7px; font-size: 0.8125rem; }
+.chart-tip__row:not(:has(.chart-tip__dot)) { grid-template-columns: minmax(0, 1fr) auto; }
+.chart-tip__dot { width: 8px; height: 8px; border-radius: 2px; }
+.chart-tip__dot--v { background: var(--ui-accent); }
+.chart-tip__dot--u { background: var(--ui-text-4); }
+.chart-tip__label { color: var(--ui-text-2); }
+.chart-tip__val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ui-text); }

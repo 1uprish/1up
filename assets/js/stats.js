@@ -25,6 +25,30 @@
     var n = root.querySelector('[data-stat="' + key + '"]');
     if (n) n.textContent = fmt(val);
   }
+  var chartTip = el('div', 'chart-tip');
+  chartTip.setAttribute('role', 'tooltip');
+  chartTip.hidden = true;
+  document.body.appendChild(chartTip);
+  function hideTip() { chartTip.hidden = true; }
+  function showTip(target, titleText, rows) {
+    chartTip.replaceChildren();
+    chartTip.appendChild(el('strong', 'chart-tip__date', titleText));
+    rows.forEach(function (r) {
+      var row = el('span', 'chart-tip__row');
+      if (r.cls) row.appendChild(el('i', 'chart-tip__dot ' + r.cls));
+      row.appendChild(el('span', 'chart-tip__label', r.label));
+      row.appendChild(el('b', 'chart-tip__val', fmt(r.value)));
+      chartTip.appendChild(row);
+    });
+    chartTip.hidden = false;
+    var b = target.getBoundingClientRect();
+    var tw = chartTip.offsetWidth, th = chartTip.offsetHeight;
+    var left = Math.min(window.innerWidth - tw - 8, Math.max(8, b.left + b.width / 2 - tw / 2));
+    var top = b.top - th - 8;
+    if (top < 8) top = Math.min(window.innerHeight - th - 8, b.bottom + 8);
+    chartTip.style.left = Math.round(left) + 'px';
+    chartTip.style.top = Math.round(top) + 'px';
+  }
   fetch('/api/stats', { cache: 'no-store', credentials: 'omit' })
     .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function (data) {
@@ -88,7 +112,11 @@
       var hasVisits = series.some(function (d) { return d.visits > 0 || d.unique > 0; });
       if (emptyDays) emptyDays.hidden = hasVisits;
       series.forEach(function (d, idx) {
-        var col = el('span', 'stats-bars__col');
+        var col = el('button', 'stats-bars__col');
+        col.type = 'button';
+        var dateLabel = new Date(d.day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        col.setAttribute('aria-label', dateLabel + ': ' + d.visits + ' visits, ' + d.unique + ' unique visitors');
+        col.tabIndex = (d.visits || d.unique) ? 0 : -1;
         var isToday = idx === series.length - 1;
         var bv = el('span', 'stats-bars__bar' + (isToday ? ' is-today' : ''));
         bv.style.height = d.visits ? Math.max(4, Math.round(d.visits / maxV * 100)) + '%' : '2px';
@@ -96,9 +124,19 @@
         var bu = el('span', 'stats-bars__bar stats-bars__bar--u' + (isToday ? ' is-today' : ''));
         bu.style.height = d.unique ? Math.max(4, Math.round(d.unique / maxV * 100)) + '%' : '2px';
         if (!d.unique) bu.style.opacity = '0.22';
-        col.title = d.day + ': ' + d.visits + ' visit' + (d.visits === 1 ? '' : 's') + ', ' + d.unique + ' unique';
         col.appendChild(bv);
         col.appendChild(bu);
+        var show = function () {
+          showTip(col, dateLabel, [
+            { label: 'Visits', value: d.visits, cls: 'chart-tip__dot--v' },
+            { label: 'Unique', value: d.unique, cls: 'chart-tip__dot--u' },
+          ]);
+        };
+        col.addEventListener('pointerenter', show);
+        col.addEventListener('pointerdown', show);
+        col.addEventListener('focus', show);
+        col.addEventListener('pointerleave', hideTip);
+        col.addEventListener('blur', hideTip);
         bars.appendChild(col);
         if (axis) {
           var showLabel = idx === 0 || idx === series.length - 1 || idx % 5 === 4;
@@ -147,7 +185,7 @@
   var heatSummary = root.querySelector('[data-heat-summary]');
   var heatScroll = root.querySelector('[data-heat-scroll]');
   var heatEmpty = root.querySelector('[data-heat-empty]');
-  var heatCells = [];
+  var heatCells = [], heatCounts = [];
   var heatLabels = { home: 'Home', catalog: 'All games', game: 'Game pages', scores: 'My scores', about: 'About', privacy: 'Privacy' };
   var deviceLabels = { desktop: 'Desktop', mobile: 'Mobile' };
   var heatPaths = { home: '/', catalog: '/games/', game: '/games/2048/', scores: '/scores/', about: '/about/', privacy: '/privacy/' };
@@ -164,9 +202,18 @@
   else window.addEventListener('resize', fitHeat);
   if (heatGrid) {
     for (var hi = 0; hi < 400; hi++) {
-      var hc = el('span', 'heat-grid__cell');
-      heatGrid.appendChild(hc);
-      heatCells.push(hc);
+      (function (idx) {
+        var hc = el('span', 'heat-grid__cell');
+        var showCell = function () {
+          var n = heatCounts[idx] || 0;
+          showTip(hc, n ? 'Click bucket' : 'Empty bucket', [{ label: n === 1 ? 'Click' : 'Clicks', value: n }]);
+        };
+        hc.addEventListener('pointerenter', showCell);
+        hc.addEventListener('pointerdown', showCell);
+        hc.addEventListener('pointerleave', hideTip);
+        heatGrid.appendChild(hc);
+        heatCells.push(hc);
+      })(hi);
     }
   }
   function renderHeat(data) {
@@ -180,10 +227,11 @@
     clicks.forEach(function (c) { if (c.x >= 0 && c.x < 20 && c.y >= 0 && c.y < 20) byCell[c.y * 20 + c.x] = Number(c.count) || 0; });
     heatCells.forEach(function (cell, i) {
       var n = byCell[i] || 0;
+      heatCounts[i] = n;
       var pct = n && max ? 14 + Math.round(n / max * 86) : 0;
       cell.style.background = pct ? 'color-mix(in srgb, var(--ui-accent) ' + pct + '%, transparent)' : '';
       cell.classList.toggle('is-hot', pct >= 70);
-      cell.title = n ? n + ' click' + (n === 1 ? '' : 's') + ' in this bucket' : '';
+      cell.title = '';
     });
     if (heatGrid) heatGrid.setAttribute('aria-label', 'Click heatmap for ' + (heatLabels[page] || page) + ' on ' + (deviceLabels[device] || device) + ': ' + (Number(data.totalClicks) || 0) + ' clicks');
     if (heatSummary) {
