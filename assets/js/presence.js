@@ -6,15 +6,44 @@
   var text = badge.querySelector('[data-live-text]');
   var game = document.querySelector('[data-game]');
   var slug = game ? game.getAttribute('data-game') : '';
+  var SHOW_AT = 10, HIDE_BELOW = 8, HIDE_AFTER = 30000;
+  var shown = false, latest = 0, hideTimer = 0;
+  function clearHide() { if (hideTimer) { clearTimeout(hideTimer); hideTimer = 0; } }
+  function show(n) {
+    shown = true;
+    clearHide();
+    badge.hidden = false;
+    text.textContent = n + ' playing now';
+    badge.setAttribute('aria-label', n + ' currently playing');
+  }
   function paint(n) {
     n = Number(n) || 0;
-    if (n > 0) {
-      badge.hidden = false;
-      text.textContent = n + ' playing now';
-      badge.setAttribute('aria-label', n + ' currently playing');
-    } else {
-      badge.hidden = true;
+    latest = n;
+    if (!shown) {
+      if (n >= SHOW_AT) show(n);
+      return;
     }
+    if (n <= 0) {
+      clearHide();
+      shown = false;
+      badge.hidden = true;
+      return;
+    }
+    if (n < HIDE_BELOW) {
+      if (!hideTimer) {
+        hideTimer = setTimeout(function () {
+          hideTimer = 0;
+          if (latest < HIDE_BELOW) {
+            shown = false;
+            badge.hidden = true;
+          }
+        }, HIDE_AFTER);
+      }
+    } else {
+      clearHide();
+    }
+    text.textContent = n + ' playing now';
+    badge.setAttribute('aria-label', n + ' currently playing');
   }
   function post(payload, beacon) {
     try {

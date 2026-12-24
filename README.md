@@ -133,7 +133,8 @@ npm run deploy      # build, deploy to Cloudflare Pages
   primary language and referring host; no raw IP, precise location, full user agent or full referrer URL is
   stored. The live “playing now” badge uses `functions/api/presence.js`, a random in-memory tab ID per
   page load, a 4-second heartbeat and a 10-second TTL; rows are deleted on leave and no IP or browser
-  storage is used. Live totals and
+  storage is used. The badge is hidden until 10 players, then hides again only after dropping below 8
+  for 30 seconds to avoid threshold flicker. Live totals and
   heatmap: `https://1upgames.xyz/stats` (JSON at `/api/stats`, `/api/heat`, `/api/presence`).
 - `/scores/` is the local leaderboard: it reads every game’s `1up:v1:<slug>:*` records in the browser
   to show personal bests, totals, streaks and a shelf rank with a progress bar. “Erase local data”
