@@ -229,7 +229,7 @@ files0.forEach((f) => { if (f.rel.startsWith('assets/img/og/') || f.rel.startsWi
 const allUrls = files0.map((f) => urlFor(f.rel)).filter((u) => !skipUrls.has(u));
 const assetQ = '?v=' + SITE.version;
 const coreWanted = [
-  '/', '/games/', ...CATEGORIES.map((c) => `/${c.slug}/`), '/scores/', '/about/', '/privacy/',
+  '/', '/games/', '/random/', ...CATEGORIES.map((c) => `/${c.slug}/`), '/scores/', '/about/', '/privacy/',
   '/manifest.webmanifest',
   '/assets/css/site.css' + assetQ, '/assets/css/scores.css' + assetQ, '/assets/js/site.js' + assetQ, '/assets/js/counts.js' + assetQ, '/assets/js/presence.js' + assetQ, '/assets/js/footer.js' + assetQ, '/assets/js/games-data.js' + assetQ, '/assets/js/home.js' + assetQ, '/assets/js/catalog.js' + assetQ,
   '/assets/fonts/geist.woff2', '/assets/fonts/geist-mono.woff2',

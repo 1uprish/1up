@@ -1010,7 +1010,7 @@ export function pageRandom(urls) {
   </div>
 </section>`;
   const list = JSON.stringify(Array.isArray(urls) ? urls : []);
-  const extraHead = `<script>(function(){var u=${list};if(u.length)location.replace(u[Math.floor(Math.random()*u.length)]);})();</script>\n<noscript><meta http-equiv="refresh" content="0;url=/games/"></noscript>`;
+  const extraHead = `<script>(function(){var u=${list};if(!u.length)return;function go(a){location.replace(a[Math.floor(Math.random()*a.length)]);}if(navigator.onLine===false&&window.caches&&caches.match){Promise.all(u.map(function(x){return caches.match(x).then(function(r){return r?x:null;}).catch(function(){return null;});})).then(function(h){h=h.filter(Boolean);go(h.length?h:['/games/2048/']);}).catch(function(){go(['/games/2048/']);});}else{go(u);}})();</script>\n<noscript><meta http-equiv="refresh" content="0;url=/games/"></noscript>`;
   return layout({
     title: 'Random game',
     desc: `A random pick from all ${N_TOTAL} free browser games on 1UP Games. No install, no sign-up, works offline.`,
