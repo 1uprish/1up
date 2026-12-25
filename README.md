@@ -77,7 +77,7 @@ dist/                   ← build output (deploy this folder)
 | Per-game JS + CSS | 56 KB raw / 16 KB gzip (most stay under 44 / 12) | see build report |
 | Game page HTML | 56 KB raw | see build report |
 | Lazy data files | 240 KB raw each | largest: spelling-bee.json 229.9 KB |
-| First-visit core precache | 1600 KB raw / 340 KB gzip | 1321.8 KB / 259.4 KB (34 files) |
+| First-visit core precache | 1600 KB raw / 340 KB gzip | 1323.0 KB / 259.8 KB (34 files) |
 | Full offline shelf | 12 MB | 8.4 MB (415 files) |
 
 No page may add a third-party request, a raster image or an icon font. Social card and PWA icons are

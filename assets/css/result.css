@@ -4,6 +4,10 @@
 .result__panel {
   position: relative;
   scale: 1;
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transition: opacity 220ms var(--ease-out), translate 220ms var(--ease-out), scale 220ms var(--ease-out),
     border-color 180ms ease, box-shadow 180ms ease;
 }
@@ -57,36 +61,33 @@
   100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1) rotate(var(--br)); }
 }
 
-/* Pills: new best, session streak, near-best gap. */
+/* Pills + challenge CTA sit in the card, between stats and actions. */
 .result__topbar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% + 8px);
   display: flex;
-  flex-wrap: wrap-reverse;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 5px 6px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin: 0 0 8px;
   pointer-events: none;
 }
+.result__stats + .result__topbar { margin-top: -6px; }
 .result__pills {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px 6px;
   pointer-events: none;
 }
 .result__pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 7px;
+  padding: 3px 8px;
   font-family: var(--font-mono);
   font-size: 0.5625rem;
   font-weight: 600;
   letter-spacing: 0.07em;
-  line-height: 1.15;
+  line-height: 1.2;
   text-transform: uppercase;
   border-radius: var(--radius-pill);
   border: 1px solid var(--ui-line);
@@ -116,37 +117,39 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-/* Share/challenge trigger tucked into the panel corner so card height is
-   unchanged on tight stages/boards. */
+/* Full-width tonal accent action inside the card. The game's primary action
+   stays the single solid-orange button; this one is prominent but secondary. */
 .result__challenge-btn {
   pointer-events: auto;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 70%, var(--ui-text));
-  border-radius: var(--radius-pill);
-  background: var(--ui-accent);
-  color: var(--ui-on-accent);
-  box-shadow: var(--elev-2);
+  gap: 7px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 42%, var(--ui-line-strong));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-surface));
+  color: var(--ui-accent-text);
+  box-shadow: none;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.065em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, scale 120ms var(--ease-out);
+  transition: background-color 140ms ease, border-color 140ms ease, scale 120ms var(--ease-out);
 }
-.result__challenge-btn svg { width: 13px; height: 13px; }
+.result__challenge-btn svg { width: 14px; height: 14px; }
 @media (hover: hover) and (pointer: fine) {
   .result__challenge-btn:hover {
-    background: color-mix(in srgb, var(--ui-accent) 88%, #fff);
+    background: color-mix(in srgb, var(--ui-accent) 20%, var(--ui-surface));
+    border-color: color-mix(in srgb, var(--ui-accent) 58%, var(--ui-line-strong));
   }
 }
-.result__challenge-btn:active { scale: 0.96; }
+.result__challenge-btn:active { scale: 0.97; }
 .result__challenge-btn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 
 /* Persistent share entry after a result is dismissed or after reload. */
@@ -384,7 +387,7 @@
 }
 .challenge-sheet__actions .btn { flex: 1 1 88px; }
 @media (pointer: coarse) {
-  .result__challenge-btn { height: 40px; padding: 0 13px; }
+  .result__challenge-btn { height: 44px; padding: 0 14px; }
   .challenge-sheet__field input { height: 44px; font-size: 16px; }
   .challenge-sheet__link { height: 44px; }
   .result__vs-btn, .challenge-bar__exit { min-height: 44px; }

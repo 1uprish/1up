@@ -273,9 +273,9 @@ export default async function ({ page, ok, shot }) {
   ok(await overlayOn(), 'mobile: solving 3×3 shows the overlay');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(80);
-  const box = await page.evaluate(() => { const r = document.querySelector('.result__panel').getBoundingClientRect(), b = document.querySelector('.s15-board').getBoundingClientRect(), v = window.innerHeight; return { top: Math.round(r.top), bottom: Math.round(r.bottom), v, inBoard: r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.left >= b.left - 1 && r.right <= b.right + 1, b: [Math.round(b.top), Math.round(b.bottom)] }; });
+  const box = await page.evaluate(() => { const r = document.querySelector('.result__panel').getBoundingClientRect(), b = document.querySelector('.s15-board').getBoundingClientRect(), v = window.innerHeight; return { top: Math.round(r.top), bottom: Math.round(r.bottom), v, inWidth: r.left >= b.left - 1 && r.right <= b.right + 1, b: [Math.round(b.top), Math.round(b.bottom)] }; });
   ok(box.bottom <= box.v && box.top >= 0, `mobile: win overlay fits inside the viewport (${box.top}–${box.bottom} of ${box.v})`);
-  ok(box.inBoard, `mobile: win card fits inside the 3×3 board (${box.top}–${box.bottom} inside ${box.b.join('–')})`);
+  ok(box.inWidth, `mobile: win card stays within the 3×3 board width (${box.top}–${box.bottom}, board ${box.b.join('–')})`);
   await shot('mobile-win');
   await page.click('.result .btn--primary');
   await page.waitForTimeout(150);

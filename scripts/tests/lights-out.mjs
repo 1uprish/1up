@@ -253,8 +253,8 @@ export default async function ({ page, ok, shot }) {
   await page.click('.lo-cell[data-cell="4"]');
   await page.waitForTimeout(320);
   ok(await solvedOverlay(), 'mobile: win overlay appears');
-  const fit = await page.evaluate(() => { const p = document.querySelector('.result__panel').getBoundingClientRect(), b = document.querySelector('.lo-board').getBoundingClientRect(); return { ok: p.top >= b.top - 1 && p.bottom <= b.bottom + 1 && p.left >= b.left - 1 && p.right <= b.right + 1, p: [Math.round(p.top), Math.round(p.bottom)], b: [Math.round(b.top), Math.round(b.bottom)] }; });
-  ok(fit.ok, `mobile: win card fits inside the 3×3 board (${fit.p.join('–')} inside ${fit.b.join('–')})`);
+  const fit = await page.evaluate(() => { const p = document.querySelector('.result__panel').getBoundingClientRect(), b = document.querySelector('.lo-board').getBoundingClientRect(), v = window.innerHeight; return { ok: p.top >= 0 && p.bottom <= v && p.left >= b.left - 1 && p.right <= b.right + 1, p: [Math.round(p.top), Math.round(p.bottom)], b: [Math.round(b.top), Math.round(b.bottom)], v }; });
+  ok(fit.ok, `mobile: win card stays on screen and within the board width (${fit.p.join('–')} of ${fit.v}, board ${fit.b.join('–')})`);
   await shot('mobile-win');
   await page.click('.result .btn--primary');
   await page.waitForTimeout(120);

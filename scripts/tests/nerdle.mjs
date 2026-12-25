@@ -283,6 +283,7 @@ export default async function ({ page, ok, shot }) {
   const st1 = await getStore('stats');
   ok(st1.played === 1 && st1.wins === 1 && st1.streak === 1 && st1.max === 1 && st1.dist.join('') === '010000', `daily win recorded in stats (${JSON.stringify(st1)})`);
   ok((await statRows()).join('|') === 'Streak,1|Win %,100%', 'HUD updates to streak 1 and 100%');
+  await page.waitForTimeout(260);
   const fitsD = await page.evaluate(() => { const o = document.querySelector('.nerdle-overlay .result__panel').getBoundingClientRect(); const w = document.querySelector('.nerdle-wrap').getBoundingClientRect(); return { top: Math.round(o.top), bottom: Math.round(o.bottom), wt: Math.round(w.top), wb: Math.round(w.bottom) }; });
   ok(fitsD.top >= fitsD.wt && fitsD.bottom <= fitsD.wb, `result panel sits inside the stage wrap (${fitsD.top}-${fitsD.bottom} in ${fitsD.wt}-${fitsD.wb})`);
   await page.waitForTimeout(550);

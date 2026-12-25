@@ -48,6 +48,9 @@ export default async function ({ page, ok, shot }) {
   ok((await txt('[data-ff-filled]')) === '25/25' && (await txt('[data-ff-pairs]')) === '5/5', 'HUD reads 25/25 filled and 5/5 pairs');
   ok((await page.locator('.result__stat').count()) === 4, 'overlay lists time, best time, pairs and grid');
   ok(Number(await page.evaluate((k) => localStorage.getItem(k), KEY + 'best5')) > 0, 'best time for 5x5 is saved');
+  const panelBox = await page.locator('.result__panel').boundingBox();
+  const topBox = await page.locator('.result__topbar').boundingBox();
+  ok(panelBox && topBox && topBox.y >= panelBox.y && topBox.y + topBox.height <= panelBox.y + panelBox.height, 'result pills and Challenge CTA sit inside the panel, not over the HUD');
   await shot('win');
   await page.locator('.result__actions button', { hasText: 'New puzzle' }).click();
   await page.waitForTimeout(80);

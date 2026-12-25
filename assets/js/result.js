@@ -313,7 +313,6 @@
         });
         topbar.appendChild(cbtn);
       }
-      if (topbar.childNodes.length) panel.appendChild(topbar);
 
       if (opts.kicker) {
         var k = doc.createElement('div'); k.className = 'result__kicker'; k.textContent = opts.kicker; panel.appendChild(k);
@@ -353,6 +352,10 @@
         });
         panel.appendChild(dl);
       }
+
+      /* Pills + challenge CTA sit in normal flow inside the card, above the
+         action buttons, so they never float over the game HUD or board. */
+      if (topbar.childNodes.length) panel.appendChild(topbar);
 
       var actions = doc.createElement('div'); actions.className = 'result__actions';
       var first = null;
@@ -427,16 +430,30 @@
       mount.appendChild(wrap);
       function place() {
         try {
+          var vw = window.innerWidth, vh = window.innerHeight;
           var mr = challengeActive
-            ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
+            ? { left: 0, top: 0, width: vw, height: vh }
             : mount.getBoundingClientRect();
           if (!mr.width || !mr.height) return;
-          wrap.style.left = Math.round(mr.left) + 'px';
-          wrap.style.top = Math.round(mr.top) + 'px';
+          var left = mr.left, top = mr.top, width = mr.width, height = mr.height;
+          /* Keep the card centered on its mount, but if that would push it off
+             screen (tall card / small viewport), clamp it inside the viewport. */
+          if (!challengeActive) {
+            var pad = 14, pw = panel.offsetWidth, ph = panel.offsetHeight;
+            var idealLeft = mr.left + (mr.width - pw) / 2;
+            var idealTop = mr.top + (mr.height - ph) / 2;
+            var cx = Math.max(pad, Math.min(vw - pad - pw, idealLeft));
+            var cy = Math.max(pad, Math.min(vh - pad - ph, idealTop));
+            if (Math.abs(cx - idealLeft) > 0.5 || Math.abs(cy - idealTop) > 0.5) {
+              left = cx - pad; top = cy - pad; width = pw + pad * 2; height = ph + pad * 2;
+            }
+          }
+          wrap.style.left = Math.round(left) + 'px';
+          wrap.style.top = Math.round(top) + 'px';
           wrap.style.right = 'auto';
           wrap.style.bottom = 'auto';
-          wrap.style.width = Math.round(mr.width) + 'px';
-          wrap.style.height = Math.round(mr.height) + 'px';
+          wrap.style.width = Math.round(width) + 'px';
+          wrap.style.height = Math.round(height) + 'px';
         } catch (e) {}
       }
       place();

@@ -395,6 +395,10 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   await finish2048(cp, 2000);
   ok(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-loss')), 'result juice marks a loss outcome');
   ok(await cp.locator('.result__challenge-btn').isVisible() && (await cp.locator('.result__challenge-btn').textContent()).includes('Challenge a friend'), 'result overlay shows a prominent Challenge a friend button');
+  {
+    const pb = await cp.locator('.result__panel').boundingBox(), tb = await cp.locator('.result__topbar').boundingBox();
+    ok(pb && tb && tb.y >= pb.y && tb.y + tb.height <= pb.y + pb.height, 'result pills and Challenge CTA sit inside the result panel');
+  }
   await cp.click('.result__challenge-btn');
   await cp.waitForSelector('.challenge-sheet');
   await cp.fill('.challenge-sheet__field input', 'Alex');
