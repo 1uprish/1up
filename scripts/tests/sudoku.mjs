@@ -478,6 +478,29 @@ export default async function ({ page, ok, shot }) {
   ok(st && st.d === 'easy' && clues(st.p) === 40 && countSolutions(st.p, 2) === 1, 'corrupt saved state is replaced with a fresh unique Easy puzzle');
   ok((await domCells()).filter((c) => c.cls.includes('is-given')).length === 40, 'fresh grid rendered after corrupt state');
 
+  // Hint limit: 3 per puzzle, then disabled and rejected; persisted across reload.
+  {
+    const empties = [...st.p].map((ch, i) => (ch === '0' ? i : -1)).filter((i) => i >= 0);
+    const hs = empties.slice(0, 5);
+    await writeState({ d: 'easy', p: st.p, s: st.s, v: [...st.s].map((c, i) => (hs.includes(i) ? '0' : c)).join(''), n: Array(81).fill(0), t: 20, mi: 0, hi: 0, h: 0, so: 0, no: 0, sel: hs[0] });
+    await reload();
+    ok((await text('[data-hint]')).trim() === 'Hint (3)' && !(await page.locator('[data-hint]').isDisabled()), 'Hint starts with three per puzzle');
+    await page.click('[data-hint]');
+    ok((await text('[data-hints]')) === '1' && (await text('[data-hint]')).trim() === 'Hint (2)', 'first hint fills the selected cell and shows two left');
+    await page.click(`.gsu__c[data-i="${hs[1]}"]`); await page.click('[data-hint]');
+    await page.click(`.gsu__c[data-i="${hs[2]}"]`); await page.click('[data-hint]');
+    dc = await domCells();
+    ok(dc[hs[0]].v === st.s[hs[0]] && dc[hs[1]].v === st.s[hs[1]] && dc[hs[2]].v === st.s[hs[2]] && (await text('[data-hints]')) === '3', 'three hints fill three cells and count three');
+    ok(await page.locator('[data-hint]').isDisabled() && (await text('[data-hint]')).trim() === 'Hint (0)' && (await page.locator('[data-hint]').getAttribute('aria-label')).includes('no hints left'), 'Hint disables at the three-hint limit');
+    await page.click(`.gsu__c[data-i="${hs[3]}"]`);
+    await page.evaluate(() => document.querySelector('[data-hint]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    dc = await domCells();
+    ok(dc[hs[3]].v === '' && (await readState()).hi === 3 && (await text('[data-hints]')) === '3', 'extra hint clicks are refused at the limit');
+    await reload();
+    ok(await page.locator('[data-hint]').isDisabled() && (await text('[data-hint]')).trim() === 'Hint (0)' && (await text('[data-hints]')) === '3' && (await readState()).hi === 3, 'spent hint allowance and disabled state survive reload');
+    ok((await readState()).h === 1, 'hinted flag stays set after reload');
+  }
+
   /* ================= E. layout, themes, mobile ================= */
   // Craft a readable mid-game state for the screenshots (correct entries, one conflict, notes, selection).
   st = await readState();

@@ -90,11 +90,12 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-hint]');
   s = await S();
   ok(s.solved[0] === true && s.hints === 1 && s.rev[1] === 2, 'word one solved and one hint spent on word two');
+  ok((await txt('[data-hint]')) === 'Hint (2)', 'Hint shows two left after one is spent');
   await page.reload({ waitUntil: 'networkidle' });
   await ready();
   s = await S();
   ok(s.p === 1 && s.solved.join() === 'true,false,false' && s.hints === 1 && s.rev[1] === 2, 'reload restores box, solved word, hint count and revealed letters');
-  ok((await txt('[data-lb-words]')) === '1/3' && (await page.locator('[data-hint]').textContent()) === 'Hint (1)', 'reload repaints counters');
+  ok((await txt('[data-lb-words]')) === '1/3' && (await txt('[data-hint]')) === 'Hint (2)', 'reload repaints counters and hints left');
   ok((await page.locator('[data-undo]').getAttribute('data-undo-left')) === '3' && !(await page.locator('[data-undo]').isDisabled()), 'reload keeps the undo budget and history');
 
   /* ---- undo takes back the last solved word ---- */
@@ -105,20 +106,28 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-hint]');
   s = await S();
   ok(s.rev[0] === 2 && s.hints === 2 && (await txt('.lb-slot.is-active')).startsWith('SU'), 'hint reveals one more letter of the active word');
+  ok((await txt('[data-hint]')) === 'Hint (1)', 'Hint shows one left after two are spent');
 
-  /* ---- hint fills in a fully revealed word, undo cap of 3 ---- */
+  /* ---- hints are limited to 3 per box; fully revealed words must be typed ---- */
   const p3 = DATA.puzzles[3];
   await page.evaluate(({ KEY, state }) => {
     localStorage.setItem(KEY + 'state', JSON.stringify(state));
-  }, { KEY, state: { p: 3, solved: [true, true, false], rev: [p3.words[0].length, p3.words[1].length, p3.words[2].length - 1], typed: '', hist: [{ i: 0, rev: 1 }, { i: 1, rev: 1 }], undos: 1, hints: 4, done: false } });
+  }, { KEY, state: { p: 3, solved: [true, true, false], rev: [p3.words[0].length, p3.words[1].length, p3.words[2].length - 1], typed: '', hist: [{ i: 0, rev: 1 }, { i: 1, rev: 1 }], undos: 1, hints: 2, done: false } });
   await page.reload({ waitUntil: 'networkidle' });
   await ready();
+  ok((await txt('[data-hint]')) === 'Hint (1)', 'saved box with two hints spent shows one left');
   await page.click('[data-hint]');
   s = await S();
-  ok(s.solved.join() === 'true,true,false' && s.hints === 5 && s.rev[2] === p3.words[2].length, 'hint reveals the final letter of the active word');
-  await page.click('[data-hint]');
+  ok(s.solved.join() === 'true,true,false' && s.hints === 3 && s.rev[2] === p3.words[2].length, 'third hint reveals the final letter without filling the word');
+  ok(await page.locator('[data-hint]').isDisabled() && (await txt('[data-hint]')) === 'Hint (0)' && (await page.locator('[data-hint]').getAttribute('aria-label')).includes('no hints left'), 'Hint disables at the three-hint limit');
+  await page.evaluate(() => document.querySelector('[data-hint]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
   s = await S();
-  ok(s.solved[2] === true && s.done, 'hint on a fully revealed word fills it in and completes the box');
+  ok(s.solved[2] === false && s.hints === 3 && s.rev[2] === p3.words[2].length, 'extra hint clicks are refused without filling the word');
+  await type(p3.words[2]);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector(`${ROOT} .result`);
+  s = await S();
+  ok(s.solved[2] === true && s.done && s.hints === 3, 'typing the fully revealed word completes the box with three hints used');
   await page.locator('.result__actions button', { hasText: 'View box' }).click();
   await page.waitForTimeout(80);
   ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await page.locator('[data-undo]').isDisabled()), 'View box closes the overlay and disables undo');
@@ -126,6 +135,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(80);
   s = await S();
   ok(s.p === 4 && s.undos === 3 && s.hints === 0 && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '3', 'Next box resets undos and hints');
+  ok((await txt('[data-hint]')) === 'Hint (3)' && !(await page.locator('[data-hint]').isDisabled()), 'Hint allowance resets to three on a new box');
 
   /* ---- undo limit reached (crafted: 1 undo left, one solved word) ---- */
   const p5 = DATA.puzzles[5];

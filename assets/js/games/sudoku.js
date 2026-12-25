@@ -6,8 +6,9 @@
    Expert 24.
    Entries that disagree with the unique solution are marked with "!" and colour and count as a
    mistake (no game over). Notes are pencil marks; placing a digit clears that digit from peer
-   notes. Hint fills the selected editable cell with the solution digit and is counted; a solve
-   that used any hint does not set a best time. Best times are saved per difficulty.
+   notes. Hint fills the selected editable cell with the solution digit, limited to 3 per puzzle,
+   and is counted; a solve that used any hint does not set a best time. Best times are saved per
+   difficulty.
    Keys: arrows move the cursor, 1-9 enter a digit (or toggle a pencil mark in notes mode),
    Backspace/Delete erase, N toggles notes, U undoes the last entry.
    Sources: https://en.wikipedia.org/wiki/Sudoku
@@ -151,7 +152,7 @@
     pad: root.querySelector('[data-pad]'),
     undo: root.querySelector('[data-undo]'),
     notes: root.querySelector('[data-notes]'),
-    hint: root.querySelector('[data-hint]'),
+    hint: root.querySelector('[data-hint]'), hintLbl: root.querySelector('[data-hint] span'),
     status: root.querySelector('[data-status]')
   };
   var tabEls = {}, keyEls = {}, cells = [];
@@ -180,7 +181,7 @@
   var S = { d: 'easy', puz: '', sol: '', val: new Uint8Array(81), notes: new Uint16Array(81), notesOn: false, sel: 0, mi: 0, hi: 0, hinted: false, solved: false };
   var bests = {};
   var history = [];
-  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
+  var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = 3, undosLeft = UNDO_MAX;
   var resultToken = 0;
   var timeBase = 0, runSince = 0, shownSecs = -1;
   var cache = {}, warming = {}, pendingDiff = null, pendingFocus = false, genSeq = 0;
@@ -280,7 +281,10 @@
     el.notes.setAttribute('aria-pressed', String(S.notesOn));
     var lock = S.solved, pbs = el.pad.querySelectorAll('button');
     for (var pi = 0; pi < pbs.length; pi++) pbs[pi].disabled = lock;
-    el.notes.disabled = lock; el.hint.disabled = lock;
+    var hintsLeft = Math.max(0, HINT_MAX - (S.hi || 0));
+    el.notes.disabled = lock; el.hint.disabled = lock || hintsLeft <= 0;
+    if (el.hintLbl) el.hintLbl.textContent = 'Hint (' + hintsLeft + ')';
+    el.hint.setAttribute('aria-label', hintsLeft > 0 ? 'Hint, ' + hintsLeft + ' left for this puzzle' : 'Hint, no hints left for this puzzle');
     UP.undoUi(el.undo, undosLeft, history.length > 0, S.solved);
     el.mistakes.textContent = String(S.mi);
     el.hints.textContent = String(S.hi);
@@ -388,6 +392,12 @@
 
   function hint() {
     if (pendingDiff || S.solved || overlayOpen()) return;
+    if ((S.hi || 0) >= HINT_MAX) {
+      status('No hints left for this puzzle (max ' + HINT_MAX + ').');
+      UP.toast('No hints left for this puzzle (max ' + HINT_MAX + ').');
+      UP.sfx('bad');
+      return;
+    }
     var i = S.sel, r = RR[i] + 1, c = CC[i] + 1;
     if (S.puz.charAt(i) !== '0' || S.val[i] === +S.sol.charAt(i)) {
       status('Select an empty or incorrect cell to use a hint.');
@@ -548,8 +558,8 @@
       S.notesOn = !!saved.no;
       S.sel = typeof saved.sel === 'number' && saved.sel >= 0 && saved.sel < 81 ? saved.sel | 0 : firstEmpty();
       S.mi = Math.max(0, Math.floor(Number(saved.mi) || 0));
-      S.hi = Math.max(0, Math.floor(Number(saved.hi) || 0));
-      S.hinted = !!saved.h;
+      S.hi = Math.min(HINT_MAX, Math.max(0, Math.floor(Number(saved.hi) || 0)));
+      S.hinted = !!saved.h || S.hi > 0;
       S.solved = !!saved.so;
       timeBase = Math.max(0, Math.floor(Number(saved.t) || 0));
       runSince = 0; shownSecs = -1;

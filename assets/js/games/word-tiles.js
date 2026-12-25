@@ -257,17 +257,6 @@
     save(); paint();
     msg('Round ' + (cleared + 1) + ' cleared: ' + word + '. Round ' + (S.r + 1) + ' of ' + n + '.');
   }
-  function fillAnswer(slot) {
-    var w = round().answers[slot].toUpperCase();
-    S.hist.push(snapshot());
-    if (S.hist.length > UNDO_MAX) S.hist.shift();
-    S.found[slot] = true;
-    S.rev[slot] = w.length;
-    typed = [];
-    if (allFound()) { clearRound(w); return; }
-    UP.sfx('ok'); save(); paint();
-    msg('Hint filled in ' + w + '. ' + remaining() + ' left for this clue.');
-  }
   function submit() {
     if (!ready || !S || S.doneAll) return;
     var w = typedWord(), r = round(), low = w.toLowerCase(), ai;
@@ -296,13 +285,13 @@
     var slot = S.found.indexOf(false), r = round(), w, rv, ch;
     if (slot < 0) return;
     w = r.answers[slot]; rv = S.rev[slot] || 0;
+    if (rv >= w.length) { msg('That answer is already fully revealed. Type it to solve.'); return; }
     S.hintsRun++;
     S.hintsRound = (S.hintsRound || 0) + 1;
-    if (rv >= w.length) { fillAnswer(slot); return; }
     S.rev[slot] = rv + 1;
     ch = w.charAt(rv).toUpperCase();
     UP.sfx('tap'); save(); paint();
-    msg('Hint: letter ' + (rv + 1) + ' of the ' + w.length + '-letter answer is ' + ch + '.' + (rv + 1 >= w.length ? ' The answer is fully revealed. Check it, or press Hint again to fill it in.' : ''));
+    msg('Hint: letter ' + (rv + 1) + ' of the ' + w.length + '-letter answer is ' + ch + '.' + (rv + 1 >= w.length ? ' The answer is fully revealed. Type it to solve.' : ''));
   }
   function shuffle() {
     if (!ready || !S || S.doneAll) return;

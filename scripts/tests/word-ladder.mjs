@@ -32,6 +32,7 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   const hinted = await page.inputValue('[data-wl-input]');
   ok(s.daily.hints === 1 && hinted === path[1] && (await txt('[data-wl-msg]')).includes('Hint'), `Hint fills the next step (${hinted}) and increments the hint count`);
+  ok((await txt('[data-wl-hint]')) === 'Hint (2)', 'Hint shows two left after one is spent');
   await page.press('[data-wl-input]', 'Enter');
   await page.waitForTimeout(40);
   s = await S();
@@ -69,6 +70,18 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-wl-restart]');
   await page.waitForTimeout(40);
   ok((await S()).practice.chain.length === 1 && (await txt('[data-wl-steps]')) === '0' && (await txt('[data-wl-hints]')) === '0', 'Restart resets the ladder, steps and hints');
+  ok((await txt('[data-wl-hint]')) === 'Hint (3)' && !(await page.locator('[data-wl-hint]').isDisabled()), 'Hint allowance resets to three on Restart');
+  // Hints are capped at 3 per ladder
+  for (let i = 0; i < 3; i++) await page.click('[data-wl-hint]');
+  s = await S();
+  ok(s.practice.hints === 3 && (await txt('[data-wl-hints]')) === '3' && await page.locator('[data-wl-hint]').isDisabled() && (await txt('[data-wl-hint]')) === 'Hint (0)', 'Hint disables after three uses on a ladder');
+  const hintedAgain = await page.inputValue('[data-wl-input]');
+  await page.evaluate(() => document.querySelector('[data-wl-hint]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  s = await S();
+  ok(s.practice.hints === 3 && (await page.inputValue('[data-wl-input]')) === hintedAgain, 'extra hint clicks are refused at the limit');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.__wl && window.__wl.state && window.__wl.state.practice, null, { timeout: 8000 });
+  ok((await S()).practice.hints === 3 && await page.locator('[data-wl-hint]').isDisabled() && (await txt('[data-wl-hint]')) === 'Hint (0)', 'spent hint allowance survives reload');
   // mobile + dark
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(180);
   f = await fit(page, ROOT);

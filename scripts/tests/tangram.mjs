@@ -62,6 +62,7 @@ export default async function ({ page, ok, shot }) {
   ok((await page.locator('[data-level] option').count()) === 12, 'level picker lists 12 silhouettes');
   ok((await txt('[data-tg-placed]')) === '0/7' && (await txt('[data-tg-solved]')) === '0/12', 'HUD starts at 0/7 placed and 0/12 solved');
   ok((await page.locator('[data-rotate]').isDisabled()) && (await page.locator('[data-flip]').isDisabled()), 'rotate and flip are disabled with no piece selected');
+  ok((await txt('[data-hint]')) === 'Hint (3)' && !(await page.locator('[data-hint]').isDisabled()), 'Hint starts with three per silhouette');
   let f = await fit(page, ROOT);
   ok(f.bottom <= 800 && f.sw <= f.iw, `1280x800: fits above the fold (bottom ${f.bottom})`);
   await shot('initial');
@@ -102,16 +103,36 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   ok(s.pieces[1][4] === 1 && (await txt('[data-tg-placed]')) === '2/7', 'rotating the piece to the right orientation in place snaps and locks it');
 
-  // Hint places the next piece; repeated hints finish the silhouette
+  // Hint places the next piece, capped at 3 per silhouette
   await page.click('[data-hint]');
   s = await S();
   const t2 = targets.find((t) => t.piece === 2);
   ok(s.pieces[2][4] === t2.idx && s.hints === 1 && (await txt('[data-tg-placed]')) === '3/7', 'Hint places the next piece on its own target and counts the hint');
-  for (let i = 0; i < 4; i++) await page.click('[data-hint]');
+  ok((await txt('[data-hint]')) === 'Hint (2)', 'Hint shows two left after one is spent');
+  await page.click('[data-hint]'); await page.click('[data-hint]');
+  s = await S();
+  ok(s.hints === 3 && (await txt('[data-tg-placed]')) === '5/7' && (await page.locator('.tg-piece.is-locked').count()) === 5, 'three hints place three more pieces');
+  ok(await page.locator('[data-hint]').isDisabled() && (await txt('[data-hint]')) === 'Hint (0)' && (await page.locator('[data-hint]').getAttribute('aria-label')).includes('no hints left'), 'Hint disables at the three-hint limit');
+  await page.evaluate(() => document.querySelector('[data-hint]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  s = await S();
+  ok(s.hints === 3 && (await txt('[data-tg-placed]')) === '5/7', 'extra hint clicks are refused at the limit');
+  await page.reload({ waitUntil: 'networkidle' });
+  await wait();
+  s = await S();
+  ok(s.hints === 3 && await page.locator('[data-hint]').isDisabled() && (await txt('[data-tg-placed]')) === '5/7', 'spent hint allowance survives reload');
+  // place the last two pieces by hand to finish the silhouette
+  targets = await T();
+  for (const i of [5, 6]) {
+    const ti = targets.find((t) => t.piece === i);
+    await clickPiece(i);
+    await orientTo(i, ti.k, ti.f);
+    await dragPiece(i, ti.cx, ti.cy);
+  }
   await page.waitForSelector(`${ROOT} .result`);
   s = await S();
-  ok(s.done === true && s.hints === 5 && (await page.locator('.tg-piece.is-locked').count()) === 7, 'placing all seven pieces ends the puzzle');
+  ok(s.done === true && s.hints === 3 && (await page.locator('.tg-piece.is-locked').count()) === 7, 'placing the last two pieces by hand ends the puzzle');
   ok((await txt('.result__title')) === 'Square filled.' && (await txt('.result__kicker')).toLowerCase().includes('silhouette'), 'win overlay names the filled silhouette');
+  ok((await txt('.result__text')).includes('Hints used: 3.'), 'overlay reports the three hints used');
   ok((await txt('[data-tg-solved]')) === '1/12', 'solved counter updates to 1/12');
   const savedSolved = await page.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:tangram:solved')));
   ok(Array.isArray(savedSolved) && savedSolved.includes(0), 'solved list is saved');

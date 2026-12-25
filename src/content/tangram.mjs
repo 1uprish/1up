@@ -12,7 +12,7 @@ export default {
     'Drag a piece onto the dark silhouette, or tap a piece to select it and move it with the arrow keys.',
     'Rotate the selected piece with R or the Rotate button, in 45 degree steps. Flip it with F or the Flip button; only the parallelogram really needs flipping.',
     'A piece snaps into place when its shape and position match the outline. Close is not enough: if it will not snap, rotate or flip it and try again.',
-    'Fill the whole silhouette with all seven pieces to solve the puzzle. Stuck? Hint places the next piece for you. Restart returns every piece to its starting position.',
+    'Fill the whole silhouette with all seven pieces to solve the puzzle. Stuck? Hint places the next piece for you, up to 3 hints per silhouette. Restart returns every piece to its starting position.',
     'Example: the square silhouette is the seven pieces arranged as a 4 by 4 square. The two large triangles form the top and left halves, and the square piece sits in the middle as a diamond.',
   ],
   tips: [
@@ -31,7 +31,7 @@ export default {
     },
     {
       q: 'Is there more than one way to solve a silhouette?',
-      a: 'The checker compares each piece with the stored solution for that silhouette. If you find a different arrangement that fills the outline, it may not be accepted; the Hint button shows the intended placement.',
+      a: 'The checker compares each piece with the stored solution for that silhouette. If you find a different arrangement that fills the outline, it may not be accepted; the Hint button shows the intended placement, up to 3 hints per silhouette.',
     },
     {
       q: 'Can I undo a move?',
@@ -42,7 +42,7 @@ export default {
     ['Select and drag a piece', ['Click', 'Tap'], 'or press Tab to move between pieces'],
     ['Move the selected piece', ['←', '↑', '→', '↓'], 'one unit at a time'],
     ['Rotate and flip', ['R', 'F'], 'R rotates 45 degrees; F flips the piece'],
-    ['Hint, deselect', ['H', 'Esc'], 'H places the next piece; Esc deselects'],
+    ['Hint, deselect', ['H', 'Esc'], 'H places the next piece (max 3 per silhouette); Esc deselects'],
   ],
   meta: { players: '1 player', time: '2–10 min', offline: true },
   stageMax: '360px',

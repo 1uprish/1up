@@ -5,8 +5,8 @@
    letter, and each next word starts with the last letter of the word before it (that first letter
    is revealed for you). Wrong words, wrong lengths, wrong chain letters and words that need
    letters outside the box are refused with a reason. Hints reveal the next hidden letter of the
-   current word (pressing Hint on a fully revealed word fills it in); hints are unlimited and
-   counted. Undo takes back the last solved word, capped at 3 per box and reset on a new box.
+   current word, limited to 3 per box, reset on each new box and counted in the results. Undo
+   takes back the last solved word, capped at 3 per box and reset on a new box.
    Box order, solved words, revealed letters, hints, undo count and history persist in UP.store,
    along with the total boxes solved. Input: tap the tiles or type A-Z, Backspace/Delete, Enter or
    the on-screen buttons (touch and keyboard parity). Puzzle data: assets/data/letter-box.json,
@@ -16,7 +16,7 @@
   var root = document.querySelector('[data-game="letter-box"]');
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('letter-box');
-  var UNDO_MAX = UP.UNDO_MAX || 3;
+  var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = 3;
   /* Perimeter order of the 4x4 grid, clockwise from the top-left tile. Rows 2-3 and columns 2-3
      hold the centre box. */
   var POS = [[1, 1], [1, 2], [1, 3], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2], [4, 1], [3, 1], [2, 1]];
@@ -131,9 +131,10 @@
     }
     el.back.disabled = !!S.done;
     el.enter.disabled = !!S.done;
-    el.hint.disabled = !!S.done;
-    el.hint.textContent = 'Hint (' + S.hints + ')';
-    el.hint.setAttribute('aria-label', 'Hint, ' + S.hints + ' used on this box');
+    var hintsLeft = Math.max(0, HINT_MAX - (S.hints || 0));
+    el.hint.disabled = !!S.done || hintsLeft <= 0;
+    el.hint.textContent = 'Hint (' + hintsLeft + ')';
+    el.hint.setAttribute('aria-label', hintsLeft > 0 ? 'Hint, ' + hintsLeft + ' left for this box' : 'Hint, no hints left for this box');
     UP.undoUi(el.undo, S.undos, S.hist.length > 0, S.done);
     paintSlots();
     paintTyped();
@@ -166,7 +167,7 @@
     msg('Word cleared.');
     paintTyped();
   }
-  function placeWord(fromHint) {
+  function placeWord() {
     var slot = active(), target = cur().words[slot], next;
     S.hist.push({ i: slot, rev: Math.max(1, S.rev[slot] || 1) });
     if (S.hist.length > UNDO_MAX) S.hist.shift();
@@ -178,8 +179,7 @@
     paint();
     if (next === 3) { finish(false); return; }
     UP.sfx('ok');
-    if (fromHint) msg('Hint filled in word ' + (slot + 1) + ': ' + target + '. Word ' + (next + 1) + ' starts with ' + firstLetter(cur().words[next]) + '.');
-    else msg('Word ' + (slot + 1) + ' solved: ' + target + '. ' + firstLetter(cur().words[next]) + ' starts word ' + (next + 1) + '.');
+    msg('Word ' + (slot + 1) + ' solved: ' + target + '. ' + firstLetter(cur().words[next]) + ' starts word ' + (next + 1) + '.');
   }
   function submit() {
     if (!ready || !S || S.done) return;
@@ -189,18 +189,19 @@
     if (slot > 0 && w.charAt(0) !== firstLetter(target)) { msg('Word ' + n + ' must start with ' + firstLetter(target) + ' to continue the chain.'); UP.sfx('bad'); shake(); return; }
     if (w.length !== target.length) { msg('Word ' + n + ' has ' + target.length + ' letters, not ' + w.length + '.'); UP.sfx('bad'); shake(); return; }
     if (w !== target.toUpperCase()) { msg('Not the word for slot ' + n + '. Check it, or use Hint for the next letter.'); UP.sfx('bad'); shake(); return; }
-    placeWord(false);
+    placeWord();
   }
   function hint() {
     if (!ready || !S || S.done) return;
+    if ((S.hints || 0) >= HINT_MAX) { msg('No hints left for this box (max ' + HINT_MAX + ').'); UP.sfx('bad'); return; }
     var slot = active(), target = cur().words[slot], r = S.rev[slot] || 0, n = slot + 1;
+    if (r >= target.length) { msg('Word ' + n + ' is already fully revealed. Type it to solve.'); return; }
     S.hints++;
-    if (r >= target.length) { placeWord(true); return; }
     S.rev[slot] = r + 1;
     UP.sfx('tap');
     save();
     paint();
-    msg('Hint: letter ' + (r + 1) + ' of word ' + n + ' is ' + target.charAt(r).toUpperCase() + '. ' + (r + 1 >= target.length ? 'The word is fully revealed. Type it, or press Hint again to fill it in.' : ''));
+    msg('Hint: letter ' + (r + 1) + ' of word ' + n + ' is ' + target.charAt(r).toUpperCase() + '. ' + (r + 1 >= target.length ? 'The word is fully revealed. Type it to solve.' : ''));
   }
   function undo() {
     if (!ready || !S || S.done) return;
@@ -281,7 +282,7 @@
     var saved = store.get('state', null), s, i, act, pz, hist;
     solvedTotal = Math.max(0, Math.floor(Number(store.get('solved', 0)) || 0));
     if (validState(saved)) {
-      s = { p: saved.p, solved: saved.solved.slice(), rev: saved.rev.slice(), typed: '', hist: [], undos: Math.floor(saved.undos), hints: Math.floor(saved.hints), done: false };
+      s = { p: saved.p, solved: saved.solved.slice(), rev: saved.rev.slice(), typed: '', hist: [], undos: Math.floor(saved.undos), hints: Math.min(HINT_MAX, Math.floor(saved.hints)), done: false };
       pz = P[s.p];
       hist = Array.isArray(saved.hist) ? saved.hist : [];
       for (i = 0; i < hist.length; i++) if (validEntry(hist[i]) && hist[i].rev <= pz.words[hist[i].i].length) s.hist.push({ i: hist[i].i, rev: hist[i].rev });

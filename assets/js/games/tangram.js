@@ -5,14 +5,14 @@
    built by an exact tiling solver, so every target placement is a valid dissection of the
    outline. A piece locks when its shape and centroid match a free target of its own type
    (the two large triangles and the two small triangles are interchangeable). All seven locked
-   solves the silhouette. Hint places the next piece; there is no undo.
+   solves the silhouette. Hint places the next piece, up to 3 per silhouette; there is no undo.
    Reference: https://en.wikipedia.org/wiki/Tangram
    Progress (piece positions, rotations, locks, hints, solved list) persists in UP.store. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-game="tangram"]');
   if (!root || !window.UP) return;
-  var UP = window.UP, store = UP.store('tangram');
+  var UP = window.UP, store = UP.store('tangram'), HINT_MAX = 3;
   var DATA_URL = '/assets/data/tangram.json', S2 = Math.SQRT1_2, SNAP = 4.6, FIT = 82;
   var CANON = [
     [[0, 0], [4, 0], [2, 2]], [[0, 0], [4, 0], [2, 2]], [[0, 0], [2, 0], [0, 2]],
@@ -129,7 +129,11 @@
       poly.setAttribute('aria-pressed', String(sel === i));
     }
     var locked = sel >= 0 && S.pieces[sel][4] >= 0, noSel = sel < 0 || locked;
-    el.rotate.disabled = noSel; el.flip.disabled = noSel; el.hint.disabled = S.done || n >= 7;
+    var hintsLeft = Math.max(0, HINT_MAX - (S.hints || 0));
+    el.rotate.disabled = noSel; el.flip.disabled = noSel;
+    el.hint.disabled = S.done || n >= 7 || hintsLeft <= 0;
+    el.hint.textContent = 'Hint (' + hintsLeft + ')';
+    el.hint.setAttribute('aria-label', hintsLeft > 0 ? 'Place the next piece as a hint, ' + hintsLeft + ' left' : 'Hint, no hints left for this silhouette');
   }
 
   /* ---------- game flow ---------- */
@@ -224,6 +228,7 @@
   }
   function hint() {
     if (!S || S.done || overlayOpen()) return;
+    if ((S.hints || 0) >= HINT_MAX) { setStatus('No hints left for this silhouette (max ' + HINT_MAX + ').'); UP.sfx('bad'); return; }
     var i = -1, k;
     for (k = 0; k < 7; k++) if (S.pieces[k][4] < 0) { i = k; break; }
     if (i < 0) return;
@@ -286,7 +291,7 @@
     if (s && typeof s.lvl === 'number' && s.lvl >= 0 && s.lvl < data.p.length && s.lvl === Math.floor(s.lvl)) {
       setup(s.lvl);
       if (validState(s)) {
-        S = { v: 1, lvl: s.lvl, pieces: s.pieces.map(function (p) { return [p[0], p[1], p[2], p[3], p[4]]; }), hints: Math.max(0, Math.floor(Number(s.hints) || 0)), done: false, dismissed: !!s.dismissed };
+        S = { v: 1, lvl: s.lvl, pieces: s.pieces.map(function (p) { return [p[0], p[1], p[2], p[3], p[4]]; }), hints: Math.min(HINT_MAX, Math.max(0, Math.floor(Number(s.hints) || 0))), done: false, dismissed: !!s.dismissed };
         sel = -1; drag = null; buildSilhouette(); buildPieces(); restack();
         if (placedCount() === 7) { S.done = true; paint(); finish(true); return; }
         paint();
