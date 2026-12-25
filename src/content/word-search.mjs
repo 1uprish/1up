@@ -8,13 +8,13 @@ export default {
   tagline: 'Twelve hidden words, eight directions, one clock.',
   blurb: 'Find twelve hidden words in a 12×12 grid. They run in all eight directions, backwards too.',
   intro:
-    'Word Search hides twelve themed words inside a 12-by-12 grid of letters. Words run left, right, up, down and along both diagonals, and plenty of them read backwards. Drag from a word’s first letter to its last, or tap the two ends, and the grid marks it off. Clear all twelve to stop the clock, then pick another theme or shuffle a fresh grid.',
+    'Word Search hides twelve themed words inside a 12-by-12 grid of letters. Words run left, right, up, down and along both diagonals, and plenty of them read backwards. Drag from a word’s first letter to its last, or tap the two ends, and the grid marks it off. Clear all twelve to stop the clock, then pick another theme or shuffle a fresh grid. Each theme has a 60-word pool and every puzzle draws a fresh set of twelve.',
   howTo: [
     'Pick a theme, then scan the 12×12 grid for the twelve words listed beside it.',
     'Words run in all eight directions: across, down and diagonally at 45°, forwards or backwards.',
     'Drag from the first letter to the last, or tap the first letter and then the last. A selection must be a straight line.',
     'A correct word is highlighted in the grid and ticked off the list.',
-    'Find all twelve to stop the timer. Beat your best time for that theme, or press New puzzle to shuffle a fresh grid.',
+    'Find all twelve to stop the timer. Beat your best time for that theme, or press New puzzle to draw twelve words from the theme’s 60-word pool into a fresh grid.',
     'Example: if APPLE is on the list, drag from the A through the P’s to the E in one straight line, forwards or backwards.',
   ],
   tips: [
@@ -33,7 +33,7 @@ export default {
     },
     {
       q: 'Is every puzzle guaranteed to be solvable?',
-      a: 'Yes. Each grid is built by placing all twelve theme words first, as straight lines of at least four letters, and only then filling the empty squares with random letters. Every word on the list is on the grid.',
+      a: 'Yes. Each theme has a 60-word pool, and New puzzle draws twelve words for the grid. Those twelve are placed first as straight lines of at least four letters, then the empty squares are filled with random letters. Every word on the list is on the grid.',
     },
     {
       q: 'Are best times saved?',

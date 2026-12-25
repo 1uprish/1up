@@ -8,7 +8,7 @@ export default {
   tagline: 'Five lives, one hidden word and a gallows to keep at bay.',
   blurb: 'Guess the hidden word one letter at a time. You have five lives before the drawing is finished.',
   intro:
-    'Hangman is the classic letter-guessing game, played here with clean gallows linework and five lives. Pick one of five word packs, read the clue, then call letters from your keyboard or the on-screen keys. Every correct letter fills the blanks; every wrong one adds a stroke. Five wrong letters are allowed, and the sixth completes the drawing, so solve the word before the last stroke lands.',
+    'Hangman is the classic letter-guessing game, played here with clean gallows linework and five lives. Pick one of six word packs, read the clue, then call letters from your keyboard or the on-screen keys. Every correct letter fills the blanks; every wrong one adds a stroke. Five wrong letters are allowed, and the sixth completes the drawing, so solve the word before the last stroke lands.',
   howTo: [
     'Pick a word pack, then read the clue above the blanks.',
     'Guess a letter with your keyboard or the on-screen A to Z keys.',
@@ -43,7 +43,7 @@ export default {
   controls: [
     ['Guess a letter', ['A', '–', 'Z'], 'physical keyboard, or tap the on-screen keys'],
     ['Start a fresh word', ['New word'], 'skips the current word and resets your streak'],
-    ['Change pack', ['Animals', 'Countries', 'Food & Drink', 'Science', 'Sports'], 'pick any pack to start a word from it'],
+    ['Change pack', ['Animals', 'Countries', 'Food & Drink', 'Science', 'Sports', 'General'], 'pick any pack to start a word from it'],
   ],
   meta: { players: '1 player', time: '2–5 min', offline: true },
   stageMax: '600px',

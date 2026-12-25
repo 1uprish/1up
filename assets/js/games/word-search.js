@@ -21,12 +21,13 @@
   var DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var PACKS = [
-    { id: 'animals', name: 'Animals', words: ['ELEPHANT', 'GIRAFFE', 'PENGUIN', 'DOLPHIN', 'KANGAROO', 'OCTOPUS', 'CHEETAH', 'LEOPARD', 'TORTOISE', 'BUTTERFLY', 'SQUIRREL', 'HEDGEHOG'] },
-    { id: 'countries', name: 'Countries', words: ['PORTUGAL', 'ARGENTINA', 'AUSTRALIA', 'MOROCCO', 'NORWAY', 'VIETNAM', 'MEXICO', 'ICELAND', 'KENYA', 'CANADA', 'BRAZIL', 'EGYPT'] },
-    { id: 'food', name: 'Food', words: ['AVOCADO', 'CINNAMON', 'SPAGHETTI', 'CHOCOLATE', 'PINEAPPLE', 'PORRIDGE', 'BROCCOLI', 'PANCAKE', 'MUSTARD', 'PUMPKIN', 'LEMONADE', 'CHEDDAR'] },
-    { id: 'science', name: 'Science', words: ['GRAVITY', 'OXYGEN', 'VOLCANO', 'ELECTRON', 'MAGNET', 'MERCURY', 'TELESCOPE', 'BACTERIA', 'ENERGY', 'CRYSTAL', 'ORBIT', 'FOSSIL'] },
-    { id: 'sports', name: 'Sports', words: ['BADMINTON', 'MARATHON', 'SWIMMING', 'FOOTBALL', 'TENNIS', 'CRICKET', 'GYMNASTICS', 'VOLLEYBALL', 'ARCHERY', 'CYCLING', 'HOCKEY', 'BASEBALL'] },
+    { id: 'animals', name: 'Animals', words: ['ELEPHANT', 'GIRAFFE', 'PENGUIN', 'DOLPHIN', 'KANGAROO', 'OCTOPUS', 'CHEETAH', 'LEOPARD', 'TORTOISE', 'BUTTERFLY', 'SQUIRREL', 'HEDGEHOG', 'ALLIGATOR', 'ANTELOPE', 'BABOON', 'BADGER', 'BEAVER', 'BISON', 'CAMEL', 'CHIMP', 'COBRA', 'COUGAR', 'COYOTE', 'CRAB', 'CROCODILE', 'DEER', 'DONKEY', 'EAGLE', 'FALCON', 'FERRET', 'FLAMINGO', 'FROG', 'GAZELLE', 'GECKO', 'GORILLA', 'HERON', 'HIPPO', 'HORSE', 'HYENA', 'IGUANA', 'JAGUAR', 'JELLYFISH', 'KOALA', 'LEMUR', 'LIZARD', 'LOBSTER', 'MONKEY', 'MOOSE', 'OTTER', 'PANDA', 'PARROT', 'PEACOCK', 'PELICAN', 'RABBIT', 'RACCOON', 'ROOSTER', 'SALMON', 'SCORPION', 'SEAL', 'SHARK'] },
+    { id: 'countries', name: 'Countries', words: ['PORTUGAL', 'ARGENTINA', 'AUSTRALIA', 'MOROCCO', 'NORWAY', 'VIETNAM', 'MEXICO', 'ICELAND', 'KENYA', 'CANADA', 'BRAZIL', 'EGYPT', 'ALGERIA', 'ANGOLA', 'AUSTRIA', 'BELGIUM', 'BOLIVIA', 'CHILE', 'CHINA', 'COLOMBIA', 'CROATIA', 'CUBA', 'DENMARK', 'ECUADOR', 'FINLAND', 'FRANCE', 'GERMANY', 'GHANA', 'GREECE', 'HUNGARY', 'INDIA', 'INDONESIA', 'IRAN', 'IRELAND', 'ISRAEL', 'ITALY', 'JAMAICA', 'JORDAN', 'LAOS', 'LATVIA', 'LEBANON', 'LIBYA', 'MALAYSIA', 'MALI', 'MALTA', 'NEPAL', 'NIGERIA', 'OMAN', 'PAKISTAN', 'PERU', 'POLAND', 'QATAR', 'ROMANIA', 'RUSSIA', 'SENEGAL', 'SERBIA', 'SPAIN', 'SUDAN', 'SWEDEN', 'SYRIA'] },
+    { id: 'food', name: 'Food', words: ['AVOCADO', 'CINNAMON', 'SPAGHETTI', 'CHOCOLATE', 'PINEAPPLE', 'PORRIDGE', 'BROCCOLI', 'PANCAKE', 'MUSTARD', 'PUMPKIN', 'LEMONADE', 'CHEDDAR', 'ALMOND', 'APPLE', 'BACON', 'BAGEL', 'BANANA', 'BEANS', 'BISCUIT', 'BREAD', 'BURGER', 'BUTTER', 'CABBAGE', 'CAKE', 'CARROT', 'CEREAL', 'CHEESE', 'CHERRY', 'CHILI', 'COOKIE', 'CORN', 'CUCUMBER', 'CURRY', 'DOUGHNUT', 'GARLIC', 'GINGER', 'GRAPES', 'HONEY', 'ICECREAM', 'LEMON', 'LETTUCE', 'MANGO', 'MELON', 'NOODLES', 'OATS', 'OLIVE', 'ONION', 'ORANGE', 'PASTA', 'PEACH', 'PEANUT', 'PEPPER', 'PIZZA', 'POTATO', 'RICE', 'SALAD', 'SALSA', 'SANDWICH', 'SOUP', 'STEAK'] },
+    { id: 'science', name: 'Science', words: ['GRAVITY', 'OXYGEN', 'VOLCANO', 'ELECTRON', 'MAGNET', 'MERCURY', 'TELESCOPE', 'BACTERIA', 'ENERGY', 'CRYSTAL', 'ORBIT', 'FOSSIL', 'ATOM', 'ACID', 'BIOLOGY', 'CARBON', 'CELL', 'CHEMISTRY', 'CLIMATE', 'COMET', 'CURRENT', 'DINOSAUR', 'QUAKE', 'ECOLOGY', 'ELECTRIC', 'ELEMENT', 'FUSION', 'GALAXY', 'GENETICS', 'HABITAT', 'HELIUM', 'INSECT', 'LASER', 'LIQUID', 'MAGNETIC', 'MASS', 'METAL', 'METEOR', 'MICROBE', 'MINERAL', 'MOLECULE', 'NEUTRON', 'NUCLEUS', 'PARTICLE', 'PHYSICS', 'PLANET', 'PLASMA', 'PROTON', 'RADIATION', 'RAINBOW', 'REACTOR', 'ROCKET', 'SEED', 'SOLAR', 'SPECIES', 'STAR', 'TISSUE', 'VACUUM', 'VAPOR', 'VENUS'] },
+    { id: 'sports', name: 'Sports', words: ['BADMINTON', 'MARATHON', 'SWIMMING', 'FOOTBALL', 'TENNIS', 'CRICKET', 'GYMNASTICS', 'VOLLEYBALL', 'ARCHERY', 'CYCLING', 'HOCKEY', 'BASEBALL', 'ATHLETICS', 'NETBALL', 'BILLIARDS', 'BOBSLEIGH', 'BOWLING', 'BOXING', 'CANOEING', 'CLIMBING', 'CROQUET', 'DARTS', 'DIVING', 'RIDING', 'FENCING', 'FISHING', 'GOLF', 'HANDBALL', 'HURDLING', 'JAVELIN', 'JUDO', 'KARATE', 'KAYAKING', 'LACROSSE', 'LUGE', 'PADDLING', 'POLO', 'ROWING', 'RUGBY', 'RUNNING', 'SAILING', 'SHOOTING', 'SKATING', 'SKIING', 'SNOWBOARD', 'SOCCER', 'SOFTBALL', 'SQUASH', 'SURFING', 'TAEKWONDO', 'TRIATHLON', 'WATERPOLO', 'WRESTLING', 'YACHTING', 'PENTATHLON', 'CANYONING', 'SLALOM', 'SKEET', 'RAFTING', 'KICKBOXING'] },
   ];
+  var PICK = 12;
   var packsById = {};
   PACKS.forEach(function (p) { packsById[p.id] = p; });
   var DEFAULT_NOTE = 'Drag or tap first to last. 8 directions, backwards too.';
@@ -453,17 +454,27 @@
   }
 
   /* ---------- game flow ---------- */
+  function pickWords(pack) {
+    var idx = [], i, j, t;
+    for (i = 0; i < pack.words.length; i++) idx.push(i);
+    for (i = idx.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1)); t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    idx = idx.slice(0, PICK).sort(function (a, b) { return a - b; });
+    return idx.map(function (k) { return pack.words[k]; });
+  }
   function newPuzzle(themeId, focus) {
     resultToken++;
     clearTimeout(noteTimer);
     clearTimeout(flashTimer);
     el.overlay.replaceChildren();
     var pack = packOf(themeId);
-    var gen = generate(pack.words);
+    var picks = pickWords(pack);
+    var gen = generate(picks);
     state = {
       theme: pack.id,
       grid: gen.grid,
-      words: pack.words.map(function (w) { return { w: w, cells: gen.cellsByWord[w].slice() }; }),
+      words: picks.map(function (w) { return { w: w, cells: gen.cellsByWord[w].slice() }; }),
       found: [],
       elapsed: 0,
       over: false,
@@ -519,7 +530,7 @@
     var pack = packsById[s.theme];
     if (!pack) return false;
     if (typeof s.grid !== 'string' || s.grid.length !== N * N || !/^[A-Z]+$/.test(s.grid)) return false;
-    if (!Array.isArray(s.words) || s.words.length !== pack.words.length) return false;
+    if (!Array.isArray(s.words) || s.words.length !== PICK) return false;
     var seen = {}, i, k;
     for (i = 0; i < s.words.length; i++) {
       var item = s.words[i];
@@ -537,7 +548,7 @@
         if (s.grid.charAt(idx) !== item.w.charAt(k)) return false;
       }
     }
-    if (!Array.isArray(s.found) || s.found.length > pack.words.length) return false;
+    if (!Array.isArray(s.found) || s.found.length > s.words.length) return false;
     for (i = 0; i < s.found.length; i++) {
       if (typeof s.found[i] !== 'string' || pack.words.indexOf(s.found[i]) === -1 || s.found.indexOf(s.found[i]) !== i) return false;
     }

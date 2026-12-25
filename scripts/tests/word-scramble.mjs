@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../../assets/js/games/word-scramble.js', import.meta.url), 'utf8');
 const WORDS = eval(src.match(/var WORDS = (\[[\s\S]*?\n  \]);/)[1]);
-const CATS = ['Animals', 'Food & Drink', 'Science & Nature'];
+const CATS = eval(src.match(/var CATS = (\[[^\]]+\]);/)[1]);
 
 export default async function ({ page, ok, shot }) {
   const get = (k) => page.evaluate((k) => JSON.parse(localStorage.getItem('1up:v1:word-scramble:' + k) || 'null'), k);
@@ -40,13 +40,13 @@ export default async function ({ page, ok, shot }) {
   };
 
   /* ---------- pool integrity (read from the shipped JS) ---------- */
-  ok(WORDS.length >= 60, `word pool has ${WORDS.length} words (60+)`);
+  ok(WORDS.length >= 300, `word pool has ${WORDS.length} words (300+)`);
   const uniq = new Set(WORDS.map((w) => w[0]));
   ok(uniq.size === WORDS.length, 'no duplicate answers in the pool');
   ok(WORDS.every((w) => /^[A-Z]{4,9}$/.test(w[0])), 'every word is A–Z only, 4–9 letters');
   ok(WORDS.every((w) => typeof w[1] === 'string' && w[1].length >= 12 && !/[!]/.test(w[1])), 'every word has a real clue');
-  const catCounts = [0, 1, 2].map((c) => WORDS.filter((w) => w[2] === c).length);
-  ok(catCounts.every((n) => n >= 15), `three categories are populated (${catCounts.join(' / ')})`);
+  const catCounts = CATS.map((_, i) => WORDS.filter((w) => w[2] === i).length);
+  ok(catCounts.every((n) => n >= 15), `every category is populated (${catCounts.join(' / ')})`);
 
   /* ---------- initial state ---------- */
   await page.evaluate(() => {

@@ -2335,10 +2335,14 @@ const NEW_PATTERNS = [
   "###.....######.....######.....###...#.....##...#.....##...#####...##.....#...##.....#...###.....######.....######.....###"
 ];
 
-/* 12 distinct new grids + 4 extra fresh fills on quick grids = 16 new puzzles. */
+/* Expand the archive to 200 puzzles (10 original + 190 new), cycling the 12
+   validated block patterns with unique seed bases. */
+const TARGET_TOTAL = 200;
 const TASKS = [];
-for (let pi = 0; pi < NEW_PATTERNS.length; pi++) TASKS.push({ pattern: pi, seedBase: 1000 + pi * 97 });
-for (const pi of [4, 5, 6, 8]) TASKS.push({ pattern: pi, seedBase: 5000 + pi * 97 });
+for (let n = 0; n < TARGET_TOTAL - BASE_COUNT; n++) {
+  const pi = n % NEW_PATTERNS.length;
+  TASKS.push({ pattern: pi, seedBase: 1000 + n * 149, round: Math.floor(n / NEW_PATTERNS.length) });
+}
 
 /* ---------- slot layout (mirrors parsePuzzle in assets/js/games/crossword.js) ---------- */
 function slotsOf(rows) {

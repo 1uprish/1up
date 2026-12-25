@@ -189,6 +189,39 @@ const CLUES = {
   ZEST: 'Citrus peel; enthusiasm',
 };
 
+/* ---------- widen the clue bank for extra generated mini fills ---------- */
+for (const file of ['mini-crossword', 'crossword']) {
+  try {
+    const d = JSON.parse(readFileSync(join(root, 'assets/data', file + '.json'), 'utf8'));
+    for (const p of d.puzzles || []) {
+      for (const [ak, ck] of [['a', 'ca'], ['d', 'cd']]) {
+        const A = p[ak] || [], C = p[ck] || [];
+        if (A.length !== C.length) continue;
+        for (let i = 0; i < A.length; i++) {
+          const w = String(A[i] || '').toUpperCase(), c = String(C[i] || '').trim();
+          if (!/^[A-Z]{3,5}$/.test(w) || CLUES[w] || c.length < 4) continue;
+          if (c.length < 8 || c.length > 60 || /[_?]/.test(c)) continue;
+          if (new RegExp('\\b' + w + '\\b', 'i').test(c)) continue;
+          CLUES[w] = c[0].toUpperCase() + c.slice(1);
+        }
+      }
+    }
+  } catch (e) {}
+}
+function addMiniClue(w, c) {
+  w = String(w || '').trim().toUpperCase(); c = String(c || '').trim();
+  if (!/^[A-Z]{3,5}$/.test(w) || CLUES[w] || c.length < 4 || c.length > 75 || /[_?]/.test(c)) return;
+  if (new RegExp('\\b' + w + '\\b', 'i').test(c)) return;
+  CLUES[w] = c[0].toUpperCase() + c.slice(1);
+}
+try {
+  const extra4 = JSON.parse(readFileSync(join(root, 'scripts/mini-extra-clues.json'), 'utf8'));
+  for (const [w, c] of Object.entries(extra4)) addMiniClue(w, c);
+  for (const m of readFileSync(join(root, 'assets/js/games/hangman.js'), 'utf8').matchAll(/\['([A-Z]+)',\s*'([^']+)'\]/g)) addMiniClue(m[1], m[2]);
+  for (const m of readFileSync(join(root, 'assets/js/games/word-scramble.js'), 'utf8').matchAll(/\['([A-Z]+)',\s*'([^']+)',\s*[0-9]+\]/g)) addMiniClue(m[1], m[2]);
+  for (const r of JSON.parse(readFileSync(join(root, 'assets/data/word-tiles.json'), 'utf8')).rounds) for (const a of r.answers) addMiniClue(a, r.clue);
+} catch (e) {}
+
 /* ---------- authored new fills (five across, five down; 4,5,5,5,4 pattern) ---------- */
 const BLOCK = '#.......................#';
 const NEW_FILLS = [
@@ -213,6 +246,102 @@ const NEW_FILLS = [
   { a: ['CLIP', 'CHINA', 'HINTS', 'ALERT', 'PESO'], d: ['CHILE', 'LINES', 'INTRO', 'PAST', 'CHAP'] },
   { a: ['SLUR', 'SCOPE', 'LEASE', 'ENDED', 'WEST'], d: ['SCENE', 'LOADS', 'UPSET', 'REED', 'SLEW'] },
 ];
+
+/* ---------- deterministic extra fills across all valid symmetric 5x5 mini patterns ---------- */
+function buildExtraFills(count) {
+  const all = Object.keys(CLUES);
+  const byLen = {
+    3: all.filter((w) => w.length === 3),
+    4: all.filter((w) => w.length === 4),
+    5: all.filter((w) => w.length === 5).slice(0, 800),
+  };
+  const pref = { 3: new Set(), 4: new Set(), 5: new Set() };
+  for (const len of [3, 4, 5]) for (const w of byLen[len]) for (let k = 1; k <= len; k++) pref[len].add(w.slice(0, k));
+
+  /* All 180-degree-symmetric block maps with 2-8 blocks, five across, five down,
+     and every run at least three letters. */
+  const pairs = [];
+  for (let i = 0; i < 25; i++) { const j = 24 - i; if (i <= j) pairs.push([i, j]); }
+  const patterns = [];
+  for (let mask = 1; mask < (1 << pairs.length); mask++) {
+    const blocks = new Set();
+    for (let k = 0; k < pairs.length; k++) if ((mask >> k) & 1) { blocks.add(pairs[k][0]); blocks.add(pairs[k][1]); }
+    if (blocks.size < 2 || blocks.size > 8) continue;
+    const b = []; for (let i = 0; i < 25; i++) b.push(blocks.has(i));
+    const rows = [];
+    for (let r = 0; r < 5; r++) { let cs = []; for (let c = 0; c < 5; c++) { const cell = r * 5 + c; if (b[cell]) { if (cs.length) rows.push(cs); cs = []; } else cs.push(cell); } if (cs.length) rows.push(cs); }
+    const cols = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+      const i = r * 5 + c;
+      if (b[i]) continue;
+      if (r === 0 || b[i - 5]) { const cs = []; let q = i; while (q < 25 && !b[q]) { cs.push(q); q += 5; } cols.push(cs); }
+    }
+    if (rows.length !== 5 || cols.length !== 5 || rows.concat(cols).some((x) => x.length < 3)) continue;
+    const maskStr = b.map((x) => (x ? '#' : '.')).join('');
+    if (patterns.some((p) => p.maskStr === maskStr)) continue;
+    patterns.push({ maskStr, b, rows, cols });
+  }
+
+  function solve(pattern, seed, limit) {
+    const downAt = {};
+    pattern.cols.forEach((cs, ci) => cs.forEach((cell, pos) => { downAt[cell] = [ci, pos]; }));
+    let x = seed >>> 0;
+    const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+    const pools = {};
+    for (const len of [3, 4, 5]) {
+      const arr = byLen[len].slice();
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      pools[len] = arr;
+    }
+    const rowWords = [], colWords = pattern.cols.map(() => ''), sols = [];
+    function dfs(r) {
+      if (sols.length >= limit) return;
+      if (r === 5) { sols.push({ a: rowWords.slice(), d: colWords.slice() }); return; }
+      const cells = pattern.rows[r], len = cells.length;
+      for (const w of pools[len]) {
+        if (rowWords.includes(w)) continue;
+        const old = colWords.slice();
+        let ok = true;
+        for (let k = 0; k < cells.length; k++) {
+          const [ci, pos] = downAt[cells[k]];
+          if (pos !== colWords[ci].length) { ok = false; break; }
+          const pre = colWords[ci] + w[k];
+          if (!pref[pattern.cols[ci].length].has(pre)) { ok = false; break; }
+          colWords[ci] = pre;
+        }
+        if (!ok) { for (let c = 0; c < 5; c++) colWords[c] = old[c]; continue; }
+        rowWords.push(w);
+        dfs(r + 1);
+        rowWords.pop();
+        for (let c = 0; c < 5; c++) colWords[c] = old[c];
+        if (sols.length >= limit) return;
+      }
+    }
+    dfs(0);
+    return sols;
+  }
+
+  const out = [], seen = new Set(NEW_FILLS.map((f) => BLOCK + '|' + f.a.join('') + '|' + f.d.join('')));
+  try { for (const p of JSON.parse(readFileSync(dataPath, 'utf8')).puzzles || []) seen.add(p.b + '|' + p.a.join('').toUpperCase() + '|' + p.d.join('').toUpperCase()); } catch (e) {}
+  let seeds = 0;
+  while (out.length < count) {
+    for (const pattern of patterns) {
+      if (out.length >= count) break;
+      seeds++;
+      for (const sol of solve(pattern, seeds, 2)) {
+        if (new Set(sol.a.concat(sol.d)).size < 10) continue;
+        const sig = pattern.maskStr + '|' + sol.a.join('') + '|' + sol.d.join('');
+        if (seen.has(sig)) continue;
+        seen.add(sig);
+        out.push({ b: pattern.maskStr, a: sol.a, d: sol.d });
+        if (out.length >= count) break;
+      }
+    }
+    if (seeds > 50000) break;
+  }
+  if (out.length < count) throw new Error('Only found ' + out.length + ' extra mini fills; needed ' + count);
+  return out;
+}
 
 /* ---------- independent parser mirroring the game's loadData/parsePuzzle ---------- */
 function parsePuzzle(raw) {
@@ -299,8 +428,11 @@ const baseCount = 17;
 const base = bank.puzzles.slice(0, baseCount);
 const baseJson = JSON.stringify(base);
 
-const newPuzzles = NEW_FILLS.map((f) => ({
-  b: BLOCK,
+const MINI_TARGET_TOTAL = 300;
+const EXTRA_FILLS = buildExtraFills(Math.max(0, MINI_TARGET_TOTAL - baseCount - NEW_FILLS.length));
+const ALL_FILLS = NEW_FILLS.concat(EXTRA_FILLS);
+const newPuzzles = ALL_FILLS.map((f) => ({
+  b: f.b || BLOCK,
   a: f.a,
   d: f.d,
   ca: f.a.map((w) => {
@@ -330,17 +462,17 @@ function validate(all) {
     else {
       for (let k = 0; k < 25; k++) if ((raw.b[k] === '#') !== (raw.b[24 - k] === '#')) { errs.push(tag + ' asymmetric block map'); break; }
       const blocks = [...raw.b].filter((c) => c === '#').length;
-      if (blocks !== 2) errs.push(tag + ' expected 2 blocks, got ' + blocks);
+      if (blocks < 2 || blocks > 8 || blocks % 2 !== 0) errs.push(tag + ' bad block count ' + blocks);
     }
     const pz = parsePuzzle(raw);
     if (!pz) { errs.push(tag + ' does not parse'); return; }
     if (pz.across.length !== 5 || pz.down.length !== 5) errs.push(tag + ' expected 5 across and 5 down');
-    if (pz.cells.length !== 23) errs.push(tag + ' expected 23 white cells, got ' + pz.cells.length);
+    if (pz.cells.length !== 25 - [...raw.b].filter((c) => c === '#').length) errs.push(tag + ' white cell count mismatch');
     if (raw.a.length !== 5 || raw.d.length !== 5 || raw.ca.length !== 5 || raw.cd.length !== 5) errs.push(tag + ' expected 5 answers and clues each way');
     const seen = new Set();
     for (const en of pz.entries) {
       const W = en.word.toUpperCase();
-      if (W.length !== en.cells.length || (W.length !== 4 && W.length !== 5)) errs.push(tag + ' bad length ' + W);
+      if (W.length !== en.cells.length || W.length < 3 || W.length > 5) errs.push(tag + ' bad length ' + W);
       if (!/^[A-Z]+$/.test(W)) errs.push(tag + ' non-letter answer ' + W);
       if (seen.has(W)) errs.push(tag + ' duplicate answer ' + W);
       seen.add(W);
@@ -348,7 +480,7 @@ function validate(all) {
       if (!dict.has(en.word)) errs.push(tag + ' answer not in dictionary ' + W);
       const clue = en.clue;
       if (!clue || clue.trim().length < 3) errs.push(tag + ' clue too short for ' + W);
-      if (clue && clue.toLowerCase().includes(W.toLowerCase())) errs.push(tag + ' clue contains answer ' + W + ' (' + clue + ')');
+      if (clue && new RegExp('\\b' + W + '\\b', 'i').test(clue)) errs.push(tag + ' clue contains answer ' + W + ' (' + clue + ')');
     }
     const nums = Object.values(pz.num);
     if (nums.join(',') !== nums.map((_, k) => k + 1).join(',')) errs.push(tag + ' numbering not sequential');

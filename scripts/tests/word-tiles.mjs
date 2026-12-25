@@ -169,7 +169,7 @@ export default async function ({ page, ok, shot }) {
   const partial = r2.answers[0].slice(0, 2);
   await tapTiles(partial);
   ok((await txt('[data-wt-word]')) === partial.toUpperCase().split('').join(' '), 'tiles build a partial word');
-  await page.click('.wt-tile[aria-pressed="true"]');
+  await page.locator('.wt-tile[aria-pressed="true"]', { hasText: partial.charAt(1).toUpperCase() }).first().click();
   ok((await txt('[data-wt-word]')) === partial.charAt(0).toUpperCase(), 'tapping a used tile takes that letter back');
   await tapTiles(partial.slice(1));
   const bonus = await page.evaluate(() => {

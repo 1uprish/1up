@@ -26,11 +26,11 @@ export default {
   faq: [
     {
       q: 'Are the crosswords original?',
-      a: 'Yes. All 26 grids and every clue were written for 1UP Games. Each grid has 180-degree rotational symmetry, every answer square is checked by both an across and a down answer, and no answer is repeated inside a puzzle.',
+      a: 'Yes. All 200 grids and every clue were written or generated for 1UP Games. Each grid has 180-degree rotational symmetry, every answer square is checked by both an across and a down answer, and no answer is repeated inside a puzzle.',
     },
     {
       q: 'How does the daily puzzle work?',
-      a: 'Daily puzzle number 1 went live on 1 January 2026. The 26 puzzles are shuffled into a fresh random order for each 26-day cycle, so every grid appears once before any repeat. Everyone playing on the same date gets the same grid, and an old date is replaced by that day’s puzzle rather than left open.',
+      a: 'Daily puzzle number 1 went live on 1 January 2026. The 200 puzzles are shuffled into a fresh random order for each 200-day cycle, so every grid appears once before any repeat. Everyone playing on the same date gets the same grid, and an old date is replaced by that day’s puzzle rather than left open.',
     },
     {
       q: 'What is the difference between Check and Reveal?',

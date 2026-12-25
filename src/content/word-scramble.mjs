@@ -37,7 +37,7 @@ export default {
     },
     {
       q: 'Can the same word come up twice in one game?',
-      a: 'No. Every game draws ten different words from a pool of 63 across Animals, Food & Drink and Science & Nature, so a word never repeats inside a single game.',
+      a: 'No. Every game draws ten different words from a pool of 300 across Animals, Food & Drink, Science & Nature and General Knowledge, so a word never repeats inside a single game.',
     },
   ],
   controls: [

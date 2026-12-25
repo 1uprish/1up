@@ -1,11 +1,8 @@
 // Word Search — per-game test module (WIP harness + `npm run test`).
-const PACKS = {
-  animals: ['ELEPHANT', 'GIRAFFE', 'PENGUIN', 'DOLPHIN', 'KANGAROO', 'OCTOPUS', 'CHEETAH', 'LEOPARD', 'TORTOISE', 'BUTTERFLY', 'SQUIRREL', 'HEDGEHOG'],
-  countries: ['PORTUGAL', 'ARGENTINA', 'AUSTRALIA', 'MOROCCO', 'NORWAY', 'VIETNAM', 'MEXICO', 'ICELAND', 'KENYA', 'CANADA', 'BRAZIL', 'EGYPT'],
-  food: ['AVOCADO', 'CINNAMON', 'SPAGHETTI', 'CHOCOLATE', 'PINEAPPLE', 'PORRIDGE', 'BROCCOLI', 'PANCAKE', 'MUSTARD', 'PUMPKIN', 'LEMONADE', 'CHEDDAR'],
-  science: ['GRAVITY', 'OXYGEN', 'VOLCANO', 'ELECTRON', 'MAGNET', 'MERCURY', 'TELESCOPE', 'BACTERIA', 'ENERGY', 'CRYSTAL', 'ORBIT', 'FOSSIL'],
-  sports: ['BADMINTON', 'MARATHON', 'SWIMMING', 'FOOTBALL', 'TENNIS', 'CRICKET', 'GYMNASTICS', 'VOLLEYBALL', 'ARCHERY', 'CYCLING', 'HOCKEY', 'BASEBALL'],
-};
+import { readFileSync } from 'node:fs';
+const src = readFileSync(new URL('../../assets/js/games/word-search.js', import.meta.url), 'utf8');
+const PACKS = {};
+for (const pack of eval(src.match(/var PACKS = (\[[\s\S]*?\n  \]);/)[1])) PACKS[pack.id] = pack.words;
 const THEME_NAMES = { animals: 'Animals', countries: 'Countries', food: 'Food', science: 'Science', sports: 'Sports' };
 const N = 12;
 const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -92,6 +89,7 @@ export default async function ({ page, ok, shot }) {
   ok(chips.join('|') === 'Animals|Countries|Food|Science|Sports', `five theme chips render (${chips.join(', ')})`);
   ok((await page.locator('[data-themes] .wsr-theme.is-on').textContent()).trim() === 'Animals', 'Animals theme active first');
   ok((await page.locator('[data-themes] .wsr-theme').first().getAttribute('aria-pressed')) === 'true', 'active theme exposes aria-pressed');
+  ok(Object.values(PACKS).every((w) => w.length >= 60) && Object.values(PACKS).reduce((a, w) => a + w.length, 0) >= 300, 'five themes hold at least 300 words in total');
   ok((await page.locator('[data-grid] .wsr-cell').count()) === 144, '12×12 grid renders 144 cells');
   ok((await text('[data-found]')) === '0/12' && (await text('[data-left]')) === '12 left' && (await text('[data-best]')) === '–', 'HUD starts at 0/12, 12 left, no best yet');
   const grid0 = await gridStr();
@@ -102,7 +100,7 @@ export default async function ({ page, ok, shot }) {
   ok(err === '', `initial puzzle is valid and all 12 words are on the grid${err ? ' (' + err + ')' : ''}`);
   ok([...grid0].filter((ch) => /[A-Z]/.test(ch)).length === 144, 'random fill letters complete the grid');
   let wd = await wordsDom();
-  ok(wd.map((x) => x.w).join(',') === PACKS.animals.join(','), 'word list shows the 12 Animals words in pack order');
+  ok(wd.length === 12 && wd.every((x) => PACKS.animals.includes(x.w)) && wd.every((x, i) => i === 0 || PACKS.animals.indexOf(wd[i - 1].w) < PACKS.animals.indexOf(x.w)), 'word list shows 12 Animals words picked from the 60-word pool in pack order');
   ok(wd.every((x) => !x.found && x.mark === '' && !x.struck), 'word list starts unticked');
   ok((await page.locator('[data-grid] .wsr-cell[tabindex="0"]').count()) === 1, 'grid uses a single roving tab stop');
   ok((await page.locator('[data-grid] .wsr-cell[role="gridcell"]').count()) === 144, 'cells expose role=gridcell');
@@ -247,7 +245,7 @@ export default async function ({ page, ok, shot }) {
   ok((await text('[data-found]')) === '0/12' && (await text('[data-best]')) === '–' && (await text('[data-time]')) === '0:00', 'Countries starts at 0/12 with no best and a reset timer');
   err = checkPuzzle(s, gridC);
   ok(err === '', `Countries puzzle is valid and solvable${err ? ' (' + err + ')' : ''}`);
-  ok((await wordsDom()).map((x) => x.w).join(',') === PACKS.countries.join(','), 'word list switches to the 12 Countries words');
+  ok((await wordsDom()).length === 12 && (await wordsDom()).every((x) => PACKS.countries.includes(x.w) && s.words.some((y) => y.w === x.w)), 'word list switches to 12 Countries words picked from the pool');
 
   /* ---------- save/resume across reload + best display ---------- */
   await page.evaluate(() => { const b = JSON.parse(localStorage.getItem('1up:v1:word-search:best') || '{}'); b.countries = 42; localStorage.setItem('1up:v1:word-search:best', JSON.stringify(b)); });
@@ -255,7 +253,7 @@ export default async function ({ page, ok, shot }) {
   ok((await text('[data-best]')) === '0:42', 'saved per-theme best time loads into the HUD (0:42)');
   s = await state();
   ok(s.theme === 'countries' && s.found.length === 0 && (await gridStr()) === gridC, 'reload restores the in-progress Countries grid');
-  const cw1 = PACKS.countries[0];
+  const cw1 = s.words[0].w;
   const ci1 = findWord(gridC, cw1);
   await dragPath(ci1);
   ok((await text('[data-found]')) === '1/12' && (await state()).found.join(',') === cw1, `first Countries word (${cw1}) found by drag`);
@@ -269,7 +267,7 @@ export default async function ({ page, ok, shot }) {
   ok((await page.locator('[data-lines] .wsr-line--found').count()) === 1, 'reload redraws the permanent found line');
   ok((await text('[data-found]')) === '1/12' && (await text('[data-left]')) === '11 left', 'reload keeps the found counter');
   ok((await text('[data-time]')) !== '0:00', 'timer resumes from saved elapsed time after reload');
-  const cw2 = PACKS.countries[1];
+  const cw2 = s.words[1].w;
   const ci2 = findWord(gridC, cw2);
   await tapPath(ci2);
   ok((await text('[data-found]')) === '2/12' && (await state()).found.length === 2, `two-tap selection still works after reload (${cw2})`);
@@ -288,7 +286,7 @@ export default async function ({ page, ok, shot }) {
   ok(err === '', `reshuffled Countries grid is valid${err ? ' (' + err + ')' : ''}`);
 
   /* ---------- switching theme mid-puzzle abandons the grid ---------- */
-  const cx = findWord(gridC2, PACKS.countries[3]);
+  const cx = findWord(gridC2, s.words[3].w);
   await tapPath(cx);
   ok((await text('[data-found]')) === '1/12', 'one word found before switching theme');
   await page.click('[data-themes] [data-theme="sports"]');
@@ -297,7 +295,7 @@ export default async function ({ page, ok, shot }) {
   const gridS = await gridStr();
   ok(s.theme === 'sports' && s.found.length === 0 && (await text('[data-found]')) === '0/12', 'Sports chip abandons the round and starts a Sports puzzle');
   ok((await page.locator('[data-themes] [data-theme="sports"]').getAttribute('aria-pressed')) === 'true' && (await page.locator('[data-themes] .wsr-theme.is-on').count()) === 1, 'Sports chip is the only pressed theme');
-  ok((await wordsDom()).map((x) => x.w).join(',') === PACKS.sports.join(','), 'word list switches to the 12 Sports words');
+  ok((await wordsDom()).length === 12 && (await wordsDom()).every((x) => PACKS.sports.includes(x.w) && s.words.some((y) => y.w === x.w)), 'word list switches to 12 Sports words picked from the pool');
   err = checkPuzzle(s, gridS);
   ok(err === '', `Sports puzzle is valid and solvable${err ? ' (' + err + ')' : ''}`);
   bm = await bestMap();
@@ -320,7 +318,7 @@ export default async function ({ page, ok, shot }) {
   ok(err === '', `recovered Sports puzzle is valid${err ? ' (' + err + ')' : ''}`);
 
   /* ---------- 1280×800 laptop fold + dark mode ---------- */
-  const sx = findWord(gridS2, PACKS.sports[0]);
+  const sx = findWord(gridS2, s.words[0].w);
   await dragPath(sx);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.waitForTimeout(200);
@@ -372,7 +370,8 @@ export default async function ({ page, ok, shot }) {
 
   /* ---------- finish Sports on mobile with tap-tap and drag → win overlay ---------- */
   const lettersS = await gridStr();
-  let pendingS = PACKS.sports.filter((w) => w !== PACKS.sports[0]);
+  const sMobile = await state();
+  let pendingS = sMobile.words.slice(1).map((x) => x.w);
   let count = 1;
   let turn = 0;
   for (const w of pendingS) {

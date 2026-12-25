@@ -32,7 +32,7 @@ export default async function ({ page, ok, shot }) {
   await page.reload({ waitUntil: 'networkidle' });
   ok((await page.locator('[data-game="hangman"]').count()) === 1, 'root element renders');
   const packNames = (await page.locator('[data-packs] .hng-pack').allTextContents()).map((s) => s.trim());
-  ok(packNames.join('|') === 'Animals|Countries|Food & Drink|Science|Sports', `five word packs in order (${packNames.join(', ')})`);
+  ok(packNames.join('|') === 'Animals|Countries|Food & Drink|Science|Sports|General', `six word packs in order (${packNames.join(', ')})`);
   ok((await page.locator('[data-packs] .hng-pack.is-on').textContent()).trim() === 'Animals', 'Animals pack active by default');
   ok((await page.locator('[data-packs] .hng-pack').first().getAttribute('aria-pressed')) === 'true', 'active pack exposes aria-pressed');
   ok((await page.locator('[data-kb] .hng-key').count()) === 26, 'on-screen keyboard has 26 letters');

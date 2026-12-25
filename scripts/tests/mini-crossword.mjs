@@ -133,13 +133,15 @@ export default async function ({ page, ok, shot }) {
 
   /* ============ A. puzzle bank validity (independent of the game parser) ============ */
   ok(BANK.v === 1 && Array.isArray(PUZZLES), 'bank file parses with a version and puzzle list');
-  ok(N >= 12 && N === REF.length, `bank holds ${N} puzzles (need at least 12)`);
+  ok(N >= 300 && N === REF.length, `bank holds ${N} puzzles (need at least 300)`);
   {
     const errs = [], grids = new Set(), answersAll = new Set();
     PUZZLES.forEach((raw, i) => {
       const r = REF[i], tag = '#' + (i + 1);
       if (typeof raw.b !== 'string' || raw.b.length !== 25 || !/^[.#]+$/.test(raw.b)) errs.push(tag + ' bad block string');
       for (let k = 0; k < 25; k++) if (r.blocks[k] !== r.blocks[24 - k]) { errs.push(tag + ' asymmetry at ' + k); break; }
+      const blockCount = r.blocks.filter(Boolean).length;
+      if (blockCount < 2 || blockCount > 8 || blockCount % 2 !== 0 || !r.blocks.every((v, k) => v === r.blocks[24 - k])) errs.push(tag + ' bad symmetric block count');
       if (r.across.length !== 5 || r.down.length !== 5) errs.push(tag + ' needs 5 across and 5 down');
       if (raw.a.length !== 5 || raw.d.length !== 5 || raw.ca.length !== 5 || raw.cd.length !== 5) errs.push(tag + ' answer/clue count');
       const seen = new Set();
@@ -149,11 +151,11 @@ export default async function ({ page, ok, shot }) {
         if (seen.has(en.word)) errs.push(tag + ' duplicate ' + en.word);
         seen.add(en.word); answersAll.add(en.word);
         if (!en.clue || en.clue.trim().length < 3) errs.push(tag + ' missing clue ' + en.word);
-        if (en.clue && en.clue.toLowerCase().indexOf(en.word.toLowerCase()) >= 0) errs.push(tag + ' clue repeats answer ' + en.word);
+        if (en.clue && new RegExp('\\b' + en.word + '\\b', 'i').test(en.clue)) errs.push(tag + ' clue repeats answer ' + en.word);
       });
       const acrossCells = new Set(r.across.flat()), downCells = new Set(r.down.flat());
       for (const c of r.cells) if (!acrossCells.has(c) || !downCells.has(c)) { errs.push(tag + ' unchecked cell ' + c); break; }
-      if (r.cells.length !== 23) errs.push(tag + ' expected 23 white cells, got ' + r.cells.length);
+      if (r.cells.length !== 25 - r.blocks.filter(Boolean).length) errs.push(tag + ' white cell count mismatch ' + r.cells.length);
       if (r.cells.some((c) => !r.sol[c])) errs.push(tag + ' empty solution cell');
       const sig = raw.b + raw.a.join('') + raw.d.join('');
       if (grids.has(sig)) errs.push(tag + ' duplicate puzzle');
@@ -162,8 +164,8 @@ export default async function ({ page, ok, shot }) {
       const nums = Object.values(r.num);
       if (nums.join() !== nums.map((_, k) => k + 1).join()) errs.push(tag + ' numbering');
     });
-    ok(errs.length === 0, `all ${N} puzzles: 5x5, 180° symmetry, 2 corner blocks, 23 checked cells, 10 distinct answers, clues aligned${errs.length ? ' — ' + errs.slice(0, 3).join('; ') : ''}`);
-    ok(answersAll.size >= 120, `answer pool is varied (${answersAll.size} distinct answers across ${N} puzzles)`);
+    ok(errs.length === 0, `all ${N} puzzles: 5x5, 180° symmetry, symmetric blocks, every white cell checked, 10 distinct answers, clues aligned${errs.length ? ' — ' + errs.slice(0, 3).join('; ') : ''}`);
+    ok(answersAll.size >= 300, `answer pool is varied (${answersAll.size} distinct answers across ${N} puzzles)`);
     ok(REF.every((r) => r.entries.every((en) => r.sol[en.cells[0]] === en.word[0])), 'every across and down answer agrees with the crossing solution');
   }
 
@@ -172,7 +174,7 @@ export default async function ({ page, ok, shot }) {
   let st = await state('daily');
   ok(v.capLabel.indexOf('Daily') === 0 && v.capLabel.indexOf(String(DAILY_NO)) >= 0 && /^\d+ [A-Z][a-z]{2}$/.test(v.capDate), `daily header shows Daily No. ${DAILY_NO} and the date (${v.capLabel} / ${v.capDate})`);
   ok(st && st.idx === DAILY_IDX && st.day === TODAY && st.status === 'playing' && st.letters === '.'.repeat(25), `fresh daily picks pool index ${DAILY_IDX} for today`);
-  ok(v.cells.length === 23 && v.blocks === 2, 'board renders 23 white cells and 2 blocks');
+  ok(v.cells.length === REF[DAILY_IDX].cells.length && v.blocks === REF[DAILY_IDX].blocks.filter(Boolean).length, `board renders the daily puzzle's ${REF[DAILY_IDX].cells.length} white cells and ${REF[DAILY_IDX].blocks.filter(Boolean).length} blocks`);
   ok(v.clueNum === '1 across' && v.clue === REF[DAILY_IDX].entries[0].clue, 'clue bar opens on 1 across with its clue');
   ok(cellAt(v, REF[DAILY_IDX].cells[0]).sel && cellAt(v, REF[DAILY_IDX].cells[0]).cls.includes('is-cur'), 'first square is selected and current');
   ok(v.solved === '0' && v.streak === '0' && v.best === '–' && v.time === '0:00', 'HUD starts at 0 solved, 0 streak, no best, 0:00');
@@ -362,11 +364,12 @@ export default async function ({ page, ok, shot }) {
     const sol = solMap(idx);
     const part = {};
     const es = REF[idx].entries;
+    const eNext = es.find((e, i) => i > 0 && e.cells.length >= 4) || es[1];
     for (const c of es[0].cells) part[c] = sol[c];
-    for (let k = 0; k < 3; k++) { const c = es[1].cells[k]; part[c] = sol[c]; }
-    await craft({ daily: baseDaily(idx, { letters: enc(part), cursor: es[1].cells[3], dir: 'a', started: true, elapsed: 61000 }), mode: 'daily', stats: { solved: 2, assisted: 0, streak: 1, last: TODAY, best: 25000 }, statsDay: TODAY });
+    for (let k = 0; k < 3; k++) { const c = eNext.cells[k]; part[c] = sol[c]; }
+    await craft({ daily: baseDaily(idx, { letters: enc(part), cursor: eNext.cells[3], dir: 'a', started: true, elapsed: 61000 }), mode: 'daily', stats: { solved: 2, assisted: 0, streak: 1, last: TODAY, best: 25000 }, statsDay: TODAY });
     v = await view();
-    ok(lettersOf(v) === enc(part) && cellAt(v, es[1].cells[3]).sel, 'saved letters, cursor and direction are restored');
+    ok(lettersOf(v) === enc(part) && cellAt(v, eNext.cells[3]).sel, 'saved letters, cursor and direction are restored');
     ok(v.time === '1:01' || v.time === '1:02', `saved elapsed time restores and resumes (${v.time})`);
     await page.click(`${ROOT} [data-check]`);
     await page.waitForTimeout(40);
@@ -377,7 +380,7 @@ export default async function ({ page, ok, shot }) {
     await craftRaw({ daily: '{"idx":"oops"}' });
     v = await view();
     st = await state('daily');
-    ok(v.cells.length === 23 && st && st.idx === DAILY_IDX && st.letters === '.'.repeat(25) && st.status === 'playing', `corrupt saved state falls back to a fresh daily (${JSON.stringify(st)} mode=${(await allState()).mode})`);
+    ok(v.cells.length === REF[DAILY_IDX].cells.length && st && st.idx === DAILY_IDX && st.letters === '.'.repeat(25) && st.status === 'playing', `corrupt saved state falls back to a fresh daily (${JSON.stringify(st)} mode=${(await allState()).mode})`);
     // yesterday's daily save is replaced by today's
     await craftRaw({ daily: JSON.stringify(baseDaily(idx, { day: TODAY - 1, letters: enc(sol), started: true, elapsed: 9000 })), mode: JSON.stringify('daily') });
     v = await view();
