@@ -187,7 +187,7 @@ This is the working rollout ledger for two linked asks: **a 3-hint budget on eve
 
 ## Known constraints
 
-- **Word Tiles** previously stored a completed-run best under `word-tiles:best` as a round count; 2.0.0 replaces that with per-difficulty scores (`best` object) and a scoped result-best key. Old round-count bests are ignored rather than misread as scores. The live global board had no rows, so no legacy label migration was needed.
+- **Word Tiles** previously stored a completed-run best under `word-tiles:best` as a round count; 2.0.0 replaces that with per-difficulty scores (`best` object) and a scoped result-best key. Old local round-count bests are ignored rather than misread as scores. One legacy global row existed (handle `1uprish`, 30 of 30, label "Rounds cleared", empty variant); it was moved to its own `Classic` variant in D1 so the old score is preserved without polluting the Easy, Medium or Hard boards.
 
 - **Leaderboards** for Word Tiles use `variant = Easy | Medium | Hard` and metric `Score` (higher is better, fractional values allowed). Global rows store only the best score per player and variant.
 
