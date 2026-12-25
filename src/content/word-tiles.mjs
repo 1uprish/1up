@@ -12,7 +12,7 @@ export default {
     'Tap the tiles, or type letters, to build a word. Tap a used tile or press Backspace to take a letter back, and Enter word or Enter to check it.',
     'A word is accepted when it is in the built-in 1UP Games word list and uses only the tiles on the rack, each no more often than it appears.',
     'Find every word the clue describes to clear the round. An extra valid word that is not one of the clue answers is kept as a bonus and does not clear the round on its own.',
-    'Shuffle reorders the rack. Hint reveals one more letter of the next answer, and pressing Hint on a fully revealed answer fills it in. Undo takes back your last accepted word, up to 3 times per run.',
+    'Shuffle reorders the rack. Hint reveals one more letter of the next answer, up to 3 hints per round. Undo takes back your last accepted word, up to 3 times per run.',
     'Example: with the tiles A E L S T and the clue about taking what is not yours or a flat rock for writing, build and check STEAL, then build SLATE for the second answer.',
   ],
   tips: [
@@ -31,7 +31,7 @@ export default {
     },
     {
       q: 'How do hints and undo work?',
-      a: 'Hint reveals the next hidden letter of the first answer you have not found yet, and pressing Hint on a fully revealed answer fills it in. Hints are unlimited and counted in the results. Undo takes back your last accepted word, up to 3 times per run, and the count resets on a new run.',
+      a: 'Hint reveals the next hidden letter of the first answer you have not found yet. You get up to 3 hints per round; the button shows how many are left and disables at zero. Hints used are counted in the results. Undo takes back your last accepted word, up to 3 times per run, and the undo count resets on a new run.',
     },
     {
       q: 'Does Shuffle change my letters?',

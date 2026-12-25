@@ -7,8 +7,8 @@
    a bonus word (counted in Words, does not fill a slot). A round clears when all its listed
    answers are found, then the next round is dealt; clearing round 30 opens the run-complete
    overlay. Unlisted-but-valid answers still work as bonus words. Hints reveal the next hidden
-   letter of the first unfound answer (pressing Hint on a fully revealed answer fills it in) and
-   are unlimited and counted. Shuffle only reorders the rack. Undo restores the exact previous
+   letter of the first unfound answer, are limited to 3 per round, reset on each new round and
+   are counted in results. Shuffle only reorders the rack. Undo restores the exact previous
    round state (including reopening the previous round), capped at 3 per run and reset on a new
    run. Best run (most rounds cleared in one run), total clears, current round, found words,
    bonus words, revealed letters, history and undo count persist in UP.store.
@@ -19,7 +19,7 @@
   var root = document.querySelector('[data-game="word-tiles"]');
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('word-tiles');
-  var UNDO_MAX = UP.UNDO_MAX || 3, MINW = 3, MAXT = 7;
+  var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = 3, MINW = 3, MAXT = 7;
   var ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&\'()*+,-./:;<=>?@[]^_`{|}~';
   var TOKENS = 'ing ed er le ier es te ic ly ng st al ne on able an in ie en se or ia ss us ar ge ra la id is ma ke ike re it ve ul ch me li ti ta um de ous ful at ol ea ce sh il ur ble age oid'.split(' ');
   var el = {
@@ -83,13 +83,14 @@
       bonus: [],
       rev: R[0].answers.map(function () { return 0; }),
       hintsRun: 0,
+      hintsRound: 0,
       hist: [],
       undos: UNDO_MAX,
       doneAll: false
     };
   }
   function snapshot() {
-    return { r: S.r, found: S.found.slice(), bonus: S.bonus.slice(), rev: S.rev.slice(), hintsRun: S.hintsRun };
+    return { r: S.r, found: S.found.slice(), bonus: S.bonus.slice(), rev: S.rev.slice(), hintsRun: S.hintsRun, hintsRound: S.hintsRound };
   }
   function setOrder(shuffleNow) {
     var L = letters(), n = L.length, i, j, t, prev, seed, tries = 0;
@@ -177,7 +178,10 @@
     el.shuffle.disabled = !!S.doneAll;
     el.back.disabled = !!S.doneAll;
     el.enter.disabled = !!S.doneAll;
-    el.hint.disabled = !!S.doneAll;
+    var hintsLeft = Math.max(0, HINT_MAX - (S.hintsRound || 0));
+    el.hint.disabled = !!S.doneAll || hintsLeft <= 0;
+    el.hint.textContent = 'Hint (' + hintsLeft + ')';
+    el.hint.setAttribute('aria-label', hintsLeft > 0 ? 'Hint, ' + hintsLeft + ' left this round' : 'Hint, no hints left this round');
   }
 
   /* ---------- actions ---------- */
@@ -245,6 +249,7 @@
     S.r = cleared + 1;
     S.found = round().answers.map(function () { return false; });
     S.rev = round().answers.map(function () { return 0; });
+    S.hintsRound = 0;
     S.bonus = [];
     typed = [];
     setOrder(false);
@@ -287,10 +292,12 @@
   }
   function hint() {
     if (!ready || !S || S.doneAll) return;
+    if ((S.hintsRound || 0) >= HINT_MAX) { msg('No hints left for this round (max ' + HINT_MAX + ' per round).'); UP.sfx('bad'); return; }
     var slot = S.found.indexOf(false), r = round(), w, rv, ch;
     if (slot < 0) return;
     w = r.answers[slot]; rv = S.rev[slot] || 0;
     S.hintsRun++;
+    S.hintsRound = (S.hintsRound || 0) + 1;
     if (rv >= w.length) { fillAnswer(slot); return; }
     S.rev[slot] = rv + 1;
     ch = w.charAt(rv).toUpperCase();
@@ -313,6 +320,7 @@
     S.bonus = h.bonus.slice();
     S.rev = h.rev.slice();
     S.hintsRun = h.hintsRun;
+    S.hintsRound = Math.max(0, Math.min(HINT_MAX, Number(h.hintsRound) || 0));
     S.undos--;
     typed = [];
     setOrder(false);
@@ -349,7 +357,7 @@
     return typeof h.hintsRun === 'number' && h.hintsRun === Math.floor(h.hintsRun) && h.hintsRun >= 0;
   }
   function copySnap(h) {
-    return { r: h.r, found: h.found.slice(), bonus: h.bonus.slice(), rev: h.rev.slice(), hintsRun: h.hintsRun };
+    return { r: h.r, found: h.found.slice(), bonus: h.bonus.slice(), rev: h.rev.slice(), hintsRun: h.hintsRun, hintsRound: Math.max(0, Math.min(HINT_MAX, Math.floor(Number(h.hintsRound) || 0))) };
   }
   function load() {
     best = Math.max(0, Math.min(R.length, Math.floor(Number(store.get('best', 0)) || 0)));

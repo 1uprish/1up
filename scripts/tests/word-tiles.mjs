@@ -100,12 +100,12 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('Enter');
   await page.click('[data-wt-hint]');
   s = await S();
-  ok(s.r === 2 && s.found.join() === 'true,false' && s.rev[1] === 1 && s.hintsRun === 1, 'answer found and a hint reveals the next answer');
+  ok(s.r === 2 && s.found.join() === 'true,false' && s.rev[1] === 1 && s.hintsRun === 1 && s.hintsRound === 1, 'answer found and a hint reveals the next answer');
   ok((await txt('.wt-slot.is-next')) === 'B····', 'hinted letter is shown in the slot');
   await page.reload({ waitUntil: 'networkidle' });
   await ready();
   s = await S();
-  ok(s.r === 2 && s.found.join() === 'true,false' && s.rev[1] === 1 && s.hintsRun === 1 && s.bonus.length === 0, 'reload restores round, found words, hints and reveals');
+  ok(s.r === 2 && s.found.join() === 'true,false' && s.rev[1] === 1 && s.hintsRun === 1 && s.hintsRound === 1 && s.bonus.length === 0, 'reload restores round, found words, hints and reveals');
   ok((await txt('[data-wt-round]')) === '3/30' && (await txt('[data-wt-words]')) === '1' && (await txt('[data-wt-best]')) === '2', 'reload repaints round, words and best');
   ok((await page.locator('[data-undo]').getAttribute('data-undo-left')) === '1' && !(await page.locator('[data-undo]').isDisabled()), 'reload keeps the undo count and history');
 
@@ -123,14 +123,19 @@ export default async function ({ page, ok, shot }) {
   ok(s.r === 0 && s.undos === 3 && s.bonus.length === 0 && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '3', 'New run resets the round and undo budget');
   ok((await txt('[data-wt-best]')) === '2', 'New run keeps the best run');
 
-  /* ---- hints: reveal letters, then fill the answer in ---- */
-  for (let i = 0; i < 5; i++) await page.click('[data-wt-hint]');
+  /* ---- hints: limited to 3 per round ---- */
+  for (let i = 0; i < 3; i++) await page.click('[data-wt-hint]');
   s = await S();
-  ok(s.rev[0] === 5 && s.found[0] === false && (await txt('[data-status]')).includes('fully revealed'), 'five hints reveal the whole five-letter answer');
-  await page.click('[data-wt-hint]');
+  ok(s.rev[0] === 3 && s.found[0] === false && s.hintsRun === 3 && s.hintsRound === 3 && (await txt('[data-status]')).includes('Hint: letter 3 of the 5-letter answer is T.'), 'three hints reveal three letters of the five-letter answer');
+  ok(await page.locator('[data-wt-hint]').isDisabled() && (await txt('[data-wt-hint]')) === 'Hint (0)' && (await page.locator('[data-wt-hint]').getAttribute('aria-label')).includes('no hints left'), 'Hint shows its limit and disables after 3 per round');
+  await page.evaluate(() => document.querySelector('[data-wt-hint]').click());
   s = await S();
-  ok(s.r === 1 && s.hintsRun === 6, 'hint on a fully revealed answer fills it in and clears the round');
-  ok((await page.locator('.wt-slot').count()) === 2 && (await txt('.wt-slot.is-next')) === '·····' && (await txt('[data-wt-round]')) === '2/30', 'round 2 is dealt after hint fill');
+  ok(s.rev[0] === 3 && s.hintsRun === 3 && s.hintsRound === 3 && s.r === 0 && s.found[0] === false, 'extra hint clicks are refused');
+  ok((await txt('[data-wt-hint]')) === 'Hint (0)', 'Hint remains disabled when the limit is spent');
+  await type('actor');
+  await page.keyboard.press('Enter');
+  s = await S();
+  ok(s.r === 1 && s.hintsRound === 0 && !(await page.locator('[data-wt-hint]').isDisabled()) && (await txt('[data-wt-hint]')) === 'Hint (3)', 'new round resets the hint allowance to 3');
 
   /* ---- pointer-only play at 390x844 ---- */
   await page.setViewportSize({ width: 390, height: 844 });
