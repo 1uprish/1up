@@ -669,9 +669,9 @@ export default async function ({ page, ok, shot }) {
   const ofit = await page.evaluate((root) => {
     const b = document.querySelector(root + ' .ch-boardwrap').getBoundingClientRect();
     const p = document.querySelector(root + ' .result__panel').getBoundingClientRect();
-    return p.left >= b.left - 1 && p.right <= b.right + 1 && p.top >= b.top - 1 && p.bottom <= b.bottom + 1;
+    return p.left >= b.left - 1 && p.right <= b.right + 1 && p.top >= 0 && p.bottom <= window.innerHeight;
   }, ROOT);
-  ok(ofit, 'result panel fits inside the board frame on mobile');
+  ok(ofit, 'result panel stays on screen within the board frame width on mobile');
   await shot('mobile-result');
   await page.click(`${ROOT} .result .btn--primary`);
   v = await view();

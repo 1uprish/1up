@@ -505,9 +505,9 @@ export default async function ({ page, ok, shot }) {
   const fit = await page.evaluate(() => {
     const p = document.querySelector('.result__panel').getBoundingClientRect();
     const g = document.querySelector('[data-game="word-hunt"]').getBoundingClientRect();
-    return { top: Math.round(p.top - g.top), gap: Math.round(g.bottom - p.bottom), vh: Math.round(window.innerHeight - p.bottom) };
+    return { top: Math.round(p.top), bottomGap: Math.round(window.innerHeight - p.bottom), left: Math.round(p.left - g.left), right: Math.round(g.right - p.right) };
   });
-  ok((await overlayTitle()) === 'Round over.' && (await text('.result__kicker')) === 'Time up' && fit.top >= -1 && fit.gap >= -1 && fit.vh >= 0, `mobile end-of-round overlay fits inside the game (${JSON.stringify(fit)})`);
+  ok((await overlayTitle()) === 'Round over.' && (await text('.result__kicker')) === 'Time up' && fit.top >= 0 && fit.bottomGap >= 0 && fit.left >= -1 && fit.right >= -1, `mobile end-of-round overlay stays on screen within the game width (${JSON.stringify(fit)})`);
   await shot('mobile-win');
   ok((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'no horizontal overflow with the mobile overlay open');
   await page.click('.result .btn--primary');

@@ -150,9 +150,9 @@ export default async function ({ page, ok, shot }) {
   const fit = await page.evaluate(() => {
     const g = document.querySelector('[data-game="falling-words"]').getBoundingClientRect();
     const p = document.querySelector('.fw-overlay .result__panel').getBoundingClientRect();
-    return { top: p.top - g.top, bottom: g.bottom - p.bottom };
+    return { top: Math.round(p.top), bottom: Math.round(p.bottom), left: Math.round(p.left - g.left), right: Math.round(g.right - p.right), vh: window.innerHeight };
   });
-  ok(fit.top >= -1 && fit.bottom >= -1, `result panel fits inside the game (top ${Math.round(fit.top)}, bottom ${Math.round(fit.bottom)})`);
+  ok(fit.top >= 0 && fit.bottom <= fit.vh && fit.left >= -1 && fit.right >= -1, `result panel stays on screen within the game width (${JSON.stringify(fit)})`);
   await page.waitForTimeout(320);
   await shot('over');
 

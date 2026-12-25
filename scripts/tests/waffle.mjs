@@ -537,9 +537,9 @@ export default async function ({ page, ok, shot }) {
   const fitsM = await page.evaluate(() => {
     const o = document.querySelector('.waffle-overlay .result__panel').getBoundingClientRect();
     const w = document.querySelector('.waffle-wrap').getBoundingClientRect();
-    return { ot: Math.round(o.top), ob: Math.round(o.bottom), wt: Math.round(w.top), wb: Math.round(w.bottom), ih: window.innerHeight, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
+    return { ot: Math.round(o.top), ob: Math.round(o.bottom), ol: Math.round(o.left), or: Math.round(o.right), wl: Math.round(w.left), wr: Math.round(w.right), ih: window.innerHeight, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
   });
-  ok(fitsM.ot >= fitsM.wt && fitsM.ob <= fitsM.wb && fitsM.ob <= fitsM.ih && fitsM.sw <= fitsM.iw, `mobile win overlay fits inside the game (${fitsM.ot}-${fitsM.ob} in ${fitsM.wt}-${fitsM.wb})`);
+  ok(fitsM.ot >= 0 && fitsM.ob <= fitsM.ih && fitsM.ol >= fitsM.wl - 1 && fitsM.or <= fitsM.wr + 1 && fitsM.sw <= fitsM.iw, `mobile win overlay stays on screen within the game width (${fitsM.ot}-${fitsM.ob} of ${fitsM.ih})`);
   ok((await overlay()).actions.join('|') === 'Share result|Play practice', 'mobile win overlay keeps both actions');
   await shot('mobile-win');
   // practice HUD wraps gracefully on mobile

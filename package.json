@@ -15,7 +15,8 @@
     "deploy": "node scripts/deploy.mjs",
     "deploy:cf": "node scripts/build.mjs && npx --yes wrangler@4 pages deploy dist --project-name=1up --branch=main",
     "wordbank": "node scripts/wordbank.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "test:api": "node scripts/test-leaderboard-api.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

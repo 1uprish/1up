@@ -12,6 +12,7 @@ import {
   pageCategory,
   pageGame,
   pageScores,
+  pageLeaderboard,
   pageAbout,
   pagePrivacy,
   pageStats,
@@ -91,6 +92,7 @@ const pages = [
   ...CATEGORIES.map((c) => [`${c.slug}/index.html`, pageCategory(c)]),
   ...LIVE_GAMES.map((g) => [`games/${g.slug}/index.html`, pageGame(g)]),
   ['scores/index.html', pageScores()],
+  ['leaderboard/index.html', pageLeaderboard()],
   ['about/index.html', pageAbout()],
   ['privacy/index.html', pagePrivacy()],
   ['stats/index.html', pageStats()],
@@ -206,6 +208,7 @@ const sitemapPaths = [
   ...CATEGORIES.map((c) => ({ path: `/${c.slug}/`, priority: '0.8', freq: 'weekly', lastmod: categoryDate })),
   ...LIVE_GAMES.map((g) => ({ path: g.url, priority: '0.9', freq: 'weekly', lastmod: gameDate(g.slug) })),
   { path: '/scores/', priority: '0.5', freq: 'monthly', lastmod: staticDate },
+  { path: '/leaderboard/', priority: '0.7', freq: 'daily', lastmod: staticDate },
   { path: '/stats/', priority: '0.4', freq: 'daily', lastmod: staticDate },
   { path: '/about/', priority: '0.3', freq: 'monthly', lastmod: staticDate },
   { path: '/privacy/', priority: '0.2', freq: 'yearly', lastmod: staticDate },
@@ -234,7 +237,7 @@ const coreWanted = [
   '/assets/css/site.css' + assetQ, '/assets/css/scores.css' + assetQ, '/assets/js/site.js' + assetQ, '/assets/js/counts.js' + assetQ, '/assets/js/presence.js' + assetQ, '/assets/js/footer.js' + assetQ, '/assets/js/games-data.js' + assetQ, '/assets/js/home.js' + assetQ, '/assets/js/catalog.js' + assetQ,
   '/assets/fonts/geist.woff2', '/assets/fonts/geist-mono.woff2',
   '/assets/img/favicon.svg', '/assets/img/favicon-32.png', '/assets/img/apple-touch-icon.png', '/assets/img/icon-192.png',
-  '/games/2048/', '/assets/css/result.css' + assetQ, '/assets/css/games/2048.css' + assetQ, '/assets/js/result.js' + assetQ, '/assets/js/challenge.js' + assetQ, '/assets/js/games/2048.js' + assetQ,
+  '/games/2048/', '/assets/css/result.css' + assetQ, '/assets/css/leaderboard.css' + assetQ, '/assets/css/games/2048.css' + assetQ, '/assets/js/result.js' + assetQ, '/assets/js/leaderboard.js' + assetQ, '/assets/js/challenge.js' + assetQ, '/assets/js/games/2048.js' + assetQ,
 ];
 const allUrlSet = new Set(allUrls);
 const coreSet = new Set(coreWanted.filter((u) => allUrlSet.has(u) || allUrlSet.has(u.split('?')[0])));

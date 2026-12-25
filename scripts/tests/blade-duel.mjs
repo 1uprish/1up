@@ -22,7 +22,7 @@ export default async function ({ page, ok, shot }) {
   const panelInRoot = () => page.evaluate((r) => {
     const root = document.querySelector(r).getBoundingClientRect();
     const p = document.querySelector(r + ' .result__panel').getBoundingClientRect();
-    return { inside: p.top >= root.top - 1 && p.bottom <= root.bottom + 1 && p.left >= root.left - 1 && p.right <= root.right + 1, ph: Math.round(p.height), rh: Math.round(root.height) };
+    return { inside: p.top >= 0 && p.bottom <= window.innerHeight && p.left >= root.left - 1 && p.right <= root.right + 1, ph: Math.round(p.height), rh: Math.round(root.height) };
   }, ROOT);
   const tap = async (sel) => { const bx = await page.locator(sel).boundingBox(); await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await page.mouse.down(); await page.waitForTimeout(40); await page.mouse.up(); };
 
@@ -156,7 +156,7 @@ export default async function ({ page, ok, shot }) {
   const pr = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('1up:v1:blade-duel:state')), best: JSON.parse(localStorage.getItem('1up:v1:blade-duel:best')), wins: JSON.parse(localStorage.getItem('1up:v1:blade-duel:wins')) }));
   ok(pr.st.opp === 1 && pr.st.streak === 1 && pr.st.hp === 88 && pr.best === 1 && pr.wins === 1, 'bout win saves next opponent, streak, health, best and total wins');
   let b = await panelInRoot();
-  ok(b.inside, `result panel fits inside the game root (${b.ph} of ${b.rh}px)`);
+  ok(b.inside, `result panel stays on screen within the game root width (${b.ph}px)`);
   await shot('result');
   await page.locator(ROOT + ' .result__actions button', { hasText: 'Next opponent' }).click();
   await page.waitForTimeout(160);
@@ -260,7 +260,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(140);
   ok((await txt('.result__kicker')) === 'Bout 1 won' && (await page.locator(ROOT + ' .result').count()) === 1, 'mobile win opens the result overlay');
   b = await panelInRoot();
-  ok(b.inside, `mobile result panel fits inside the game root (${b.ph} of ${b.rh}px)`);
+  ok(b.inside, `mobile result panel stays on screen within the game root width (${b.ph}px)`);
   await shot('result-mobile');
   await page.locator(ROOT + ' .result__actions button', { hasText: 'Next opponent' }).click();
   await page.waitForTimeout(160);

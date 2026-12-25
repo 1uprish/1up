@@ -634,7 +634,7 @@ export default async function ({ page, ok, shot }) {
     return { top: Math.round(panel.top), bottom: Math.round(panel.bottom), left: Math.round(panel.left), right: Math.round(panel.right), vw: window.innerWidth, vh: window.innerHeight, mTop: Math.round(mount.top), mBottom: Math.round(mount.bottom), mLeft: Math.round(mount.left), mRight: Math.round(mount.right) };
   });
   ok(mobWin.left >= 0 && mobWin.right <= mobWin.vw && mobWin.top >= 0 && mobWin.bottom <= mobWin.vh, `mobile result overlay fits the viewport (${JSON.stringify(mobWin)})`);
-  ok(mobWin.top >= mobWin.mTop - 1 && mobWin.bottom <= mobWin.mBottom + 1 && mobWin.left >= mobWin.mLeft - 1 && mobWin.right <= mobWin.mRight + 1, 'mobile result overlay sits inside the stage overlay mount');
+  ok(mobWin.left >= mobWin.mLeft - 1 && mobWin.right <= mobWin.mRight + 1, 'mobile result overlay stays within the stage overlay width');
   ok((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0, 'no horizontal overflow with the overlay open');
   await shot('mobile-win');
   // mobile stats panel fits

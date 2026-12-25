@@ -6,3 +6,8 @@ compatibility_date = "2026-12-23"
 binding = "DB"
 database_name = "1up-analytics"
 database_id = "32f08fab-2079-4ffe-8879-8201a3909024"
+
+[[d1_databases]]
+binding = "LEADERBOARD_DB"
+database_name = "1up-leaderboard"
+database_id = "967783a7-0807-4a83-a847-2472d99aab69"

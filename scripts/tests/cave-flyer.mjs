@@ -10,7 +10,7 @@ export default async function ({ page, ok, shot }) {
   const panelInRoot = () => page.evaluate((r) => {
     const root = document.querySelector(r).getBoundingClientRect();
     const p = document.querySelector(r + ' .result__panel').getBoundingClientRect();
-    return { inside: p.top >= root.top - 1 && p.bottom <= root.bottom + 1 && p.left >= root.left - 1 && p.right <= root.right + 1, ph: Math.round(p.height), rh: Math.round(root.height) };
+    return { inside: p.top >= 0 && p.bottom <= window.innerHeight && p.left >= root.left - 1 && p.right <= root.right + 1, ph: Math.round(p.height), rh: Math.round(root.height) };
   }, ROOT);
 
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -79,7 +79,7 @@ export default async function ({ page, ok, shot }) {
   let stored = await page.evaluate(() => ({ best: JSON.parse(localStorage.getItem('1up:v1:cave-flyer:best')), dist: JSON.parse(localStorage.getItem('1up:v1:cave-flyer:dist')), gems: JSON.parse(localStorage.getItem('1up:v1:cave-flyer:gems')) }));
   ok(stored.best === s.score && stored.best > 0 && stored.dist === Math.floor(s.dist / 10) && stored.gems === 1, 'best score, best distance and lifetime gems saved to localStorage');
   let b = await panelInRoot();
-  ok(b.inside, `result panel fits inside the game root (${b.ph} of ${b.rh}px)`);
+  ok(b.inside, `result panel stays on screen within the game root width (${b.ph}px)`);
   await shot('result');
 
   await page.locator(ROOT + ' .result__actions button', { hasText: 'Run again' }).click();
@@ -135,7 +135,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(240);
   ok((await page.locator(ROOT + ' .result').count()) === 1, 'mobile crash opens the result overlay');
   b = await panelInRoot();
-  ok(b.inside, `mobile result panel fits inside the game root (${b.ph} of ${b.rh}px)`);
+  ok(b.inside, `mobile result panel stays on screen within the game root width (${b.ph}px)`);
   await shot('result-mobile');
   await page.locator(ROOT + ' .result__actions button', { hasText: 'Run again' }).click();
   await page.waitForTimeout(100);

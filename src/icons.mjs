@@ -18,6 +18,7 @@ const P = {
   phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
   off: '<path d="M12 3v8"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0"/>',
   bolt: '<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8Z"/>',
+  trophy: '<path d="M7 4h10v4.5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1.5a3 3 0 0 0 3 3M17 6h3v1.5a3 3 0 0 1-3 3M12 13.5V17M8.5 20.5h7M10 17h4"/>',
   user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>',
   account: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.5" r="3"/><path d="M6.6 19c1.1-2.6 3-3.8 5.4-3.8s4.3 1.2 5.4 3.8"/>',
   shelfPuzzle: '<path d="M9 3h6v4.2a2 2 0 1 0 0 4v5.8h-4.2a2 2 0 1 0-4 0H3V9h4.2a2 2 0 1 1 0-4H9Z"/>',

@@ -69,6 +69,7 @@ function header(active) {
   const nav = [
     `<a href="/games/"${cur('games')}>All games</a>`,
     ...CATEGORIES.map((c) => `<a href="/${c.slug}/"${cur(c.slug)} title="${esc(c.name)}">${esc(c.nav || c.name)}</a>`),
+    `<a href="/leaderboard/"${cur('leaderboard')}>Leaderboard</a>`,
   ].join('');
   const mnav = [
     `<a href="/games/"${cur('games')}><span class="mnav__l">${icon('grid', 16)}All games</span><span class="t-label">${N_TOTAL}</span></a>`,
@@ -76,6 +77,7 @@ function header(active) {
       (c) =>
         `<a href="/${c.slug}/"${cur(c.slug)}><span class="mnav__l">${icon(SHELF_ICON[c.slug] || 'grid', 16)}${c.name}</span><span class="t-label">${gamesInCategory(c.slug).length}</span></a>`,
     ),
+    `<a href="/leaderboard/"${cur('leaderboard')}><span class="mnav__l">${icon('trophy', 16)}Leaderboard</span><span class="t-label">Global</span></a>`,
     `<a href="/scores/"${cur('scores')}><span class="mnav__l">${icon('account', 16)}My scores</span><span class="t-label">Saved</span></a>`,
   ].join('');
   return `<a class="skip" href="#main">Skip to content</a>
@@ -358,7 +360,7 @@ const HOME_FAQ = [
   },
   {
     q: 'Do I need an account?',
-    a: 'No. Scores, stats, favorites and theme are saved in this browser only. There is nothing to sign in to and nothing is sent to a server.',
+    a: 'No. Scores, stats, favorites and theme are saved in this browser. If you choose Add to leaderboard, your typed X or Instagram username and best scores are sent to our global leaderboard; nothing else leaves your browser.',
   },
   {
     q: 'Do the games work offline?',
@@ -469,7 +471,7 @@ ${PLANNED_GAMES.length ? `<section class="sec sec--rule" id="bench">
   <div class="container">
     ${secHead(PLANNED_GAMES.length ? '04' : '03', 'Spec', 'What every game gets.')}
     <div class="why-grid">
-      <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser only. There is nothing to sign into; we also keep cookie-free aggregate counts of visits, page views, daily unique visitors and game starts. No personal profiles.</p></div>
+      <div class="why"><span class="t-label">A / Private</span><h3 class="t-h3">No accounts. No tracking.</h3><p class="t-body">Scores, stats and settings live in this browser. Sharing a best score on the optional global leaderboard sends only your typed X or Instagram username and score. No accounts; we also keep cookie-free aggregate counts of visits, page views, daily unique visitors and game starts.</p></div>
       <div class="why"><span class="t-label">B / Offline</span><h3 class="t-h3">Works with no Wi-Fi.</h3><p class="t-body">Games you open stay cached on your device. Play on the plane, on the bus, in the basement.</p></div>
       <div class="why"><span class="t-label">C / Light</span><h3 class="t-h3">Small on purpose.</h3><p class="t-body">Two font files, no frameworks and lightweight thumbnails. Every page is static HTML and loads fast, even on a slow connection.</p></div>
       <div class="why"><span class="t-label">D / Consistent</span><h3 class="t-h3">One spec for every game.</h3><p class="t-body">Keyboard and touch parity, dark mode, undo where it makes sense, saved best scores and a board that fits your screen.</p></div>
@@ -789,8 +791,8 @@ export function pageGame(g) {
     faqLd(g.faq),
   ];
 
-  const extraHead = `<link rel="stylesheet" href="/assets/css/result.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/${g.css}?v=${SITE.version}">`;
-  const extraScripts = `<script defer src="/assets/js/result.js?v=${SITE.version}"></script>${DAILY_GAMES.has(g.slug) ? `<script defer src="/assets/js/daily.js?v=${SITE.version}"></script>` : ''}<script defer src="/assets/js/challenge.js?v=${SITE.version}"></script><script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
+  const extraHead = `<link rel="stylesheet" href="/assets/css/result.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/leaderboard.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/${g.css}?v=${SITE.version}">`;
+  const extraScripts = `<script defer src="/assets/js/result.js?v=${SITE.version}"></script><script defer src="/assets/js/leaderboard.js?v=${SITE.version}"></script>${DAILY_GAMES.has(g.slug) ? `<script defer src="/assets/js/daily.js?v=${SITE.version}"></script>` : ''}<script defer src="/assets/js/challenge.js?v=${SITE.version}"></script><script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
 
   return layout({
     title: `${g.name} · play free online, no download`,
@@ -962,7 +964,10 @@ export function pagePrivacy() {
         <li><code>1up:time</code>, <code>1up:time:days</code>, <code>1up:time:shelf</code>, <code>1up:time:games</code>, <code>1up:streak</code>: total time on 1UP Games, daily totals for the last year, time per shelf and per game, and your consecutive-day visit streak.</li>
         <li><code>1up:visits</code>: number of times you have opened 1UP Games, used to show the install hint once.</li>
         <li><code>1up:v1:&lt;game&gt;:*</code>: each game’s best scores, stats and, where useful, your game in progress.</li>
+        <li><code>1up:v1:leaderboard:profile</code>, <code>1up:v1:leaderboard:platform</code>: your anonymous leaderboard token, chosen platform and typed username, set only when you add a score to the leaderboard.</li>
       </ul>
+      <h2 class="t-h3">Optional global leaderboard</h2>
+      <p class="t-body">If you tap <b>Add to leaderboard</b>, we store the X or Instagram username you type, your best score for that game and variant, and an anonymous player token in our own Cloudflare D1 leaderboard database. Your typed username is public on the leaderboard and links to that profile; it is not verified, and we never receive your password or account data. After you add once, finished games from this browser post their best score automatically until you clear site data. To remove a leaderboard entry, email <a class="link" href="mailto:${SITE.email}">${SITE.email}</a>.</p>
       <h2 class="t-h3">Offline cache</h2>
       <p class="t-body">A service worker stores the pages, styles, scripts and fonts you open so games load with no connection. The cache lives in your browser and is updated when you return to the site.</p>
       <h2 class="t-h3">Aggregate counts</h2>
@@ -979,6 +984,7 @@ export function pagePrivacy() {
       <div class="panel__bar"><span class="t-label">At a glance</span><span class="t-label">Cookie-free</span></div>
       <dl class="spec-rows">
         <div><dt>Accounts</dt><dd class="t-num">None</dd></div>
+        <div><dt>Leaderboard</dt><dd class="t-num">Optional</dd></div>
         <div><dt>Analytics</dt><dd class="t-num">Aggregate only</dd></div>
         <div><dt>Third-party scripts</dt><dd class="t-num">0</dd></div>
         <div><dt>Advertising</dt><dd class="t-num">None</dd></div>
@@ -992,7 +998,7 @@ export function pagePrivacy() {
 
   return layout({
     title: 'Privacy',
-    desc: '1UP Games privacy: no accounts, no third-party analytics or tracking. Scores stay in your browser; aggregate visit, unique, page and play counts are cookie-free.',
+    desc: '1UP Games privacy: no accounts, no third-party analytics or tracking. Scores stay in your browser unless you optionally add a handle and score to the global leaderboard.',
     path: '/privacy/',
     pageId: 'privacy',
     jsonLd: [
@@ -1039,6 +1045,53 @@ export function page404() {
     path: '/404.html',
     pageId: 'notfound',
     robots: 'noindex',
+    content,
+  });
+}
+
+export function pageLeaderboard() {
+  const options = LIVE_GAMES.slice().sort((a, b) => a.name.localeCompare(b.name))
+    .map((g) => `<option value="${g.slug}">${esc(g.name)}</option>`).join('');
+  const content = `<section class="page-head lb-head">
+  <div class="container">
+    <p class="t-label kicker"><i class="dot dot--accent"></i> Global leaderboards</p>
+    <h1 class="t-display page-head__title">Best scores,<br>every game<span class="hero__dot">.</span></h1>
+    <p class="page-head__lede t-body">Every game has its own global board. Finish a game, add your X or Instagram handle, and your best score lands here. No login, no verification.</p>
+  </div>
+</section>
+<section class="sec sec--flush">
+  <div class="container lb-page" data-lb-page>
+    <div class="lb-bar">
+      <label class="lb-fieldsel"><span class="t-label">Game</span><select class="lb-select" data-lb-game aria-label="Choose a game">${options}</select></label>
+      <a class="btn btn--secondary btn--sm lb-play" data-lb-play href="/games/2048/">Play 2048</a>
+      <div class="lb-variants" data-lb-variants role="group" aria-label="Board variant" hidden></div>
+    </div>
+    <div class="lb-me" data-lb-me hidden></div>
+    <section class="lb-board" aria-labelledby="lb-board-title">
+      <div class="lb-board__head">
+        <div><p class="t-label">Global board</p><h2 class="t-title" id="lb-board-title" data-lb-title>2048</h2></div>
+        <span class="t-label lb-board__meta" data-lb-count></span>
+      </div>
+      <p class="lb-note" data-lb-note hidden></p>
+      <div class="lb-loading" data-lb-loading>Loading leaderboard…</div>
+      <ol class="lb-list" data-lb-list aria-live="polite"></ol>
+      <p class="lb-empty" data-lb-empty hidden></p>
+    </section>
+    <p class="t-small lb-foot">Handles are self-entered and not verified. Each player keeps one best score per game and variant. <a class="link" href="/privacy/">Privacy</a></p>
+  </div>
+</section>`;
+  return layout({
+    title: 'Global leaderboards',
+    desc: 'Global best scores for every 1UP game. Add your X or Instagram handle after a game to join the board. No login, free to play.',
+    path: '/leaderboard/',
+    active: 'leaderboard',
+    pageId: 'leaderboard',
+    extraHead: `<link rel="stylesheet" href="/assets/css/leaderboard.css?v=${SITE.version}">`,
+    extraScripts: `<script defer src="/assets/js/leaderboard.js?v=${SITE.version}"></script><script defer src="/assets/js/leaderboard-page.js?v=${SITE.version}"></script>`,
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Global leaderboards · 1UP Games', url: SITE.url + '/leaderboard/' },
+      crumbsLd([{ name: 'Home', href: '/' }, { name: 'Leaderboard', href: '/leaderboard/' }]),
+    ],
     content,
   });
 }

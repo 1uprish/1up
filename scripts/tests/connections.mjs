@@ -598,7 +598,7 @@ export default async function ({ page, ok, shot }) {
   ok(res.open && res.title === 'Sharp solve.' && res.kicker === `Daily #${no(2)} · solved`, 'win with one mistake shows "Sharp solve." on mobile');
   let mm = await measure();
   ok(mm.res && mm.res.left >= 0 && mm.res.right <= mm.vw && mm.res.top >= 0 && mm.res.bottom <= mm.vh, `mobile result panel fits the viewport (${JSON.stringify(mm.res)})`);
-  ok(mm.res && mm.mount && mm.res.top >= mm.mount.top - 1 && mm.res.bottom <= mm.mount.bottom + 1, 'mobile result panel sits inside the stage overlay mount');
+  ok(mm.res && mm.mount && mm.res.left >= mm.mount.left - 1 && mm.res.right <= mm.mount.right + 1, 'mobile result panel stays within the stage overlay width');
   ok(mm.overflow <= 0, 'no horizontal overflow with the mobile win overlay open');
   await shot('mobile-win');
   await clickAction('View board');

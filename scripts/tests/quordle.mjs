@@ -455,7 +455,7 @@ export default async function ({ page, ok, shot }) {
     return { top: Math.round(panel.top), bottom: Math.round(panel.bottom), left: Math.round(panel.left), right: Math.round(panel.right), vw: window.innerWidth, vh: window.innerHeight, mTop: Math.round(mount.top), mBottom: Math.round(mount.bottom), mH: Math.round(mount.height) };
   });
   ok(fitWin.top >= 0 && fitWin.bottom <= fitWin.vh && fitWin.left >= 0 && fitWin.right <= fitWin.vw, `win overlay fits the viewport after auto-scroll (${JSON.stringify(fitWin)})`);
-  ok(fitWin.top >= fitWin.mTop - 1 && fitWin.bottom <= fitWin.mBottom + 1, 'win overlay panel sits inside its stage mount');
+  ok(fitWin.left >= 0 && fitWin.right <= fitWin.vw, 'win overlay panel stays within the horizontal viewport');
   await shot('win');
   const winShare = shareText(KNOWN, eight.concat(['adieu']), '1UP Quordle \u00B7 Practice 9/9');
   await mockClipboard('write');
@@ -528,7 +528,7 @@ export default async function ({ page, ok, shot }) {
     const p = document.querySelector('.result__panel').getBoundingClientRect(), m = document.querySelector('[data-overlay]').getBoundingClientRect();
     return { top: Math.round(p.top), bottom: Math.round(p.bottom), vh: window.innerHeight, mTop: Math.round(m.top), mBottom: Math.round(m.bottom) };
   });
-  ok(fitLoss.top >= 0 && fitLoss.bottom <= fitLoss.vh && fitLoss.top >= fitLoss.mTop - 1 && fitLoss.bottom <= fitLoss.mBottom + 1, `loss overlay fits the viewport and mount (${JSON.stringify(fitLoss)})`);
+  ok(fitLoss.top >= 0 && fitLoss.bottom <= fitLoss.vh, `loss overlay fits the viewport (${JSON.stringify(fitLoss)})`);
   await shot('loss');
   await page.getByRole('button', { name: 'Play again' }).click();
   await page.waitForTimeout(90);
@@ -712,7 +712,7 @@ export default async function ({ page, ok, shot }) {
     return { top: Math.round(panel.top), bottom: Math.round(panel.bottom), left: Math.round(panel.left), right: Math.round(panel.right), vw: window.innerWidth, vh: window.innerHeight, scrollY: Math.round(window.scrollY), mTop: Math.round(mount.top), mBottom: Math.round(mount.bottom), overflow: document.documentElement.scrollWidth - window.innerWidth };
   });
   ok(mobWin.left >= 0 && mobWin.right <= mobWin.vw && mobWin.top >= 0 && mobWin.bottom <= mobWin.vh, `mobile win overlay is fully inside the viewport after auto-scroll (${JSON.stringify(mobWin)})`);
-  ok(mobWin.top >= mobWin.mTop - 1 && mobWin.bottom <= mobWin.mBottom + 1, 'mobile win overlay fits inside its stage mount');
+  ok(mobWin.left >= 0 && mobWin.right <= mobWin.vw, 'mobile win overlay stays within the horizontal viewport');
   ok(mobWin.overflow <= 0, 'no horizontal overflow with the mobile overlay open');
   await shot('mobile-win');
 

@@ -30,7 +30,7 @@ const ok = (cond, label) => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${label}`);
 };
 
-const PAGES = ['/', '/games/', ...CATEGORIES.map((c) => '/' + c.slug + '/'), '/games/2048/', '/scores/', '/about/', '/privacy/', '/stats/', '/random/', '/this-page-does-not-exist/'];
+const PAGES = ['/', '/games/', ...CATEGORIES.map((c) => '/' + c.slug + '/'), '/games/2048/', '/scores/', '/leaderboard/', '/about/', '/privacy/', '/stats/', '/random/', '/this-page-does-not-exist/'];
 
 const { server, url } = await startServer(0);
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
@@ -394,21 +394,21 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   await cp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
   await finish2048(cp, 2000);
   ok(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-loss')), 'result juice marks a loss outcome');
-  ok(await cp.locator('.result__challenge-btn').isVisible() && (await cp.locator('.result__challenge-btn').textContent()).includes('Challenge a friend'), 'result overlay shows a prominent Challenge a friend button');
+  ok(await cp.locator('.result__topbar [data-lb-add]').isVisible() && (await cp.locator('.result__topbar [data-lb-add]').textContent()).includes('Add to leaderboard'), 'result overlay topbar shows the Add to leaderboard opt-in');
   {
     const pb = await cp.locator('.result__panel').boundingBox(), tb = await cp.locator('.result__topbar').boundingBox();
-    ok(pb && tb && tb.y >= pb.y && tb.y + tb.height <= pb.y + pb.height, 'result pills and Challenge CTA sit inside the result panel');
+    ok(pb && tb && tb.y >= pb.y && tb.y + tb.height <= pb.y + pb.height, 'result pills and leaderboard CTA sit inside the result panel');
   }
-  await cp.click('.result__challenge-btn');
+  await cp.click('.result .btn--primary');
+  await cp.waitForTimeout(150);
+  ok(await cp.locator('.game-share-fab').isVisible() && (await cp.locator('.game-share-fab').textContent()).includes('Challenge a friend'), 'dismissing the result keeps a visible Challenge a friend button');
+  await cp.click('.game-share-fab');
   await cp.waitForSelector('.challenge-sheet');
   await cp.fill('.challenge-sheet__field input', 'Alex');
   const shareLink = await cp.locator('.challenge-sheet__link').inputValue();
   ok(shareLink.includes('#c=v1.') && (await cp.locator('.challenge-sheet__preview').textContent()).includes('I scored 2,000 in 2048.'), 'challenge sheet builds a personal seeded link and preview');
   await cp.click('.challenge-sheet__actions .btn--ghost');
   await cp.waitForSelector('.challenge-sheet', { state: 'detached' });
-  await cp.click('.result .btn--primary');
-  await cp.waitForTimeout(150);
-  ok(await cp.locator('.game-share-fab').isVisible() && (await cp.locator('.game-share-fab').textContent()).includes('Challenge a friend'), 'dismissing the result keeps a visible Challenge a friend button');
   await finish2048(cp, 1500);
   ok((await cp.locator('.result__pill').allTextContents()).some((t) => t.includes('500 off your best')), 'second result shows the real gap to the previous best');
   ok(!(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-best'))), 'non-best result does not claim a new personal best');
@@ -436,6 +436,69 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   ok(cerrs.length === 0, 'result juice and challenge flow had no console/page errors' + (cerrs.length ? ' → ' + cerrs.slice(0, 2).join(' | ') : ''));
   await cctx.close();
   await rctx.close();
+}
+
+/* ------------------------------------------------------------------ */
+/* 4c. Global leaderboard: opt-in sheet, auto-post, board page         */
+/* ------------------------------------------------------------------ */
+{
+  const lctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+  const lp = await lctx.newPage();
+  const lerrs = [];
+  lp.on('pageerror', (e) => lerrs.push(String(e)));
+  lp.on('console', (m) => { if (m.type() === 'error') lerrs.push(m.text()); });
+  const lbState = (score) => ({ cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 4]], score: score - 8, won: true, keepGoing: true, over: false });
+  const finish = async (score) => {
+    await lp.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), lbState(score));
+    await lp.reload({ waitUntil: 'networkidle' });
+    await lp.evaluate(() => { Math.random = () => 0; });
+    await lp.keyboard.press('ArrowLeft');
+    await lp.waitForSelector('.result__panel');
+  };
+  await lp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+  await finish(1000);
+  ok(await lp.locator('[data-lb-add]').isVisible() && (await lp.locator('[data-lb-add]').textContent()).includes('Add to leaderboard'), 'result card offers Add to leaderboard before opt-in');
+  ok((await lp.locator('.result__challenge-btn').count()) === 0 && (await lp.locator('.result__topbar [data-lb-add]').count()) === 1, 'leaderboard uses the single social CTA slot in the result topbar');
+  await lp.click('[data-lb-add]');
+  await lp.waitForSelector('.lb-sheet');
+  ok(await lp.locator('.lb-pick__b[data-lb-platform="x"]').getAttribute('aria-pressed') === 'true' && await lp.locator('.lb-pick__b[data-lb-platform="ig"]').isVisible(), 'leaderboard sheet has an X / Instagram picker');
+  await lp.fill('[data-lb-handle]', 'bad handle!');
+  await lp.click('.lb-sheet button[type="submit"]');
+  await lp.waitForTimeout(60);
+  ok(await lp.locator('.lb-error').isVisible() && (await lp.locator('.lb-error').textContent()).includes('Use letters'), 'invalid username shows an inline error');
+  await lp.click('.lb-pick__b[data-lb-platform="ig"]');
+  await lp.fill('[data-lb-handle]', '@leader_e2e');
+  ok((await lp.locator('.lb-preview').textContent()) === '@leader_e2e · Instagram', 'handle preview updates with platform and @username');
+  await lp.click('.lb-sheet button[type="submit"]');
+  await lp.waitForSelector('.lb-sheet', { state: 'detached' });
+  await lp.waitForSelector('.result__lb.is-joined .result__lb-rank');
+  ok((await lp.locator('.result__lb-who').textContent()).includes('@leader_e2e') && (await lp.locator('.result__lb-rank').textContent()).startsWith('#'), 'after adding, result card shows handle and global rank');
+  const lprof = await lp.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:leaderboard:profile') || 'null'));
+  ok(lprof && lprof.platform === 'ig' && lprof.handle === 'leader_e2e' && typeof lprof.token === 'string' && lprof.token.length >= 32, 'leaderboard profile and anonymous token are saved locally');
+  // Next finished game auto-posts and keeps only the better score.
+  await finish(1500);
+  await lp.waitForSelector('.result__lb.is-joined .result__lb-rank');
+  ok((await lp.locator('[data-lb-add]').count()) === 0 && (await lp.locator('.result__lb-rank').textContent()).startsWith('#1'), 'later results auto-post silently and show rank');
+  const board1 = await lp.evaluate(async () => (await fetch('/api/leaderboard?game=2048&variant=')).json());
+  ok(board1.ok && board1.entries.length === 1 && board1.entries[0].handle === 'leader_e2e' && board1.entries[0].display === '1,500', 'global board stores the best score for the game');
+  await lp.click('.result__lb-link');
+  await lp.waitForSelector('.lb-row.is-me');
+  ok((await lp.locator('[data-lb-title]').textContent()) === '2048' && (await lp.locator('.lb-row.is-me .lb-score').textContent()) === '1,500' && (await lp.locator('.lb-row.is-me .lb-rank').textContent()) === '#1', 'leaderboard page shows rank, handle link and best score');
+  ok((await lp.locator('.lb-row.is-me .lb-who a').getAttribute('href')) === 'https://instagram.com/leader_e2e' && (await lp.locator('.lb-row.is-me .lb-who a').getAttribute('rel')).includes('noopener'), 'leaderboard handle links to the typed Instagram profile safely');
+  // Change handle from the page.
+  await lp.click('[data-lb-change]');
+  await lp.waitForSelector('.lb-sheet');
+  await lp.click('.lb-pick__b[data-lb-platform="x"]');
+  await lp.fill('[data-lb-handle]', 'leader_x');
+  await lp.click('.lb-sheet button[type="submit"]');
+  await lp.waitForSelector('.lb-sheet', { state: 'detached' });
+  await lp.waitForFunction(() => { const a = document.querySelector('.lb-row.is-me .lb-who a'); return a && a.textContent === '@leader_x'; });
+  ok((await lp.locator('.lb-row.is-me .lb-who a').getAttribute('href')) === 'https://x.com/leader_x' && (await lp.locator('.lb-me').textContent()).includes('@leader_x'), 'changing handle updates the board row and profile strip');
+  const prof2 = await lp.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:leaderboard:profile') || 'null'));
+  ok(prof2 && prof2.platform === 'x' && prof2.handle === 'leader_x' && prof2.token === lprof.token, 'handle edit keeps the same anonymous player token');
+  ok(lerrs.length === 0, 'leaderboard flow had no console/page errors' + (lerrs.length ? ' → ' + lerrs.slice(0, 2).join(' | ') : ''));
+  await lp.screenshot({ path: join(shots, 'leaderboard-page.png') });
+  await lctx.close();
 }
 
 /* ------------------------------------------------------------------ */

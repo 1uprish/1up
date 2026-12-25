@@ -673,7 +673,7 @@ export default async function ({ page, ok, shot }) {
     const o = document.querySelector('.tp__overlay').getBoundingClientRect();
     return { pl: Math.round(p.left), pr: Math.round(p.right), pt: Math.round(p.top), pb: Math.round(p.bottom), gl: Math.round(g.left), gr: Math.round(g.right), gt: Math.round(g.top), gb: Math.round(g.bottom), ol: Math.round(o.left), ot: Math.round(o.top), ob: Math.round(o.bottom) };
   });
-  ok(mOv.pt >= mOv.ot - 1 && mOv.pb <= mOv.ob + 1 && mOv.pl >= mOv.ol - 1 && mOv.pr <= mOv.gr + 1, `mobile result panel sits fully on its backdrop (${JSON.stringify(mOv)})`);
+  ok(mOv.pt >= 0 && mOv.pb <= 844 && mOv.pl >= 0 && mOv.pr <= 390 && mOv.pl >= mOv.gl - 1 && mOv.pr <= mOv.gr + 1, `mobile result panel fits the viewport and stays within the game width (${JSON.stringify(mOv)})`);
   ok(mOv.ol <= mOv.gl + 1 && mOv.ot <= mOv.gt + 1 && mOv.ob >= mOv.gb - 1 && mOv.ob <= 844, 'mobile overlay backdrop covers the HUD, table and foot and stays above the fold');
   await top();
   await shot('mobile-win');

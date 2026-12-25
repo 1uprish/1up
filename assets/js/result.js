@@ -39,8 +39,18 @@
     'highway-rush': 'Score', 'dash-runner': 'Score', 'cave-flyer': 'Score',
     'flap-run': 'Score', 'road-hopper': 'Score', 'wall-jumper': 'Height',
     'tower-defense': 'Waves cleared', 'world-conquest': 'Turns',
-    'flag-quiz': 'Score', 'capital-quiz': 'Score', 'alphabet-drill': 'Time'
+    'flag-quiz': 'Score', 'capital-quiz': 'Score', 'alphabet-drill': 'Time',
+    '2048': 'Score', sudoku: 'Time', 'killer-sudoku': 'Time', nonogram: 'Time', mastermind: 'Guesses',
+    'water-sort': 'Moves', 'traffic-jam': 'Moves', tangram: 'Hints used', 'letter-box': 'Boxes solved',
+    'word-hunt': 'Score', gomoku: 'Moves', 'texas-holdem': 'Your chips', rummy: 'Your deadwood',
+    'yacht-dice': 'Total', blackjack: 'Hands won', 'video-poker': 'Best win', 'match-3': 'Score',
+    'simon-says': 'Level', 'jump-quest': 'Total coins', 'drift-circuit': 'Total time',
+    '8-ball-pool': 'Wins vs AI', 'basketball-shootout': 'Score', darts: 'Darts',
+    'air-hockey': 'Final score', 'table-tennis': 'Final score', 'go-9x9': 'Black (you)',
+    'snakes-and-ladders': 'Rolls', 'chinese-checkers': 'Moves', mancala: 'You',
+    hearts: 'You', spades: 'Us · You & West', 'tic-tac-toe': 'Wins', 'connect-four': 'Wins', checkers: 'Wins'
   };
+  var LOWER_GAME = { hearts: /^you$/i, rummy: /^you$/i, darts: /^darts$/i, 'snakes-and-ladders': /^rolls$/i };
 
   var LOWER_LABEL = /time|move|guess|mistake|error|swap|hint|shot|stroke|step|attempt|penalt|call|left|deadwood|et\b|reaction|position|accuracy|cards left|pegs left/i;
   var SKIP_LABEL = /^(best\b|best time|best moves|best left|best clean|best any|best streak|best wave|your record|wins?\b|losses?\b|losses vs|draws?\b|streak\b|win rate|played\b|games won|games played|games finished|difficulty|grid|board|mode|winner|reason|answer|puzzle|rack|country|record|hands played|deals played|track best|best lap|best ·|red left|blue left|cages|pairs|squares|high card|your record|serve|phase)/i;
@@ -69,6 +79,9 @@
     var a = label.toLowerCase(), b = String(want).toLowerCase();
     return a === b || a.indexOf(b) === 0;
   }
+  function metricHi(slug, label) {
+    return !(LOWER_LABEL.test(label) || (LOWER_GAME[slug] && LOWER_GAME[slug].test(label)));
+  }
   function metricFromRows(slug, rows) {
     if (!rows || !rows.length) return null;
     var want = METRIC_LABEL[slug], i, row, label, value, num;
@@ -78,7 +91,7 @@
         if (!labelMatches(label, want)) continue;
         num = parseNum(value);
         if (num === null) continue;
-        return { label: label, value: num, display: String(value), hi: !LOWER_LABEL.test(label) };
+        return { label: label, value: num, display: String(value), hi: metricHi(slug, label) };
       }
     }
     for (i = 0; i < rows.length; i++) {
@@ -86,13 +99,13 @@
       if (!label || SKIP_LABEL.test(label)) continue;
       num = parseNum(value);
       if (num === null) continue;
-      return { label: label, value: num, display: String(value), hi: !LOWER_LABEL.test(label) };
+      return { label: label, value: num, display: String(value), hi: metricHi(slug, label) };
     }
     /* Last resort: a numeric row even if its label looked like a record. */
     for (i = 0; i < rows.length; i++) {
       label = String(rows[i][0] || ''); value = rows[i][1];
       num = parseNum(value);
-      if (num !== null) return { label: label, value: num, display: String(value), hi: !LOWER_LABEL.test(label) };
+      if (num !== null) return { label: label, value: num, display: String(value), hi: metricHi(slug, label) };
     }
     return null;
   }
@@ -293,13 +306,17 @@
       }
       var topbar = doc.createElement('div');
       topbar.className = 'result__topbar';
+      var lbReady = !!(UP.leaderboard && typeof UP.leaderboard.attach === 'function' && info.metric);
       if (pills.length) {
         var pillBox = doc.createElement('div');
         pillBox.className = 'result__pills';
         pills.forEach(function (p) { pillBox.appendChild(p); });
         topbar.appendChild(pillBox);
       }
-      if (challenge && !challengeActive && (info.metric || info.outcome !== 'neutral')) {
+      /* The social slot in the topbar holds Add to leaderboard when the
+         leaderboard script is available. Challenge creation remains on the
+         persistent FAB after the result closes, and on legacy challenge flows. */
+      if (!lbReady && challenge && !challengeActive && (info.metric || info.outcome !== 'neutral')) {
         var cbtn = doc.createElement('button');
         cbtn.type = 'button';
         cbtn.className = 'result__challenge-btn';
@@ -353,8 +370,11 @@
         panel.appendChild(dl);
       }
 
-      /* Pills + challenge CTA sit in normal flow inside the card, above the
-         action buttons, so they never float over the game HUD or board. */
+      /* Pills + social CTA (leaderboard opt-in/status) sit in normal flow inside
+         the card, above the action buttons, so they never float over the HUD. */
+      if (lbReady) {
+        try { UP.leaderboard.attach({ panel: panel, wrap: wrap, slug: slug, info: info, opts: opts, slot: topbar }); } catch (e) {}
+      }
       if (topbar.childNodes.length) panel.appendChild(topbar);
 
       var actions = doc.createElement('div'); actions.className = 'result__actions';

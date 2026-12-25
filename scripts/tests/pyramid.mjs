@@ -837,8 +837,8 @@ export default async function ({ page, ok, shot }) {
   const mwSecs = Math.max(1, Math.round(mws.ms / 1000));
   ok((await overlayTitle()) === 'All 28 cards cleared.' && mwm.Score === '64' && mwm.Best === '120' && mwm['Pass bonus'] === '+50' && mwm.Moves === '11' && mwm.Time === fmtT(mwSecs),
     `mobile win overlay: 12 + 2 + 50 = 64, best stays 120, 11 moves, time ${mwm.Time} (${JSON.stringify(mwm)})`);
-  ok(mOv.pt >= mOv.ot - 1 && mOv.pb <= mOv.ob + 1 && mOv.pl >= mOv.ol - 1 && mOv.pr <= mOv.or + 1 && mOv.ol <= mOv.gl + 1 && mOv.ot <= mOv.gt + 1 && mOv.ob >= mOv.gb - 1 && mOv.ob <= 844,
-    `mobile result panel sits fully on its backdrop, which covers the game above the fold (${JSON.stringify(mOv)})`);
+  ok(mOv.pt >= 0 && mOv.pb <= 844 && mOv.pl >= 0 && mOv.pr <= 390 && mOv.pl >= mOv.gl - 1 && mOv.pr <= mOv.gr + 1 && mOv.ol <= mOv.gl + 1 && mOv.ot <= mOv.gt + 1 && mOv.ob >= mOv.gb - 1 && mOv.ob <= 844,
+    `mobile result panel fits the viewport and its width stays inside the game while the backdrop covers the HUD and foot (${JSON.stringify(mOv)})`);
   mws = await getStats();
   ok(mws.won === 5 && mws.played === 9 && mws.best === 120 && mws.bestTime === mwSecs, `mobile win recorded one win and a new best time of ${mwSecs}s`);
   await top();

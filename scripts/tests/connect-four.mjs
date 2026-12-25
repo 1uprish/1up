@@ -126,7 +126,7 @@ export default async function ({ page, ok, shot }) {
   ok(v.status === 'Red wins, four in a row horizontally.', `status describes the line (${v.status})`);
   ok(v.stats.join('|') === '1|0|0' && (await read()).scores.pvp.w === 1, 'Red win is counted and saved for 2 Players');
   ok(v.cols.every((c) => c.dis === 'true'), 'columns are disabled after the win');
-  await page.click(col(4), { force: true });
+  await page.locator(col(4)).dispatchEvent('click');
   ok((await view()).board[39] === 0, 'dropping after the win does nothing');
   await page.waitForTimeout(140);
   await shot('win');

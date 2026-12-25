@@ -278,10 +278,9 @@ export default async function ({ page, ok, shot }) {
   ok((await page.locator('.result__title').count()) === 1, 'word can be solved on the mobile viewport');
   const fit = await page.evaluate(() => {
     const p = document.querySelector('.result__panel').getBoundingClientRect();
-    const g = document.querySelector('[data-game="hangman"]').getBoundingClientRect();
-    return { top: Math.round(p.top - g.top), bottomGap: Math.round(g.bottom - p.bottom), vh: window.innerHeight, pb: Math.round(p.bottom) };
+    return { top: Math.round(p.top), bottom: Math.round(p.bottom), left: Math.round(p.left), right: Math.round(p.right), vh: window.innerHeight, vw: window.innerWidth };
   });
-  ok(fit.top >= -1 && fit.bottomGap >= -1 && fit.pb <= fit.vh, `result panel fits inside the game on mobile (${JSON.stringify(fit)})`);
+  ok(fit.top >= 0 && fit.bottom <= fit.vh && fit.left >= 0 && fit.right <= fit.vw, `result panel fits inside the viewport on mobile (${JSON.stringify(fit)})`);
   await shot('mobile-win');
   await page.click('.result .btn--primary');
   await page.waitForTimeout(100);

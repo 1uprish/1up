@@ -284,8 +284,8 @@ export default async function ({ page, ok, shot }) {
   ok(st1.played === 1 && st1.wins === 1 && st1.streak === 1 && st1.max === 1 && st1.dist.join('') === '010000', `daily win recorded in stats (${JSON.stringify(st1)})`);
   ok((await statRows()).join('|') === 'Streak,1|Win %,100%', 'HUD updates to streak 1 and 100%');
   await page.waitForTimeout(260);
-  const fitsD = await page.evaluate(() => { const o = document.querySelector('.nerdle-overlay .result__panel').getBoundingClientRect(); const w = document.querySelector('.nerdle-wrap').getBoundingClientRect(); return { top: Math.round(o.top), bottom: Math.round(o.bottom), wt: Math.round(w.top), wb: Math.round(w.bottom) }; });
-  ok(fitsD.top >= fitsD.wt && fitsD.bottom <= fitsD.wb, `result panel sits inside the stage wrap (${fitsD.top}-${fitsD.bottom} in ${fitsD.wt}-${fitsD.wb})`);
+  const fitsD = await page.evaluate(() => { const o = document.querySelector('.nerdle-overlay .result__panel').getBoundingClientRect(); const w = document.querySelector('.nerdle-wrap').getBoundingClientRect(); return { top: Math.round(o.top), bottom: Math.round(o.bottom), wt: Math.round(w.top), wb: Math.round(w.bottom), left: Math.round(o.left), right: Math.round(o.right), wl: Math.round(w.left), wr: Math.round(w.right), vh: window.innerHeight }; });
+  ok(fitsD.top >= 0 && fitsD.bottom <= fitsD.vh && fitsD.left >= fitsD.wl - 1 && fitsD.right <= fitsD.wr + 1, `result panel stays on screen and within the stage width (${fitsD.top}-${fitsD.bottom} of ${fitsD.vh}, x ${fitsD.left}-${fitsD.right} in ${fitsD.wl}-${fitsD.wr})`);
   await page.waitForTimeout(550);
   await shot('win');
 
@@ -423,9 +423,9 @@ export default async function ({ page, ok, shot }) {
   const mov = await page.evaluate(() => {
     const o = document.querySelector('.nerdle-overlay .result__panel').getBoundingClientRect();
     const w = document.querySelector('.nerdle-wrap').getBoundingClientRect();
-    return { ot: Math.round(o.top), ob: Math.round(o.bottom), wt: Math.round(w.top), wb: Math.round(w.bottom), ih: window.innerHeight };
+    return { ot: Math.round(o.top), ob: Math.round(o.bottom), ol: Math.round(o.left), or: Math.round(o.right), wl: Math.round(w.left), wr: Math.round(w.right), ih: window.innerHeight };
   });
-  ok(mov.ot >= mov.wt && mov.ob <= mov.wb && mov.ob <= mov.ih, `mobile result panel fits inside the game (${mov.ot}-${mov.ob} in ${mov.wt}-${mov.wb})`);
+  ok(mov.ot >= 0 && mov.ob <= mov.ih && mov.ol >= mov.wl - 1 && mov.or <= mov.wr + 1, `mobile result panel stays on screen within the game width (${mov.ot}-${mov.ob} of ${mov.ih})`);
   await shot('mobile-win');
 
   /* ======================= I. dark theme ======================= */

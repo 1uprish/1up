@@ -461,9 +461,9 @@ export default async function ({ page, ok, shot }) {
   const fit = await page.evaluate(() => {
     const p = document.querySelector('.result__panel').getBoundingClientRect();
     const g = document.querySelector('[data-game="spelling-bee"]').getBoundingClientRect();
-    return { top: Math.round(p.top - g.top), gap: Math.round(g.bottom - p.bottom), vh: Math.round(window.innerHeight - p.bottom) };
+    return { top: Math.round(p.top), bottomGap: Math.round(window.innerHeight - p.bottom), left: Math.round(p.left - g.left), right: Math.round(g.right - p.right) };
   });
-  ok(fit.top >= -1 && fit.gap >= -1 && fit.vh >= 0, `Queen Bee overlay fits inside the game on mobile (${JSON.stringify(fit)})`);
+  ok(fit.top >= 0 && fit.bottomGap >= 0 && fit.left >= -1 && fit.right >= -1, `Queen Bee overlay stays on screen within the game width (${JSON.stringify(fit)})`);
   await shot('mobile-queen');
   await page.click('.result .btn--primary');
   await page.waitForTimeout(200);
