@@ -1,5 +1,6 @@
 /* Word Tiles · 1UP word game (category: word). Original anagram-clue rounds.
-   Rules implemented: 30 rounds, played in order. Each round shows a rack of 5-7 letter tiles and
+   Rules implemented: 30 rounds, played in a shuffled deck order each run (the first run uses the
+   data order). Each round shows a rack of 5-7 letter tiles and
    a clue. A word is accepted when it is in the 1UP word list (assets/data/word-hunt.json, about
    80,000 English words of 3-8 letters, decoded at load) and can be built from the rack without
    using any tile more often than it appears. Each round lists the answer words its clue
@@ -66,7 +67,7 @@
   }
 
   /* ---------- state helpers ---------- */
-  function round() { return R[S.r]; }
+  function round() { return R[S.deck[S.r]]; }
   function letters() { return round().tiles.split(''); }
   function typedWord() { var L = letters(), out = '', i; for (i = 0; i < typed.length; i++) out += L[typed[i]]; return out; }
   function allFound() { for (var i = 0; i < S.found.length; i++) if (!S.found[i]) return false; return true; }
@@ -76,12 +77,37 @@
     for (i = 0; i < S.found.length; i++) if (!S.found[i]) n++;
     return n + ' answer' + (n === 1 ? '' : 's');
   }
-  function fresh() {
+  function validDeck(d) {
+    if (!Array.isArray(d) || d.length !== R.length) return false;
+    var seen = {}, i, v;
+    for (i = 0; i < d.length; i++) {
+      v = d[i];
+      if (typeof v !== 'number' || v !== Math.floor(v) || v < 0 || v >= R.length || seen[v]) return false;
+      seen[v] = 1;
+    }
+    return true;
+  }
+  function shuffleDeck(prev) {
+    var deck = [], i, j, t, same = true, tries = 0;
+    for (i = 0; i < R.length; i++) deck.push(i);
+    if (!validDeck(prev)) return deck;
+    do {
+      for (i = deck.length - 1; i > 0; i--) {
+        j = Math.floor(Math.random() * (i + 1)); t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+      }
+      same = deck.join(',') === prev.join(',');
+      tries++;
+    } while ((same || deck[0] === prev[0]) && tries < 60);
+    return deck;
+  }
+  function fresh(prevDeck) {
+    var deck = shuffleDeck(prevDeck), r0 = R[deck[0]];
     return {
       r: 0,
-      found: R[0].answers.map(function () { return false; }),
+      deck: deck,
+      found: r0.answers.map(function () { return false; }),
       bonus: [],
-      rev: R[0].answers.map(function () { return 0; }),
+      rev: r0.answers.map(function () { return 0; }),
       hintsRun: 0,
       hintsRound: 0,
       hist: [],
@@ -226,7 +252,7 @@
       mount: el.overlay,
       kicker: 'Run complete',
       title: 'All ' + last + ' rounds cleared.',
-      text: 'You cleared every clue in a single run. Press New run to start again from round 1.',
+      text: 'You cleared every clue in a single run. Press New run to shuffle the rounds and start again.',
       stats: [['Rounds cleared', last + ' of ' + last], ['Hints used', String(S.hintsRun)], ['Best run', best + ' of ' + last], ['Total clears', String(total)]],
       actions: [{ id: 'new', label: 'New run', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }]
     }).then(function (id) {
@@ -322,7 +348,7 @@
     if (!ready) return;
     clearResult();
     typed = [];
-    S = fresh();
+    S = fresh(S && S.deck ? S.deck.slice() : null);
     setOrder(false);
     save(); paint();
     UP.sfx('tap');
@@ -331,10 +357,10 @@
   }
 
   /* ---------- persist ---------- */
-  function validSnap(h) {
+  function validSnap(h, deck) {
     if (!h || typeof h !== 'object') return false;
     if (typeof h.r !== 'number' || h.r !== Math.floor(h.r) || h.r < 0 || h.r >= R.length) return false;
-    var rr = R[h.r], i, r;
+    var rr = R[deck ? deck[h.r] : h.r], i, r;
     if (!Array.isArray(h.found) || !Array.isArray(h.rev) || h.found.length !== rr.answers.length || h.rev.length !== rr.answers.length) return false;
     for (i = 0; i < rr.answers.length; i++) {
       if (typeof h.found[i] !== 'boolean') return false;
@@ -353,22 +379,24 @@
     total = Math.max(0, Math.floor(Number(store.get('total', 0)) || 0));
     typed = [];
     var saved = store.get('state', null), i;
-    if (saved && validSnap(saved) && Array.isArray(saved.hist) && typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX && saved.undos === Math.floor(saved.undos)) {
+    var savedDeck = saved && validDeck(saved.deck) ? saved.deck.slice() : R.map(function (_, idx) { return idx; });
+    if (saved && validSnap(saved, savedDeck) && Array.isArray(saved.hist) && typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX && saved.undos === Math.floor(saved.undos)) {
       S = copySnap(saved);
+      S.deck = savedDeck;
       S.undos = saved.undos;
       S.doneAll = !!saved.doneAll && S.r === R.length - 1 && allFound();
       S.hist = [];
-      for (i = 0; i < saved.hist.length; i++) if (validSnap(saved.hist[i])) S.hist.push(copySnap(saved.hist[i]));
+      for (i = 0; i < saved.hist.length; i++) if (validSnap(saved.hist[i], savedDeck)) S.hist.push(copySnap(saved.hist[i]));
       S.hist = S.hist.slice(-UNDO_MAX);
       for (i = 0; i < S.rev.length; i++) if (S.found[i]) S.rev[i] = round().answers[i].length;
       setOrder(false);
       save(); paint();
       if (S.doneAll) { finish(true); return; }
-      if (allFound()) { clearRound(round().answers[R[S.r].answers.length - 1].toUpperCase()); return; }
+      if (allFound()) { var rr = round(); clearRound(rr.answers[rr.answers.length - 1].toUpperCase()); return; }
       msg('Round ' + (S.r + 1) + ' of ' + R.length + '. ' + round().tiles.split('').length + ' tiles on the rack.');
       return;
     }
-    S = fresh();
+    S = fresh(null);
     setOrder(false);
     save(); paint();
     msg('Round 1 of ' + R.length + '. ' + round().tiles.split('').length + ' tiles on the rack.');

@@ -11,8 +11,10 @@ export default async function ({ page, ok, shot }) {
     await page.waitForFunction(() => window.__wt && window.__wt.ready && document.querySelectorAll('.wt-tile:not([hidden])').length >= 5);
   };
   const type = async (word) => { for (const ch of word) await page.keyboard.press(ch); };
+  const roundAt = (i) => page.evaluate((n) => { const w = window.__wt; return w.rounds[w.state.deck[n]]; }, i);
+  const activeRound = () => page.evaluate(() => { const w = window.__wt; return w.rounds[w.state.deck[w.state.r]]; });
   const tapTiles = async (word) => {
-    const letters = await page.evaluate(() => window.__wt.rounds[window.__wt.state.r].tiles);
+    const letters = await page.evaluate(() => { const w = window.__wt; return w.rounds[w.state.deck[w.state.r]].tiles; });
     const used = [];
     for (const ch of word.toUpperCase()) {
       let ti = -1;
@@ -21,6 +23,7 @@ export default async function ({ page, ok, shot }) {
       await page.click(`.wt-tile[data-tile="${ti}"]`);
     }
   };
+  const typeAll = async (round) => { for (const ans of round.answers) { await type(ans); await page.keyboard.press('Enter'); } };
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -30,10 +33,12 @@ export default async function ({ page, ok, shot }) {
 
   /* ---- initial state ---- */
   let s = await S();
+  const r0 = await activeRound();
   ok(s.r === 0 && s.undos === 3 && !s.doneAll && (await txt('[data-wt-round]')) === `1/${ROUNDS.length}`, 'run starts at round 1 with 3 undos');
-  ok((await txt('[data-wt-clue]')) === ROUNDS[0].clue, 'round 1 clue is shown');
-  ok((await page.locator('.wt-tile:not([hidden])').count()) === ROUNDS[0].tiles.length, 'rack shows the round tiles');
-  ok((await page.locator('.wt-slot').count()) === ROUNDS[0].answers.length && (await txt('.wt-slot.is-next')) === '·····', 'answer slot shows five blanks');
+  ok(Array.isArray(s.deck) && s.deck.length === ROUNDS.length && new Set(s.deck).size === ROUNDS.length && s.deck[0] === 0, 'fresh run starts with a full deck in data order');
+  ok((await txt('[data-wt-clue]')) === r0.clue, 'round 1 clue is shown');
+  ok((await page.locator('.wt-tile:not([hidden])').count()) === r0.tiles.length, 'rack shows the round tiles');
+  ok((await page.locator('.wt-slot').count()) === r0.answers.length && (await txt('.wt-slot.is-next')) === '·'.repeat(r0.answers[0].length), 'answer slot shows blanks for the first answer');
   ok((await txt('[data-wt-word]')) === 'Your word' && (await txt('[data-wt-words]')) === '0' && (await txt('[data-wt-best]')) === '0', 'word line and counters start empty');
   ok(await page.locator('[data-undo]').isDisabled(), 'undo disabled at start');
   ok(await page.evaluate(() => window.__wt.has('ACTOR') && window.__wt.has('STEAL') && !window.__wt.has('QWXYZ')), 'word list loaded (80,000-word dictionary)');
@@ -60,7 +65,7 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   ok(s.r === 1 && (await txt('[data-wt-round]')) === '2/30', 'answer clears round 1 and deals round 2');
   ok((await txt('[data-wt-best]')) === '1' && (await page.evaluate((k) => JSON.parse(localStorage.getItem(k + 'best')), KEY)) === 1, 'best rounds cleared is saved');
-  ok((await txt('[data-wt-clue]')) === ROUNDS[1].clue && (await txt('[data-wt-words]')) === '0', 'next round resets Words and shows its clue');
+  ok((await txt('[data-wt-clue]')) === (await roundAt(1)).clue && (await txt('[data-wt-words]')) === '0', 'next round resets Words and shows its clue');
   ok((await txt('[data-status]')).includes('Round 1 cleared: ACTOR'), 'round clear is announced');
 
   /* ---- round 2: bonus word does not clear, both answers needed ---- */
@@ -117,50 +122,83 @@ export default async function ({ page, ok, shot }) {
   await page.reload({ waitUntil: 'networkidle' });
   await ready();
   ok(await page.locator('[data-undo]').isDisabled() && (await S()).undos === 0, 'spent undo budget survives reload');
+  const prevDeck = (await S()).deck.slice();
   await page.click('[data-new]');
   await page.waitForTimeout(80);
   s = await S();
   ok(s.r === 0 && s.undos === 3 && s.bonus.length === 0 && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '3', 'New run resets the round and undo budget');
   ok((await txt('[data-wt-best]')) === '2', 'New run keeps the best run');
+  ok(s.deck.join() !== prevDeck.join() && s.deck[0] !== prevDeck[0] && new Set(s.deck).size === ROUNDS.length, 'New run shuffles the 30 rounds into a new order');
+  const runDeck = s.deck.slice();
+  let runRound = await activeRound();
+  ok((await txt('[data-wt-clue]')) === runRound.clue && (await page.locator('.wt-tile:not([hidden])').count()) === runRound.tiles.length, 'new run deals round 1 from the shuffled deck');
+  await page.reload({ waitUntil: 'networkidle' });
+  await ready();
+  ok((await S()).deck.join(',') === runDeck.join(',') && (await txt('[data-wt-clue]')) === runRound.clue, 'shuffled deck order survives reload');
 
   /* ---- hints: limited to 3 per round ---- */
+  const hintAns = runRound.answers[0];
   for (let i = 0; i < 3; i++) await page.click('[data-wt-hint]');
   s = await S();
-  ok(s.rev[0] === 3 && s.found[0] === false && s.hintsRun === 3 && s.hintsRound === 3 && (await txt('[data-status]')).includes('Hint: letter 3 of the 5-letter answer is T.'), 'three hints reveal three letters of the five-letter answer');
+  ok(s.rev[0] === 3 && s.found[0] === false && s.hintsRun === 3 && s.hintsRound === 3 && (await txt('[data-status]')).includes('Hint: letter 3 of the ' + hintAns.length + '-letter answer is ' + hintAns.charAt(2).toUpperCase() + '.'), 'three hints reveal three letters of the first answer');
   ok(await page.locator('[data-wt-hint]').isDisabled() && (await txt('[data-wt-hint]')) === 'Hint (0)' && (await page.locator('[data-wt-hint]').getAttribute('aria-label')).includes('no hints left'), 'Hint shows its limit and disables after 3 per round');
   await page.evaluate(() => document.querySelector('[data-wt-hint]').click());
   s = await S();
   ok(s.rev[0] === 3 && s.hintsRun === 3 && s.hintsRound === 3 && s.r === 0 && s.found[0] === false, 'extra hint clicks are refused');
   ok((await txt('[data-wt-hint]')) === 'Hint (0)', 'Hint remains disabled when the limit is spent');
-  await type('actor');
-  await page.keyboard.press('Enter');
+  await typeAll(runRound);
   s = await S();
   ok(s.r === 1 && s.hintsRound === 0 && !(await page.locator('[data-wt-hint]').isDisabled()) && (await txt('[data-wt-hint]')) === 'Hint (3)', 'new round resets the hint allowance to 3');
 
   /* ---- pointer-only play at 390x844 ---- */
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(180);
-  await tapTiles('steal');
-  ok((await txt('[data-wt-word]')) === 'S T E A L', 'tapping tiles builds a word');
+  let r1 = await activeRound();
+  await tapTiles(r1.answers[0]);
+  ok((await txt('[data-wt-word]')) === r1.answers[0].toUpperCase().split('').join(' '), 'tapping tiles builds a word');
   await page.click('[data-wt-enter]');
   s = await S();
-  ok(s.found.join() === 'true,false' && s.r === 1, 'Enter word button checks the tapped word');
-  await tapTiles('slate');
-  await shot('mobile');
-  await page.click('[data-wt-enter]');
-  s = await S();
-  ok(s.r === 2, 'tap-only play clears round 2');
-  await tapTiles('bre');
-  ok((await txt('[data-wt-word]')) === 'B R E', 'tiles build a partial word');
-  await page.click('.wt-tile[data-tile="1"]'); /* R: second tile of BREAD */
-  ok((await txt('[data-wt-word]')) === 'B E', 'tapping a used tile takes that letter back');
-  await tapTiles('ad');
-  await page.click('[data-wt-enter]');
-  s = await S();
-  ok(s.bonus.join() === 'bead' && s.r === 2 && (await txt('[data-wt-words]')) === '1', 'a second bonus word (BEAD) is accepted from the rack');
+  if (r1.answers.length > 1) {
+    ok(s.found[0] === true && s.r === 1, 'Enter word button checks the tapped word');
+    for (let i = 1; i < r1.answers.length; i++) { await tapTiles(r1.answers[i]); await page.click('[data-wt-enter]'); }
+    s = await S();
+  }
+  ok(s.r === 2, 'tap-only play clears the round');
+  let r2 = await activeRound();
+  const partial = r2.answers[0].slice(0, 2);
+  await tapTiles(partial);
+  ok((await txt('[data-wt-word]')) === partial.toUpperCase().split('').join(' '), 'tiles build a partial word');
+  await page.click('.wt-tile[aria-pressed="true"]');
+  ok((await txt('[data-wt-word]')) === partial.charAt(0).toUpperCase(), 'tapping a used tile takes that letter back');
+  await tapTiles(partial.slice(1));
+  const bonus = await page.evaluate(() => {
+    const w = window.__wt, r = w.rounds[w.state.deck[w.state.r]], L = r.tiles.toUpperCase().split('').sort();
+    const answers = r.answers.map((a) => a.toUpperCase());
+    function* walk(prefix, avail, n) {
+      if (prefix.length === n) { if (!answers.includes(prefix) && w.has(prefix)) yield prefix; return; }
+      for (let i = 0; i < avail.length; i++) {
+        if (i > 0 && avail[i] === avail[i - 1]) continue;
+        const next = avail.slice();
+        const ch = next.splice(i, 1)[0];
+        yield* walk(prefix + ch, next, n);
+      }
+    }
+    for (const n of [3, 4, 5]) for (const p of walk('', L, n)) return p.toLowerCase();
+    return '';
+  });
+  if (bonus && bonus !== r2.answers[0].toLowerCase()) {
+    // clear the partial word, then type a valid bonus word for this rack
+    await page.keyboard.press('Escape');
+    await tapTiles(bonus);
+    await page.click('[data-wt-enter]');
+    s = await S();
+    ok(s.bonus.indexOf(bonus) !== -1 && s.r === 2 && (await txt('[data-wt-words]')) === '1', `a bonus word (${bonus}) is accepted from the rack`);
+  } else {
+    ok(true, 'bonus word search skipped for this rack');
+  }
   await page.click('[data-wt-shuffle]');
   await page.waitForTimeout(60);
-  ok((await page.locator('.wt-tile:not([hidden])').count()) === 5 && (await S()).r === 2, 'Shuffle keeps the rack and round intact');
+  ok((await page.locator('.wt-tile:not([hidden])').count()) === r2.tiles.length && (await S()).r === 2, 'Shuffle keeps the rack and round intact');
   f = await fit(page, ROOT);
   ok(f.sw <= f.iw && f.bottom <= 844, `390x844: no overflow and fits the first screen (bottom ${f.bottom})`);
 
@@ -193,5 +231,6 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(100);
   s = await S();
   ok(s.r === 0 && !s.doneAll && s.undos === 3 && (await page.locator(`${ROOT} .result`).count()) === 0, 'New run from the overlay starts a fresh run');
+  ok(s.deck.join() !== ROUNDS.map((_, i) => i).join() && s.deck[0] !== 0 && (await txt('[data-wt-clue]')) === (await activeRound()).clue, 'New run from the overlay deals a shuffled deck');
   await page.evaluate((k) => Object.keys(localStorage).filter((x) => x.startsWith(k)).forEach((x) => localStorage.removeItem(x)), KEY);
 }

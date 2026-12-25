@@ -13,7 +13,7 @@ export const SITE = {
     'Free browser games that open in a blink and work offline. 2048, Daily Word, Wall Go, Solitaire and more. No install, no sign-up, no tracking.',
   email: '1uprish@gmail.com',
   year: 2026,
-  version: '1.8.0',
+  version: '1.8.1',
 };
 
 export const CATEGORIES = [
