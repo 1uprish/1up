@@ -483,7 +483,7 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   ok(board1.ok && board1.entries.length === 1 && board1.entries[0].handle === 'leader_e2e' && board1.entries[0].display === '1,500', 'global board stores the best score for the game');
   await lp.click('.result__lb-link');
   await lp.waitForSelector('.lb-row.is-me');
-  ok((await lp.locator('.lb-board__meta').textContent()).includes('2048') && (await lp.locator('.lb-row.is-me .lb-score').textContent()) === '1,500' && (await lp.locator('.lb-row.is-me .lb-rank').textContent()) === '#1', 'leaderboard page shows rank, handle link and best score');
+  ok((await lp.locator('.lb-board__meta').textContent()).trim() === '1 player' && (await lp.locator('.lb-row.is-me .lb-score').textContent()) === '1,500' && (await lp.locator('.lb-row.is-me .lb-rank').textContent()) === '#1', 'leaderboard page shows rank, handle link and best score');
   ok((await lp.locator('.lb-row.is-me .lb-who a').getAttribute('href')) === 'https://instagram.com/leader_e2e' && (await lp.locator('.lb-row.is-me .lb-who a').getAttribute('rel')).includes('noopener'), 'leaderboard handle links to the typed Instagram profile safely');
   // Change handle from the page.
   await lp.click('[data-lb-change]');

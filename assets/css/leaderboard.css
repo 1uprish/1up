@@ -240,12 +240,14 @@
 .lb-head { padding: 16px 0 18px; }
 .lb-head .page-head__title { margin-top: 0; font-size: clamp(1.9rem, 1.35rem + 1.8vw, 2.75rem); line-height: 1.02; letter-spacing: -0.035em; }
 .lb-head .page-head__lede { max-width: 58ch; margin-top: 8px; font-size: 0.9375rem; line-height: 1.5; }
-.lb-page { display: flex; flex-direction: column; gap: 12px; }
+.lb-page { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 860px; margin-left: 0; margin-right: auto; }
 .lb-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px 10px;
+  width: fit-content;
+  max-width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--ui-line);
   border-radius: var(--radius-xl);
@@ -273,7 +275,7 @@
 }
 .lb-select:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .lb-play { flex: none; height: 40px; white-space: nowrap; }
-.lb-variants { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 100%; }
+.lb-variants { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 100%; min-width: 0; }
 .lb-variants[hidden] { display: none; }
 .lb-chip {
   height: 30px;
@@ -383,7 +385,7 @@
   overflow: hidden;
   color: var(--ui-text);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
@@ -396,17 +398,17 @@
 .lb-who a:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; border-radius: 2px; }
 .lb-you {
   margin-left: 2px;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ui-accent) 14%, transparent);
+  background: color-mix(in srgb, var(--ui-accent) 16%, transparent);
   color: var(--ui-accent-text);
   font-family: var(--font-mono);
-  font-size: 0.5rem;
+  font-size: 0.5625rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.lb-score { color: var(--ui-text); font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-score { color: var(--ui-text); font-family: var(--font-mono); font-size: 0.875rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lb-foot { max-width: 72ch; margin: 0; color: var(--ui-text-2); font-size: 0.75rem; line-height: 1.5; }
 .lb-empty b { color: var(--ui-text-2); }
 
@@ -440,4 +442,23 @@ body[data-page="leaderboard"] .toasts {
   left: auto;
   align-items: flex-end;
   translate: 0 0;
+}
+
+/* Dark mode: keep the footer as an accent surface instead of the brightest block on the page. */
+html.dark .ftr {
+  background: color-mix(in srgb, var(--ui-accent) 26%, var(--ui-bg));
+  color: var(--ui-text);
+  border-top: 1px solid var(--ui-line);
+}
+html.dark .ftr__logo .brand__mark { color: var(--ui-text); border-color: var(--ui-line-strong); }
+html.dark .ftr__tag,
+html.dark .ftr__list,
+html.dark .ftr__list a,
+html.dark .ftr__base { color: var(--ui-text-2); }
+html.dark .ftr .ftr__h { color: var(--ui-text-3); }
+html.dark .ftr__base { border-top-color: var(--ui-line); }
+html.dark .ftr__list a:hover { color: var(--ui-accent-text); }
+html.dark .ftr .ftr__pills .tag { color: var(--ui-text-2); border-color: var(--ui-line-strong); background: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  html.dark .ftr__logo:hover .brand__mark { background: var(--ui-text); color: var(--ui-bg); }
 }

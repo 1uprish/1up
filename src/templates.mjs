@@ -1062,7 +1062,7 @@ export function pageLeaderboard() {
   <div class="container lb-page" data-lb-page>
     <div class="lb-bar">
       <label class="lb-fieldsel"><span class="t-label">Game</span><select class="lb-select" data-lb-game aria-label="Choose a game">${options}</select></label>
-      <a class="btn btn--secondary btn--sm lb-play" data-lb-play href="/games/2048/">Play 2048</a>
+      <a class="btn btn--primary btn--sm lb-play" data-lb-play href="/games/2048/">Play 2048</a>
       <div class="lb-variants" data-lb-variants role="group" aria-label="Board variant" hidden></div>
     </div>
     <div class="lb-me" data-lb-me hidden></div>

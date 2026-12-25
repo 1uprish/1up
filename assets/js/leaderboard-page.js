@@ -98,8 +98,6 @@
     badge.appendChild(icon);
     badge.appendChild(doc.createTextNode(' @' + p.handle));
     txt.appendChild(badge);
-    if (state.board && state.board.me) txt.appendChild(mk('span', '', '· #' + state.board.me.rank + ' of ' + state.board.total + ' on this board'));
-    else if (state.board) txt.appendChild(mk('span', '', '· no score on this board yet'));
     el.me.appendChild(txt);
     var act = mk('div', 'lb-me__act');
     var change = mk('button', 'lb-me__btn', 'Change handle');
@@ -125,7 +123,7 @@
     var variant = state.variant;
     var total = Number(data.total) || 0;
     var name = gameName(state.slug);
-    el.count.textContent = name + (variant ? ' · ' + variant : '') + ' · ' + total + ' player' + (total === 1 ? '' : 's');
+    el.count.textContent = (variant ? variant + ' · ' : '') + total + ' player' + (total === 1 ? '' : 's');
     el.note.hidden = true;
     el.empty.hidden = entries.length > 0;
     if (!entries.length) {
