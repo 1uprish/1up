@@ -19,7 +19,7 @@ export default async function ({ page, ok, shot }) {
     return n % 2 ? inv % 2 === 0 : (inv + (n - Math.floor(blank / n))) % 2 === 1;
   };
   const isSolvedArr = (a) => a.slice(0, -1).every((v, i) => v === i + 1) && a[a.length - 1] === 0;
-  // Reference model: arrows move the gap; the tile at gap + (dr, dc) slides into the gap.
+  // Reference model: arrows slide the tile in that direction into the gap (gap moves the opposite way).
   const gapMove = (a, n, dr, dc) => {
     const out = a.slice(), g = out.indexOf(0), r = Math.floor(g / n), c = g % n;
     const nr = r + dr, nc = c + dc;
@@ -73,41 +73,41 @@ export default async function ({ page, ok, shot }) {
   ok(allOk, '6 shuffles on 3×3 are all solvable and unsolved');
   ok(await page.evaluate(() => document.activeElement === document.querySelector('[data-board]')), 'Shuffle focuses the board for keyboard play');
 
-  /* ---------- C. arrow keys move the gap ---------- */
+  /* ---------- C. arrow keys slide the tile in the arrow direction ---------- */
   const CRAFT = [[-1, 0], [0, -1], [-1, 0], [0, -1]].reduce((a, [dr, dc]) => gapMove(a, 4, dr, dc), SOLVED4.slice());
   // legal walk up, left, up, left from solved → gap at (1,1); row 1 = 1 2 3 4 5 _ 6 8, row 2 = 9 10 7 11, row 3 = 13 14 15 12
   ok(CRAFT.join(',') === '1,2,3,4,5,0,6,8,9,10,7,11,13,14,15,12' && solvable(CRAFT, 4), 'reference crafted position is solvable with the gap at (1,1)');
   await setState({ size: 4, tiles: CRAFT, moves: 0, secs: 0 });
   ok((await boardOf(4)).join(',') === CRAFT.join(','), 'crafted position loads');
-  await page.keyboard.press('ArrowLeft'); // gap (1,1) → (1,0); tile 5 slides right
+  await page.keyboard.press('ArrowRight'); // gap (1,1) → (1,0); tile 5 slides right
   b = await boardOf(4);
-  ok(b[4] === 0 && b[5] === 5, 'ArrowLeft moves the gap left: tile 5 slides right into the gap');
+  ok(b[4] === 0 && b[5] === 5, 'ArrowRight slides tile 5 right into the gap (gap moves left)');
   ok((await moves()) === 1, 'moves increments to 1');
-  await page.keyboard.press('ArrowUp'); // gap (1,0) → (0,0); tile 1 slides down
+  await page.keyboard.press('ArrowDown'); // gap (1,0) → (0,0); tile 1 slides down
   b = await boardOf(4);
-  ok(b[0] === 0 && b[4] === 1, 'ArrowUp moves the gap up: tile 1 slides down');
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowLeft');
-  ok((await moves()) === 2 && (await boardOf(4)).join(',') === b.join(','), 'moves into the wall are ignored');
-  await page.keyboard.press('ArrowRight'); // gap (0,0) → (0,1); tile 2 slides left
+  ok(b[0] === 0 && b[4] === 1, 'ArrowDown slides tile 1 down into the gap (gap moves up)');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  ok((await moves()) === 2 && (await boardOf(4)).join(',') === b.join(','), 'moves off the edge are ignored');
+  await page.keyboard.press('ArrowLeft'); // gap (0,0) → (0,1); tile 2 slides left
   b = await boardOf(4);
-  ok(b[0] === 2 && b[1] === 0, 'ArrowRight moves the gap right: tile 2 slides left');
-  await page.keyboard.press('ArrowDown'); // gap (0,1) → (1,1); tile 5 slides up
+  ok(b[0] === 2 && b[1] === 0, 'ArrowLeft slides tile 2 left into the gap (gap moves right)');
+  await page.keyboard.press('ArrowUp'); // gap (0,1) → (1,1); tile below slides up
   b = await boardOf(4);
-  ok(b[1] === 5 && b[5] === 0, 'ArrowDown moves the gap down: the tile above slides up');
+  ok(b[1] === 5 && b[5] === 0, 'ArrowUp slides the tile below up into the gap (gap moves down)');
   ok((await moves()) === 4, 'four valid arrow moves counted');
   await page.keyboard.press('Control+ArrowLeft');
   ok((await boardOf(4)).join(',') === b.join(',') && (await moves()) === 4, 'Ctrl+Arrow is ignored');
-  // WASD parity
+  // WASD parity: keys slide the tile in the same directions as the arrows
   const beforeD = await boardOf(4);
-  await page.keyboard.press('a');
-  ok((await boardOf(4)).join(',') === gapMove(beforeD, 4, 0, -1).join(','), 'A moves the gap left like ArrowLeft');
-  await page.keyboard.press('w');
-  ok((await boardOf(4)).join(',') === gapMove(gapMove(beforeD, 4, 0, -1), 4, -1, 0).join(','), 'W moves the gap up like ArrowUp');
   await page.keyboard.press('d');
-  ok((await boardOf(4)).join(',') === gapMove(gapMove(gapMove(beforeD, 4, 0, -1), 4, -1, 0), 4, 0, 1).join(','), 'D moves the gap right like ArrowRight');
+  ok((await boardOf(4)).join(',') === gapMove(beforeD, 4, 0, -1).join(','), 'D slides right like ArrowRight');
   await page.keyboard.press('s');
-  ok((await boardOf(4)).join(',') === gapMove(gapMove(gapMove(gapMove(beforeD, 4, 0, -1), 4, -1, 0), 4, 0, 1), 4, 1, 0).join(','), 'S moves the gap down like ArrowDown');
+  ok((await boardOf(4)).join(',') === gapMove(gapMove(beforeD, 4, 0, -1), 4, -1, 0).join(','), 'S slides down like ArrowDown');
+  await page.keyboard.press('a');
+  ok((await boardOf(4)).join(',') === gapMove(gapMove(gapMove(beforeD, 4, 0, -1), 4, -1, 0), 4, 0, 1).join(','), 'A slides left like ArrowLeft');
+  await page.keyboard.press('w');
+  ok((await boardOf(4)).join(',') === gapMove(gapMove(gapMove(gapMove(beforeD, 4, 0, -1), 4, -1, 0), 4, 0, 1), 4, 1, 0).join(','), 'W slides up like ArrowUp');
   ok((await moves()) === 8, 'WASD moves counted (8 total)');
 
   /* ---------- D. click / tap tiles beside the gap ---------- */
@@ -134,7 +134,7 @@ export default async function ({ page, ok, shot }) {
   await page.reload({ waitUntil: 'networkidle' });
   const t1b = await time();
   const secsOf = (s) => Number(s.split(':')[0]) * 60 + Number(s.split(':')[1]);
-  ok(secsOf(t1b) >= secsOf(t1) && secsOf(t1b) <= secsOf(t1) + 1 && (await moves()) === 1 && (await boardOf(4))[4] === 0, `reload keeps board, moves and running timer (${t1} → ${t1b})`);
+  ok(secsOf(t1b) >= secsOf(t1) && secsOf(t1b) <= secsOf(t1) + 1 && (await moves()) === 1 && (await boardOf(4))[6] === 0, `reload keeps board, moves and running timer (${t1} → ${t1b})`);
   ok((await page.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:slide-15:state')).secs)) >= 1, 'elapsed seconds persisted');
 
   await setState({ size: 4, tiles: ONE_AWAY4, moves: 10, secs: 65 });
@@ -146,7 +146,7 @@ export default async function ({ page, ok, shot }) {
   /* ---------- F. win, overlay, best moves, timer stops, overlay actions ---------- */
   await setState({ size: 4, tiles: ONE_AWAY4, moves: 10, secs: 65 }, { 4: 50 });
   ok((await txt('[data-best]')) === '50', 'stored best 50 shows in HUD');
-  await page.keyboard.press('ArrowRight'); // gap (3,2) → (3,3); tile 15 slides left → solved
+  await page.keyboard.press('ArrowLeft'); // gap (3,2) → (3,3); tile 15 slides left → solved
   await page.waitForTimeout(320);
   b = await boardOf(4);
   ok(b.join(',') === SOLVED4.join(','), 'one move from solved completes the board');
@@ -174,7 +174,7 @@ export default async function ({ page, ok, shot }) {
 
   /* ---------- G. a worse solve keeps the better best ---------- */
   await setState({ size: 4, tiles: ONE_AWAY4, moves: 30, secs: 5 }, { 4: 11 });
-  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(320);
   ok(await overlayOn(), 'win overlay appears again');
   const worseText = await txt('.result__text');
@@ -262,13 +262,13 @@ export default async function ({ page, ok, shot }) {
   ok((await moves()) === 5, 'five taps on adjacent tiles register as moves');
   await shot('mobile');
   // mobile win overlay
-  // mobile win overlay: 3×3 solved is [1..8, 0]; with the gap at (2,0) two ArrowRights finish it
+  // mobile win overlay: 3×3 solved is [1..8, 0]; with the gap at (2,0) two ArrowLefts finish it
   const near3 = [1, 2, 3, 4, 5, 6, 0, 7, 8];
   await setState({ size: 3, tiles: near3, moves: 7, secs: 12 }, { 3: 24, 4: 11 });
-  await page.keyboard.press('ArrowRight'); // gap (2,0) → (2,1); tile 7 slides left
+  await page.keyboard.press('ArrowLeft'); // gap (2,0) → (2,1); tile 7 slides left
   await page.waitForTimeout(120);
   ok(!(await overlayOn()) && (await boardOf(3)).join(',') === [1, 2, 3, 4, 5, 6, 7, 0, 8].join(','), 'gap moves right across the bottom row');
-  await page.keyboard.press('ArrowRight'); // gap (2,1) → (2,2); tile 8 slides left → solved
+  await page.keyboard.press('ArrowLeft'); // gap (2,1) → (2,2); tile 8 slides left → solved
   await page.waitForTimeout(320);
   ok(await overlayOn(), 'mobile: solving 3×3 shows the overlay');
   await page.evaluate(() => window.scrollTo(0, 0));

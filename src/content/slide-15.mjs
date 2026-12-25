@@ -11,10 +11,10 @@ export default {
     'The 15-Puzzle is the sliding-tile classic that has frustrated players since the 1880s. Fifteen numbered tiles share a 4×4 tray with one empty space. Every move slides a single tile next to the gap, and every shuffle here is solvable. Put the tiles back in order, 1 to 15, with the gap in the bottom-right corner, in as few moves as you can.',
   howTo: [
     'Click or tap a tile next to the gap to slide it into the gap. Tiles can only move into the empty space.',
-    'On a keyboard, each arrow key moves the gap one square that way, and the tile in that direction slides into the gap. W A S D works too.',
+    'On a keyboard, each arrow key slides the tile in that direction into the gap (the gap moves the opposite way). W A S D works too.',
     'Put the tiles in order, 1 to 15, with the gap in the bottom-right corner to win.',
     'The timer starts on your first move. Fewer moves is the score that counts, and best moves are saved for each board size (3×3 and 4×4).',
-    'Example: with the gap at bottom-right and tile 15 directly above it, press the Up arrow to slide 15 down into the gap.',
+    'Example: with the gap at bottom-right and tile 15 directly above it, press the Down arrow to slide 15 down into the gap.',
   ],
   tips: [
     'Solve the top row first, then the second, and leave the bottom two rows for last. Locking rows in from the top keeps the puzzle manageable.',
@@ -28,7 +28,7 @@ export default {
     },
     {
       q: 'Which way do the arrow keys move the tiles?',
-      a: 'The arrows move the gap, not the tiles. ArrowLeft moves the gap one square left, which slides the tile on its left one square right into the gap. ArrowRight, ArrowUp and ArrowDown work the same way.',
+      a: 'The arrows slide the tile in that direction into the gap. ArrowLeft slides the tile to the right of the gap leftwards, and the gap moves one square right. ArrowRight, ArrowUp and ArrowDown work the same way.',
     },
     {
       q: 'When does the timer start?',
@@ -40,7 +40,7 @@ export default {
     },
   ],
   controls: [
-    ['Move the gap', ['←', '↑', '→', '↓'], 'or W A S D. The tile beside the gap slides into it'],
+    ['Slide a tile', ['←', '↑', '→', '↓'], 'or W A S D. The gap moves the opposite way'],
     ['Slide a tile', ['Click'], 'or tap any tile beside the gap'],
     ['New shuffle', ['R'], 'or use the Shuffle button'],
   ],

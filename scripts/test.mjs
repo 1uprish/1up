@@ -327,7 +327,24 @@ await home.keyboard.press('ArrowRight');
 await home.waitForTimeout(150);
 ok((await home.locator('.tile', { hasText: '2048' }).count()) >= 1, 'board still plays after Keep going');
 
-// Lose overlay via crafted state
+// Lose overlay via crafted full board (move into a dead board opens it)
+await home.evaluate(() => {
+  localStorage.setItem('1up:v1:2048:state', JSON.stringify({
+    cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 4]],
+    score: 1234, won: true, keepGoing: true, over: false,
+  }));
+});
+await home.reload({ waitUntil: 'networkidle' });
+await home.evaluate(() => { Math.random = () => 0; });
+await home.keyboard.press('ArrowLeft');
+await home.waitForTimeout(450);
+ok(await home.locator('.result__title').isVisible(), 'lose overlay appears for a finished board');
+await home.screenshot({ path: join(shots, 'game-2048-lose.png') });
+await home.click('.result .btn--primary'); // Try again
+await home.waitForTimeout(250);
+ok((await home.locator('.result').count()) === 0 && (await readScore()) === 0 && (await tileValues()).length === 2, 'Try again starts a fresh game');
+
+// A finished saved board reloads into a fresh game; an in-progress board resumes.
 await home.evaluate(() => {
   localStorage.setItem('1up:v1:2048:state', JSON.stringify({
     cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]],
@@ -335,12 +352,12 @@ await home.evaluate(() => {
   }));
 });
 await home.reload({ waitUntil: 'networkidle' });
-await home.waitForTimeout(300);
-ok(await home.locator('.result__title').isVisible(), 'lose overlay appears for a finished board');
-await home.screenshot({ path: join(shots, 'game-2048-lose.png') });
-await home.click('.result .btn--primary'); // Try again
-await home.waitForTimeout(250);
-ok((await home.locator('.result').count()) === 0 && (await readScore()) === 0 && (await tileValues()).length === 2, 'Try again starts a fresh game');
+await home.waitForTimeout(200);
+ok((await home.locator('.result').count()) === 0 && (await readScore()) === 0 && (await tileValues()).length === 2, 'finished 2048 reloads fresh instead of reopening the old result');
+await home.keyboard.press('ArrowLeft'); await home.waitForTimeout(140);
+const midAfterFresh = await home.evaluate(() => localStorage.getItem('1up:v1:2048:state'));
+await home.reload({ waitUntil: 'networkidle' }); await home.waitForTimeout(160);
+ok((await home.evaluate(() => localStorage.getItem('1up:v1:2048:state'))) === midAfterFresh && (await home.locator('.result').count()) === 0, 'unfinished 2048 still resumes after reload');
 
 // Favorite + sound + fullscreen buttons
 await home.click('.play-head__act [data-fav="2048"]');
@@ -366,11 +383,16 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   const cerrs = [];
   cp.on('pageerror', (e) => cerrs.push(String(e)));
   cp.on('console', (m) => { if (m.type() === 'error') cerrs.push(m.text()); });
-  const loseState = (score) => ({ cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]], score, won: true, keepGoing: true, over: true });
+  const loseState = (score) => ({ cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 4]], score, won: true, keepGoing: true, over: false });
+  const finish2048 = async (pg, score) => {
+    await pg.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(score - 8));
+    await pg.reload({ waitUntil: 'networkidle' });
+    await pg.evaluate(() => { Math.random = () => 0; });
+    await pg.keyboard.press('ArrowLeft');
+    await pg.waitForSelector('.result__panel');
+  };
   await cp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
-  await cp.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(2000));
-  await cp.reload({ waitUntil: 'networkidle' });
-  await cp.waitForSelector('.result__panel');
+  await finish2048(cp, 2000);
   ok(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-loss')), 'result juice marks a loss outcome');
   ok(await cp.locator('.result__challenge-btn').isVisible() && (await cp.locator('.result__challenge-btn').textContent()).includes('Challenge a friend'), 'result overlay shows a prominent Challenge a friend button');
   await cp.click('.result__challenge-btn');
@@ -383,9 +405,7 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   await cp.click('.result .btn--primary');
   await cp.waitForTimeout(150);
   ok(await cp.locator('.game-share-fab').isVisible() && (await cp.locator('.game-share-fab').textContent()).includes('Challenge a friend'), 'dismissing the result keeps a visible Challenge a friend button');
-  await cp.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(1500));
-  await cp.reload({ waitUntil: 'networkidle' });
-  await cp.waitForSelector('.result__panel');
+  await finish2048(cp, 1500);
   ok((await cp.locator('.result__pill').allTextContents()).some((t) => t.includes('500 off your best')), 'second result shows the real gap to the previous best');
   ok(!(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-best'))), 'non-best result does not claim a new personal best');
 
@@ -396,8 +416,7 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   ok((await rp2.locator('.challenge-bar__txt').textContent()).includes('Alex challenged you') && (await rp2.locator('.challenge-bar__txt').textContent()).includes('Beat their 2,000 score'), 'incoming challenge banner names the challenger and target');
   ok((await rp2.locator('.tile').count()) === 2 && (await rp2.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:2048:state') || 'null').score)) === 0, 'incoming challenge starts a fresh seeded run without the saved board');
   // Finish the challenge with a higher score; first completion compares on the result overlay.
-  await rp2.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(2500));
-  await rp2.reload({ waitUntil: 'networkidle' });
+  await finish2048(rp2, 2500);
   await rp2.waitForSelector('.result__vs');
   ok((await rp2.locator('.result__vs').getAttribute('class')).includes('result__vs--win') && (await rp2.locator('.result__vs-head').textContent()) === 'You beat Alex!', 'challenge result announces a win against the challenger');
   const vsBox = await rp2.locator('.result__panel').boundingBox();

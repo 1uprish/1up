@@ -422,11 +422,14 @@
         }
       }
 
+
       wrap.appendChild(panel);
       mount.appendChild(wrap);
       function place() {
         try {
-          var mr = mount.getBoundingClientRect();
+          var mr = challengeActive
+            ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
+            : mount.getBoundingClientRect();
           if (!mr.width || !mr.height) return;
           wrap.style.left = Math.round(mr.left) + 'px';
           wrap.style.top = Math.round(mr.top) + 'px';

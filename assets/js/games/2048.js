@@ -374,12 +374,14 @@
     measure();
     var saved = store.get('state', null);
     if (validState(saved)) {
-      restore(saved, !!saved.over);
+      /* A finished run should not reopen its old result: start a fresh board.
+         A win that is still being continued (Keep going) and any in-progress
+         board resume normally. */
+      if (saved.over || (saved.won && !saved.keepGoing)) { newGame(false); return; }
+      restore(saved, false);
       undosLeft = typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX ? Math.floor(saved.undos) : UNDO_MAX;
       updateUndo();
       el.status.textContent = 'Score ' + UP.fmt.num(score) + '. Best ' + UP.fmt.num(best) + '.';
-      if (saved.over) evaluate(true);
-      else if (saved.won && !saved.keepGoing) showWin(true);
       return;
     }
     newGame(false);

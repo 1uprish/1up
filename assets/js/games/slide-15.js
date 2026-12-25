@@ -1,7 +1,7 @@
 /* 15-Puzzle · 1UP. No dependencies; talks only to window.UP + its own root.
    Rules: n×n tray (3×3 or 4×4) holding tiles 1..n²-1 and one gap. A move slides a tile adjacent to
    the gap into it. Goal: tiles 1..n²-1 in reading order, gap bottom-right.
-   Arrow keys move the gap (ArrowLeft moves the gap left, so the tile on its left slides right).
+   Arrow keys slide a tile in the pressed direction into the gap (so the gap moves the opposite way).
    Shuffles are random legal walks from solved and are verified with the inversion + blank-row rule:
    odd width -> inversions even; even width -> inversions + blank row (counted from bottom) odd.
    Best = fewest moves, saved per board size.
@@ -316,10 +316,10 @@
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     var k = e.key, dr = 0, dc = 0;
-    if (k === 'ArrowLeft' || k === 'a' || k === 'A') dc = -1;
-    else if (k === 'ArrowRight' || k === 'd' || k === 'D') dc = 1;
-    else if (k === 'ArrowUp' || k === 'w' || k === 'W') dr = -1;
-    else if (k === 'ArrowDown' || k === 's' || k === 'S') dr = 1;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') dc = 1;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') dc = -1;
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') dr = 1;
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') dr = -1;
     if (dr || dc) { e.preventDefault(); moveGap(dr, dc); return; }
     if ((k === 'r' || k === 'R') && !e.repeat) { e.preventDefault(); shuffle(size, true); }
   });
