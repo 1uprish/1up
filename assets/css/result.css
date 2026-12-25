@@ -58,17 +58,23 @@
 }
 
 /* Pills: new best, session streak, near-best gap. */
-.result__pills {
+.result__topbar {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: calc(100% + 8px);
-  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px 6px;
+  pointer-events: none;
+}
+.result__pills {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 4px;
-  width: max-content;
-  max-width: 100%;
   pointer-events: none;
 }
 .result__pill {
@@ -113,30 +119,68 @@
 /* Share/challenge trigger tucked into the panel corner so card height is
    unchanged on tight stages/boards. */
 .result__challenge-btn {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 36px;
+  pointer-events: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 36px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--ui-line);
-  border-radius: 50%;
-  background: var(--ui-surface);
-  color: var(--ui-text-2);
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 70%, var(--ui-text));
+  border-radius: var(--radius-pill);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  box-shadow: var(--elev-2);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, scale 120ms var(--ease-out);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, scale 120ms var(--ease-out);
 }
+.result__challenge-btn svg { width: 13px; height: 13px; }
 @media (hover: hover) and (pointer: fine) {
   .result__challenge-btn:hover {
-    color: var(--ui-text);
-    background: var(--ui-hover);
-    border-color: var(--ui-line-strong);
+    background: color-mix(in srgb, var(--ui-accent) 88%, #fff);
   }
 }
-.result__challenge-btn:active { scale: 0.94; }
+.result__challenge-btn:active { scale: 0.96; }
 .result__challenge-btn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+/* Persistent share entry after a result is dismissed or after reload. */
+.game-share-fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, calc(14px + env(safe-area-inset-bottom)));
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 15px;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 70%, var(--ui-text));
+  border-radius: var(--radius-pill);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
+  box-shadow: var(--elev-2);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, scale 120ms var(--ease-out);
+}
+.game-share-fab[hidden] { display: none; }
+.game-share-fab svg { width: 14px; height: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .game-share-fab:hover { background: color-mix(in srgb, var(--ui-accent) 88%, #fff); }
+}
+.game-share-fab:active { scale: 0.96; }
+.game-share-fab:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+@media (pointer: coarse) { .game-share-fab { height: 46px; padding: 0 16px; } }
 
 /* Active challenge comparison card. */
 .result__vs {
@@ -268,7 +312,7 @@
 .challenge-sheet {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: 300;
   display: grid;
   place-items: center;
   padding: 16px;
@@ -340,7 +384,7 @@
 }
 .challenge-sheet__actions .btn { flex: 1 1 88px; }
 @media (pointer: coarse) {
-  .result__challenge-btn { width: 40px; height: 40px; top: 4px; right: 4px; }
+  .result__challenge-btn { height: 40px; padding: 0 13px; }
   .challenge-sheet__field input { height: 44px; font-size: 16px; }
   .challenge-sheet__link { height: 44px; }
   .result__vs-btn, .challenge-bar__exit { min-height: 44px; }

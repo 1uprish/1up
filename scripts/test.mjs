@@ -372,7 +372,7 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   await cp.reload({ waitUntil: 'networkidle' });
   await cp.waitForSelector('.result__panel');
   ok(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-loss')), 'result juice marks a loss outcome');
-  ok(await cp.locator('.result__challenge-btn').isVisible(), 'result overlay offers Challenge a friend');
+  ok(await cp.locator('.result__challenge-btn').isVisible() && (await cp.locator('.result__challenge-btn').textContent()).includes('Challenge a friend'), 'result overlay shows a prominent Challenge a friend button');
   await cp.click('.result__challenge-btn');
   await cp.waitForSelector('.challenge-sheet');
   await cp.fill('.challenge-sheet__field input', 'Alex');
@@ -382,6 +382,7 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   await cp.waitForSelector('.challenge-sheet', { state: 'detached' });
   await cp.click('.result .btn--primary');
   await cp.waitForTimeout(150);
+  ok(await cp.locator('.game-share-fab').isVisible() && (await cp.locator('.game-share-fab').textContent()).includes('Challenge a friend'), 'dismissing the result keeps a visible Challenge a friend button');
   await cp.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(1500));
   await cp.reload({ waitUntil: 'networkidle' });
   await cp.waitForSelector('.result__panel');

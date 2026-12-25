@@ -152,6 +152,49 @@
     try { localStorage.setItem('1up:v1:' + slug + ':resultBest', JSON.stringify({ metric: metric })); } catch (e) {}
   }
 
+  var SHARE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+  function lastKey(slug) { return '1up:v1:' + slug + ':lastResult'; }
+  function saveLastResult(slug, info) {
+    if (!slug || !info || (!info.metric && info.outcome === 'neutral')) return;
+    try {
+      localStorage.setItem(lastKey(slug), JSON.stringify({
+        outcome: info.outcome || 'neutral',
+        metric: info.metric ? { label: info.metric.label, value: info.metric.value, display: info.metric.display, hi: !!info.metric.hi } : null,
+        seed: info.seed || ''
+      }));
+    } catch (e) {}
+  }
+  function readLastResult(slug) {
+    try {
+      var v = JSON.parse(localStorage.getItem(lastKey(slug)) || 'null');
+      if (!v || typeof v !== 'object') return null;
+      if (!v.metric && (!v.outcome || v.outcome === 'neutral')) return null;
+      return v;
+    } catch (e) { return null; }
+  }
+  var shareFab = null;
+  function showShareFab(slug, info) {
+    if (!slug || !info) return;
+    if (!shareFab) {
+      shareFab = doc.createElement('button');
+      shareFab.type = 'button';
+      shareFab.className = 'game-share-fab';
+      shareFab.setAttribute('aria-label', 'Challenge a friend — share your last result');
+      shareFab.title = 'Challenge a friend with your last result';
+      shareFab.innerHTML = SHARE_ICON + '<span>Challenge a friend</span>';
+      shareFab.addEventListener('click', function () {
+        if (UP.sfx) UP.sfx('tap');
+        var last = readLastResult(slug);
+        if (last && UP.challenge && typeof UP.challenge.openShare === 'function') {
+          UP.challenge.openShare({ slug: slug, info: last, seed: last.seed || '', host: doc.body });
+        }
+      });
+      doc.body.appendChild(shareFab);
+    }
+    shareFab.hidden = false;
+  }
+  function hideShareFab() { if (shareFab) shareFab.hidden = true; }
+
   function makePill(cls, text) {
     var p = doc.createElement('span');
     p.className = 'result__pill ' + cls;
@@ -228,6 +271,11 @@
 
       var challenge = UP.challenge && typeof UP.challenge === 'object' ? UP.challenge : null;
       var challengeActive = !!(challenge && typeof challenge.active === 'function' && challenge.active());
+      hideShareFab();
+      if (!challengeActive) {
+        info.seed = challenge && typeof challenge.seed === 'function' ? challenge.seed() : '';
+        saveLastResult(slug, info);
+      }
 
       /* Pills: new best / session streak / near best. Suppressed in a received
          challenge so the head-to-head card stays the focus and compact. */
@@ -243,27 +291,29 @@
         var gap = info.metric.value - prevBest.metric.value;
         if (info.metric.hi ? gap < 0 : gap > 0) pills.push(makePill('result__near', fmtGap(info.metric, gap) + ' off your best'));
       }
+      var topbar = doc.createElement('div');
+      topbar.className = 'result__topbar';
       if (pills.length) {
         var pillBox = doc.createElement('div');
         pillBox.className = 'result__pills';
         pills.forEach(function (p) { pillBox.appendChild(p); });
-        panel.appendChild(pillBox);
+        topbar.appendChild(pillBox);
       }
-
       if (challenge && !challengeActive && (info.metric || info.outcome !== 'neutral')) {
         var cbtn = doc.createElement('button');
         cbtn.type = 'button';
         cbtn.className = 'result__challenge-btn';
-        cbtn.setAttribute('aria-label', 'Challenge a friend');
-        cbtn.title = 'Challenge a friend';
-        cbtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+        cbtn.setAttribute('aria-label', 'Challenge a friend — share your result');
+        cbtn.title = 'Challenge a friend with this result';
+        cbtn.innerHTML = SHARE_ICON + '<span>Challenge a friend</span>';
         cbtn.addEventListener('click', function (e) {
           e.preventDefault(); e.stopPropagation();
           if (UP.sfx) UP.sfx('tap');
-          if (challenge && typeof challenge.openShare === 'function') challenge.openShare({ slug: slug, info: info, opts: opts, wrap: wrap, panel: panel });
+          if (challenge && typeof challenge.openShare === 'function') challenge.openShare({ slug: slug, info: info, opts: opts, wrap: wrap, panel: panel, seed: info.seed });
         });
-        panel.appendChild(cbtn);
+        topbar.appendChild(cbtn);
       }
+      if (topbar.childNodes.length) panel.appendChild(topbar);
 
       if (opts.kicker) {
         var k = doc.createElement('div'); k.className = 'result__kicker'; k.textContent = opts.kicker; panel.appendChild(k);
@@ -340,6 +390,7 @@
           setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 190);
         }
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if (!challengeActive) showShareFab(slug, info);
         if (prevFocus && prevFocus !== doc.body && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
           try { prevFocus.focus({ preventScroll: true }); } catch (e) {}
         }
@@ -400,4 +451,13 @@
 
   UP.resultMeta = { extract: extract, outcomeOf: outcomeOf, parseNum: parseNum, fmtGap: fmtGap };
   UP.result = result;
+
+  doc.addEventListener('DOMContentLoaded', function () {
+    if (UP.challenge && typeof UP.challenge.active === 'function' && UP.challenge.active()) return;
+    var root = doc.querySelector('[data-game]');
+    var slug = root && root.getAttribute('data-game');
+    if (!slug) return;
+    var last = readLastResult(slug);
+    if (last) showShareFab(slug, last);
+  });
 })();

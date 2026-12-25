@@ -256,9 +256,9 @@
   }
   function onSheetKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); } }
   function openShare(arg) {
-    var host = arg.wrap || doc.body;
+    var host = arg.wrap || arg.host || doc.body;
     var info = arg.info;
-    var seed = (activeToken && activeToken.s) || currentSeed;
+    var seed = (activeToken && activeToken.s) || arg.seed || currentSeed;
     closeSheet();
     modalEl = doc.createElement('div');
     modalEl.className = 'challenge-sheet';
@@ -282,9 +282,10 @@
     linkBox.type = 'text'; linkBox.readOnly = true; linkBox.className = 'challenge-sheet__link'; linkBox.setAttribute('aria-label', 'Challenge link');
     card.appendChild(linkBox);
     var row = doc.createElement('div'); row.className = 'challenge-sheet__actions';
-    var copyBtn = doc.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'btn btn--primary btn--sm'; copyBtn.textContent = 'Copy link';
-    var nativeBtn = doc.createElement('button'); nativeBtn.type = 'button'; nativeBtn.className = 'btn btn--secondary btn--sm'; nativeBtn.textContent = 'Share…';
-    nativeBtn.hidden = typeof navigator.share !== 'function';
+    var canNative = typeof navigator.share === 'function';
+    var copyBtn = doc.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'btn ' + (canNative ? 'btn--secondary' : 'btn--primary') + ' btn--sm'; copyBtn.textContent = 'Copy link';
+    var nativeBtn = doc.createElement('button'); nativeBtn.type = 'button'; nativeBtn.className = 'btn btn--primary btn--sm'; nativeBtn.textContent = 'Share now';
+    nativeBtn.hidden = !canNative;
     var doneBtn = doc.createElement('button'); doneBtn.type = 'button'; doneBtn.className = 'btn btn--ghost btn--sm'; doneBtn.textContent = 'Done';
     row.appendChild(copyBtn); row.appendChild(nativeBtn); row.appendChild(doneBtn);
     card.appendChild(row);

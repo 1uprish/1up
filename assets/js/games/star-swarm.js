@@ -37,7 +37,7 @@
 
   var best = Math.max(0, Number(store.get('best', 0)) || 0);
   var state = 'ready', wave = 1, score = 0, lives = 3;
-  var alive = new Uint8Array(32), shields = [], fx = 69, fy = 34, dir = 1, stepAcc = 0, shootT = 0.8;
+  var alive = new Uint8Array(32), shields = [], fx = 69, fy = 34, dir = 1, stepAcc = 0, shootT = 0.8, frozen = false;
   var player = { x: W / 2 }, pBullet = { active: false, x: 0, y: 0 }, aBullet = { active: false, x: 0, y: 0 };
   var sparks = [], keys = { left: false, right: false }, deathT = 0, deathOver = false, time = 0;
   var lastT = 0, raf = 0, resultToken = 0, P = null;
@@ -391,11 +391,11 @@
   }
 
   /* ---------- loop ---------- */
-  function active() { return !document.hidden && (state === 'play' || state === 'dying'); }
+  function active() { return !frozen && !document.hidden && (state === 'play' || state === 'dying'); }
   function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function loop(ts) {
     raf = 0;
-    if (document.hidden) return;
+    if (frozen || document.hidden) return;
     if (!lastT) lastT = ts;
     var dt = Math.min(0.045, Math.max(0, (ts - lastT) / 1000));
     lastT = ts;
@@ -507,6 +507,7 @@
     fire: fire, move: pressMove, newGame: newGame, togglePause: togglePause,
     setPlayer: function (x) { player.x = Math.max(16, Math.min(W - 16, x)); },
     setAlienBullet: function (x, y) { aBullet.active = true; aBullet.x = x; aBullet.y = y; },
-    hitAlien: function (i) { killAlien(i); draw(); }
+    hitAlien: function (i) { killAlien(i); draw(); },
+    freeze: function (v) { frozen = !!v; if (frozen) { stop(); shootT = 999; } else kick(); }
   };
 })();

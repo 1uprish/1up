@@ -13,6 +13,7 @@ export default async function ({ page, ok, shot }) {
   await page.evaluate((k) => Object.keys(localStorage).filter((x) => x.startsWith(k)).forEach((x) => localStorage.removeItem(x)), KEY);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector(`${ROOT} .ss-canvas`);
+  await page.evaluate(() => window.__ss.freeze(true));
 
   // initial state
   let s = await S();
@@ -85,6 +86,7 @@ export default async function ({ page, ok, shot }) {
     await page.evaluate(({ k, v }) => localStorage.setItem(k + 'state', JSON.stringify(v)), { k: KEY, v: st });
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector(`${ROOT} .ss-canvas`);
+    await page.evaluate(() => window.__ss.freeze(true));
   }
   const base = { v: 1, wave: 1, score: 0, lives: 3, fx: 69, fy: 34, dir: 1, shields: [FULL_SHIELD, FULL_SHIELD, FULL_SHIELD, FULL_SHIELD] };
 
@@ -112,6 +114,7 @@ export default async function ({ page, ok, shot }) {
   await step(0.15);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector(`${ROOT} .ss-canvas`);
+  await page.evaluate(() => window.__ss.freeze(true));
   s = await S();
   ok(s.wave === 2 && s.score === 100 && s.lives === 2 && s.state === 'ready' && s.best === 100, 'reload on wave 2 keeps wave, score, lives and best');
   ok((await txt('[data-ss-wave]')) === '2' && (await txt('[data-ss-best]')) === '100', 'HUD shows the restored wave and best');
@@ -167,6 +170,7 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('n');
 
   // mobile + on-screen buttons
+  await page.evaluate(() => window.__ss.freeze(false));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
   f = await fit(page, ROOT);
