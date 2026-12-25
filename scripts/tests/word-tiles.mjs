@@ -34,8 +34,9 @@ export default async function ({ page, ok, shot }) {
   /* ---- initial state ---- */
   let s = await S();
   const r0 = await activeRound();
-  ok(s.r === 0 && s.undos === 3 && !s.doneAll && (await txt('[data-wt-round]')) === `1/${ROUNDS.length}`, 'run starts at round 1 with 3 undos');
-  ok(Array.isArray(s.deck) && s.deck.length === ROUNDS.length && new Set(s.deck).size === ROUNDS.length && s.deck[0] === 0, 'fresh run starts with a full deck in data order');
+  ok(ROUNDS.length >= 200 && new Set(ROUNDS.map((r) => r.tiles.split('').sort().join(''))).size === ROUNDS.length, `round pool has at least 200 unique racks (${ROUNDS.length})`);
+  ok(s.r === 0 && s.undos === 3 && !s.doneAll && (await txt('[data-wt-round]')) === '1/30', 'run starts at round 1 of 30 with 3 undos');
+  ok(Array.isArray(s.deck) && s.deck.length === 30 && new Set(s.deck).size === 30 && s.deck[0] === 0 && s.deck.every((i, k) => i === k), 'fresh first run deals 30 rounds in data order');
   ok((await txt('[data-wt-clue]')) === r0.clue, 'round 1 clue is shown');
   ok((await page.locator('.wt-tile:not([hidden])').count()) === r0.tiles.length, 'rack shows the round tiles');
   ok((await page.locator('.wt-slot').count()) === r0.answers.length && (await txt('.wt-slot.is-next')) === '·'.repeat(r0.answers[0].length), 'answer slot shows blanks for the first answer');
@@ -128,7 +129,7 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   ok(s.r === 0 && s.undos === 3 && s.bonus.length === 0 && (await page.locator('[data-undo]').getAttribute('data-undo-left')) === '3', 'New run resets the round and undo budget');
   ok((await txt('[data-wt-best]')) === '2', 'New run keeps the best run');
-  ok(s.deck.join() !== prevDeck.join() && s.deck[0] !== prevDeck[0] && new Set(s.deck).size === ROUNDS.length, 'New run shuffles the 30 rounds into a new order');
+  ok(s.deck.length === 30 && new Set(s.deck).size === 30 && s.deck[0] !== prevDeck[0] && s.deck.every((i) => prevDeck.indexOf(i) < 0), 'New run deals 30 fresh rounds avoiding the previous run');
   const runDeck = s.deck.slice();
   let runRound = await activeRound();
   ok((await txt('[data-wt-clue]')) === runRound.clue && (await page.locator('.wt-tile:not([hidden])').count()) === runRound.tiles.length, 'new run deals round 1 from the shuffled deck');
@@ -227,10 +228,11 @@ export default async function ({ page, ok, shot }) {
   ok((await page.locator('.result__stat').count()) === 4, 'result overlay lists four stats');
   await page.waitForTimeout(200);
   await shot('result');
+  const craftDeck = (await S()).deck.slice();
   await page.locator('.result__actions button', { hasText: 'New run' }).click();
   await page.waitForTimeout(100);
   s = await S();
   ok(s.r === 0 && !s.doneAll && s.undos === 3 && (await page.locator(`${ROOT} .result`).count()) === 0, 'New run from the overlay starts a fresh run');
-  ok(s.deck.join() !== ROUNDS.map((_, i) => i).join() && s.deck[0] !== 0 && (await txt('[data-wt-clue]')) === (await activeRound()).clue, 'New run from the overlay deals a shuffled deck');
+  ok(s.deck.length === 30 && s.deck.every((i) => craftDeck.indexOf(i) < 0) && s.deck.join() !== craftDeck.join() && (await txt('[data-wt-clue]')) === (await activeRound()).clue, 'New run from the overlay deals 30 fresh rounds from the pool');
   await page.evaluate((k) => Object.keys(localStorage).filter((x) => x.startsWith(k)).forEach((x) => localStorage.removeItem(x)), KEY);
 }

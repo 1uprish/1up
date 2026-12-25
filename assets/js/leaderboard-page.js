@@ -13,7 +13,6 @@
     variants: root.querySelector('[data-lb-variants]'),
     play: root.querySelector('[data-lb-play]'),
     me: root.querySelector('[data-lb-me]'),
-    title: root.querySelector('[data-lb-title]'),
     count: root.querySelector('[data-lb-count]'),
     note: root.querySelector('[data-lb-note]'),
     list: root.querySelector('[data-lb-list]'),
@@ -40,7 +39,7 @@
   function showError(message) {
     el.loading.hidden = true;
     el.empty.hidden = false;
-    el.empty.textContent = message;
+    el.empty.replaceChildren(mk('p', 'lb-empty__text', message));
     el.list.replaceChildren();
   }
   function mk(tag, cls, text) {
@@ -89,62 +88,53 @@
   function renderMe() {
     var p = LB.profile();
     el.me.replaceChildren();
+    if (!p) { el.me.hidden = true; return; }
     el.me.hidden = false;
     var txt = mk('p', 'lb-me__txt');
-    if (p) {
-      txt.appendChild(mk('span', '', 'Playing as'));
-      var badge = mk('b');
-      var icon = mk('span', 'lb-plat');
-      icon.innerHTML = LB.platformIcon(p.platform);
-      badge.appendChild(icon);
-      badge.appendChild(doc.createTextNode(' @' + p.handle));
-      txt.appendChild(badge);
-      if (state.board && state.board.me) txt.appendChild(mk('span', '', '· #' + state.board.me.rank + ' of ' + state.board.total + ' on this board'));
-      else if (state.board) txt.appendChild(mk('span', '', '· no score on this board yet'));
-    } else {
-      txt.appendChild(doc.createTextNode('Not on the leaderboard yet. Finish any game and tap '));
-      txt.appendChild(mk('b', '', 'Add to leaderboard'));
-      txt.appendChild(doc.createTextNode('.'));
-    }
+    txt.appendChild(mk('span', '', 'Playing as'));
+    var badge = mk('b');
+    var icon = mk('span', 'lb-plat');
+    icon.innerHTML = LB.platformIcon(p.platform);
+    badge.appendChild(icon);
+    badge.appendChild(doc.createTextNode(' @' + p.handle));
+    txt.appendChild(badge);
+    if (state.board && state.board.me) txt.appendChild(mk('span', '', '· #' + state.board.me.rank + ' of ' + state.board.total + ' on this board'));
+    else if (state.board) txt.appendChild(mk('span', '', '· no score on this board yet'));
     el.me.appendChild(txt);
     var act = mk('div', 'lb-me__act');
-    if (p) {
-      var change = mk('button', 'lb-me__btn', 'Change handle');
-      change.type = 'button';
-      change.setAttribute('data-lb-change', '');
-      change.addEventListener('click', function () {
-        LB.openSheet({
-          mode: 'edit', profile: p, meta: null, onDone: function () {
-            renderMe();
-            showLoading();
-            loadBoard(++state.req);
-          },
-        });
+    var change = mk('button', 'lb-me__btn', 'Change handle');
+    change.type = 'button';
+    change.setAttribute('data-lb-change', '');
+    change.addEventListener('click', function () {
+      LB.openSheet({
+        mode: 'edit', profile: p, meta: null, onDone: function () {
+          renderMe();
+          showLoading();
+          loadBoard(++state.req);
+        },
       });
-      act.appendChild(change);
-    } else {
-      var how = mk('a', 'lb-me__btn', 'How it works');
-      how.href = '/games/';
-      act.appendChild(how);
-    }
+    });
+    act.appendChild(change);
     el.me.appendChild(act);
   }
 
   function renderBoard(data) {
     state.board = data;
     el.loading.hidden = true;
-    el.title.textContent = gameName(state.slug);
     var entries = Array.isArray(data.entries) ? data.entries : [];
     var variant = state.variant;
     var total = Number(data.total) || 0;
-    el.count.textContent = (variant ? variant + ' · ' : '') + total + ' player' + (total === 1 ? '' : 's');
+    var name = gameName(state.slug);
+    el.count.textContent = name + (variant ? ' · ' + variant : '') + ' · ' + total + ' player' + (total === 1 ? '' : 's');
     el.note.hidden = true;
     el.empty.hidden = entries.length > 0;
     if (!entries.length) {
       el.empty.replaceChildren();
-      el.empty.appendChild(doc.createTextNode('No scores on this board yet. Play ' + gameName(state.slug) + ' and tap '));
-      el.empty.appendChild(mk('b', '', 'Add to leaderboard'));
-      el.empty.appendChild(doc.createTextNode(' to be first.'));
+      el.empty.appendChild(mk('p', 'lb-empty__text', 'No scores yet. Finish a game and tap Add to leaderboard to be first.'));
+      var cta = mk('a', 'btn btn--primary btn--sm lb-empty__cta', 'Play ' + name);
+      var g0 = bySlug[state.slug];
+      cta.href = g0 ? g0.url : '/games/';
+      el.empty.appendChild(cta);
     }
     el.list.replaceChildren();
     entries.forEach(function (e) {
@@ -156,11 +146,6 @@
       li.appendChild(mk('span', 'lb-score', e.display));
       el.list.appendChild(li);
     });
-    var g = bySlug[state.slug];
-    if (g) {
-      el.play.href = g.url;
-      el.play.textContent = 'Play ' + g.name;
-    }
     renderMe();
   }
 
@@ -180,7 +165,6 @@
     state.slug = slug;
     state.variant = wantVariant || '';
     var g = bySlug[slug];
-    el.title.textContent = gameName(slug);
     el.play.href = g ? g.url : '/games/';
     el.play.textContent = g ? 'Play ' + g.name : 'Browse games';
     el.count.textContent = '';

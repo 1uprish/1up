@@ -1054,9 +1054,8 @@ export function pageLeaderboard() {
     .map((g) => `<option value="${g.slug}">${esc(g.name)}</option>`).join('');
   const content = `<section class="page-head lb-head">
   <div class="container">
-    <p class="t-label kicker"><i class="dot dot--accent"></i> Global leaderboards</p>
-    <h1 class="t-display page-head__title">Best scores,<br>every game<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">Every game has its own global board. Finish a game, add your X or Instagram handle, and your best score lands here. No login, no verification.</p>
+    <h1 class="t-display page-head__title">Global leaderboards<span class="hero__dot">.</span></h1>
+    <p class="page-head__lede t-body">Best scores for every game. Finish a game, add your X or Instagram handle, and your best lands here.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -1069,15 +1068,15 @@ export function pageLeaderboard() {
     <div class="lb-me" data-lb-me hidden></div>
     <section class="lb-board" aria-labelledby="lb-board-title">
       <div class="lb-board__head">
-        <div><p class="t-label">Global board</p><h2 class="t-title" id="lb-board-title" data-lb-title>2048</h2></div>
+        <div><p class="t-label">Global board</p><h2 class="t-title" id="lb-board-title">Top players</h2></div>
         <span class="t-label lb-board__meta" data-lb-count></span>
       </div>
       <p class="lb-note" data-lb-note hidden></p>
       <div class="lb-loading" data-lb-loading>Loading leaderboard…</div>
       <ol class="lb-list" data-lb-list aria-live="polite"></ol>
-      <p class="lb-empty" data-lb-empty hidden></p>
+      <div class="lb-empty" data-lb-empty hidden></div>
     </section>
-    <p class="t-small lb-foot">Handles are self-entered and not verified. Each player keeps one best score per game and variant. <a class="link" href="/privacy/">Privacy</a></p>
+    <p class="t-small lb-foot">Handles are self-entered and not verified. One best score per player, per game and variant. <a class="link" href="/privacy/">Privacy</a></p>
   </div>
 </section>`;
   return layout({

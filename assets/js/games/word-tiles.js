@@ -1,12 +1,13 @@
 /* Word Tiles · 1UP word game (category: word). Original anagram-clue rounds.
-   Rules implemented: 30 rounds, played in a shuffled deck order each run (the first run uses the
-   data order). Each round shows a rack of 5-7 letter tiles and
+   Rules implemented: a 300-round pool; each run deals 30 different rounds (the first run uses the
+   data order, later runs draw 30 from the pool excluding the previous run's rounds). Each round
+   shows a rack of 5-7 letter tiles and
    a clue. A word is accepted when it is in the 1UP word list (assets/data/word-hunt.json, about
    80,000 English words of 3-8 letters, decoded at load) and can be built from the rack without
    using any tile more often than it appears. Each round lists the answer words its clue
    describes; finding a listed word fills its slot. Any other valid word from the rack is kept as
    a bonus word (counted in Words, does not fill a slot). A round clears when all its listed
-   answers are found, then the next round is dealt; clearing round 30 opens the run-complete
+   answers are found, then the next round is dealt; clearing round 30 of the run opens the run-complete
    overlay. Unlisted-but-valid answers still work as bonus words. Hints reveal the next hidden
    letter of the first unfound answer, are limited to 3 per round, reset on each new round and
    are counted in results. Shuffle only reorders the rack. Undo restores the exact previous
@@ -20,7 +21,7 @@
   var root = document.querySelector('[data-game="word-tiles"]');
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('word-tiles');
-  var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = 3, MINW = 3, MAXT = 7;
+  var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = 3, RUN = 30, MINW = 3, MAXT = 7;
   var ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&\'()*+,-./:;<=>?@[]^_`{|}~';
   var TOKENS = 'ing ed er le ier es te ic ly ng st al ne on able an in ie en se or ia ss us ar ge ra la id is ma ke ike re it ve ul ch me li ti ta um de ous ful at ol ea ce sh il ur ble age oid'.split(' ');
   var el = {
@@ -77,8 +78,13 @@
     for (i = 0; i < S.found.length; i++) if (!S.found[i]) n++;
     return n + ' answer' + (n === 1 ? '' : 's');
   }
+  function identityDeck() {
+    var deck = [], i;
+    for (i = 0; i < RUN && i < R.length; i++) deck.push(i);
+    return deck;
+  }
   function validDeck(d) {
-    if (!Array.isArray(d) || d.length !== R.length) return false;
+    if (!Array.isArray(d) || d.length !== RUN) return false;
     var seen = {}, i, v;
     for (i = 0; i < d.length; i++) {
       v = d[i];
@@ -88,16 +94,18 @@
     return true;
   }
   function shuffleDeck(prev) {
-    var deck = [], i, j, t, same = true, tries = 0;
-    for (i = 0; i < R.length; i++) deck.push(i);
-    if (!validDeck(prev)) return deck;
-    do {
-      for (i = deck.length - 1; i > 0; i--) {
-        j = Math.floor(Math.random() * (i + 1)); t = deck[i]; deck[i] = deck[j]; deck[j] = t;
-      }
-      same = deck.join(',') === prev.join(',');
-      tries++;
-    } while ((same || deck[0] === prev[0]) && tries < 60);
+    var deck = [], pool = [], used = {}, i, j, t;
+    if (!validDeck(prev)) return identityDeck();
+    /* Prefer 30 rounds that were not in the previous run; with a 300-round pool
+       that leaves 270 candidates, so consecutive runs never repeat a round. */
+    for (i = 0; i < prev.length; i++) used[prev[i]] = 1;
+    for (i = 0; i < R.length; i++) if (!used[i]) pool.push(i);
+    if (pool.length < RUN) { pool = []; for (i = 0; i < R.length; i++) pool.push(i); }
+    for (i = 0; i < RUN; i++) {
+      j = i + Math.floor(Math.random() * (pool.length - i));
+      t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      deck.push(pool[i]);
+    }
     return deck;
   }
   function fresh(prevDeck) {
@@ -192,10 +200,10 @@
   }
   function paint() {
     if (!S) return;
-    el.round.textContent = (S.r + 1) + '/' + R.length;
+    el.round.textContent = (S.r + 1) + '/' + RUN;
     el.words.textContent = String(foundCount() + S.bonus.length);
     el.best.textContent = String(best);
-    el.best.title = 'Best run: ' + best + ' of ' + R.length + ' rounds cleared';
+    el.best.title = 'Best run: ' + best + ' of ' + RUN + ' rounds cleared';
     UP.undoUi(el.undo, S.undos, S.hist.length > 0, S.doneAll);
     el.clue.textContent = round().clue;
     paintSlots();
@@ -246,14 +254,14 @@
     paintWord(); paintRack();
   }
   function finish(loaded) {
-    var last = R.length, tok = ++resultToken;
+    var last = RUN, tok = ++resultToken;
     if (!loaded) UP.sfx('win');
     UP.result({
       mount: el.overlay,
       kicker: 'Run complete',
       title: 'All ' + last + ' rounds cleared.',
-      text: 'You cleared every clue in a single run. Press New run to shuffle the rounds and start again.',
-      stats: [['Rounds cleared', last + ' of ' + last], ['Hints used', String(S.hintsRun)], ['Best run', best + ' of ' + last], ['Total clears', String(total)]],
+      text: 'You cleared every clue in this ' + RUN + '-round run. Press New run to deal 30 fresh rounds from the ' + R.length + '-round pool.',
+      stats: [['Rounds cleared', last + ' of ' + RUN], ['Hints used', String(S.hintsRun)], ['Best run', best + ' of ' + RUN], ['Total clears', String(total)]],
       actions: [{ id: 'new', label: 'New run', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }]
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -262,7 +270,7 @@
     });
   }
   function clearRound(word) {
-    var cleared = S.r, n = R.length;
+    var cleared = S.r, n = RUN;
     if (cleared + 1 > best) { best = cleared + 1; store.set('best', best); }
     total++; store.set('total', total);
     if (cleared >= n - 1) {
@@ -341,7 +349,7 @@
     setOrder(false);
     clearResult(); save(); paint();
     UP.sfx('tap');
-    msg('Taken back. Round ' + (S.r + 1) + ' of ' + R.length + '. ' + S.undos + ' undo' + (S.undos === 1 ? '' : 's') + ' left this run.');
+    msg('Taken back. Round ' + (S.r + 1) + ' of ' + RUN + '. ' + S.undos + ' undo' + (S.undos === 1 ? '' : 's') + ' left this run.');
     focusRack();
   }
   function newRun() {
@@ -352,14 +360,14 @@
     setOrder(false);
     save(); paint();
     UP.sfx('tap');
-    msg('New run. Round 1 of ' + R.length + '. ' + round().tiles.split('').length + ' tiles on the rack.');
+    msg('New run. Round 1 of ' + RUN + '. ' + round().tiles.split('').length + ' tiles on the rack.');
     focusRack();
   }
 
   /* ---------- persist ---------- */
   function validSnap(h, deck) {
     if (!h || typeof h !== 'object') return false;
-    if (typeof h.r !== 'number' || h.r !== Math.floor(h.r) || h.r < 0 || h.r >= R.length) return false;
+    if (typeof h.r !== 'number' || h.r !== Math.floor(h.r) || h.r < 0 || h.r >= RUN) return false;
     var rr = R[deck ? deck[h.r] : h.r], i, r;
     if (!Array.isArray(h.found) || !Array.isArray(h.rev) || h.found.length !== rr.answers.length || h.rev.length !== rr.answers.length) return false;
     for (i = 0; i < rr.answers.length; i++) {
@@ -375,16 +383,16 @@
     return { r: h.r, found: h.found.slice(), bonus: h.bonus.slice(), rev: h.rev.slice(), hintsRun: h.hintsRun, hintsRound: Math.max(0, Math.min(HINT_MAX, Math.floor(Number(h.hintsRound) || 0))) };
   }
   function load() {
-    best = Math.max(0, Math.min(R.length, Math.floor(Number(store.get('best', 0)) || 0)));
+    best = Math.max(0, Math.min(RUN, Math.floor(Number(store.get('best', 0)) || 0)));
     total = Math.max(0, Math.floor(Number(store.get('total', 0)) || 0));
     typed = [];
     var saved = store.get('state', null), i;
-    var savedDeck = saved && validDeck(saved.deck) ? saved.deck.slice() : R.map(function (_, idx) { return idx; });
+    var savedDeck = saved && validDeck(saved.deck) ? saved.deck.slice() : identityDeck();
     if (saved && validSnap(saved, savedDeck) && Array.isArray(saved.hist) && typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX && saved.undos === Math.floor(saved.undos)) {
       S = copySnap(saved);
       S.deck = savedDeck;
       S.undos = saved.undos;
-      S.doneAll = !!saved.doneAll && S.r === R.length - 1 && allFound();
+      S.doneAll = !!saved.doneAll && S.r === RUN - 1 && allFound();
       S.hist = [];
       for (i = 0; i < saved.hist.length; i++) if (validSnap(saved.hist[i], savedDeck)) S.hist.push(copySnap(saved.hist[i]));
       S.hist = S.hist.slice(-UNDO_MAX);
@@ -393,13 +401,13 @@
       save(); paint();
       if (S.doneAll) { finish(true); return; }
       if (allFound()) { var rr = round(); clearRound(rr.answers[rr.answers.length - 1].toUpperCase()); return; }
-      msg('Round ' + (S.r + 1) + ' of ' + R.length + '. ' + round().tiles.split('').length + ' tiles on the rack.');
+      msg('Round ' + (S.r + 1) + ' of ' + RUN + '. ' + round().tiles.split('').length + ' tiles on the rack.');
       return;
     }
     S = fresh(null);
     setOrder(false);
     save(); paint();
-    msg('Round 1 of ' + R.length + '. ' + round().tiles.split('').length + ' tiles on the rack.');
+    msg('Round 1 of ' + RUN + '. ' + round().tiles.split('').length + ' tiles on the rack.');
   }
 
   /* ---------- events ---------- */
