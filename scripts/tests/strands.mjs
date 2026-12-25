@@ -304,6 +304,18 @@ export default async function ({ page, ok, shot }) {
   ok(v.found === '4/6' && v.status.indexOf('Theme word found: ' + kw) >= 0, `keyboard-only Enter path submits "${kw}"`);
 
   /* ============ E. persistence and daily rollover ============ */
+  {
+    const capState = JSON.parse(JSON.stringify(await state()));
+    capState.daily.hints = 3; capState.daily.meter = 3; capState.daily.hintWord = '';
+    await craftRaw({ state: JSON.stringify(capState) });
+    v = await view();
+    ok(v.hintDisabled && v.hintBtn === 'Hint (0)' && v.hintState === 'spent' && v.hintText.includes('No hints left') && v.hintText.includes('3 used'), 'three used hints exhaust the puzzle budget and disable Hint');
+    await page.evaluate((root) => document.querySelector(root + ' [data-hint-btn]').dispatchEvent(new MouseEvent('click', { bubbles: true })), ROOT);
+    v = await view();
+    st = await state();
+    ok(st.daily.hints === 3 && v.lines.hint === 0 && v.hintBtn === 'Hint (0)' && v.hintDisabled, 'a fourth hint is refused without changing state or highlighting a word');
+    ok((await state()).daily.meter === 3, 'meter stays full after the refused hint');
+  }
   const beforeReload = await state();
   await reload();
   v = await view();

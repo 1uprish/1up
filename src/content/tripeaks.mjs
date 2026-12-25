@@ -43,7 +43,7 @@ export default {
   controls: [
     ['Play a peak card', ['Click'], 'tap a face-up card that fits the waste, or Tab to it and press Enter'],
     ['Turn or recycle the stock', ['Space'], 'also works by clicking the stock (or the waste when it can be recycled)'],
-    ['Hint, undo, new deal', ['H', 'U', 'N'], 'undo is limited to 3 per deal; or use the buttons above the table'],
+    ['Hint, undo, new deal', ['H', 'U', 'N'], 'hints and undos are each limited to 3 per deal; or use the buttons above the table'],
   ],
   meta: { players: '1 player', time: '3–8 min', offline: true },
   stageMax: '640px',

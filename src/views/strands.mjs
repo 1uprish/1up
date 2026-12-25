@@ -42,7 +42,7 @@ export default function view() {
       <span class="st-hint__text" data-hint-text>Bonus words 0/3 · 3 more to charge a hint.</span>
     </div>
     <div class="st-actions">
-      <button class="btn btn--secondary btn--sm" type="button" data-hint-btn disabled>Hint</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-hint-btn disabled>Hint (3)</button>
       <button class="btn btn--secondary btn--sm" type="button" data-clear disabled>Clear</button>
     </div>
   </div>

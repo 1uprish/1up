@@ -791,8 +791,8 @@ export function pageGame(g) {
     faqLd(g.faq),
   ];
 
-  const extraHead = `<link rel="stylesheet" href="/assets/css/result.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/leaderboard.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/${g.css}?v=${SITE.version}">`;
-  const extraScripts = `<script defer src="/assets/js/result.js?v=${SITE.version}"></script><script defer src="/assets/js/leaderboard.js?v=${SITE.version}"></script>${DAILY_GAMES.has(g.slug) ? `<script defer src="/assets/js/daily.js?v=${SITE.version}"></script>` : ''}<script defer src="/assets/js/challenge.js?v=${SITE.version}"></script><script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
+  const extraHead = `<link rel="stylesheet" href="/assets/css/result.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/leaderboard.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/timed-run.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/${g.css}?v=${SITE.version}">`;
+  const extraScripts = `<script defer src="/assets/js/result.js?v=${SITE.version}"></script><script defer src="/assets/js/leaderboard.js?v=${SITE.version}"></script><script defer src="/assets/js/timed-run.js?v=${SITE.version}"></script>${DAILY_GAMES.has(g.slug) ? `<script defer src="/assets/js/daily.js?v=${SITE.version}"></script>` : ''}<script defer src="/assets/js/challenge.js?v=${SITE.version}"></script><script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
 
   return layout({
     title: `${g.name} · play free online, no download`,

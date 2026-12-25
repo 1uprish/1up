@@ -1,33 +1,38 @@
-/* Word Tiles · 1UP word game (category: word). Original anagram-clue rounds.
+/* Word Tiles · 1UP word game (category: word). Original anagram-clue rounds, now a Timed Run.
    Rules implemented: a 300-round pool; each run deals 30 different rounds (the first run uses the
    data order, later runs draw 30 from the pool excluding the previous run's rounds). Each round
-   shows a rack of 5-7 letter tiles and
-   a clue. A word is accepted when it is in the 1UP word list (assets/data/word-hunt.json, about
-   80,000 English words of 3-8 letters, decoded at load) and can be built from the rack without
-   using any tile more often than it appears. Each round lists the answer words its clue
-   describes; finding a listed word fills its slot. Any other valid word from the rack is kept as
-   a bonus word (counted in Words, does not fill a slot). A round clears when all its listed
-   answers are found, then the next round is dealt; clearing round 30 of the run opens the run-complete
-   overlay. Unlisted-but-valid answers still work as bonus words. Hints reveal the next hidden
-   letter of the first unfound answer, are limited to 3 per round, reset on each new round and
-   are counted in results. Shuffle only reorders the rack. Undo restores the exact previous
-   round state (including reopening the previous round), capped at 3 per run and reset on a new
-   run. Best run (most rounds cleared in one run), total clears, current round, found words,
-   bonus words, revealed letters, history and undo count persist in UP.store.
-   Input: tap tiles or type A-Z, Backspace/Delete removes, Esc clears, Enter checks; buttons for
-   Shuffle, Delete, Enter word, Hint, Undo and New run. Round data: assets/data/word-tiles.json. */
+   shows a rack of 5-7 letter tiles and a clue. A word is accepted when it is in the 1UP word list
+   (assets/data/word-hunt.json, about 80,000 English words of 3-8 letters, decoded at load) and can
+   be built from the rack without using any tile more often than it appears. Each round lists the
+   answer words its clue describes; finding a listed word fills its slot and scores points (two-
+   answer rounds: 0.5 each; one-answer rounds: 1 point). A round is worth 1 point max. Any other
+   valid word from the rack is kept as a bonus word (does not fill a slot). Difficulty modes:
+   Easy 90s, Medium 60s, Hard 30s per round. When the round timer reaches zero the round becomes
+   nil (partial points already earned stay) and the next round is dealt; after round 30 the run
+   summary opens. Hints reveal the next hidden letter of the first unfound answer, limited to 3
+   for the entire run (not per round) and counted in results. Shuffle only reorders the rack.
+   Undo restores the previous round state (reopening the previous round if needed), capped at 3
+   per run; hints spent are never refunded by undo. Best score per difficulty, total clears,
+   current round, score, nil rounds, remaining time, found words, bonus words, revealed letters,
+   history and undo count persist in UP.store. Round data: assets/data/word-tiles.json. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-game="word-tiles"]');
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('word-tiles');
-  var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = 3, RUN = 30, MINW = 3, MAXT = 7;
+  var TR = UP.timedRun;
+  if (!TR) return;
+  var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = TR.HINT_MAX || 3, RUN = 30, MINW = 3, MAXT = 7;
   var ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&\'()*+,-./:;<=>?@[]^_`{|}~';
   var TOKENS = 'ing ed er le ier es te ic ly ng st al ne on able an in ie en se or ia ss us ar ge ra la id is ma ke ike re it ve ul ch me li ti ta um de ous ful at ol ea ce sh il ur ble age oid'.split(' ');
   var el = {
     round: root.querySelector('[data-wt-round]'),
-    words: root.querySelector('[data-wt-words]'),
+    score: root.querySelector('[data-wt-score]'),
     best: root.querySelector('[data-wt-best]'),
+    modeBtns: root.querySelectorAll('[data-wt-mode]'),
+    clock: root.querySelector('[data-wt-clock]'),
+    time: root.querySelector('[data-wt-time]'),
+    timeFill: root.querySelector('[data-wt-timefill]'),
     undo: root.querySelector('[data-undo]'),
     fresh: root.querySelector('[data-new]'),
     clue: root.querySelector('[data-wt-clue]'),
@@ -43,7 +48,7 @@
     overlay: root.querySelector('[data-overlay]')
   };
   var R = [], dict = null, S = null, order = [], tiles = [], typed = [];
-  var best = 0, total = 0, ready = false, resultToken = 0, shakeT = 0;
+  var best = {}, total = 0, mode = 'easy', wtTimer = null, lastTickSave = 0, ready = false, resultToken = 0, shakeT = 0;
 
   /* ---------- dictionary (same front-coded, bigram-tokenised list as Word Hunt) ---------- */
   function decodeWords(enc) {
@@ -78,6 +83,20 @@
     for (i = 0; i < S.found.length; i++) if (!S.found[i]) n++;
     return n + ' answer' + (n === 1 ? '' : 's');
   }
+  function modeDef() { return TR.mode(S ? S.d : mode); }
+  function roundLimit() { return TR.limitMs(S ? S.d : mode); }
+  function perAnswer() { return round().answers.length > 1 ? 0.5 : 1; }
+  function fmtScore(n) { return TR.formatScore(n); }
+  function bestOf(d) { var v = best[d]; return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null; }
+  function cleanBest(raw) {
+    var out = {}, i, d, v;
+    if (!raw || typeof raw !== 'object') return out;
+    for (i = 0; i < TR.ORDER.length; i++) {
+      d = TR.ORDER[i]; v = Number(raw[d]);
+      if (raw[d] !== null && raw[d] !== undefined && isFinite(v) && v >= 0 && v <= RUN) out[d] = Math.round(v * 10) / 10;
+    }
+    return out;
+  }
   function identityDeck() {
     var deck = [], i;
     for (i = 0; i < RUN && i < R.length; i++) deck.push(i);
@@ -108,23 +127,35 @@
     }
     return deck;
   }
-  function fresh(prevDeck) {
+  function fresh(prevDeck, d) {
+    d = TR.normalizeMode(d || 'easy');
     var deck = shuffleDeck(prevDeck), r0 = R[deck[0]];
     return {
+      d: d,
       r: 0,
       deck: deck,
       found: r0.answers.map(function () { return false; }),
       bonus: [],
       rev: r0.answers.map(function () { return 0; }),
       hintsRun: 0,
-      hintsRound: 0,
+      score: 0,
+      nil: 0,
+      left: TR.limitMs(d),
       hist: [],
       undos: UNDO_MAX,
       doneAll: false
     };
   }
   function snapshot() {
-    return { r: S.r, found: S.found.slice(), bonus: S.bonus.slice(), rev: S.rev.slice(), hintsRun: S.hintsRun, hintsRound: S.hintsRound };
+    return {
+      r: S.r,
+      found: S.found.slice(),
+      bonus: S.bonus.slice(),
+      rev: S.rev.slice(),
+      hintsRun: S.hintsRun,
+      score: S.score,
+      left: Math.round(wtTimer ? wtTimer.getRemaining() : S.left)
+    };
   }
   function setOrder(shuffleNow) {
     var L = letters(), n = L.length, i, j, t, prev, seed, tries = 0;
@@ -154,6 +185,7 @@
   function save() {
     store.set('best', best);
     store.set('total', total);
+    store.set('mode', S ? S.d : mode);
     if (S) store.set('state', S);
   }
 
@@ -198,24 +230,48 @@
       } else { b.hidden = true; b.disabled = true; b._tile = -1; b.setAttribute('data-tile', ''); }
     }
   }
+  function paintTimer(rem) {
+    if (!S) return;
+    var limit = roundLimit(), left = typeof rem === 'number' ? rem : (wtTimer ? wtTimer.getRemaining() : S.left);
+    left = Math.max(0, Math.min(limit, left));
+    var ratio = limit > 0 ? left / limit : 0;
+    var phase = TR.timerPhase(left, limit);
+    el.time.textContent = TR.formatClock(left);
+    el.clock.setAttribute('aria-label', 'Round time left: ' + TR.formatClock(left));
+    el.timeFill.style.setProperty('--left', ratio.toFixed(4));
+    el.clock.classList.toggle('is-warn', phase === 'warn');
+    el.clock.classList.toggle('is-danger', phase === 'danger' || phase === 'out');
+    el.clock.classList.toggle('is-out', phase === 'out');
+  }
+  function paintModes() {
+    var cur = S ? S.d : mode, i, b;
+    for (i = 0; i < el.modeBtns.length; i++) {
+      b = el.modeBtns[i];
+      var on = b.getAttribute('data-wt-mode') === cur;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+  }
   function paint() {
     if (!S) return;
+    var curBest = bestOf(S.d), hintsLeft = Math.max(0, HINT_MAX - (S.hintsRun || 0));
     el.round.textContent = (S.r + 1) + '/' + RUN;
-    el.words.textContent = String(foundCount() + S.bonus.length);
-    el.best.textContent = String(best);
-    el.best.title = 'Best run: ' + best + ' of ' + RUN + ' rounds cleared';
+    el.score.textContent = fmtScore(S.score);
+    el.best.textContent = curBest == null ? '–' : fmtScore(curBest);
+    el.best.title = 'Best score for ' + modeDef().label + ': ' + (curBest == null ? '–' : fmtScore(curBest) + ' / ' + RUN);
     UP.undoUi(el.undo, S.undos, S.hist.length > 0, S.doneAll);
     el.clue.textContent = round().clue;
     paintSlots();
     paintWord();
     paintRack();
+    paintModes();
+    paintTimer();
     el.shuffle.disabled = !!S.doneAll;
     el.back.disabled = !!S.doneAll;
     el.enter.disabled = !!S.doneAll;
-    var hintsLeft = Math.max(0, HINT_MAX - (S.hintsRound || 0));
     el.hint.disabled = !!S.doneAll || hintsLeft <= 0;
     el.hint.textContent = 'Hint (' + hintsLeft + ')';
-    el.hint.setAttribute('aria-label', hintsLeft > 0 ? 'Hint, ' + hintsLeft + ' left this round' : 'Hint, no hints left this round');
+    el.hint.setAttribute('aria-label', hintsLeft > 0 ? 'Hint, ' + hintsLeft + ' left for this run' : 'Hint, no hints left for this run');
   }
 
   /* ---------- actions ---------- */
@@ -253,15 +309,88 @@
     msg('Word cleared.');
     paintWord(); paintRack();
   }
+  function stopTimer(saveRemaining) {
+    if (!wtTimer) return;
+    if (saveRemaining !== false && S) S.left = Math.max(0, Math.round(wtTimer.getRemaining()));
+    wtTimer.destroy();
+    wtTimer = null;
+  }
+  function startTimer(ms) {
+    stopTimer(false);
+    if (!S || S.doneAll || !TR) return;
+    var limit = roundLimit();
+    if (typeof ms === 'number') S.left = ms;
+    S.left = Math.max(0, Math.min(limit, Math.round(Number(S.left) || 0)));
+    wtTimer = TR.createTimer({
+      limitMs: limit,
+      remainingMs: S.left,
+      onTick: function (rem) {
+        if (!S) return;
+        S.left = Math.max(0, Math.round(rem));
+        paintTimer(rem);
+      },
+      onSave: function (rem) {
+        if (!S) return;
+        S.left = Math.max(0, Math.round(rem));
+        var now = Date.now();
+        if (now - lastTickSave >= 1000) { lastTickSave = now; store.set('state', S); }
+      },
+      onTimeout: timeUp
+    });
+    wtTimer.start(S.left);
+    paintTimer();
+  }
+
+  function timeUp() {
+    if (!ready || !S || S.doneAll) return;
+    stopTimer(false);
+    S.left = 0;
+    var missed = S.r + 1;
+    S.nil = Math.min(RUN, (S.nil || 0) + 1);
+    S.hintsRound = 0;
+    typed = [];
+    UP.sfx('bad');
+    if (S.r >= RUN - 1) {
+      S.doneAll = true;
+      save(); paint();
+      msg('Time up — round ' + missed + ' was nil.');
+      finish();
+      return;
+    }
+    S.r++;
+    S.found = round().answers.map(function () { return false; });
+    S.rev = round().answers.map(function () { return 0; });
+    S.bonus = [];
+    S.left = roundLimit();
+    setOrder(false);
+    save(); paint(); startTimer(S.left);
+    msg('Time up — round ' + missed + ' was nil. Round ' + (S.r + 1) + ' of ' + RUN + '.');
+  }
+
   function finish(loaded) {
-    var last = RUN, tok = ++resultToken;
-    if (!loaded) UP.sfx('win');
+    var tok = ++resultToken;
+    stopTimer(false);
+    var m = modeDef(), cleared = Math.max(0, RUN - (S.nil || 0));
+    var prev = bestOf(S.d);
+    var isBest = prev === null || S.score > prev;
+    if (isBest) { best[S.d] = Math.round(S.score * 10) / 10; store.set('best', best); }
+    if (!loaded) { if (S.score > 0) UP.sfx('win'); }
+    save(); paint();
+    var text = 'You cleared ' + cleared + ' of ' + RUN + ' rounds' + (S.nil ? ' and timed out on ' + S.nil + '.' : '.') +
+      (isBest ? ' New best score for ' + m.label + '.' : (prev != null ? ' Best for ' + m.label + ': ' + fmtScore(prev) + ' / ' + RUN + '.' : ''));
     UP.result({
       mount: el.overlay,
-      kicker: 'Run complete',
-      title: 'All ' + last + ' rounds cleared.',
-      text: 'You cleared every clue in this ' + RUN + '-round run. Press New run to deal 30 fresh rounds from the ' + R.length + '-round pool.',
-      stats: [['Rounds cleared', last + ' of ' + RUN], ['Hints used', String(S.hintsRun)], ['Best run', best + ' of ' + RUN], ['Total clears', String(total)]],
+      scope: 'mode:' + S.d,
+      kicker: 'Run complete · ' + m.label,
+      title: 'Score ' + fmtScore(S.score) + ' / ' + RUN + '.',
+      text: text,
+      stats: [
+        ['Score', fmtScore(S.score) + ' / ' + RUN],
+        ['Difficulty', m.label],
+        ['Rounds cleared', cleared + ' of ' + RUN],
+        ['Nil rounds', String(S.nil || 0)],
+        ['Hints used', String(S.hintsRun || 0)]
+      ],
       actions: [{ id: 'new', label: 'New run', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }]
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -269,9 +398,10 @@
       if (id === 'new') newRun();
     });
   }
+
   function clearRound(word) {
     var cleared = S.r, n = RUN;
-    if (cleared + 1 > best) { best = cleared + 1; store.set('best', best); }
+    stopTimer(true);
     total++; store.set('total', total);
     if (cleared >= n - 1) {
       S.doneAll = true; typed = [];
@@ -285,12 +415,14 @@
     S.rev = round().answers.map(function () { return 0; });
     S.hintsRound = 0;
     S.bonus = [];
+    S.left = roundLimit();
     typed = [];
     setOrder(false);
     UP.sfx('ok');
-    save(); paint();
+    save(); paint(); startTimer(S.left);
     msg('Round ' + (cleared + 1) + ' cleared: ' + word + '. Round ' + (S.r + 1) + ' of ' + n + '.');
   }
+
   function submit() {
     if (!ready || !S || S.doneAll) return;
     var w = typedWord(), r = round(), low = w.toLowerCase(), ai;
@@ -302,10 +434,12 @@
       if (S.found[ai]) { typed = []; msg(w + ' is already found. ' + remaining() + ' left for this clue.'); paint(); return; }
       S.hist.push(snapshot());
       if (S.hist.length > UNDO_MAX) S.hist.shift();
+      var pts = perAnswer();
       S.found[ai] = true; S.rev[ai] = low.length; typed = [];
+      S.score = Math.round((S.score + pts) * 10) / 10;
       if (allFound()) { clearRound(w); return; }
       UP.sfx('ok'); save(); paint();
-      msg('Found ' + w + '. ' + remaining() + ' left for this clue.');
+      msg('Found ' + w + '. +' + fmtScore(pts) + ' point' + (pts === 1 ? '' : 's') + '. ' + remaining() + ' left for this clue.');
       return;
     }
     if (S.bonus.indexOf(low) >= 0) { typed = []; msg(w + ' is already on your bonus list for this round.'); paint(); return; }
@@ -313,59 +447,78 @@
     UP.sfx('ok'); save(); paint();
     msg('Bonus: ' + w + ' is a valid word, but it is not one of the clue answers.');
   }
+
   function hint() {
     if (!ready || !S || S.doneAll) return;
-    if ((S.hintsRound || 0) >= HINT_MAX) { msg('No hints left for this round (max ' + HINT_MAX + ' per round).'); UP.sfx('bad'); return; }
+    if ((S.hintsRun || 0) >= HINT_MAX) { msg('No hints left for this run (max ' + HINT_MAX + ' total).'); UP.sfx('bad'); return; }
     var slot = S.found.indexOf(false), r = round(), w, rv, ch;
     if (slot < 0) return;
     w = r.answers[slot]; rv = S.rev[slot] || 0;
     if (rv >= w.length) { msg('That answer is already fully revealed. Type it to solve.'); return; }
     S.hintsRun++;
-    S.hintsRound = (S.hintsRound || 0) + 1;
     S.rev[slot] = rv + 1;
     ch = w.charAt(rv).toUpperCase();
     UP.sfx('tap'); save(); paint();
-    msg('Hint: letter ' + (rv + 1) + ' of the ' + w.length + '-letter answer is ' + ch + '.' + (rv + 1 >= w.length ? ' The answer is fully revealed. Type it to solve.' : ''));
+    msg('Hint: letter ' + (rv + 1) + ' of the ' + w.length + '-letter answer is ' + ch + '. ' + Math.max(0, HINT_MAX - S.hintsRun) + ' hint' + (HINT_MAX - S.hintsRun === 1 ? '' : 's') + ' left for this run.' + (rv + 1 >= w.length ? ' The answer is fully revealed. Type it to solve.' : ''));
   }
+
   function shuffle() {
     if (!ready || !S || S.doneAll) return;
     setOrder(true);
     UP.sfx('tap'); paint();
     msg('Rack shuffled.' + (typed.length ? ' Your word keeps its letters.' : ''));
   }
+
   function undo() {
     if (!ready || !S || S.doneAll) return;
     if (!S.hist.length) { msg('Nothing to undo yet.'); return; }
     if (S.undos <= 0) { msg('No undos left for this run (max 3).'); UP.sfx('bad'); return; }
     var h = S.hist.pop();
+    stopTimer(false);
     S.r = h.r;
     S.found = h.found.slice();
     S.bonus = h.bonus.slice();
     S.rev = h.rev.slice();
-    S.hintsRun = h.hintsRun;
-    S.hintsRound = Math.max(0, Math.min(HINT_MAX, Number(h.hintsRound) || 0));
+    S.score = Math.max(0, Math.min(RUN, Math.round((Number(h.score) || 0) * 10) / 10));
+    S.left = Math.max(0, Math.min(roundLimit(), Math.round(Number(h.left) || 0)));
     S.undos--;
     typed = [];
     setOrder(false);
-    clearResult(); save(); paint();
+    clearResult(); save(); paint(); startTimer(S.left);
     UP.sfx('tap');
     msg('Taken back. Round ' + (S.r + 1) + ' of ' + RUN + '. ' + S.undos + ' undo' + (S.undos === 1 ? '' : 's') + ' left this run.');
     focusRack();
   }
+
   function newRun() {
     if (!ready) return;
-    clearResult();
+    clearResult(); stopTimer(false);
     typed = [];
-    S = fresh(S && S.deck ? S.deck.slice() : null);
+    S = fresh(S && S.deck ? S.deck.slice() : null, mode);
     setOrder(false);
-    save(); paint();
+    save(); paint(); startTimer(S.left);
     UP.sfx('tap');
-    msg('New run. Round 1 of ' + RUN + '. ' + round().tiles.split('').length + ' tiles on the rack.');
+    msg('New run · ' + modeDef().label + ' (' + modeDef().seconds + 's per round). Round 1 of ' + RUN + '. ' + round().tiles.split('').length + ' tiles on the rack.');
+    focusRack();
+  }
+
+  function setMode(d) {
+    if (!ready) return;
+    d = TR.normalizeMode(d);
+    if (S && S.d === d) return;
+    clearResult(); stopTimer(false);
+    mode = d; store.set('mode', d);
+    typed = [];
+    S = fresh(S && S.deck ? S.deck.slice() : null, d);
+    setOrder(false);
+    save(); paint(); startTimer(S.left);
+    UP.sfx('tap');
+    msg(modeDef().label + ' mode: ' + modeDef().seconds + 's per round. New run · Round 1 of ' + RUN + '.');
     focusRack();
   }
 
   /* ---------- persist ---------- */
-  function validSnap(h, deck) {
+  function validRound(h, deck) {
     if (!h || typeof h !== 'object') return false;
     if (typeof h.r !== 'number' || h.r !== Math.floor(h.r) || h.r < 0 || h.r >= RUN) return false;
     var rr = R[deck ? deck[h.r] : h.r], i, r;
@@ -379,19 +532,43 @@
     for (i = 0; i < h.bonus.length; i++) if (typeof h.bonus[i] !== 'string' || h.bonus[i].length > 8) return false;
     return typeof h.hintsRun === 'number' && h.hintsRun === Math.floor(h.hintsRun) && h.hintsRun >= 0;
   }
+  function validSnap(h, deck) {
+    if (!validRound(h, deck)) return false;
+    if (typeof h.score !== 'number' || !isFinite(h.score) || h.score < 0 || h.score > RUN || Math.abs(h.score * 2 - Math.round(h.score * 2)) > 1e-6) return false;
+    if (typeof h.left !== 'number' || !isFinite(h.left) || h.left < 0 || h.left > 90000) return false;
+    return true;
+  }
   function copySnap(h) {
-    return { r: h.r, found: h.found.slice(), bonus: h.bonus.slice(), rev: h.rev.slice(), hintsRun: h.hintsRun, hintsRound: Math.max(0, Math.min(HINT_MAX, Math.floor(Number(h.hintsRound) || 0))) };
+    return {
+      r: h.r,
+      found: h.found.slice(),
+      bonus: h.bonus.slice(),
+      rev: h.rev.slice(),
+      hintsRun: h.hintsRun,
+      score: Math.round((Number(h.score) || 0) * 10) / 10,
+      left: Math.max(0, Math.round(Number(h.left) || 0))
+    };
   }
   function load() {
-    best = Math.max(0, Math.min(RUN, Math.floor(Number(store.get('best', 0)) || 0)));
+    best = cleanBest(store.get('best', null));
     total = Math.max(0, Math.floor(Number(store.get('total', 0)) || 0));
+    mode = TR.normalizeMode(store.get('mode', 'easy'));
     typed = [];
     var saved = store.get('state', null), i;
     var savedDeck = saved && validDeck(saved.deck) ? saved.deck.slice() : identityDeck();
-    if (saved && validSnap(saved, savedDeck) && Array.isArray(saved.hist) && typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX && saved.undos === Math.floor(saved.undos)) {
-      S = copySnap(saved);
+    var savedMode = saved && TR.ORDER.indexOf(saved.d) >= 0 ? saved.d : mode;
+    if (saved && validRound(saved, savedDeck) && Array.isArray(saved.hist) && typeof saved.undos === 'number' && saved.undos >= 0 && saved.undos <= UNDO_MAX && saved.undos === Math.floor(saved.undos)) {
+      S = copySnap(Object.assign({}, saved, {
+        score: typeof saved.score === 'number' && isFinite(saved.score) ? saved.score : 0,
+        left: typeof saved.left === 'number' && isFinite(saved.left) ? saved.left : TR.limitMs(savedMode),
+      }));
+      S.d = savedMode;
+      mode = savedMode;
       S.deck = savedDeck;
       S.undos = saved.undos;
+      S.nil = typeof saved.nil === 'number' && isFinite(saved.nil) && saved.nil >= 0 ? Math.min(RUN, Math.floor(saved.nil)) : 0;
+      S.score = Math.max(0, Math.min(RUN, Math.round((Number(S.score) || 0) * 10) / 10));
+      S.left = Math.max(0, Math.min(roundLimit(), Math.round(Number(S.left) || 0)));
       S.doneAll = !!saved.doneAll && S.r === RUN - 1 && allFound();
       S.hist = [];
       for (i = 0; i < saved.hist.length; i++) if (validSnap(saved.hist[i], savedDeck)) S.hist.push(copySnap(saved.hist[i]));
@@ -401,13 +578,14 @@
       save(); paint();
       if (S.doneAll) { finish(true); return; }
       if (allFound()) { var rr = round(); clearRound(rr.answers[rr.answers.length - 1].toUpperCase()); return; }
-      msg('Round ' + (S.r + 1) + ' of ' + RUN + '. ' + round().tiles.split('').length + ' tiles on the rack.');
+      startTimer(S.left);
+      msg('Round ' + (S.r + 1) + ' of ' + RUN + ' · ' + modeDef().label + ' (' + modeDef().seconds + 's per round). ' + round().tiles.split('').length + ' tiles on the rack.');
       return;
     }
-    S = fresh(null);
+    S = fresh(null, mode);
     setOrder(false);
-    save(); paint();
-    msg('Round 1 of ' + RUN + '. ' + round().tiles.split('').length + ' tiles on the rack.');
+    save(); paint(); startTimer(S.left);
+    msg('Round 1 of ' + RUN + ' · ' + modeDef().label + ' (' + modeDef().seconds + 's per round). ' + round().tiles.split('').length + ' tiles on the rack.');
   }
 
   /* ---------- events ---------- */
@@ -423,6 +601,20 @@
   bind(el.back, backspace);
   bind(el.enter, submit);
   bind(el.hint, hint);
+  var mi;
+  for (mi = 0; mi < el.modeBtns.length; mi++) {
+    (function (btn) {
+      btn.addEventListener('click', function () { setMode(btn.getAttribute('data-wt-mode')); });
+    })(el.modeBtns[mi]);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!S || !wtTimer) return;
+    if (document.hidden) { wtTimer.pause(); save(); }
+    else if (!S.doneAll) wtTimer.resume();
+  });
+  window.addEventListener('pagehide', function () {
+    if (wtTimer) { wtTimer.pause(); save(); }
+  });
 
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !ready || !S) return;

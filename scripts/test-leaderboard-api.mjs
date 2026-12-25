@@ -68,6 +68,12 @@ ok(a2048.body.rank === 1 && b2048.body.rank === 1 && b2048.body.total === 2, 'hi
 const board2048 = await call(board, '/api/leaderboard?game=2048&variant=', 'GET', null, bTok);
 ok(board2048.body.entries.length === 2 && board2048.body.entries[0].handle === 'bob' && board2048.body.entries[0].rank === 1 && board2048.body.entries[0].isYou && board2048.body.me.rank === 1, 'board returns ordered rows and the viewer row');
 ok(board2048.body.entries.every((e) => !('token' in e) && !('profileId' in e) && !('profile_id' in e)), 'board never exposes tokens or internal ids');
+const wtEasy = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'word-tiles', variant: 'Easy', label: 'Score', value: 18.5, display: '18.5 / 30', platform: 'x', handle: 'tile_easy' });
+const wtHard = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'word-tiles', variant: 'Hard', label: 'Score', value: 7, display: '7 / 30' }, wtEasy.body.token);
+const wtBoardEasy = await call(board, '/api/leaderboard?game=word-tiles&variant=Easy', 'GET', null, wtEasy.body.token);
+const wtBoardHard = await call(board, '/api/leaderboard?game=word-tiles&variant=Hard', 'GET', null, wtEasy.body.token);
+ok(wtEasy.body.ok && wtEasy.body.improved && wtEasy.body.rank === 1 && wtHard.body.ok && wtHard.body.improved && wtHard.body.rank === 1 && wtBoardEasy.body.total === 1 && wtBoardHard.body.total === 1 && wtBoardHard.body.entries[0].value === 7, 'Word Tiles Easy and Hard boards are separate and accept fractional scores');
+ok(wtBoardEasy.body.entries[0].value === 18.5 && wtBoardEasy.body.entries[0].label === 'Score' && wtBoardEasy.body.entries[0].hi === true && wtBoardEasy.body.entries[0].display === '18.5 / 30', 'Word Tiles board keeps fractional score, label, display and high-is-better direction');
 const flowBoard = await call(board, '/api/leaderboard?game=flow-free&variant=5%C3%975', 'GET', null, bTok);
 ok(flowBoard.body.entries[0].handle === 'alice' && flowBoard.body.entries[0].display === '0:06' && flowBoard.body.entries[1].handle === 'bob' && flowBoard.body.entries[1].isYou && !flowBoard.body.entries[0].isYou, 'flow-free board shows updated bests and viewer highlight');
 const tie = await call(submit, '/api/leaderboard/submit', 'POST', { game: '2048', variant: '', label: 'Score', value: 4096, display: '4,096', platform: 'x', handle: 'carol' });

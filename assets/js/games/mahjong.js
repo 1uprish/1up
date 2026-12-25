@@ -258,7 +258,7 @@
 
   var kinds = new Array(N), active = new Uint8Array(N), freeNow = new Uint8Array(N);
   var activeCount = N, shufflesLeft = MAX_SHUF, history = [];
-  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX, HINT_MAX = 3, hints = 0;
   var sel = -1, curP = -1, hintT = 0, hintOn = [];
   var started = false, done = false, dead = false, over = 0;
   var elapsed = 0, since = 0, tickId = 0, hideTimer = 0, resultToken = 0;
@@ -294,7 +294,7 @@
   function save() {
     store.set('state', {
       v: 1, kinds: kinds.slice(), active: Array.prototype.join.call(active, ''),
-      shuf: shufflesLeft, t: Math.round(curMs()), started: started, result: over, history: history.slice(-400), undos: undosLeft
+      shuf: shufflesLeft, hints: hints, t: Math.round(curMs()), started: started, result: over, history: history.slice(-400), undos: undosLeft
     });
   }
   function validHistory(h) {
@@ -377,7 +377,11 @@
     el.shufLeft.textContent = String(shufflesLeft);
     el.record.textContent = 'Won ' + stats.won + ' · Streak ' + stats.streak;
     el.shuffle.disabled = done || dead || shufflesLeft <= 0;
-    el.hint.disabled = done || dead;
+    var hl = Math.max(0, HINT_MAX - hints);
+    el.hint.disabled = done || dead || hl <= 0;
+    var lbl = el.hint.querySelector('span');
+    if (lbl) lbl.textContent = 'Hint (' + hl + ')';
+    el.hint.setAttribute('aria-label', hl > 0 ? 'Hint, ' + hl + ' left for this game, show a matching pair' : 'Hint, no hints left for this game');
     UP.undoUi(el.undo, undosLeft, history.length > 0, done);
   }
   function centerBoard() {
@@ -399,7 +403,8 @@
         ['Time', fmt(elapsed)],
         ['Shuffles used', used + ' of ' + MAX_SHUF],
         ['Win streak', String(stats.streak)],
-        ['Games won', String(stats.won)]
+        ['Games won', String(stats.won)],
+        ['Hints used', String(hints)]
       ],
       actions: [{ id: 'again', label: 'Play again', kind: 'primary' }]
     }).then(function (id) {
@@ -418,7 +423,7 @@
       kicker: 'No moves left',
       title: 'Board stuck.',
       text: canUndo ? 'No free pairs and no shuffles left. Undo your last move or deal a new board.' : 'No free pairs and no shuffles left. Deal a new board to go again.',
-      stats: [['Tiles left', String(activeCount)], ['Time', fmt(elapsed)], ['Win streak', '0']],
+      stats: [['Tiles left', String(activeCount)], ['Time', fmt(elapsed)], ['Win streak', '0'], ['Hints used', String(hints)]],
       actions: actions
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -511,6 +516,7 @@
   }
   function doHint() {
     if (done || dead || overlayOpen() || !activeCount) return;
+    if (hints >= HINT_MAX) { setStatus('No hints left for this game. Shuffle, undo or deal a new game.'); return; }
     refreshAll();
     var pairs = freePairs(), pick = null, i;
     if (!pairs.length) { stuckOrLose(false); return; }
@@ -531,10 +537,12 @@
       pick = ranked[0];
     }
     hintOn = [pick[0], pick[1]];
+    hints++;
     tileEls[pick[0]].b.classList.add('is-hint');
     tileEls[pick[1]].b.classList.add('is-hint');
     hintT = setTimeout(clearHint, 3600);
     panToPair(pick);
+    save(); updateHud();
     UP.sfx('tap');
     setStatus('Hint: ' + KINDS[kinds[pick[0]]].label + ' and ' + KINDS[kinds[pick[1]]].label + ' can be removed.');
   }
@@ -587,7 +595,7 @@
     while (!k && guard++ < 20) k = dealKinds();
     kinds = k || new Array(N).fill('b1');
     active = new Uint8Array(N); active.fill(1); activeCount = N;
-    shufflesLeft = MAX_SHUF; history = []; undosLeft = UNDO_MAX;
+    shufflesLeft = MAX_SHUF; hints = 0; history = []; undosLeft = UNDO_MAX;
     elapsed = 0; started = false; done = false; dead = false; over = 0; sel = -1; curP = -1;
     root.classList.remove('is-stuck');
     for (p = 0; p < N; p++) paintFace(p);
@@ -602,6 +610,7 @@
     active = new Uint8Array(N);
     for (p = 0; p < N; p++) { active[p] = s.active.charAt(p) === '1' ? 1 : 0; if (active[p]) cnt++; }
     activeCount = cnt; shufflesLeft = s.shuf; history = s.history.slice(-400);
+    hints = typeof s.hints === 'number' && isFinite(s.hints) && s.hints >= 0 ? Math.min(HINT_MAX, Math.floor(s.hints)) : 0;
     undosLeft = typeof s.undos === 'number' && s.undos >= 0 && s.undos <= UNDO_MAX ? Math.floor(s.undos) : UNDO_MAX;
     elapsed = Math.max(0, Number(s.t) || 0); started = !!s.started || elapsed > 0;
     done = false; dead = false; over = 0; sel = -1; curP = -1;

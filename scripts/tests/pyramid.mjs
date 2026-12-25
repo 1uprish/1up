@@ -639,7 +639,11 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(2300);
   ok((await page.locator('.py-tab.is-hint').count()) === 0, 'the hint clears itself after a couple of seconds');
   await page.click('[data-hint]');
-  ok((await page.locator('.py-tab[data-i="21"].is-hint').count()) === 1, 'the Hint button works the same way');
+  ok((await page.locator('.py-tab[data-i="21"].is-hint').count()) === 1 && (await getState()).hints === 2 && (await page.locator('[data-hint]').textContent()).trim() === 'Hint (1)', 'the Hint button works the same way and uses the second hint');
+  await page.click('[data-hint]');
+  ok((await getState()).hints === 3 && (await page.locator('[data-hint]').textContent()).trim() === 'Hint (0)' && await page.locator('[data-hint]').isDisabled(), 'third hint exhausts the deal budget and disables the button');
+  await page.evaluate(() => document.querySelector('[data-hint]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  ok((await getState()).hints === 3 && (await page.locator('.py-tab.is-hint').count()) === 0 && (await status()).includes('No hints left for this deal'), 'a fourth hint click is refused without changing the budget');
   await page.keyboard.press('Escape');
 
   const hintDeal = py({ tab: r2Tab, w: r2W, s: [cd(CL, 6)], redeals: 2, started: false });

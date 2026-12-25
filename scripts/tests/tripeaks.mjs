@@ -522,10 +522,16 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('h');
   let hints = await page.evaluate(() => Array.from(document.querySelectorAll('.tp-tab.is-hint')).map((e) => Number(e.dataset.i)));
   ok(hints.length === 1 && [19, 21, 23].includes(hints[0]) && (await status()).startsWith('Hint: play ' + cn(chainDeal.t[hints[0]])), `H highlights one playable card (${hints.join(',')}) and explains it`);
+  ok((await getState()).hints === 1 && (await page.locator('[data-hint]').textContent()).trim() === 'Hint (2)', 'one hint spent leaves 2 for this deal');
   await page.waitForTimeout(2300);
   ok((await page.locator('.tp-tab.is-hint').count()) === 0, 'the hint clears itself after a couple of seconds');
   await page.click('[data-hint]');
-  ok((await page.locator('.tp-tab.is-hint').count()) === 1, 'the Hint button works the same way');
+  ok((await page.locator('.tp-tab.is-hint').count()) === 1 && (await getState()).hints === 2 && (await page.locator('[data-hint]').textContent()).trim() === 'Hint (1)', 'the Hint button works the same way and uses the second hint');
+  await page.click('[data-hint]');
+  ok((await getState()).hints === 3 && (await page.locator('[data-hint]').textContent()).trim() === 'Hint (0)' && await page.locator('[data-hint]').isDisabled(), 'third hint exhausts the deal budget and disables the button');
+  ok((await page.locator('.tp-tab.is-hint').count()) === 1 && (await status()).startsWith('Hint: play '), 'the third hint still highlights a playable card');
+  await page.evaluate(() => document.querySelector('[data-hint]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  ok((await getState()).hints === 3 && (await page.locator('.tp-tab.is-hint').count()) === 0 && (await status()).includes('No hints left for this deal'), 'a fourth hint click is refused without changing the budget');
 
   // Hint when no peak card fits → stock, then recycle.
   const hintStockDeal = craft({ tab: loseTab, w: [...loseFill, cd(CL, 2), cd(CL, 3), cd(CL, 4), cd(CL, 5)], s: [cd(CL, 6)], score: 0, streak: 0, redeals: 2, started: false });

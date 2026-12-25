@@ -1,0 +1,88 @@
+/* Shared Timed Run controls: difficulty segmented picker + per-round timer. */
+.timed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 8px;
+}
+.timed-modes {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ui-inset);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-lg);
+}
+.timed-mode {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ui-text-3);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, scale 120ms var(--ease-out);
+}
+.timed-mode.is-on {
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  box-shadow: var(--elev-1), inset 0 0 0 1px var(--ui-line-strong);
+}
+.timed-mode:active { scale: 0.97; }
+.timed-mode:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.timed-clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+.timed-clock__num {
+  min-width: 34px;
+  color: var(--ui-text-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.timed-track {
+  display: block;
+  width: 92px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--ui-line);
+}
+.timed-track > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--left, 1));
+  background: var(--ui-accent);
+  transition: transform 100ms linear, background-color 160ms ease;
+}
+.timed-clock.is-warn .timed-clock__num { color: var(--ui-warn); }
+.timed-clock.is-warn .timed-track > i { background: var(--ui-warn); }
+.timed-clock.is-danger .timed-clock__num { color: var(--ui-danger); }
+.timed-clock.is-danger .timed-track > i { background: var(--ui-danger); }
+.timed-clock.is-out .timed-clock__num { color: var(--ui-danger); }
+.timed-clock.is-out .timed-track > i { background: var(--ui-danger); }
+
+@media (max-width: 420px) {
+  .timed-track { width: 64px; }
+}
+@media (pointer: coarse) {
+  .timed-mode { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timed-mode, .timed-track > i { transition: none; }
+  .timed-mode:active { scale: 1; }
+}

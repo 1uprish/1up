@@ -288,6 +288,7 @@ export default async function ({ page, ok, shot }) {
 
   // Hint → matching free pair → remove
   await page.click('[data-hint]');
+  ok((await page.textContent('[data-hint]')).replace(/\s+/g, ' ').trim() === 'Hint (2)' && (await page.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:mahjong:state')).hints)) === 1, 'using a hint leaves 2 for this game and is saved');
   info = await tiles();
   const hintIdx = info.map((t, i) => (t.hint ? i : -1)).filter((i) => i >= 0);
   ok(hintIdx.length === 2 && hintIdx.every((i) => info[i].free) && match(info[hintIdx[0]].kind, info[hintIdx[1]].kind) && hintIdx[0] !== hintIdx[1],
@@ -338,7 +339,8 @@ export default async function ({ page, ok, shot }) {
     'N deals a fresh 144-tile game (timer 0:00, 3 shuffles, undo cleared, solvable)');
 
   /* ===== 7. mid-game: hint pairs, shuffle keeps it solvable, undo shuffle, timer pause, reload ===== */
-  for (let k = 0; k < 5; k++) {
+  ok((await page.textContent('[data-hint]')).replace(/\s+/g, ' ').trim() === 'Hint (3)', 'New game restores 3 hints for the board');
+  for (let k = 0; k < 3; k++) {
     await page.click('[data-hint]');
     info = await tiles();
     const hs = info.map((t, i) => (t.hint ? i : -1)).filter((i) => i >= 0);
@@ -347,20 +349,23 @@ export default async function ({ page, ok, shot }) {
     await tile(hs[1]).click();
   }
   info = await tiles();
-  ok((await left()) === 134, `five hinted pairs removed (134 tiles left, got ${await left()})`);
+  ok((await left()) === 138, `three hinted pairs removed (138 tiles left, got ${await left()})`);
+  ok(await page.locator('[data-hint]').isDisabled() && (await page.textContent('[data-hint]')).replace(/\s+/g, ' ').trim() === 'Hint (0)', 'hint button disables after three hints for the game');
+  await page.evaluate(() => document.querySelector('[data-hint]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  ok((await tiles()).filter((t) => t.hint).length === 0 && (await status()).includes('No hints left for this game'), 'a fourth hint click is refused and clears any highlight');
   const activeBefore = info.map((t) => (t.gone ? 0 : 1)).join('');
   const kindsBeforeShuffle2 = info.map((t) => t.kind).join(',');
   const countsBefore = counts(info);
   await page.click('[data-shuffle]');
   info = await tiles();
-  ok((await shufBadge()) === 2 && (await left()) === 134, 'Shuffle uses one of three shuffles and keeps the tile count');
+  ok((await shufBadge()) === 2 && (await left()) === 138, 'Shuffle uses one of three shuffles and keeps the tile count');
   ok(info.map((t) => (t.gone ? 0 : 1)).join('') === activeBefore, 'Shuffle leaves the occupied positions untouched');
   ok(sameCounts(counts(info), countsBefore), 'Shuffle keeps the same multiset of remaining faces');
   ok(domSolvable(info), 'shuffled mid-game board is solvable (built from free pairs of the remaining tiles)');
   const kindsAfterShuffle = info.map((t) => t.kind).join(',');
   await page.click('[data-undo]');
   info = await tiles();
-  ok((await shufBadge()) === 3 && (await left()) === 134, 'Undo takes back the shuffle and restores the shuffle count');
+  ok((await shufBadge()) === 3 && (await left()) === 138 && (await page.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:mahjong:state')).hints)) === 3, 'Undo takes back the shuffle, restores the count and does not refund hints');
   ok(info.map((t) => t.kind).join(',') === kindsBeforeShuffle2, 'Undo restores the exact faces from before the shuffle');
   await shot('mid');
 
@@ -377,12 +382,12 @@ export default async function ({ page, ok, shot }) {
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.mj-tile', { state: 'attached' });
   info = await tiles();
-  ok((await left()) === 134 && info.map((t) => (t.gone ? 0 : 1)).join('') === stateBeforeReload.active && info.map((t) => t.kind).join(',') === stateBeforeReload.kinds, 'reload restores the board exactly (positions and faces)');
+  ok((await left()) === 138 && info.map((t) => (t.gone ? 0 : 1)).join('') === stateBeforeReload.active && info.map((t) => t.kind).join(',') === stateBeforeReload.kinds, 'reload restores the board exactly (positions and faces)');
   ok((await shufBadge()) === stateBeforeReload.shuf && !(await page.locator('[data-undo]').isDisabled()), 'reload restores shuffle count and undo history');
   await page.waitForTimeout(2200);
   const tReloaded = await page.textContent('[data-time]');
   ok(tReloaded > tResumed && stateBeforeReload.t > 0, `elapsed time persisted and keeps counting after reload (${tResumed} → ${tReloaded}, saved ${stateBeforeReload.t} ms)`);
-  ok(/134 tiles left/.test(await status()), 'status line describes the restored board');
+  ok(/138 tiles left/.test(await status()), 'status line describes the restored board');
 
   /* ===== 8. crafted state A: cover/free logic, click win, stats, Play again ===== */
   const A = posIdx(1, 0, 0), Y = posIdx(4, 1, 0), Z = posIdx(4, 1, 1), P = posIdx(5, 1, 1);
@@ -404,7 +409,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(340);
   ok((await page.textContent('.result__title')).trim() === 'Turtle cleared.', 'clearing the last pair shows the win overlay');
   const winStats = await page.locator('.result__stat').allTextContents();
-  ok(winStats.length === 4 && /^Time/.test(winStats[0]) && winStats[1].replace(/\s/g, '') === 'Shufflesused0of3' && winStats[2].replace(/\s/g, '') === 'Winstreak1' && winStats[3].replace(/\s/g, '') === 'Gamewon1'.replace('Gamewon1', 'Gameswon1'), `win overlay stats: ${winStats.join(' | ')}`);
+  ok(winStats.length === 5 && /^Time/.test(winStats[0]) && winStats[1].replace(/\s/g, '') === 'Shufflesused0of3' && winStats[2].replace(/\s/g, '') === 'Winstreak1' && winStats[3].replace(/\s/g, '') === 'Gameswon1' && winStats[4].replace(/\s/g, '') === 'Hintsused0', `win overlay stats: ${winStats.join(' | ')}`);
   ok((await page.locator('.result__actions .btn').allTextContents()).join('|') === 'Play again', 'win overlay offers Play again');
   const stats1 = await page.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:mahjong:stats')));
   ok(stats1.won === 1 && stats1.streak === 1 && typeof stats1.best === 'number', `stats saved: won ${stats1.won}, streak ${stats1.streak}, best ${stats1.best} ms`);
@@ -469,7 +474,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(340);
   ok((await page.textContent('.result__title')).trim() === 'Board stuck.', 'third shuffle on an unsolvable pair triggers the dead-end overlay');
   const loseStats = await page.locator('.result__stat').allTextContents();
-  ok(loseStats.length === 3 && loseStats[0].replace(/\s/g, '') === 'Tilesleft2' && loseStats[2].replace(/\s/g, '') === 'Winstreak0', `dead-end stats: ${loseStats.join(' | ')}`);
+  ok(loseStats.length === 4 && loseStats[0].replace(/\s/g, '') === 'Tilesleft2' && loseStats[2].replace(/\s/g, '') === 'Winstreak0' && loseStats[3].replace(/\s/g, '') === 'Hintsused0', `dead-end stats: ${loseStats.join(' | ')}`);
   ok((await page.locator('.result__actions .btn').allTextContents()).join('|') === 'New game|Undo last move', 'dead-end overlay offers New game and Undo last move');
   const stats2 = await page.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:mahjong:stats')));
   ok(stats2.streak === 0 && stats2.won === 1, 'dead end resets the win streak and does not count as a win');

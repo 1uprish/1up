@@ -129,9 +129,9 @@ export default async function ({ page, ok, shot }) {
   ok((await best()) === s.score, 'best score tracks the new total');
   await waitRound(2);
 
-  /* ---------- round 3: hints (max three, −25 each) ---------- */
+  /* ---------- round 3: 3 hints for the whole run, −25 per hint on that word ---------- */
   s = await state();
-  ok(s.round === 2 && (await text('[data-round]')) === '3/10' && (await steps())[1] === '✓', 'round 3 starts with two rounds ticked');
+  ok(s.round === 2 && s.hintsRun === 0 && (await text('[data-round]')) === '3/10' && (await steps())[1] === '✓', 'round 3 starts with two rounds ticked and 3 run hints');
   const w3 = wordOf(s);
   const score3 = s.score;
   await page.click('[data-hint-btn]');
@@ -140,25 +140,22 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(60);
   let hc = await hintCells();
   ok(hc[0] === w3[0] && hc[1] === w3[1] && hc.slice(2).every((c) => c === '·'), `two hints reveal the first two letters (${hc.join('')})`);
-  ok((await text('[data-hints-left]')) === '1 left' && (await state()).hintsUsed === 2, 'hint counter drops to one left');
+  s = await state();
+  ok(s.hintsUsed === 2 && s.hintsRun === 2 && (await text('[data-hints-left]')) === '1 left', 'hint counter tracks 1 left for the game after two hints');
   ok((await text('[data-msg]')).startsWith('Hint: ' + w3[0] + ' ' + w3[1]), 'hint feedback is shown in the feedback line');
-  ok((await state()).score === score3, 'hint cost is not deducted from the running score');
-  await page.click('[data-hint-btn]');
-  await page.waitForTimeout(60);
-  hc = await hintCells();
-  ok(hc.slice(0, 3).join('') === w3.slice(0, 3) && hc.slice(3).every((c) => c === '·') && (await text('[data-hints-left]')) === '0 left', 'third hint reveals the third letter in the hint strip');
-  ok(await page.locator('[data-hint-btn]').isDisabled(), 'hint button disables after three hints');
-  ok((await state()).hintsUsed === 3, 'hints used capped at three');
+  ok(s.score === score3, 'hint cost is not deducted from the running score');
   await page.keyboard.type(w3.toLowerCase());
   ok((await inputVal()) === w3, 'typing continues after using hints');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(140);
   const pts3 = await pointsFromMsg();
-  ok(allowed(2, 3).has(pts3), `three hints and a ×1.5 streak give the expected score (${pts3})`);
-  ok(pts3 <= Math.round(150 * 1.5) - 75 && pts3 >= 75, `hint deduction of 25 × 3 is applied (${pts3})`);
+  ok(allowed(2, 2).has(pts3), `two hints and a ×1.5 streak give the expected score (${pts3})`);
+  ok(pts3 <= Math.round(150 * 1.5) - 50 && pts3 >= 100, `hint deduction of 25 × 2 is applied (${pts3})`);
   s = await state();
-  ok(s.score === score3 + pts3 && s.streak === 3 && s.results[2] === 'ok', 'hinted solve adds points and moves the streak to 3');
+  ok(s.score === score3 + pts3 && s.streak === 3 && s.hintsRun === 2 && s.results[2] === 'ok', 'hinted solve adds points and moves the streak to 3');
   await waitRound(3);
+  s = await state();
+  ok(s.round === 3 && s.hintsUsed === 0 && s.hintsRun === 2 && (await text('[data-hints-left]')) === '1 left', 'a new round resets per-word reveals but not the run hint budget');
 
   /* ---------- round 4: Skip costs the round and resets the streak ---------- */
   s = await state();
@@ -185,13 +182,16 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-hint-btn]');
   await page.waitForTimeout(120);
   const saved5 = await state();
-  ok(saved5.round === 4 && saved5.hintsUsed === 1 && saved5.shuffled === s.shuffled && saved5.elapsed >= 0, 'hint use persists the round with elapsed time');
+  ok(saved5.round === 4 && saved5.hintsUsed === 1 && saved5.hintsRun === 3 && saved5.shuffled === s.shuffled && saved5.elapsed >= 0, 'third run hint persists the round with elapsed time');
+  ok(await page.locator('[data-hint-btn]').isDisabled() && (await text('[data-hints-left]')) === '0 left', 'hint button disables once all 3 run hints are spent');
   await page.reload({ waitUntil: 'networkidle' });
   s = await state();
-  ok(s.round === 4 && wordOf(s) === w5 && s.hintsUsed === 1 && s.score === score5 && s.streak === 0, 'reload restores the same round, hint count, score and streak');
+  ok(s.round === 4 && wordOf(s) === w5 && s.hintsUsed === 1 && s.hintsRun === 3 && s.score === score5 && s.streak === 0, 'reload restores the same round, hint counts, score and streak');
   ok((await tiles()).join('') === saved5.shuffled && isScrambled(await tiles(), w5), 'reload keeps the same shuffled tile order');
   let hc5 = await hintCells();
-  ok(hc5[0] === w5[0] && hc5.slice(1).every((c) => c === '·') && (await text('[data-hints-left]')) === '2 left', 'reload restores the revealed hint letter');
+  ok(hc5[0] === w5[0] && hc5.slice(1).every((c) => c === '·') && (await text('[data-hints-left]')) === '0 left' && await page.locator('[data-hint-btn]').isDisabled(), 'reload restores the revealed hint letter and keeps hints exhausted');
+  await page.evaluate(() => document.querySelector('[data-hint-btn]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  ok((await state()).hintsRun === 3 && (await state()).hintsUsed === 1 && (await hintCells())[1] === '·', 'extra hint clicks are refused after the run budget is spent');
   ok((await page.locator('[data-steps] .is-done').count()) === 3 && (await steps())[4] === '5', 'reload restores round progress (steps and current marker)');
   ok((await best()) === saved5.score || (await best()) > 0, 'reload keeps the best score');
   ok((await text('[data-score]')) === fmt(score5), 'reload keeps the HUD score');
@@ -212,7 +212,8 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-new]');
   await page.waitForTimeout(120);
   s = await state();
-  ok(s.round === 0 && s.score === 0 && s.streak === 0 && s.phase === 'playing' && s.results.every((r) => r === ''), 'New game resets round, score, streak and progress');
+  ok(s.round === 0 && s.score === 0 && s.streak === 0 && s.hintsRun === 0 && s.hintsUsed === 0 && s.phase === 'playing' && s.results.every((r) => r === ''), 'New game resets round, score, streak, hints and progress');
+  ok((await text('[data-hints-left]')) === '3 left' && !(await page.locator('[data-hint-btn]').isDisabled()), 'New game restores the 3-hint run budget');
   ok(s.order.length === 10 && new Set(s.order).size === 10, 'New game draws ten distinct words');
   ok((await best()) === bestBefore && bestBefore > 0 && (await text('[data-best]')) === fmt(bestBefore), 'New game keeps the saved best score');
   ok((await text('[data-score]')) === '0' && (await text('[data-round]')) === '1/10' && (await steps()).join('|') === '1|||||||||', 'HUD and steps reset cleanly');
@@ -289,7 +290,7 @@ export default async function ({ page, ok, shot }) {
   ok((await text('.result__kicker')).toLowerCase().includes('10 of 10'), `overlay kicker counts 10 of 10 (${await text('.result__kicker')})`);
   ok((await text('.result__text')).includes('You solved 10 of 10 words') && (await text('.result__text')).includes('new best score'), `overlay text reports the clean game and new best (${await text('.result__text')})`);
   const statRows = (await page.locator('.result__stat').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
-  ok(statRows.some((t) => t.includes(fmt(s.score))) && statRows.some((t) => t.includes('10 / 10')) && statRows.some((t) => t.includes(fmt(s.score))), `overlay stats list score, correct count and best (${statRows.join(' / ')})`);
+  ok(statRows.some((t) => t.includes(fmt(s.score))) && statRows.some((t) => t.includes('10 / 10')) && statRows.some((t) => t.includes(fmt(s.score))) && statRows.some((t) => /Hints used\s*0/.test(t)), `overlay stats list score, correct count, best and hints used (${statRows.join(' / ')})`);
   ok((await best()) === s.score && s.phase === 'done' && (await text('[data-round]')) === '10/10', 'final score is saved as best and round shows 10/10');
   ok((await page.locator('.result .btn--primary').textContent()).trim() === 'Play again', 'overlay offers Play again');
   await shot('result');

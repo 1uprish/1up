@@ -28,7 +28,7 @@
     'typing-race': 'Your WPM', 'typing-shooter': 'Words cleared', 'falling-words': 'Words cleared',
     hangman: 'Score', bingo: 'Calls', 'drag-race': 'Your ET', 'kart-sprint': 'Best lap',
     'hill-racer': 'Distance', 'word-search': 'Time', 'word-scramble': 'Score',
-    'word-tiles': 'Rounds cleared', 'pyramid': 'Score', tripeaks: 'Score',
+    'word-tiles': 'Score', 'pyramid': 'Score', tripeaks: 'Score',
     'dots-and-boxes': 'Boxes', chess: 'Moves', backgammon: 'Your checkers off',
     'minesweeper': 'Time', 'slide-15': 'Moves', 'lights-out': 'Moves',
     'flow-free': 'Time', kakuro: 'Time', 'calcudoku': 'Time', 'loop-logic': 'Time',
@@ -134,7 +134,7 @@
   function extract(slug, opts) {
     var metric = metricFromRows(slug, opts && opts.stats) || (opts && opts.result && opts.result.metric ? opts.result.metric : null);
     var outcome = outcomeOf(opts);
-    return { slug: slug, metric: metric, outcome: outcome, title: opts && opts.title, kicker: opts && opts.kicker, text: opts && opts.text, stats: (opts && opts.stats) || [] };
+    return { slug: slug, metric: metric, outcome: outcome, scope: opts && opts.scope ? String(opts.scope) : '', title: opts && opts.title, kicker: opts && opts.kicker, text: opts && opts.text, stats: (opts && opts.stats) || [] };
   }
 
   function fmtGap(metric, gap) {
@@ -155,14 +155,17 @@
     return sessionState;
   }
 
-  function trackedBest(slug) {
+  function bestKey(slug, scope) {
+    return '1up:v1:' + slug + ':resultBest' + (scope ? ':' + scope : '');
+  }
+  function trackedBest(slug, scope) {
     try {
-      var b = JSON.parse(localStorage.getItem('1up:v1:' + slug + ':resultBest') || 'null');
+      var b = JSON.parse(localStorage.getItem(bestKey(slug, scope)) || 'null');
       return b && b.metric && typeof b.metric.value === 'number' ? b : null;
     } catch (e) { return null; }
   }
-  function saveTrackedBest(slug, metric) {
-    try { localStorage.setItem('1up:v1:' + slug + ':resultBest', JSON.stringify({ metric: metric })); } catch (e) {}
+  function saveTrackedBest(slug, metric, scope) {
+    try { localStorage.setItem(bestKey(slug, scope), JSON.stringify({ metric: metric })); } catch (e) {}
   }
 
   var SHARE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
@@ -241,7 +244,7 @@
       var slug = opts.game || (root && root.getAttribute('data-game')) || '';
       var info = extract(slug, opts);
       var isNewBest = false;
-      var prevBest = trackedBest(slug);
+      var prevBest = trackedBest(slug, info.scope);
       var gameBestFlag = false;
       if (typeof UP.consumeNewBest === 'function') {
         var nbTime = UP.consumeNewBest();
@@ -441,7 +444,7 @@
       /* Track personal best after rendering so the first result comparison is clean. */
       if (!challengeActive && info.metric) {
         if (!prevBest || !prevBest.metric || prevBest.metric.hi !== info.metric.hi || (info.metric.hi ? info.metric.value > prevBest.metric.value : info.metric.value < prevBest.metric.value)) {
-          saveTrackedBest(slug, info.metric);
+          saveTrackedBest(slug, info.metric, info.scope);
         }
       }
 

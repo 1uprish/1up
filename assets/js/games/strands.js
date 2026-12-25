@@ -6,8 +6,9 @@
    - A traced word that matches an unfound theme word locks that word's squares and draws its path:
      theme words in teal, the spangram (which touches two opposite edges) in amber with a thicker
      line, a double ring and a diamond mark. Other dictionary words of 4–8 letters are bonus words.
-   - Every 3 new bonus words charges one hint (meter 0–3). Hint highlights the squares of the first
-     unfound theme word in slot order (spangram last); tracing it locks it in. One hint at a time.
+   - Every 3 new bonus words charges a hint (meter 0–3), with at most 3 hints for the whole puzzle.
+     Hint highlights the squares of the first unfound theme word in slot order (spangram last);
+     tracing it locks it in. One hint at a time.
    - Finding every theme word, spangram included, completes the puzzle, stops the timer and opens
      the result overlay with time, hints used and Next puzzle.
    - Daily puzzle = local date mapped onto the curated pool (cycles through every puzzle; old dates
@@ -31,7 +32,7 @@
   var UP = window.UP;
   var store = UP.store('strands');
   var DATA_URL = '/assets/data/strands.json';
-  var N = 6, CELLS = 36, HINT_NEED = 3, MINLEN = 4, MAXLEN = 8;
+  var N = 6, CELLS = 36, HINT_NEED = 3, HINT_MAX = 3, MINLEN = 4, MAXLEN = 8;
   var EPOCH = Date.UTC(2026, 0, 1), DAY = 86400000;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var TOKCH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&\'()*+,-./:;<=>?@[]^_`{|}~';
@@ -140,7 +141,7 @@
       });
     }
     out.elapsed = Math.max(0, Number(raw.elapsed) || 0);
-    out.hints = Math.max(0, Math.floor(Number(raw.hints) || 0));
+    out.hints = Math.min(HINT_MAX, Math.max(0, Math.floor(Number(raw.hints) || 0)));
     out.meter = Math.min(HINT_NEED, Math.max(0, Math.floor(Number(raw.meter) || 0)));
     out.started = !!raw.started || out.elapsed > 0 || out.found.length > 0 || out.bonus.length > 0 || out.hints > 0 || !!raw.hintWord;
     out.done = !!raw.done || out.found.length === allWords.length;
@@ -349,20 +350,23 @@
     });
   }
   function renderHint() {
-    var s = sub(), i;
-    el.hint.dataset.state = s.hintWord ? 'shown' : s.meter >= HINT_NEED ? 'ready' : 'charging';
+    var s = sub(), i, left = Math.max(0, HINT_MAX - s.hints);
+    var spent = s.hints >= HINT_MAX && !s.hintWord;
+    el.hint.dataset.state = s.hintWord ? 'shown' : spent ? 'spent' : s.meter >= HINT_NEED ? 'ready' : 'charging';
     el.pips.setAttribute('aria-valuenow', String(s.meter));
     for (i = 0; i < 3; i++) el.pips.children[i].className = i < s.meter ? 'is-on' : '';
     var txt;
     if (s.hintWord) txt = 'Hint shown: a ' + s.hintWord.length + '-letter theme word is highlighted.';
-    else if (s.meter >= HINT_NEED) txt = 'Hint ready. Press Hint to highlight a theme word.';
-    else txt = 'Bonus words ' + s.meter + '/3 · ' + (HINT_NEED - s.meter) + ' more to charge a hint.';
+    else if (spent) txt = 'No hints left · ' + HINT_MAX + ' used for this puzzle.';
+    else if (s.meter >= HINT_NEED) txt = 'Hint ready · ' + left + ' left for this puzzle. Press Hint to highlight a theme word.';
+    else txt = 'Bonus words ' + s.meter + '/3 · ' + (HINT_NEED - s.meter) + ' more to charge a hint · ' + left + ' left.';
     el.hintText.textContent = txt;
-    var can = s.meter >= HINT_NEED && !s.hintWord && !s.done;
+    var can = s.hints < HINT_MAX && s.meter >= HINT_NEED && !s.hintWord && !s.done;
     el.hintBtn.disabled = !can;
     el.hintBtn.classList.toggle('btn--primary', can);
     el.hintBtn.classList.toggle('btn--secondary', !can);
-    el.hintBtn.textContent = s.hintWord ? 'Hint shown' : 'Hint';
+    el.hintBtn.textContent = s.hintWord ? 'Hint shown' : 'Hint (' + left + ')';
+    el.hintBtn.setAttribute('aria-label', s.hintWord ? 'Hint shown' : left > 0 ? 'Hint, ' + left + ' left for this puzzle' : 'Hint, no hints left for this puzzle');
   }
   function renderNow() {
     var sel = activePath(), p = puz(), txt = '–', st = 'idle';
@@ -490,7 +494,7 @@
   function useHint() {
     if (!ready) return;
     var s = sub();
-    if (s.done || s.hintWord || s.meter < HINT_NEED) return;
+    if (s.done || s.hintWord || s.meter < HINT_NEED || s.hints >= HINT_MAX) return;
     var target = hintTarget();
     if (!target) return;
     ensureStarted();

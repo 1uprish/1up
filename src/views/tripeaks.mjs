@@ -9,7 +9,7 @@ export default function view() {
       <div class="stat"><span class="t-label">Redeals</span><span class="stat__v t-num" data-redeals>2</span></div>
     </div>
     <div class="hud__act tp__act">
-      <button class="btn btn--ghost btn--sm" type="button" data-hint aria-keyshortcuts="H"><span>Hint</span></button>
+      <button class="btn btn--ghost btn--sm" type="button" data-hint aria-keyshortcuts="H">Hint (3)</button>
       <button class="btn btn--ghost btn--sm" type="button" data-undo aria-keyshortcuts="U" disabled><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Undo</span></button>
       <button class="btn btn--secondary btn--sm" type="button" data-new aria-keyshortcuts="N">New deal</button>
     </div>

@@ -237,7 +237,7 @@ const coreWanted = [
   '/assets/css/site.css' + assetQ, '/assets/css/scores.css' + assetQ, '/assets/js/site.js' + assetQ, '/assets/js/counts.js' + assetQ, '/assets/js/presence.js' + assetQ, '/assets/js/footer.js' + assetQ, '/assets/js/games-data.js' + assetQ, '/assets/js/home.js' + assetQ, '/assets/js/catalog.js' + assetQ,
   '/assets/fonts/geist.woff2', '/assets/fonts/geist-mono.woff2',
   '/assets/img/favicon.svg', '/assets/img/favicon-32.png', '/assets/img/apple-touch-icon.png', '/assets/img/icon-192.png',
-  '/games/2048/', '/assets/css/result.css' + assetQ, '/assets/css/leaderboard.css' + assetQ, '/assets/css/games/2048.css' + assetQ, '/assets/js/result.js' + assetQ, '/assets/js/leaderboard.js' + assetQ, '/assets/js/challenge.js' + assetQ, '/assets/js/games/2048.js' + assetQ,
+  '/games/2048/', '/assets/css/result.css' + assetQ, '/assets/css/leaderboard.css' + assetQ, '/assets/css/timed-run.css' + assetQ, '/assets/css/games/2048.css' + assetQ, '/assets/js/result.js' + assetQ, '/assets/js/leaderboard.js' + assetQ, '/assets/js/timed-run.js' + assetQ, '/assets/js/challenge.js' + assetQ, '/assets/js/games/2048.js' + assetQ,
 ];
 const allUrlSet = new Set(allUrls);
 const coreSet = new Set(coreWanted.filter((u) => allUrlSet.has(u) || allUrlSet.has(u.split('?')[0])));

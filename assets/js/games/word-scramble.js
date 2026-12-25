@@ -4,7 +4,8 @@
    Correct answer = round((100 + speed bonus) × streak multiplier − 25 × hints used on that word),
    where the speed bonus is max(0, 50 − 2 × seconds since the round appeared) and the multiplier is
    1 + 0.25 × min(streak before the word, 4) → ×1, ×1.25, ×1.5, ×1.75, ×2. Wrong answers can be
-   retried. Hint (−25) reveals the word's next letter from the left, at most 3 per word. Skip
+   retried. Hint (−25) reveals the word's next letter from the left; a game run gets at most 3
+   hints total across all ten words (spent hints stay spent across undo, skip and reload). Skip
    forfeits the round and resets the streak. Best score is saved; the round in progress survives a
    reload and the clock pauses while the tab is hidden.
    References: unscramble/word-jumble rules have no single governing body; scoring follows the
@@ -461,9 +462,10 @@
     renderSteps();
     renderTiles();
     renderHintCells();
-    var left = MAX_HINTS - state.hintsUsed;
+    var left = MAX_HINTS - Math.max(0, Math.floor(Number(state.hintsRun) || 0));
     el.hintsLeft.textContent = left + ' left';
     el.hintBtn.disabled = !playing || left <= 0;
+    el.hintBtn.setAttribute('aria-label', left > 0 ? 'Hint, ' + left + ' left for this game, costs 25 points on this word' : 'Hint, no hints left for this game');
     el.skip.disabled = !playing;
     el.input.disabled = !playing;
     el.check.disabled = !playing;
@@ -483,7 +485,8 @@
       streak: state.streak,
       results: state.results.slice(),
       totalMs: state.totalMs,
-      hintsUsed: state.hintsUsed,
+      hintsUsed: Math.min(MAX_HINTS, state.hintsUsed, state.hintsRun),
+      hintsRun: state.hintsRun,
       elapsed: state.phase === 'playing' ? nowElapsed() : state.elapsed,
       shuffled: state.shuffled,
       phase: state.phase,
@@ -540,6 +543,7 @@
       results: ['', '', '', '', '', '', '', '', '', ''],
       totalMs: 0,
       hintsUsed: 0,
+      hintsRun: 0,
       elapsed: 0,
       shuffled: '',
       phase: 'playing',
@@ -580,6 +584,7 @@
         ['Score', UP.fmt.num(state.score)],
         ['Correct', okN + ' / ' + TOTAL],
         ['Best', UP.fmt.num(best)],
+        ['Hints used', String(state.hintsRun)],
       ],
       actions: [{ id: 'again', label: 'Play again', kind: 'primary' }],
     }).then(function () {
@@ -634,16 +639,17 @@
 
   function useHint() {
     if (gameOver || !state || overlayOpen() || state.phase !== 'playing') return;
-    if (state.hintsUsed >= MAX_HINTS) return;
+    if (state.hintsRun >= MAX_HINTS) return;
     state.hintsUsed += 1;
+    state.hintsRun += 1;
     save();
     render();
     UP.sfx('tap');
     var w = word();
-    var left = MAX_HINTS - state.hintsUsed;
+    var left = MAX_HINTS - state.hintsRun;
     setMsg('Hint: ' + w.slice(0, state.hintsUsed).split('').join(' ') + ' …', 'hint');
     el.status.textContent = 'Hint. The word starts ' + w.slice(0, state.hintsUsed).split('').join(', ') + '. ' +
-      (left ? left + ' hint' + (left === 1 ? '' : 's') + ' left for this word.' : 'No hints left for this word.') + ' Each hint costs 25 points on this word.';
+      (left ? left + ' hint' + (left === 1 ? '' : 's') + ' left for this game.' : 'No hints left for this game.') + ' Each hint costs 25 points on this word.';
     focusInput(false);
   }
 
@@ -697,11 +703,14 @@
       streak: Math.floor(saved.streak),
       results: saved.results.slice(),
       totalMs: saved.totalMs,
-      hintsUsed: saved.hintsUsed,
+      hintsUsed: Math.min(MAX_HINTS, Math.max(0, Math.floor(Number(saved.hintsUsed) || 0))),
+      hintsRun: Math.max(0, Math.floor(Number(saved.hintsRun) || 0)),
       elapsed: saved.elapsed,
       shuffled: saved.shuffled,
       phase: 'playing',
     };
+    state.hintsUsed = Math.min(MAX_HINTS, state.hintsUsed, Math.max(0, state.hintsUsed));
+    state.hintsRun = Math.min(MAX_HINTS, Math.max(state.hintsRun, state.hintsUsed));
     bestAtStart = best;
     gameOver = false;
     var cur = current();

@@ -54,7 +54,7 @@
   /* state */
   var tab = [], stock = [], waste = [], redeals = REDEALS, score = 0, moves = 0, ms = 0;
   var started = false, won = false, over = false, hist = [], sel = null;
-  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX, HINT_MAX = 3, hints = 0;
   var hintCells = [], hintStock = 0, hintTimer = 0;
   var arriveFrom = null, wasteCard = -2, resultToken = 0, noAnim = true;
   var stats = normStats(store.get('stats', null));
@@ -225,7 +225,7 @@
   function save() {
     store.set('state', {
       v: 1, t: tab, s: stock, w: waste, r: redeals, sc: score, mv: moves, ms: Math.round(elapsed()),
-      started: started, won: won, over: over, hist: hist, u: undosLeft
+      hints: hints, started: started, won: won, over: over, hist: hist, u: undosLeft
     });
   }
   /* A deal always has 28 pyramid slots (-1 = cleared card); stock + waste hold at most the 24 stock
@@ -357,6 +357,10 @@
     movesEl.textContent = UP.fmt.num(moves);
     redealsEl.textContent = rec ? 'Recycle · ' + redeals + (redeals === 1 ? ' redeal left' : ' redeals left') : redeals > 0 ? redeals + (redeals === 1 ? ' redeal left' : ' redeals left') : 'no redeals left';
     UP.undoUi(el.undo, undosLeft, hist.length > 0, false);
+    var hl = Math.max(0, HINT_MAX - hints);
+    el.hintBtn.disabled = over || hl <= 0;
+    el.hintBtn.textContent = 'Hint (' + hl + ')';
+    el.hintBtn.setAttribute('aria-label', hl > 0 ? 'Hint, ' + hl + ' left for this deal' : 'Hint, no hints left for this deal');
     paintStats();
     if (noA) { void el.board.offsetWidth; el.board.classList.remove('no-anim'); }
   }
@@ -369,6 +373,11 @@
   function hint() {
     if (overlayOpen()) return;
     clearHint();
+    if (hints >= HINT_MAX) {
+      announce('No hints left for this deal. Undo, keep playing or start a new deal.');
+      render();
+      return;
+    }
     var mv = findMove();
     if (mv.length) {
       hintCells = mv;
@@ -381,7 +390,11 @@
       announce('Hint: no pair is available. Click the stock to recycle the waste.');
     } else {
       announce('No moves left.');
+      render();
+      return;
     }
+    hints++;
+    save();
     render();
     if (mv.length || hintStock) {
       hintTimer = setTimeout(function () { hintCells = []; hintStock = 0; hintTimer = 0; render(); }, 2200);
@@ -582,7 +595,8 @@
         ['Best', UP.fmt.num(stats.best)],
         ['Pass bonus', '+' + bonus],
         ['Time', UP.fmt.time(sec)],
-        ['Moves', UP.fmt.num(moves)]
+        ['Moves', UP.fmt.num(moves)],
+        ['Hints used', String(hints)]
       ],
       actions: [
         { id: 'again', label: 'Play again', kind: 'primary' },
@@ -613,7 +627,8 @@
         ['Score', UP.fmt.num(score)],
         ['Cleared', (28 - remaining()) + ' of 28'],
         ['Cards left', String(remaining())],
-        ['Time', UP.fmt.time(secs())]
+        ['Time', UP.fmt.time(secs())],
+        ['Hints used', String(hints)]
       ],
       actions: [{ id: 'new', label: 'New deal', kind: 'primary' }].concat(hist.length && undosLeft > 0 ? [{ id: 'undo', label: 'Undo last move', kind: 'secondary' }] : [])
     }).then(function (id) {
@@ -633,7 +648,7 @@
     tab = deck.slice(0, 28);
     stock = deck.slice(28);
     waste = [];
-    redeals = REDEALS; score = 0; moves = 0; ms = 0;
+    redeals = REDEALS; score = 0; moves = 0; ms = 0; hints = 0;
     started = false; won = false; over = false; hist = []; undosLeft = UNDO_MAX; sel = null;
     arriveFrom = null; wasteCard = -2;
     stats.played++; store.set('stats', stats);
@@ -648,6 +663,7 @@
       tab = saved.t.slice(); stock = saved.s.slice(); waste = saved.w.slice();
       redeals = saved.r; score = saved.sc; moves = Math.floor(saved.mv);
       ms = Math.max(0, Number(saved.ms) || 0);
+      hints = typeof saved.hints === 'number' && isFinite(saved.hints) && saved.hints >= 0 ? Math.min(HINT_MAX, Math.floor(saved.hints)) : 0;
       started = !!saved.started; won = !!saved.won; over = !!saved.over;
       hist = Array.isArray(saved.hist) ? saved.hist.filter(function (x) { return x && validPile(x.t, x.s, x.w); }).slice(-MAX_HIST) : [];
       undosLeft = typeof saved.u === 'number' && saved.u >= 0 && saved.u <= UNDO_MAX ? Math.floor(saved.u) : UNDO_MAX;

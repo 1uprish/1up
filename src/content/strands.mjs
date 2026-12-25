@@ -21,7 +21,7 @@ export default {
     'Start with the spangram. It has to cross the whole grid from one edge to the opposite edge, so it is often the easiest word to spot once you know the theme.',
     'Long words are easier to pin down than short ones. Look for unusual letters and work outwards along neighbouring squares.',
     'When you are stuck, try a different starting square. A theme word can bend as many times as it likes, so the same letters may be hiding along an unexpected route.',
-    'Bonus words are worth hunting. Three of them charge a hint, and the grid usually hides plenty of ordinary four-letter words alongside the theme.',
+    'Bonus words are worth hunting. Three of them charge a hint, and you get at most 3 hints for the whole puzzle. The grid usually hides plenty of ordinary four-letter words alongside the theme.',
   ],
   faq: [
     {
@@ -30,7 +30,7 @@ export default {
     },
     {
       q: 'How does the hint system work?',
-      a: 'Each new bonus word adds one charge to the meter and three charges make a hint. Pressing Hint spends the three charges and highlights one theme word on the grid, preferring ordinary theme words before the spangram. Trace that word to lock it in. Only one hint can be active at a time, and using a hint is recorded on your result.',
+      a: 'Each new bonus word adds one charge to the meter and three charges make a hint, up to a total of 3 hints for the puzzle. Pressing Hint spends the three charges and highlights one theme word on the grid, preferring ordinary theme words before the spangram. Trace that word to lock it in. Only one hint can be active at a time, the button shows how many hints remain and disables when they are gone, and using a hint is recorded on your result.',
     },
     {
       q: 'How does the daily puzzle work?',
@@ -50,7 +50,7 @@ export default {
     ['Tap to select', ['Tap', 'Tap'], 'tap letters one at a time, then tap the last letter again to submit'],
     ['Move around the grid', ['←', '↑', '→', '↓'], 'Tab into the grid first; Enter or Space adds a letter'],
     ['Edit the selection', ['Backspace', 'Esc'], 'Backspace removes the last letter; Esc clears the word'],
-    ['Use a hint or start fresh', ['Hint', 'New puzzle'], 'Hint needs three bonus words; New puzzle serves the next unused puzzle'],
+    ['Use a hint or start fresh', ['Hint', 'New puzzle'], 'three hints per puzzle, each charged by three bonus words; New puzzle serves the next unused puzzle'],
   ],
   meta: { players: '1 player', time: '5–15 min', offline: true },
   stageMax: '560px',

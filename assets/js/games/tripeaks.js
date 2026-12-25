@@ -61,7 +61,7 @@
   /* state */
   var tab = [], stock = [], waste = [], redeals = REDEALS, streak = 0, bs = 0, score = 0, ms = 0;
   var started = false, won = false, over = false, hist = [];
-  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
+  var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX, HINT_MAX = 3, hints = 0;
   var hintIdx = -1, hintStock = 0, hintTimer = 0;
   var arriveFrom = null, wasteCard = -2, resultToken = 0, noAnim = true;
   var stats = normStats(store.get('stats', null));
@@ -232,7 +232,7 @@
   function save() {
     store.set('state', {
       v: 1, t: tab, s: stock, w: waste, r: redeals, k: streak, sc: score, ms: Math.round(elapsed()),
-      bs: bs, started: started, won: won, over: over, hist: hist, u: undosLeft
+      bs: bs, hints: hints, started: started, won: won, over: over, hist: hist, u: undosLeft
     });
   }
   function validPile(t, s, w) {
@@ -328,6 +328,10 @@
     streakEl.textContent = '×' + streak;
     midEl.classList.toggle('is-hot', streak >= 2);
     UP.undoUi(el.undo, undosLeft, hist.length > 0, false);
+    var hl = Math.max(0, HINT_MAX - hints);
+    el.hintBtn.disabled = over || hl <= 0;
+    el.hintBtn.textContent = 'Hint (' + hl + ')';
+    el.hintBtn.setAttribute('aria-label', hl > 0 ? 'Hint, ' + hl + ' left for this deal' : 'Hint, no hints left for this deal');
     paintStats();
     if (noA) { void el.board.offsetWidth; el.board.classList.remove('no-anim'); }
   }
@@ -340,6 +344,11 @@
   function hint() {
     if (overlayOpen()) return;
     clearHint();
+    if (hints >= HINT_MAX) {
+      announce('No hints left for this deal. Undo, keep playing or start a new deal.');
+      render();
+      return;
+    }
     for (var i = 0; i < 28; i++) if (playable(i)) { hintIdx = i; break; }
     if (hintIdx >= 0) {
       announce('Hint: play ' + cardName(tab[hintIdx]) + (waste.length ? ' on ' + cardName(waste[waste.length - 1]) : ' to start the waste') + '.');
@@ -351,7 +360,11 @@
       announce('Hint: no peak card fits. Click the stock or waste to recycle, ' + redeals + ' redeals left.');
     } else {
       announce('No moves left.');
+      render();
+      return;
     }
+    hints++;
+    save();
     render();
     if (hintIdx >= 0 || hintStock) {
       hintTimer = setTimeout(function () { hintIdx = -1; hintStock = 0; hintTimer = 0; render(); }, 2200);
@@ -480,7 +493,8 @@
         ['Score', UP.fmt.num(score)],
         ['Best', UP.fmt.num(stats.best)],
         ['Longest chain', UP.fmt.num(bs)],
-        ['Time', UP.fmt.time(secs())]
+        ['Time', UP.fmt.time(secs())],
+        ['Hints used', String(hints)]
       ],
       actions: [
         { id: 'again', label: 'Deal again', kind: 'primary' },
@@ -512,7 +526,8 @@
         ['Score', UP.fmt.num(score)],
         ['Best', UP.fmt.num(stats.best)],
         ['Cards left', String(remaining())],
-        ['Time', UP.fmt.time(secs())]
+        ['Time', UP.fmt.time(secs())],
+        ['Hints used', String(hints)]
       ],
       actions: [{ id: 'new', label: 'New deal', kind: 'primary' }].concat(hist.length && undosLeft > 0 ? [{ id: 'undo', label: 'Undo last move', kind: 'secondary' }] : [])
     }).then(function (id) {
@@ -532,7 +547,7 @@
     tab = deck.slice(0, 28);
     stock = deck.slice(28);
     waste = [];
-    redeals = REDEALS; streak = 0; bs = 0; score = 0; ms = 0;
+    redeals = REDEALS; streak = 0; bs = 0; score = 0; ms = 0; hints = 0;
     started = false; won = false; over = false; hist = []; undosLeft = UNDO_MAX;
     arriveFrom = null; wasteCard = -2;
     stats.played++; store.set('stats', stats);
@@ -548,6 +563,7 @@
       redeals = saved.r; streak = Math.max(0, Math.floor(saved.k)); score = saved.sc;
       ms = Math.max(0, Number(saved.ms) || 0);
       bs = Math.max(0, Math.floor(Number(saved.bs) || 0));
+      hints = typeof saved.hints === 'number' && isFinite(saved.hints) && saved.hints >= 0 ? Math.min(HINT_MAX, Math.floor(saved.hints)) : 0;
       started = !!saved.started; won = !!saved.won; over = !!saved.over;
       hist = Array.isArray(saved.hist) ? saved.hist.filter(function (x) { return x && validPile(x.t, x.s, x.w); }).slice(-MAX_HIST) : [];
       undosLeft = typeof saved.u === 'number' && saved.u >= 0 && saved.u <= UNDO_MAX ? Math.floor(saved.u) : UNDO_MAX;

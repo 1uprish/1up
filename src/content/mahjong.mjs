@@ -6,14 +6,14 @@ export default {
   order: 8,
   name: 'Mahjong Solitaire',
   tagline: 'Dismantle the turtle, two matching free tiles at a time.',
-  blurb: 'Clear a five-layer turtle of 144 tiles by pairing free matches. Hints, undo and three shuffles included.',
+  blurb: 'Clear a five-layer turtle of 144 tiles by pairing free matches. Three hints, three undos and three shuffles included.',
   intro:
     'Mahjong Solitaire is the one-player tile puzzle built on the classic 144-tile set. Tiles are stacked in the five-layer Turtle layout, and only free tiles (nothing on top, one side open) can be taken. Remove matching pairs: same suit and number, same wind or dragon, or any two flowers and any two seasons. Clear the board to win.',
   howTo: [
     'Pick a free tile: one with nothing stacked on top and at least one open side. Free tiles are bright; blocked tiles are dimmed.',
     'Pick a second free tile with the same face and the pair is removed. If the two do not match, your selection moves to the new tile.',
     'Flowers match any flower and seasons match any season. Every other tile needs its exact twin: same suit and number, same wind or same dragon.',
-    'Stuck? Hint outlines a pair that keeps a winning line alive. Shuffle redeals the remaining tiles in place, three times per game.',
+    'Stuck? Hint outlines a pair that keeps a winning line alive, up to 3 hints per game. Shuffle redeals the remaining tiles in place, three times per game.',
     'Clear all 144 tiles to win. Undo takes back the last pair or shuffle, up to 3 times per game.',
     'Example: two free Bamboo 5 tiles match and leave the board. A free Flower matches any other free Flower, not a Bamboo tile.',
   ],
@@ -43,7 +43,7 @@ export default {
   controls: [
     ['Move between free tiles', ['←', '→', '↑', '↓'], 'when the board is focused'],
     ['Select the highlighted tile', ['Enter', 'Space'], 'the same as clicking a free tile'],
-    ['Hint, shuffle, undo', ['H', 'S', 'U'], 'undo is limited to 3 per game; or use the buttons above the board'],
+    ['Hint, shuffle, undo', ['H', 'S', 'U'], 'hints, shuffles and undos are each limited to 3 per game; or use the buttons above the board'],
     ['New game', ['N'], 'deals a fresh Turtle board'],
   ],
   meta: { players: '1 player', time: '5–15 min', offline: true },
