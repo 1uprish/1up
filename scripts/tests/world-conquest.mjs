@@ -32,7 +32,9 @@ export default async function ({ page, ok, shot }) {
   ok(f.bottom <= 800 && f.sw <= f.iw, `1280x800: fits above the fold with no overflow (bottom ${f.bottom})`);
   await shot('initial');
 
-  /* 2. reinforcement phase */
+  /* 2. reinforcement phase — fixed map so conquest leaves another attack available */
+  await craft(mk({ own: [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2], tr: new Array(12).fill(1), phase: 'reinforce', left: 3 }));
+  s = await S();
   let enemy0 = s.own.indexOf(2), mine0 = s.own.indexOf(1);
   await page.click(ter(enemy0));
   s = await S();

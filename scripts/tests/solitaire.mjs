@@ -227,7 +227,7 @@ export default async function ({ page, ok, shot }) {
       [dn(cd(DI, 2)), cd(CL, 13), cd(HR, 12), cd(CL, 11)],
       [], []
     ],
-    moves: 5, ms: 4000, started: true
+    moves: 5, ms: 4000, started: false
   });
   await load(stateA);
   ok((await ids('t', 0)) === [dn(cd(SP, 8)), cd(HR, 7), cd(SP, 6), cd(DI, 5)].join(','), 'crafted deal loads column 0');

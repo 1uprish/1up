@@ -358,6 +358,63 @@ ok(await home.locator('[data-continue]').isVisible(), 'home shows continue playi
 ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await home.locator('[data-continue] a.resume-card').first().getAttribute('href')) === '/games/2048/', 'continue card links to 2048');
 
 /* ------------------------------------------------------------------ */
+/* 4b. Result juice + challenge links                                  */
+/* ------------------------------------------------------------------ */
+{
+  const cctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+  const cp = await cctx.newPage();
+  const cerrs = [];
+  cp.on('pageerror', (e) => cerrs.push(String(e)));
+  cp.on('console', (m) => { if (m.type() === 'error') cerrs.push(m.text()); });
+  const loseState = (score) => ({ cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]], score, won: true, keepGoing: true, over: true });
+  await cp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+  await cp.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(2000));
+  await cp.reload({ waitUntil: 'networkidle' });
+  await cp.waitForSelector('.result__panel');
+  ok(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-loss')), 'result juice marks a loss outcome');
+  ok(await cp.locator('.result__challenge-btn').isVisible(), 'result overlay offers Challenge a friend');
+  await cp.click('.result__challenge-btn');
+  await cp.waitForSelector('.challenge-sheet');
+  await cp.fill('.challenge-sheet__field input', 'Alex');
+  const shareLink = await cp.locator('.challenge-sheet__link').inputValue();
+  ok(shareLink.includes('#c=v1.') && (await cp.locator('.challenge-sheet__preview').textContent()).includes('I scored 2,000 in 2048.'), 'challenge sheet builds a personal seeded link and preview');
+  await cp.click('.challenge-sheet__actions .btn--ghost');
+  await cp.waitForSelector('.challenge-sheet', { state: 'detached' });
+  await cp.click('.result .btn--primary');
+  await cp.waitForTimeout(150);
+  await cp.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(1500));
+  await cp.reload({ waitUntil: 'networkidle' });
+  await cp.waitForSelector('.result__panel');
+  ok((await cp.locator('.result__pill').allTextContents()).some((t) => t.includes('500 off your best')), 'second result shows the real gap to the previous best');
+  ok(!(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-best'))), 'non-best result does not claim a new personal best');
+
+  const rctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const rp2 = await rctx.newPage();
+  rp2.on('pageerror', (e) => cerrs.push(String(e)));
+  await rp2.goto(shareLink, { waitUntil: 'networkidle' });
+  ok((await rp2.locator('.challenge-bar__txt').textContent()).includes('Alex challenged you') && (await rp2.locator('.challenge-bar__txt').textContent()).includes('Beat their 2,000 score'), 'incoming challenge banner names the challenger and target');
+  ok((await rp2.locator('.tile').count()) === 2 && (await rp2.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:2048:state') || 'null').score)) === 0, 'incoming challenge starts a fresh seeded run without the saved board');
+  // Finish the challenge with a higher score; first completion compares on the result overlay.
+  await rp2.evaluate((st) => localStorage.setItem('1up:v1:2048:state', JSON.stringify(st)), loseState(2500));
+  await rp2.reload({ waitUntil: 'networkidle' });
+  await rp2.waitForSelector('.result__vs');
+  ok((await rp2.locator('.result__vs').getAttribute('class')).includes('result__vs--win') && (await rp2.locator('.result__vs-head').textContent()) === 'You beat Alex!', 'challenge result announces a win against the challenger');
+  const vsBox = await rp2.locator('.result__panel').boundingBox();
+  ok(vsBox && vsBox.x >= 0 && vsBox.x + vsBox.width <= 390 && vsBox.y >= 0 && vsBox.y + vsBox.height <= 844, `mobile challenge result fits the viewport (${vsBox && Math.round(vsBox.height)}px)`);
+  await rp2.click('.result__vs-btn');
+  await rp2.waitForSelector('.challenge-sheet');
+  const replyLink = await rp2.locator('.challenge-sheet__link').inputValue();
+  ok(replyLink.includes('#c=v1.') && replyLink !== shareLink, 'challenge reply creates a fresh link with the new target');
+  await rp2.click('.challenge-sheet__actions .btn--ghost');
+  await rp2.click('.challenge-bar__exit');
+  await rp2.waitForLoadState('networkidle');
+  ok((await rp2.evaluate(() => location.hash)) === '' && (await rp2.locator('.challenge-bar').count()) === 0, 'Play normal game exits challenge mode cleanly');
+  ok(cerrs.length === 0, 'result juice and challenge flow had no console/page errors' + (cerrs.length ? ' → ' + cerrs.slice(0, 2).join(' | ') : ''));
+  await cctx.close();
+  await rctx.close();
+}
+
+/* ------------------------------------------------------------------ */
 /* 5. Dark mode screenshots                                            */
 /* ------------------------------------------------------------------ */
 const dark = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'dark', reducedMotion: 'no-preference' });

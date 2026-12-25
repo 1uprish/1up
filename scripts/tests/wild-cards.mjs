@@ -38,7 +38,8 @@ export default async function ({ page, ok, shot }) {
 
   /* ---- initial state ---- */
   let g = await G();
-  ok((await page.locator('.wc-hand .wc-card').count()) === 7, 'new game deals 7 cards to you');
+  const initialHand = await page.locator('.wc-hand .wc-card').count();
+  ok(initialHand >= 7 && initialHand === g.hands[0].length && initialHand <= 11, `new game deals your opening hand (${initialHand} cards; opening Draw Two adds 2)`);
   ok(g.hands.length === 3 && (await page.locator('.wc-opp').count()) === 2, 'two bots sit across the table by default');
   ok(g.hands.flat().length + g.deck.length + g.discard.length === 104, '104 cards are in play, hands, deck and discard');
   ok(g.botCount === 2 && g.over === false, 'game starts live');

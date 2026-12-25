@@ -398,7 +398,8 @@ export default async function ({ page, ok, shot }) {
   await page.click('.ms-cell[data-i="10"]');
   await page.waitForTimeout(320);
   ok(await overlayOn(), 'mobile: win overlay appears');
-  await page.locator('.result__panel').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(80);
   const box = await page.evaluate(() => { const r = document.querySelector('.result__panel').getBoundingClientRect(), b = document.querySelector('.ms-board').getBoundingClientRect(), v = window.innerHeight; return { top: Math.round(r.top), bottom: Math.round(r.bottom), v, inBoard: r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.left >= b.left - 1 && r.right <= b.right + 1, b: [Math.round(b.top), Math.round(b.bottom)] }; });
   ok(box.bottom <= box.v && box.top >= 0, `mobile: win overlay fits inside the viewport (${box.top}–${box.bottom} of ${box.v})`);
   ok(box.inBoard, `mobile: win card fits inside the Easy board (${box.top}–${box.bottom} inside ${box.b.join('–')})`);

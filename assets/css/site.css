@@ -2909,7 +2909,7 @@ body[data-page="catalog"] .filters, body[data-page="shelf"] .filters { justify-c
 /* Shared result overlay: top-layer popover so short stages never clip the card or actions */
 .result[popover] {
   position: fixed;
-  inset: 0;
+  inset: auto;
   width: auto;
   height: auto;
   max-width: none;

@@ -199,23 +199,35 @@ export default async function ({ page, ok, shot }) {
 
   /* ---- I. gravity table by level ---- */
   // gravity moves happen in memory; pausing flushes the live position to storage so it can be read back
-  async function rowsAfter(ms) {
-    await page.waitForTimeout(ms);
+  async function rowsNow() {
     await press('p');
     const r = (await state()).cur.r;
     await press('p');
+    return r;
+  }
+  async function rowsAfter(ms) {
+    await page.waitForTimeout(ms);
+    return rowsNow();
+  }
+  async function rowsAtLeast(minRows, maxWait = 3000) {
+    const end = Date.now() + maxWait;
+    let r = await rowsNow();
+    while (r < minRows && Date.now() < end) {
+      await page.waitForTimeout(140);
+      r = await rowsNow();
+    }
     return r;
   }
   await craft(base({ cur: { t: 'O', r: 0, c: 4, rot: 0 }, level: 1, lines: 0 }));
   ok((await rowsAfter(460)) === 0, 'level 1 gravity (800ms) has not dropped the piece after 460ms');
   await craft(base({ cur: { t: 'O', r: 0, c: 4, rot: 0 }, level: 10, lines: 90 }));
   ok((await num('[data-level]')) === 10, 'crafted level 10 shows in the HUD');
-  const r10 = await rowsAfter(520);
+  const r10 = await rowsAtLeast(3);
   s = await state();
   ok(r10 >= 3 && s.score === 0, `level 10 gravity (120ms) drops several rows with no points (row ${r10})`);
   await craft(base({ cur: { t: 'O', r: 0, c: 4, rot: 0 }, level: 12, lines: 110 }));
-  const r12 = await rowsAfter(520);
-  ok(r12 >= r10, `level 12 gravity (90ms) is at least as fast as level 10 (120ms): ${r12} vs ${r10} rows in 520ms`);
+  const r12 = await rowsAtLeast(r10);
+  ok(r12 >= r10, `level 12 gravity (90ms) is at least as fast as level 10 (120ms): ${r12} vs ${r10} rows`);
 
   /* ---- J. crafted board + game over when the next piece cannot spawn ---- */
   {

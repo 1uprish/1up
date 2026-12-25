@@ -100,7 +100,9 @@ export default async function ({ page, ok, shot }) {
 
   // vs AI: AI plays its visit and hands the turn back
   await page.click(`${ROOT} [data-mode="ai"]`); await page.waitForTimeout(120);
-  await craft(base({ mode: 'ai', p: 301, ai: 301, turn: 1, turnStart: 301, dartsThrown: 5 }));
+  await page.evaluate(({ k, v }) => localStorage.setItem(k, JSON.stringify(v)), { k: KEY + 'state', v: base({ mode: 'ai', p: 301, ai: 301, turn: 1, turnStart: 301, dartsThrown: 5 }) });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector(`${ROOT} canvas`);
   s = await stat();
   ok(s.label === 'You' && s.p === '301' && s.ai === '301' && s.darts === '5', 'AI leg restores both scores and relabels the first stat to You');
   await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.turn === 0 && v.aiDarts >= 3 && !v.over; }, KEY + 'state', { timeout: 12000 });

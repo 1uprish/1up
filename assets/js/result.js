@@ -1,0 +1,403 @@
+/* 1UP shared result overlay: outcome-aware juice, near-best feedback,
+   session streak, and hooks for challenge/reply UI.
+   Loaded on game pages after site.js and before game scripts. */
+(function () {
+  'use strict';
+  var doc = document;
+  var UP = window.UP || (window.UP = {});
+
+  var GHOST_PROPS = ['display', 'box-sizing', 'width', 'height',
+    'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+    'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-align', 'text-decoration-line', 'white-space',
+    'color', 'background-color', 'background-image',
+    'border-top-width', 'border-top-style', 'border-top-color', 'border-right-width', 'border-right-style', 'border-right-color',
+    'border-bottom-width', 'border-bottom-style', 'border-bottom-color', 'border-left-width', 'border-left-style', 'border-left-color',
+    'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'box-shadow',
+    'gap', 'row-gap', 'column-gap', 'align-items', 'justify-content', 'justify-items', 'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis',
+    'grid-template-columns', 'vertical-align', 'overflow', 'text-overflow', 'min-width', 'max-width', 'min-height', 'max-height',
+    'position', 'inset', 'top', 'right', 'bottom', 'left', 'z-index', 'translate', 'scale', 'transform', 'visibility', 'pointer-events'];
+
+  /* Primary result metric overrides where the first stat row is not the score. */
+  var METRIC_LABEL = {
+    wordle: 'Guesses', quordle: 'Guesses', waffle: 'Swaps used', connections: 'Mistakes',
+    nerdle: 'Guesses', strands: 'Time', 'spelling-bee': 'Score', 'globe-guess': 'Guesses',
+    anagrams: 'Score', 'word-ladder': 'Steps', 'mini-crossword': 'Time', crossword: 'Time',
+    solitaire: 'Time', freecell: 'Time', 'spider-solitaire': 'Score', mahjong: 'Time',
+    'golf-solitaire': 'Run total', 'mini-golf': 'Total strokes',
+    'word-connect': 'Total score', 'typing-test': 'Correct characters',
+    'typing-race': 'Your WPM', 'typing-shooter': 'Words cleared', 'falling-words': 'Words cleared',
+    hangman: 'Score', bingo: 'Calls', 'drag-race': 'Your ET', 'kart-sprint': 'Best lap',
+    'hill-racer': 'Distance', 'word-search': 'Time', 'word-scramble': 'Score',
+    'word-tiles': 'Rounds cleared', 'pyramid': 'Score', tripeaks: 'Score',
+    'dots-and-boxes': 'Boxes', chess: 'Moves', backgammon: 'Your checkers off',
+    'minesweeper': 'Time', 'slide-15': 'Moves', 'lights-out': 'Moves',
+    'flow-free': 'Time', kakuro: 'Time', 'calcudoku': 'Time', 'loop-logic': 'Time',
+    'jigsaw': 'Time', 'memory-match': 'Moves', 'battleship': 'Shots fired',
+    'peg-solitaire': 'Jumps', 'block-fit': 'Score', 'falling-blocks': 'Score',
+    'merge-drop': 'Score', 'bubble-shooter': 'Score', 'star-swarm': 'Score',
+    'maze-muncher': 'Score', 'breakout': 'Score', 'snake': 'Score',
+    'highway-rush': 'Score', 'dash-runner': 'Score', 'cave-flyer': 'Score',
+    'flap-run': 'Score', 'road-hopper': 'Score', 'wall-jumper': 'Height',
+    'tower-defense': 'Waves cleared', 'world-conquest': 'Turns',
+    'flag-quiz': 'Score', 'capital-quiz': 'Score', 'alphabet-drill': 'Time'
+  };
+
+  var LOWER_LABEL = /time|move|guess|mistake|error|swap|hint|shot|stroke|step|attempt|penalt|call|left|deadwood|et\b|reaction|position|accuracy|cards left|pegs left/i;
+  var SKIP_LABEL = /^(best\b|best time|best moves|best left|best clean|best any|best streak|best wave|your record|wins?\b|losses?\b|losses vs|draws?\b|streak\b|win rate|played\b|games won|games played|games finished|difficulty|grid|board|mode|winner|reason|answer|puzzle|rack|country|record|hands played|deals played|track best|best lap|best ·|red left|blue left|cages|pairs|squares|high card|your record|serve|phase)/i;
+
+  function parseTime(s) {
+    var m = s.match(/^(-)?(\d+):(\d{1,2})(?:\.(\d+))?$/);
+    if (!m) return null;
+    var v = parseInt(m[2], 10) * 60 + parseInt(m[3], 10) + (m[4] ? parseFloat('0.' + m[4]) : 0);
+    return m[1] ? -v : v;
+  }
+  function parseNum(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (v === null || v === undefined) return null;
+    var s = String(v).trim();
+    if (!s || /^[–\-?]+$/.test(s)) return null;
+    var tm = parseTime(s);
+    if (tm !== null) return tm;
+    var clean = s.replace(/,/g, '');
+    var m = clean.match(/-?\d+(?:\.\d+)?/);
+    if (!m) return null;
+    var n = parseFloat(m[0]);
+    return isFinite(n) ? n : null;
+  }
+  function labelMatches(label, want) {
+    if (!label || !want) return false;
+    var a = label.toLowerCase(), b = String(want).toLowerCase();
+    return a === b || a.indexOf(b) === 0;
+  }
+  function metricFromRows(slug, rows) {
+    if (!rows || !rows.length) return null;
+    var want = METRIC_LABEL[slug], i, row, label, value, num;
+    if (want) {
+      for (i = 0; i < rows.length; i++) {
+        label = String(rows[i][0] || ''); value = rows[i][1];
+        if (!labelMatches(label, want)) continue;
+        num = parseNum(value);
+        if (num === null) continue;
+        return { label: label, value: num, display: String(value), hi: !LOWER_LABEL.test(label) };
+      }
+    }
+    for (i = 0; i < rows.length; i++) {
+      label = String(rows[i][0] || ''); value = rows[i][1];
+      if (!label || SKIP_LABEL.test(label)) continue;
+      num = parseNum(value);
+      if (num === null) continue;
+      return { label: label, value: num, display: String(value), hi: !LOWER_LABEL.test(label) };
+    }
+    /* Last resort: a numeric row even if its label looked like a record. */
+    for (i = 0; i < rows.length; i++) {
+      label = String(rows[i][0] || ''); value = rows[i][1];
+      num = parseNum(value);
+      if (num !== null) return { label: label, value: num, display: String(value), hi: !LOWER_LABEL.test(label) };
+    }
+    return null;
+  }
+
+  function titleText(opts) { return [opts && opts.title, opts && opts.kicker, opts && opts.text].filter(Boolean).join(' ').trim(); }
+  function outcomeOf(opts) {
+    if (opts && opts.result && opts.result.outcome) return opts.result.outcome;
+    var title = String((opts && opts.title) || '').trim();
+    var kicker = String((opts && opts.kicker) || '').trim();
+    var text = String((opts && opts.text) || '').trim();
+    if (/^(draw\b|tie\b|level\b|dead heat)/i.test(title) || /\b(draw|tie)\.?$/i.test(kicker)) return 'draw';
+    if (/^(out of|bust|boom|caught|clipped|flipped|crashed|out of fuel|time!|credits spent|no moves|board full|stuck|game over|ai wins|computer wins|bot\s*\d+\s+wins|tuner wins|pixel wins|ace wins|you lose|lost\b)/i.test(title)) return 'loss';
+    if (/^(no moves left|out of moves|out of guesses|out of time|time up|times up|match lost|run over|game over|struck out|board full)/i.test(kicker) && !/\b(won|solved|cleared|win)\b/i.test(title)) return 'loss';
+    if (/\b(wins?|lost|bust|out of (moves|time|guesses|fuel)|crashed|caught|boom|flipped)\b/i.test(title) && !/^you (win|won)\b/i.test(title) && !/^win\.?$/i.test(title) && !/\bsolved\b/i.test(title)) {
+      if (/\bwins?\b/i.test(title) && !/\byou win\b/i.test(title)) return 'loss';
+      if (!/\bsolved\b/i.test(title)) return 'loss';
+    }
+    if (/^(you win|you won|win\.?|won\.?|solved|cleared|all clear|all matched|all lamps off|tiles in order|found it!|rack cleared|cracked|queen bee|leg won|match won|all \d+ rounds cleared|all \d+ cards cleared|all \d+ boxes cleared|new best)/i.test(title)) return 'win';
+    if (/(match won|leg won|puzzle solved|solved|you win|you won|all clear|cleared|new best|checked out)/i.test(kicker + ' ' + text)) {
+      if (!/game over|match lost|out of|bust|lose/i.test(kicker)) return 'win';
+    }
+    if (/^(you lose|you lost|lose\.?|lost\.?|out of|failed|defeat)/i.test(text)) return 'loss';
+    return 'neutral';
+  }
+
+  function extract(slug, opts) {
+    var metric = metricFromRows(slug, opts && opts.stats) || (opts && opts.result && opts.result.metric ? opts.result.metric : null);
+    var outcome = outcomeOf(opts);
+    return { slug: slug, metric: metric, outcome: outcome, title: opts && opts.title, kicker: opts && opts.kicker, text: opts && opts.text, stats: (opts && opts.stats) || [] };
+  }
+
+  function fmtGap(metric, gap) {
+    if (metric && /^time$/i.test(metric.label)) {
+      gap = Math.abs(gap);
+      return gap < 10 ? (Math.round(gap * 10) / 10) + 's' : Math.round(gap) + 's';
+    }
+    gap = Math.abs(gap);
+    return String(Math.round(gap * 10) / 10);
+  }
+
+  /* Session streak (in-memory for this visit; resets on a new page load). */
+  var sessionState = { games: 0, winStreak: 0 };
+  function updateSession(outcome) {
+    sessionState.games++;
+    if (outcome === 'win') sessionState.winStreak++;
+    else if (outcome === 'loss' || outcome === 'draw') sessionState.winStreak = 0;
+    return sessionState;
+  }
+
+  function trackedBest(slug) {
+    try {
+      var b = JSON.parse(localStorage.getItem('1up:v1:' + slug + ':resultBest') || 'null');
+      return b && b.metric && typeof b.metric.value === 'number' ? b : null;
+    } catch (e) { return null; }
+  }
+  function saveTrackedBest(slug, metric) {
+    try { localStorage.setItem('1up:v1:' + slug + ':resultBest', JSON.stringify({ metric: metric })); } catch (e) {}
+  }
+
+  function makePill(cls, text) {
+    var p = doc.createElement('span');
+    p.className = 'result__pill ' + cls;
+    p.textContent = text;
+    return p;
+  }
+
+  function addBurst(panel) {
+    var burst = doc.createElement('span');
+    burst.className = 'result__burst';
+    burst.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 10; i++) {
+      var bit = doc.createElement('i');
+      var a = (-90 + (i - 4.5) * 18) * Math.PI / 180, d = 44 + (i % 3) * 16;
+      bit.style.setProperty('--bx', Math.round(Math.cos(a) * d) + 'px');
+      bit.style.setProperty('--by', Math.round(Math.sin(a) * d + 16) + 'px');
+      bit.style.setProperty('--br', ((i % 2 ? 1 : -1) * (80 + i * 23)) + 'deg');
+      bit.style.setProperty('--bd', (i * 18) + 'ms');
+      bit.style.setProperty('--bc', ['var(--ui-accent)', 'var(--ui-ok)', '#d9a642'][i % 3]);
+      burst.appendChild(bit);
+    }
+    panel.appendChild(burst);
+  }
+
+  function result(opts) {
+    return new Promise(function (resolve) {
+      var mount = opts.mount;
+      if (!mount) { resolve('dismiss'); return; }
+      var prevFocus = doc.activeElement;
+      var root = doc.querySelector('[data-game]');
+      var slug = opts.game || (root && root.getAttribute('data-game')) || '';
+      var info = extract(slug, opts);
+      var isNewBest = false;
+      var prevBest = trackedBest(slug);
+      var gameBestFlag = false;
+      if (typeof UP.consumeNewBest === 'function') {
+        var nbTime = UP.consumeNewBest();
+        gameBestFlag = !!(nbTime && Date.now() - nbTime < 2600);
+      }
+      if (opts.text && /new (personal )?best/i.test(opts.text)) gameBestFlag = true;
+      if (info.metric) {
+        if (prevBest && prevBest.metric && prevBest.metric.hi === info.metric.hi) {
+          var diff = info.metric.value - prevBest.metric.value;
+          if (info.metric.hi ? diff > 0 : diff < 0) isNewBest = true;
+        }
+        if (gameBestFlag) isNewBest = true;
+      } else if (gameBestFlag) isNewBest = true;
+
+      var session = updateSession(info.outcome);
+      info.isNewBest = isNewBest;
+      info.prevBest = prevBest && prevBest.metric ? prevBest.metric : null;
+      info.metricBefore = prevBest && prevBest.metric ? prevBest.metric.value : null;
+      info.session = session;
+
+      mount.replaceChildren();
+      var wrap = doc.createElement('div');
+      wrap.className = 'result';
+      wrap.setAttribute('popover', 'manual');
+      var armed = false;
+      wrap.addEventListener('pointerdown', function (e) {
+        if (e.target && (e.target === wrap || panel.contains(e.target))) armed = true;
+      }, true);
+      var panel = doc.createElement('div');
+      panel.className = 'result__panel result__panel--' + info.outcome;
+      if (info.outcome === 'win') panel.classList.add('is-win');
+      if (info.outcome === 'loss') panel.classList.add('is-loss');
+      if (info.outcome === 'draw') panel.classList.add('is-draw');
+      if (isNewBest) panel.classList.add('is-best');
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'false');
+      panel.setAttribute('aria-label', opts.title || 'Game result');
+
+      if ((info.outcome === 'win' || isNewBest) && !UP.reducedMotion()) addBurst(panel);
+
+      var challenge = UP.challenge && typeof UP.challenge === 'object' ? UP.challenge : null;
+      var challengeActive = !!(challenge && typeof challenge.active === 'function' && challenge.active());
+
+      /* Pills: new best / session streak / near best. Suppressed in a received
+         challenge so the head-to-head card stays the focus and compact. */
+      var pills = [];
+      if (!challengeActive && isNewBest) {
+        if (prevBest && prevBest.metric && prevBest.metric.hi === info.metric.hi) {
+          var delta = info.metric.value - prevBest.metric.value;
+          pills.push(makePill('result__best', 'New personal best · +' + fmtGap(info.metric, delta)));
+        } else pills.push(makePill('result__best', 'New personal best'));
+      }
+      if (!challengeActive && session.winStreak >= 2) pills.push(makePill('result__streak', session.winStreak + ' wins in a row this visit'));
+      if (!challengeActive && !isNewBest && prevBest && prevBest.metric && info.metric && prevBest.metric.hi === info.metric.hi) {
+        var gap = info.metric.value - prevBest.metric.value;
+        if (info.metric.hi ? gap < 0 : gap > 0) pills.push(makePill('result__near', fmtGap(info.metric, gap) + ' off your best'));
+      }
+      if (pills.length) {
+        var pillBox = doc.createElement('div');
+        pillBox.className = 'result__pills';
+        pills.forEach(function (p) { pillBox.appendChild(p); });
+        panel.appendChild(pillBox);
+      }
+
+      if (challenge && !challengeActive && (info.metric || info.outcome !== 'neutral')) {
+        var cbtn = doc.createElement('button');
+        cbtn.type = 'button';
+        cbtn.className = 'result__challenge-btn';
+        cbtn.setAttribute('aria-label', 'Challenge a friend');
+        cbtn.title = 'Challenge a friend';
+        cbtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+        cbtn.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (UP.sfx) UP.sfx('tap');
+          if (challenge && typeof challenge.openShare === 'function') challenge.openShare({ slug: slug, info: info, opts: opts, wrap: wrap, panel: panel });
+        });
+        panel.appendChild(cbtn);
+      }
+
+      if (opts.kicker) {
+        var k = doc.createElement('div'); k.className = 'result__kicker'; k.textContent = opts.kicker; panel.appendChild(k);
+      }
+      var h = doc.createElement('h2'); h.className = 'result__title'; h.textContent = opts.title || ''; panel.appendChild(h);
+      if (opts.text) {
+        var p = doc.createElement('p'); p.className = 'result__text'; p.textContent = opts.text; panel.appendChild(p);
+      }
+
+      if (challengeActive && challenge && typeof challenge.compare === 'function') {
+        var cmp = challenge.compare(info, opts);
+        if (cmp) {
+          var vs = doc.createElement('div');
+          vs.className = 'result__vs result__vs--' + (cmp.result || 'tie');
+          var vsh = doc.createElement('div'); vsh.className = 'result__vs-head'; vsh.textContent = cmp.headline || 'Challenge result'; vs.appendChild(vsh);
+          var vsrows = doc.createElement('div'); vsrows.className = 'result__vs-rows';
+          [['Challenger', cmp.targetDisplay], ['You', cmp.currentDisplay]].forEach(function (pair) {
+            var r = doc.createElement('div'); r.className = 'result__vs-row';
+            var a = doc.createElement('span'); a.textContent = pair[0];
+            var b = doc.createElement('b'); b.textContent = pair[1];
+            r.appendChild(a); r.appendChild(b); vsrows.appendChild(r);
+          });
+          vs.appendChild(vsrows);
+          if (cmp.detail) { var vd = doc.createElement('div'); vd.className = 'result__vs-detail'; vd.textContent = cmp.detail; vs.appendChild(vd); }
+          panel.appendChild(vs);
+        }
+      }
+
+      if (opts.stats && opts.stats.length) {
+        var dl = doc.createElement('dl'); dl.className = 'result__stats';
+        opts.stats.forEach(function (row, idx) {
+          var r = doc.createElement('div'); r.className = 'result__stat';
+          r.style.setProperty('--i', String(idx));
+          var dt = doc.createElement('dt'); dt.textContent = row[0];
+          var dd = doc.createElement('dd'); dd.textContent = row[1];
+          r.appendChild(dt); r.appendChild(dd); dl.appendChild(r);
+        });
+        panel.appendChild(dl);
+      }
+
+      var actions = doc.createElement('div'); actions.className = 'result__actions';
+      var first = null;
+      function onKey(e) {
+        if (e.key === 'Escape' && opts.dismissible) { e.preventDefault(); close('dismiss'); }
+      }
+      function close(id) {
+        doc.removeEventListener('keydown', onKey);
+        window.removeEventListener('resize', place);
+        window.removeEventListener('scroll', place, true);
+        if (!challengeActive && challenge && typeof challenge.resetSeed === 'function') {
+          try { challenge.resetSeed(); } catch (e) {}
+        }
+        var rect = panel.getBoundingClientRect();
+        if (!UP.reducedMotion() && rect.width) {
+          var ghost = doc.createElement('div');
+          ghost.className = 'result-ghost';
+          ghost.setAttribute('aria-hidden', 'true');
+          ghost.setAttribute('inert', '');
+          ghost.style.left = rect.left + 'px';
+          ghost.style.top = rect.top + 'px';
+          ghost.style.width = rect.width + 'px';
+          ghost.style.height = rect.height + 'px';
+          var clone = panel.cloneNode(true);
+          var src = [panel].concat(Array.prototype.slice.call(panel.querySelectorAll('*')));
+          var dst = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
+          for (var i = 0; i < src.length; i++) {
+            var cs = getComputedStyle(src[i]), st = dst[i].style;
+            for (var j = 0; j < GHOST_PROPS.length; j++) st.setProperty(GHOST_PROPS[j], cs.getPropertyValue(GHOST_PROPS[j]));
+            ['class', 'id', 'role', 'aria-label', 'tabindex'].forEach(function (a) { dst[i].removeAttribute(a); });
+          }
+          clone.style.animation = 'result-out 150ms var(--ease-out) forwards';
+          ghost.appendChild(clone);
+          doc.body.appendChild(ghost);
+          setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 190);
+        }
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if (prevFocus && prevFocus !== doc.body && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
+          try { prevFocus.focus({ preventScroll: true }); } catch (e) {}
+        }
+        resolve(id);
+      }
+      (opts.actions || []).forEach(function (a) {
+        var b = doc.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ' + (a.kind === 'primary' ? 'btn--primary' : a.kind === 'ghost' ? 'btn--ghost' : 'btn--secondary');
+        b.textContent = a.label;
+        if (!first) first = b;
+        b.addEventListener('click', function (e) {
+          if (e.detail !== 0 && !armed) return;
+          if (UP.sfx) UP.sfx('tap');
+          close(a.id);
+        });
+        actions.appendChild(b);
+      });
+      panel.appendChild(actions);
+
+      if (challenge && typeof challenge.onResult === 'function') {
+        try { challenge.onResult(info, opts, panel); } catch (e) {}
+      }
+
+      /* Track personal best after rendering so the first result comparison is clean. */
+      if (!challengeActive && info.metric) {
+        if (!prevBest || !prevBest.metric || prevBest.metric.hi !== info.metric.hi || (info.metric.hi ? info.metric.value > prevBest.metric.value : info.metric.value < prevBest.metric.value)) {
+          saveTrackedBest(slug, info.metric);
+        }
+      }
+
+      wrap.appendChild(panel);
+      mount.appendChild(wrap);
+      function place() {
+        try {
+          var mr = mount.getBoundingClientRect();
+          if (!mr.width || !mr.height) return;
+          wrap.style.left = Math.round(mr.left) + 'px';
+          wrap.style.top = Math.round(mr.top) + 'px';
+          wrap.style.right = 'auto';
+          wrap.style.bottom = 'auto';
+          wrap.style.width = Math.round(mr.width) + 'px';
+          wrap.style.height = Math.round(mr.height) + 'px';
+        } catch (e) {}
+      }
+      place();
+      try { if (wrap.showPopover) wrap.showPopover(); } catch (e) {}
+      /* Re-place after showing in the top layer: Chrome can briefly resolve the
+         popover at the UA inset:0 before author inline coordinates win. */
+      place();
+      requestAnimationFrame(place);
+      window.addEventListener('resize', place);
+      window.addEventListener('scroll', place, true);
+      doc.addEventListener('keydown', onKey);
+      if (first) requestAnimationFrame(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } });
+    });
+  }
+
+  UP.resultMeta = { extract: extract, outcomeOf: outcomeOf, parseNum: parseNum, fmtGap: fmtGap };
+  UP.result = result;
+})();

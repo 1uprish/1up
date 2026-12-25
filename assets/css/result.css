@@ -1,0 +1,361 @@
+/* 1UP result overlay juice + challenge UI. Loaded on game pages after site.css
+   and before the per-game stylesheet so game overrides still win. */
+
+.result__panel {
+  position: relative;
+  scale: 1;
+  transition: opacity 220ms var(--ease-out), translate 220ms var(--ease-out), scale 220ms var(--ease-out),
+    border-color 180ms ease, box-shadow 180ms ease;
+}
+@starting-style {
+  .result__panel {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.97;
+  }
+}
+.result__panel::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: -1px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: transparent;
+  pointer-events: none;
+}
+.result__panel.is-win { border-color: color-mix(in srgb, var(--ui-ok) 40%, var(--ui-line-strong)); }
+.result__panel.is-win::before { background: var(--ui-ok); }
+.result__panel.is-loss { border-color: var(--ui-line-strong); }
+.result__panel.is-best { border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-line-strong)); }
+.result__panel.is-best::before { background: var(--ui-accent); }
+
+/* Small celebratory burst on wins/new bests. Transform/opacity only. */
+.result__burst {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.result__burst i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 1px;
+  background: var(--bc, var(--ui-accent));
+  opacity: 0;
+  animation: result-bit 620ms var(--ease-out) var(--bd, 0ms) forwards;
+}
+@keyframes result-bit {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1) rotate(var(--br)); }
+}
+
+/* Pills: new best, session streak, near-best gap. */
+.result__pills {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  pointer-events: none;
+}
+.result__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ui-line);
+  color: var(--ui-text-2);
+  background: var(--ui-inset);
+}
+.result__pills .result__best {
+  margin-bottom: 0;
+  color: var(--ui-accent-text);
+  background: color-mix(in srgb, var(--ui-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ui-accent) 45%, transparent);
+}
+.result__streak {
+  color: var(--ui-ok);
+  background: color-mix(in srgb, var(--ui-ok) 10%, transparent);
+  border-color: color-mix(in srgb, var(--ui-ok) 40%, transparent);
+}
+.result__near { color: var(--ui-text-2); }
+
+/* Result rows settle in briefly; content is in the DOM immediately. */
+.result__stat {
+  animation: result-row-in 180ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 26ms + 40ms);
+}
+@keyframes result-row-in {
+  from { opacity: 0; translate: 0 3px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Share/challenge trigger tucked into the panel corner so card height is
+   unchanged on tight stages/boards. */
+.result__challenge-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ui-line);
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-text-2);
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, scale 120ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .result__challenge-btn:hover {
+    color: var(--ui-text);
+    background: var(--ui-hover);
+    border-color: var(--ui-line-strong);
+  }
+}
+.result__challenge-btn:active { scale: 0.94; }
+.result__challenge-btn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+/* Active challenge comparison card. */
+.result__vs {
+  margin: 10px 0 2px;
+  padding: 8px 10px;
+  text-align: center;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-lg);
+  background: var(--ui-inset);
+  animation: result-vs-in 220ms var(--ease-out) both;
+}
+@keyframes result-vs-in {
+  from { opacity: 0; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.result__vs--win {
+  border-color: color-mix(in srgb, var(--ui-ok) 45%, var(--ui-line));
+  background: color-mix(in srgb, var(--ui-ok) 8%, var(--ui-surface));
+}
+.result__vs--lose {
+  border-color: color-mix(in srgb, var(--ui-accent) 36%, var(--ui-line));
+  background: color-mix(in srgb, var(--ui-accent) 6%, var(--ui-surface));
+}
+.result__vs-head {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ui-text);
+}
+.result__vs-rows {
+  margin-top: 6px;
+  border-top: 1px solid var(--ui-line);
+}
+.result__vs-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-text-3);
+}
+.result__vs-row b { color: var(--ui-text); font-size: 0.75rem; }
+.result__vs-detail {
+  margin-top: 6px;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--ui-text-2);
+}
+.result__vs-btn {
+  width: 100%;
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: scale 120ms var(--ease-out), background-color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .result__vs-btn:hover { background: var(--ui-hover); }
+}
+.result__vs-btn:active { scale: 0.97; }
+.result__vs-btn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+/* Incoming challenge banner inside the game panel. */
+.challenge-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 35%, var(--ui-line));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--ui-accent) 9%, var(--ui-surface));
+  animation: challenge-in 220ms var(--ease-out) both;
+}
+@keyframes challenge-in {
+  from { opacity: 0; translate: 0 -4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.challenge-bar__txt {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ui-text-2);
+}
+.challenge-bar__txt b { color: var(--ui-text); font-weight: 650; }
+.challenge-bar__exit {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: scale 120ms var(--ease-out), background-color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .challenge-bar__exit:hover { background: var(--ui-hover); }
+}
+.challenge-bar__exit:active { scale: 0.96; }
+.challenge-bar__exit:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+
+/* Share sheet temporarily hides the panel behind its scrim. */
+.result.is-sharing .result__panel { visibility: hidden; }
+
+/* Challenge share sheet (inside the result popover so it stays top-layer). */
+.challenge-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.48);
+  pointer-events: auto;
+  animation: challenge-fade 160ms ease both;
+}
+@keyframes challenge-fade { from { opacity: 0; } to { opacity: 1; } }
+.challenge-sheet__card {
+  width: min(100%, 320px);
+  padding: 18px 16px 16px;
+  text-align: left;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--elev-3);
+  color: var(--ui-text);
+  animation: challenge-sheet-in 200ms var(--ease-out) both;
+}
+@keyframes challenge-sheet-in {
+  from { opacity: 0; translate: 0 6px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+.challenge-sheet__title {
+  margin: 0 0 12px;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.challenge-sheet__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.challenge-sheet__field input,
+.challenge-sheet__link {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--ui-inset);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+.challenge-sheet__link {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--ui-text-2);
+}
+.challenge-sheet__field input:focus-visible,
+.challenge-sheet__link:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.challenge-sheet__preview {
+  margin: 2px 0 8px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ui-text-2);
+}
+.challenge-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.challenge-sheet__actions .btn { flex: 1 1 88px; }
+@media (pointer: coarse) {
+  .result__challenge-btn { width: 40px; height: 40px; top: 4px; right: 4px; }
+  .challenge-sheet__field input { height: 44px; font-size: 16px; }
+  .challenge-sheet__link { height: 44px; }
+  .result__vs-btn, .challenge-bar__exit { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result__burst { display: none; }
+  .result__panel,
+  .result__stat,
+  .result__best,
+  .result__vs,
+  .challenge-bar,
+  .challenge-sheet,
+  .challenge-sheet__card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

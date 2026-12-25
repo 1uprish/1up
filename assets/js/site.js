@@ -35,15 +35,7 @@
     'simon-says': 1, 'yacht-dice': 1
   };
   var newBestAt = 0;
-  var GHOST_PROPS = ['display', 'box-sizing', 'width', 'height',
-    'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
-    'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-align', 'text-decoration-line', 'white-space',
-    'color', 'background-color', 'background-image',
-    'border-top-width', 'border-top-style', 'border-top-color', 'border-right-width', 'border-right-style', 'border-right-color',
-    'border-bottom-width', 'border-bottom-style', 'border-bottom-color', 'border-left-width', 'border-left-style', 'border-left-color',
-    'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'box-shadow',
-    'gap', 'row-gap', 'column-gap', 'align-items', 'justify-content', 'justify-items', 'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis',
-    'grid-template-columns', 'vertical-align', 'overflow', 'text-overflow', 'min-width', 'max-width', 'min-height', 'max-height'];
+
 
   function gameStore(slug) {
     var base = '1up:v1:' + slug + ':';
@@ -185,129 +177,17 @@
     arm();
   }
 
-  /* ---------- shared result overlay ---------- */
-  function result(opts) {
-    return new Promise(function (resolve) {
-      var mount = opts.mount;
-      if (!mount) { resolve('dismiss'); return; }
-      var prevFocus = doc.activeElement;
-      mount.replaceChildren();
-      var wrap = doc.createElement('div');
-      wrap.className = 'result';
-      wrap.setAttribute('popover', 'manual');
-      var armed = false;
-      wrap.addEventListener('pointerdown', function (e) {
-        if (e.target && (e.target === wrap || panel.contains(e.target))) armed = true;
-      }, true);
-      var panel = doc.createElement('div');
-      panel.className = 'result__panel';
-      panel.setAttribute('role', 'dialog');
-      panel.setAttribute('aria-modal', 'false');
-      panel.setAttribute('aria-label', opts.title || 'Game result');
-
-      if (newBestAt && Date.now() - newBestAt < 2500) {
-        newBestAt = 0;
-        var nb = doc.createElement('div'); nb.className = 'result__best'; nb.textContent = 'New personal best'; panel.appendChild(nb);
-      }
-      if (opts.kicker) {
-        var k = doc.createElement('div'); k.className = 'result__kicker'; k.textContent = opts.kicker; panel.appendChild(k);
-      }
-      var h = doc.createElement('h2'); h.className = 'result__title'; h.textContent = opts.title || ''; panel.appendChild(h);
-      if (opts.text) {
-        var p = doc.createElement('p'); p.className = 'result__text'; p.textContent = opts.text; panel.appendChild(p);
-      }
-      if (opts.stats && opts.stats.length) {
-        var dl = doc.createElement('dl'); dl.className = 'result__stats';
-        opts.stats.forEach(function (row) {
-          var r = doc.createElement('div'); r.className = 'result__stat';
-          var dt = doc.createElement('dt'); dt.textContent = row[0];
-          var dd = doc.createElement('dd'); dd.textContent = row[1];
-          r.appendChild(dt); r.appendChild(dd); dl.appendChild(r);
-        });
-        panel.appendChild(dl);
-      }
-      var actions = doc.createElement('div'); actions.className = 'result__actions';
-      var first = null;
-      function onKey(e) {
-        if (e.key === 'Escape' && opts.dismissible) { e.preventDefault(); close('dismiss'); }
-      }
-      function close(id) {
-        doc.removeEventListener('keydown', onKey);
-        window.removeEventListener('resize', place);
-        window.removeEventListener('scroll', place, true);
-        var rect = panel.getBoundingClientRect();
-        if (!reducedMotion() && rect.width) {
-          var ghost = doc.createElement('div');
-          ghost.className = 'result-ghost';
-          ghost.setAttribute('aria-hidden', 'true');
-          ghost.setAttribute('inert', '');
-          ghost.style.left = rect.left + 'px';
-          ghost.style.top = rect.top + 'px';
-          ghost.style.width = rect.width + 'px';
-          ghost.style.height = rect.height + 'px';
-          var clone = panel.cloneNode(true);
-          var src = [panel].concat(Array.prototype.slice.call(panel.querySelectorAll('*')));
-          var dst = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
-          for (var i = 0; i < src.length; i++) {
-            var cs = getComputedStyle(src[i]), st = dst[i].style;
-            for (var j = 0; j < GHOST_PROPS.length; j++) st.setProperty(GHOST_PROPS[j], cs.getPropertyValue(GHOST_PROPS[j]));
-            ['class', 'id', 'role', 'aria-label', 'tabindex'].forEach(function (a) { dst[i].removeAttribute(a); });
-          }
-          clone.style.animation = 'result-out 150ms var(--ease-out) forwards';
-          ghost.appendChild(clone);
-          doc.body.appendChild(ghost);
-          setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 190);
-        }
-        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-        if (prevFocus && prevFocus !== doc.body && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
-          try { prevFocus.focus({ preventScroll: true }); } catch (e) {}
-        }
-        resolve(id);
-      }
-      (opts.actions || []).forEach(function (a) {
-        var b = doc.createElement('button');
-        b.type = 'button';
-        b.className = 'btn ' + (a.kind === 'primary' ? 'btn--primary' : a.kind === 'ghost' ? 'btn--ghost' : 'btn--secondary');
-        b.textContent = a.label;
-        if (!first) first = b;
-        b.addEventListener('click', function (e) {
-          if (e.detail !== 0 && !armed) return;
-          sfx('tap');
-          close(a.id);
-        });
-        actions.appendChild(b);
-      });
-      panel.appendChild(actions);
-      wrap.appendChild(panel);
-      mount.appendChild(wrap);
-      function place() {
-        try {
-          var mr = mount.getBoundingClientRect();
-          if (!mr.width || !mr.height) return;
-          wrap.style.left = Math.round(mr.left) + 'px';
-          wrap.style.top = Math.round(mr.top) + 'px';
-          wrap.style.right = 'auto';
-          wrap.style.bottom = 'auto';
-          wrap.style.width = Math.round(mr.width) + 'px';
-          wrap.style.height = Math.round(mr.height) + 'px';
-        } catch (e) {}
-      }
-      place();
-      try { if (wrap.showPopover) wrap.showPopover(); } catch (e) {}
-      window.addEventListener('resize', place);
-      window.addEventListener('scroll', place, true);
-      doc.addEventListener('keydown', onKey);
-      if (first) requestAnimationFrame(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } });
-    });
-  }
-
   window.UP = {
     prefs: prefs,
     store: gameStore,
     sfx: sfx,
     ensureAudio: ensureAudio,
     primeAudio: primeAudio,
-    result: result,
+    consumeNewBest: function () {
+      if (newBestAt && Date.now() - newBestAt < 2600) { var t = newBestAt; newBestAt = 0; return t; }
+      newBestAt = 0;
+      return 0;
+    },
     toast: toast,
     fmt: fmt,
     reducedMotion: reducedMotion,
