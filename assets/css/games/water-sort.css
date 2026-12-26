@@ -11,3 +11,5 @@
 .ws-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 6; border-radius: var(--radius-xl); }
 .ws-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 88%, transparent); }
 @media (max-width: 560px) { .ws-tubes { gap: 10px 12px; padding: 10px; } .ws-stack { width: 32px; height: 108px; } .ws-tube { padding: 6px; } }
+.ws-tube { transition: border-color var(--dur-1), translate var(--dur-1), scale var(--dur-1) var(--ease-out); }
+.ws-tube:active { scale: 0.96; }

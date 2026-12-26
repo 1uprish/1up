@@ -19,3 +19,5 @@
   .ff-seg__b { height: 44px; }
   .ff-actions .btn { height: 44px; }
 }
+.ff-cell { transition: scale var(--dur-1) var(--ease-out); }
+.ff-cell:active { scale: 0.96; }

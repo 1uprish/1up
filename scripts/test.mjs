@@ -519,6 +519,7 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   await cp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
   await finish2048(cp, 2000);
   ok(await cp.locator('.result__panel').evaluate((el) => el.classList.contains('is-loss')), 'result juice marks a loss outcome');
+  ok(await cp.locator('.result-scrim').isVisible(), 'result overlay dims the page behind the card');
   ok(await cp.locator('.result__topbar [data-lb-add]').isVisible() && (await cp.locator('.result__topbar [data-lb-add]').textContent()).includes('Add to leaderboard'), 'result overlay topbar shows the Add to leaderboard opt-in');
   {
     const pb = await cp.locator('.result__panel').boundingBox(), tb = await cp.locator('.result__topbar').boundingBox();
@@ -526,7 +527,15 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   }
   await cp.click('.result .btn--primary');
   await cp.waitForTimeout(150);
+  ok((await cp.locator('.result-scrim').count()) === 0, 'closing the result removes the scrim');
   ok(await cp.locator('.game-share-fab').isVisible() && (await cp.locator('.game-share-fab').textContent()).includes('Challenge a friend'), 'dismissing the result keeps a visible Challenge a friend button');
+  ok(await cp.locator('.game-share-fab').evaluate((el) => el.classList.contains('is-compact')), 'share FAB collapses to its icon while the game panel is on screen');
+  await cp.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await cp.waitForTimeout(240);
+  ok(!(await cp.locator('.game-share-fab').evaluate((el) => el.classList.contains('is-compact'))), 'share FAB shows its label once the game panel scrolls away');
+  await cp.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await cp.waitForTimeout(240);
+  ok(await cp.locator('.game-share-fab').evaluate((el) => el.classList.contains('is-compact')), 'share FAB collapses again when the game panel returns');
   await cp.click('.game-share-fab');
   await cp.waitForSelector('.challenge-sheet');
   await cp.fill('.challenge-sheet__field input', 'Alex');
@@ -555,12 +564,54 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   const replyLink = await rp2.locator('.challenge-sheet__link').inputValue();
   ok(replyLink.includes('#c=v1.') && replyLink !== shareLink, 'challenge reply creates a fresh link with the new target');
   await rp2.click('.challenge-sheet__actions .btn--ghost');
+  await rp2.waitForSelector('.challenge-sheet', { state: 'detached' });
+  await rp2.click('.result__actions .btn--primary');
+  await rp2.waitForSelector('.result__panel', { state: 'detached' });
+  ok((await rp2.locator('.result-scrim').count()) === 0, 'dismissing the challenge result removes its scrim');
   await rp2.click('.challenge-bar__exit');
   await rp2.waitForLoadState('networkidle');
   ok((await rp2.evaluate(() => location.hash)) === '' && (await rp2.locator('.challenge-bar').count()) === 0, 'Play normal game exits challenge mode cleanly');
   ok(cerrs.length === 0, 'result juice and challenge flow had no console/page errors' + (cerrs.length ? ' → ' + cerrs.slice(0, 2).join(' | ') : ''));
   await cctx.close();
   await rctx.close();
+}
+
+/* ------------------------------------------------------------------ */
+/* 4b-2. Phone sheets keep the keyboard closed until the field is tapped */
+/* ------------------------------------------------------------------ */
+{
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const pp = await pctx.newPage();
+  const perrs = [];
+  pp.on('pageerror', (e) => perrs.push(String(e)));
+  await pp.goto(url + '/games/2048/', { waitUntil: 'networkidle' });
+  await pp.evaluate(() => localStorage.setItem('1up:v1:2048:state', JSON.stringify({ cells: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 4]], score: 1908, won: true, keepGoing: true, over: false })));
+  await pp.reload({ waitUntil: 'networkidle' });
+  await pp.evaluate(() => { Math.random = () => 0; });
+  await pp.keyboard.press('ArrowLeft');
+  await pp.waitForSelector('.result__panel');
+  {
+    const sb = await pp.locator('[data-search-open]').boundingBox();
+    await pp.touchscreen.tap(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await pp.waitForTimeout(120);
+    ok(!(await pp.locator('[data-palette]').evaluate((d) => d.open)) && (await pp.locator('.result__panel').count()) === 1, 'phone result scrim swallows taps on controls behind the card');
+  }
+  await pp.locator('.result__topbar [data-lb-add]').tap();
+  await pp.waitForSelector('.lb-sheet');
+  await pp.waitForTimeout(140);
+  ok(await pp.evaluate(() => !(document.activeElement && document.activeElement.matches('[data-lb-handle]'))), 'phone leaderboard sheet opens without autofocusing the handle field (no keyboard jump)');
+  await pp.keyboard.press('Escape');
+  await pp.waitForTimeout(120);
+  ok((await pp.locator('.lb-sheet').count()) === 0 && (await pp.locator('.result__panel').count()) === 1, 'Escape closes the leaderboard sheet and keeps the result card');
+  await pp.locator('.result__actions .btn--primary').tap();
+  await pp.waitForSelector('.game-share-fab:not([hidden])');
+  await pp.locator('.game-share-fab').tap();
+  await pp.waitForSelector('.challenge-sheet');
+  await pp.waitForTimeout(140);
+  ok(await pp.evaluate(() => !(document.activeElement && document.activeElement.matches('.challenge-sheet__field input'))), 'phone challenge sheet opens without autofocusing the name field');
+  await pp.keyboard.press('Escape');
+  ok(perrs.length === 0, 'phone sheet flow had no page errors' + (perrs.length ? ' → ' + perrs[0] : ''));
+  await pctx.close();
 }
 
 /* ------------------------------------------------------------------ */

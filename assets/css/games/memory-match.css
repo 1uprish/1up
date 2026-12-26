@@ -28,3 +28,5 @@
 .mm-overlay .result__actions { gap: 6px; }
 .mm-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
 @media (max-width: 560px) { .g-memory .stat { padding: 0 7px; } .mm-seg__b { height: 26px; padding: 0 7px; } .mm-hint { display: none; } }
+.mm-card { transition: scale var(--dur-1) var(--ease-out); }
+.mm-card:not(:disabled):active { scale: 0.96; }

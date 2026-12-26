@@ -294,6 +294,8 @@
     wrap.appendChild(sheet);
     setTimeout(function () {
       if (activeSheet !== state) return;
+      /* Phones: keep the keyboard closed until the user taps the handle field. */
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
       try { input.focus({ preventScroll: true }); input.select(); } catch (e) { input.focus(); }
     }, 30);
     state.prevFocus = prevFocus;

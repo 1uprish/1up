@@ -197,7 +197,7 @@
       shareFab.className = 'game-share-fab';
       shareFab.setAttribute('aria-label', 'Challenge a friend — share your last result');
       shareFab.title = 'Challenge a friend with your last result';
-      shareFab.innerHTML = SHARE_ICON + '<span>Challenge a friend</span>';
+      shareFab.innerHTML = SHARE_ICON + '<span class="game-share-fab__label">Challenge a friend</span>';
       shareFab.addEventListener('click', function () {
         if (UP.sfx) UP.sfx('tap');
         var last = readLastResult(slug);
@@ -206,6 +206,24 @@
         }
       });
       doc.body.appendChild(shareFab);
+      /* While the game panel is on screen the FAB shrinks to its icon so it cannot
+         sit on top of keys/board cells/controls; the label returns once you scroll past. */
+      var panelEl = doc.querySelector('.game__panel');
+      if (panelEl) {
+        var setCompact = function (on) { shareFab.classList.toggle('is-compact', !!on); };
+        var pr = panelEl.getBoundingClientRect();
+        setCompact(pr.bottom > 0 && pr.top < (window.innerHeight || 0));
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (entries) {
+            if (entries[0]) setCompact(entries[0].isIntersecting);
+          }, { threshold: 0.01 }).observe(panelEl);
+        } else {
+          window.addEventListener('scroll', function () {
+            var r = panelEl.getBoundingClientRect();
+            setCompact(r.bottom > 0 && r.top < (window.innerHeight || 0));
+          }, { passive: true });
+        }
+      }
     }
     shareFab.hidden = false;
   }
@@ -266,6 +284,14 @@
       info.session = session;
 
       mount.replaceChildren();
+      var staleScrim = doc.querySelectorAll('.result-scrim');
+      for (var si = 0; si < staleScrim.length; si++) staleScrim[si].parentNode.removeChild(staleScrim[si]);
+      var scrim = doc.createElement('div');
+      scrim.className = 'result-scrim';
+      scrim.setAttribute('aria-hidden', 'true');
+      scrim.addEventListener('click', function () {
+        if (opts.dismissible) close('dismiss');
+      });
       var wrap = doc.createElement('div');
       wrap.className = 'result';
       wrap.setAttribute('popover', 'manual');
@@ -389,6 +415,7 @@
         doc.removeEventListener('keydown', onKey);
         window.removeEventListener('resize', place);
         window.removeEventListener('scroll', place, true);
+        if (scrim.parentNode) scrim.parentNode.removeChild(scrim);
         if (!challengeActive && challenge && typeof challenge.resetSeed === 'function') {
           try { challenge.resetSeed(); } catch (e) {}
         }
@@ -451,6 +478,7 @@
 
       wrap.appendChild(panel);
       mount.appendChild(wrap);
+      doc.body.appendChild(scrim);
       function place() {
         try {
           var vw = window.innerWidth, vh = window.innerHeight;

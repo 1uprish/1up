@@ -20,3 +20,5 @@
   .m3-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .m3-cell.is-pop { animation: none; } }
+.m3-cell { transition: scale var(--dur-1) var(--ease-out); }
+.m3-cell:active { scale: 0.96; }

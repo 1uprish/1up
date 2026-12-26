@@ -108,7 +108,7 @@
   background: color-mix(in srgb, var(--pig-word) 26%, var(--ui-surface));
   font-weight: 700;
 }
-.wsr-cell.is-bad { animation: wsr-bad 420ms var(--ease-out); }
+.wsr-cell.is-bad { animation: wsr-bad 300ms var(--ease-out); }
 @keyframes wsr-bad {
   0%, 100% { background: var(--ui-surface); color: var(--ui-text); }
   30%, 70% { background: color-mix(in srgb, var(--ui-danger) 30%, var(--ui-surface)); color: var(--wsr-danger); }

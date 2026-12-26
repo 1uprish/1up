@@ -21,7 +21,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(60);
   s = await S();
   ok(s.moves === 1 && s.open.length === 2 && (await page.locator('.mm-card.is-open').count()) === 2, 'second flip spends a move and shows both cards');
-  await page.waitForTimeout(820);
+  await page.waitForTimeout(560);
   ok((await page.locator('.mm-card.is-open').count()) === 0 && (await txt('[data-mm-status]')).includes('Pick a card'), 'a mismatch flips back after the pause');
   // matching pair
   const match = await page.evaluate(() => { const a = window.__mm.state.cards; const i = 0; for (let j = 1; j < a.length; j++) if (a[j] === a[i]) return [i, j]; return null; });
@@ -67,4 +67,21 @@ export default async function ({ page, ok, shot }) {
   await page.click('[data-theme-toggle]'); await page.waitForTimeout(160);
   ok(await page.evaluate(() => document.documentElement.classList.contains('dark')), 'dark theme toggles');
   await shot('mobile-dark');
+  // Interruptible mismatch: the 500ms pause ends as soon as a third card is tapped.
+  await page.click('[data-mm-new]'); await page.waitForTimeout(60);
+  const trip = await page.evaluate(() => {
+    const a = window.__mm.state.cards;
+    let i = 0, j = -1;
+    for (let k = 1; k < a.length; k++) if (a[k] !== a[i]) { j = k; break; }
+    let t = 0; while (t === i || t === j) t++;
+    return [i, j, t];
+  });
+  await page.click(`.mm-card[data-mm-i="${trip[0]}"]`);
+  await page.click(`.mm-card[data-mm-i="${trip[1]}"]`);
+  await page.waitForTimeout(40);
+  ok((await S()).open.length === 2 && (await page.locator('.mm-card.is-bad').count()) === 2, 'a mismatched pair is shown before it resolves');
+  await page.click(`.mm-card[data-mm-i="${trip[2]}"]`);
+  await page.waitForTimeout(40);
+  s = await S();
+  ok(s.open.length === 1 && s.open[0] === trip[2] && (await page.locator('.mm-card.is-bad').count()) === 0 && (await page.locator('.mm-card.is-open').count()) === 1, 'tapping a third card resolves the mismatch immediately');
 }

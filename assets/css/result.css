@@ -178,12 +178,39 @@
 }
 .game-share-fab[hidden] { display: none; }
 .game-share-fab svg { width: 14px; height: 14px; }
+/* While the game panel is on screen, the FAB shrinks to its icon so it never
+   sits on top of keys, board cells or game actions. The label returns once the
+   panel scrolls out of view. */
+.game-share-fab.is-compact { width: 44px; padding: 0; gap: 0; justify-content: center; }
+.game-share-fab.is-compact .game-share-fab__label { display: none; }
+@media (pointer: coarse) {
+  .game-share-fab.is-compact { width: 46px; height: 46px; padding: 0; }
+}
 @media (hover: hover) and (pointer: fine) {
   .game-share-fab:hover { background: color-mix(in srgb, var(--ui-accent) 88%, #fff); }
 }
 .game-share-fab:active { scale: 0.96; }
 .game-share-fab:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 @media (pointer: coarse) { .game-share-fab { height: 46px; padding: 0 16px; } }
+
+/* Backdrop scrim for the result popover. It sits above the sticky header and
+   game surfaces (below toasts) and swallows touches so nothing behind the
+   result card can be triggered by accident on a phone. */
+.result-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(0 0 0 / 0.34);
+  pointer-events: none; /* desktop keeps click-through around the non-modal card */
+  touch-action: none;
+  overscroll-behavior: contain;
+  animation: result-scrim-in 160ms ease both;
+}
+@keyframes result-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+/* Phones: the card is modal, so the scrim swallows taps on the header/game behind it. */
+@media (pointer: coarse) {
+  .result-scrim { pointer-events: auto; }
+}
 
 /* Active challenge comparison card. */
 .result__vs {
@@ -407,6 +434,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .result__burst { display: none; }
+  .result-scrim { animation: none; }
   .result__panel,
   .result__stat,
   .result__best,

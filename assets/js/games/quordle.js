@@ -404,7 +404,7 @@
     clearTimeout(shakeTimer);
     shakeTimer = setTimeout(function () {
       rows.forEach(function (row) { row.classList.remove('is-shake'); });
-    }, 460);
+    }, 300);
   }
   function popLatest(board) {
     if (still()) return;
@@ -574,6 +574,7 @@
     void silent;
     UP.result({
       mount: el.overlay,
+      dismissible: true,
       kicker: kicker,
       title: title,
       text: text,

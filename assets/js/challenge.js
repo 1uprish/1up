@@ -322,7 +322,12 @@
     refresh();
     host.appendChild(modalEl);
     modalEl.querySelector('input') && modalEl.classList.add('is-open');
-    setTimeout(function () { try { nameInput && nameInput.focus({ preventScroll: true }); nameInput && nameInput.select(); } catch (e) {} }, 30);
+    setTimeout(function () {
+      if (!nameInput) return;
+      /* Phones: don't pop the keyboard over a sheet that hasn't been read yet. */
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+      try { nameInput.focus({ preventScroll: true }); nameInput.select(); } catch (e) {}
+    }, 30);
   }
 
   /* ---------- comparison against the active challenge ---------- */

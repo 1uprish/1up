@@ -327,7 +327,7 @@
       void row.offsetWidth;
       row.classList.add('is-shake');
       clearTimeout(shakeTimer);
-      shakeTimer = setTimeout(function () { row.classList.remove('is-shake'); }, 460);
+      shakeTimer = setTimeout(function () { row.classList.remove('is-shake'); }, 300);
     }
   }
   function typeLetter(ch) {
@@ -459,6 +459,7 @@
     void silent;
     UP.result({
       mount: el.overlay,
+      dismissible: true,
       kicker: kicker,
       title: title,
       text: text,

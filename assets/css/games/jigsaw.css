@@ -28,3 +28,5 @@
 .jg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .jg-foot .t-label { color: var(--ui-text-3); }
 @media (max-width: 560px) { .g-jigsaw .stat { padding: 0 7px; } .jg-seg__b { height: 26px; padding: 0 6px; } }
+.jg-tile { transition: scale var(--dur-1) var(--ease-out); }
+.jg-tile:active { scale: 0.97; }

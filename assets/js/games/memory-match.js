@@ -5,7 +5,7 @@
   var UP = window.UP, store = UP.store('memory-match');
   var GLYPHS = ['★', '◆', '●', '▲', '■', '✦', '☾', '☀', '♠', '♣', '♥', '♦', '⚑', '✿', '⬟', '⬢', '❄', '♪', '⚓', '✈', '⚙', '☂', '✚', '☘'];
   var el = { moves: root.querySelector('[data-mm-moves]'), pairs: root.querySelector('[data-mm-pairs]'), time: root.querySelector('[data-mm-time]'), best: root.querySelector('[data-mm-best]'), board: root.querySelector('[data-mm-board]'), overlay: root.querySelector('[data-mm-overlay]'), status: root.querySelector('[data-mm-status]'), segs: Array.prototype.slice.call(root.querySelectorAll('[data-mm-size]')) };
-  var S = null, busy = false, timer = 0, runSince = 0, endTimer = 0, uiTimer = 0, btns = [], faces = [], gen = 0;
+  var S = null, busy = false, timer = 0, runSince = 0, endTimer = 0, uiTimer = 0, btns = [], faces = [], gen = 0, pending = null;
   function bestKey(size) { return 'best' + size; }
   function getBest(size) { var v = Number(store.get(bestKey(size), 0)); return v > 0 ? v : null; }
   function pairsFor(size) { return size === 4 ? 8 : 18; }
@@ -73,8 +73,30 @@
   function stopTimer() { if (runSince) { S.elapsed = elapsed(); runSince = 0; } stopTick(); }
   function startTick() { if (!uiTimer) uiTimer = setInterval(paintTime, 250); }
   function stopTick() { if (uiTimer) { clearInterval(uiTimer); uiTimer = 0; } }
+  function clearPending() {
+    if (endTimer) { clearTimeout(endTimer); endTimer = 0; }
+    pending = null;
+  }
+  function resolveMiss() {
+    if (!pending) { busy = false; return; }
+    var p = pending;
+    clearPending();
+    busy = false;
+    if (p.gen !== gen || !S || S.done) return;
+    S.open = [];
+    save();
+    paintCard(p.a); paintCard(p.b);
+    paintHud();
+    setStatus('Pick a card.');
+  }
   function flip(i) {
-    if (!S || S.done || busy || S.matched.indexOf(i) !== -1 || S.open.indexOf(i) !== -1) return;
+    if (!S || S.done || S.matched.indexOf(i) !== -1) return;
+    if (busy) {
+      /* A new tap resolves a shown mismatch instead of making the player wait it out. */
+      if (!pending || i === pending.a || i === pending.b) return;
+      resolveMiss();
+    }
+    if (S.open.indexOf(i) !== -1) return;
     if (S.open.length === 0) startTimer();
     S.open.push(i); UP.sfx('tap');
     if (S.open.length < 2) { paintCard(i); paintHud(); save(); setStatus('Pick a second card.'); return; }
@@ -91,8 +113,8 @@
     busy = true; paintHud();
     btns[a].classList.add('is-bad'); btns[b].classList.add('is-bad');
     setStatus('Not a match. Remember those two.');
-    var wait = UP.reducedMotion() ? 30 : 760, myGen = gen;
-    endTimer = setTimeout(function () { endTimer = 0; if (myGen !== gen || !S || S.done) return; busy = false; S.open = []; save(); paintCard(a); paintCard(b); paintHud(); setStatus('Pick a card.'); }, wait);
+    pending = { a: a, b: b, gen: gen };
+    endTimer = setTimeout(function () { endTimer = 0; resolveMiss(); }, UP.reducedMotion() ? 30 : 500);
   }
   function win() {
     stopTimer(); S.done = true; save();
@@ -104,8 +126,7 @@
     UP.result({ mount: el.overlay, kicker: 'Board cleared', title: 'All matched.', text: (isBest ? 'New best for ' + S.size + '×' + S.size + '! ' : 'Best for ' + S.size + '×' + S.size + ': ' + prev + ' moves. ') + 'You needed ' + S.moves + ' moves.', stats: [['Moves', String(S.moves)], ['Time', secs], ['Best moves', String(isBest ? S.moves : prev)], ['Board', S.size + '×' + S.size]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.size); else el.overlay.replaceChildren(); });
   }
   function newGame(size) {
-    gen++; stopTick(); S = fresh(size || S.size); busy = false; runSince = 0; el.overlay.replaceChildren();
-    if (endTimer) { clearTimeout(endTimer); endTimer = 0; }
+    gen++; clearPending(); stopTick(); S = fresh(size || S.size); busy = false; runSince = 0; el.overlay.replaceChildren();
     save(); build(); paint(); paintHud(); setStatus('Flip two cards to find a pair.');
   }
   document.addEventListener('visibilitychange', function () {

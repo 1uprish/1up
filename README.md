@@ -80,7 +80,7 @@ dist/                   ← build output (deploy this folder)
 | Per-game JS + CSS | 56 KB raw / 16 KB gzip (most stay under 44 / 12) | see build report |
 | Game page HTML | 56 KB raw | see build report |
 | Lazy data files | 240 KB raw each | largest: spelling-bee.json 229.9 KB |
-| First-visit core precache | 1600 KB raw / 340 KB gzip | 1371.4 KB / 272.9 KB (38 files) |
+| First-visit core precache | 1600 KB raw / 340 KB gzip | 1373.8 KB / 273.5 KB (38 files) |
 | Full offline shelf | 12 MB | 8.7 MB (421 files) |
 
 No page may add a third-party request, a raster image or an icon font. Social card and PWA icons are
@@ -173,6 +173,15 @@ npm run deploy      # build, deploy to Cloudflare Pages
   offline copies for its own build, so a fresh HTML page is never paired with the previous release's
   JS/CSS. `scripts/test.mjs` covers the menu at narrow/landscape sizes, ghost clicks, touch targets
   on every page, and the service-worker version guard.
+- Phone interaction polish (v2.0.3): the persistent **Challenge a friend** FAB collapses to its icon
+  while the game panel is on screen and shows its label once the panel scrolls away, so it does not
+  cover keys or board cells. The result card now sits over a scrim that blocks taps behind it (outside
+  clicks are swallowed; dismissible results close on outside tap). Challenge and leaderboard sheets do
+  not autofocus their text fields on coarse pointers, so the keyboard only opens when the field is
+  tapped. Memory Match resolves a mismatch in 500ms and lets a third-card tap interrupt the pause.
+  Tap-driven tokens (Match-3, Water Sort, Memory Match, Flow Free, FreeCell, Rummy, Traffic Jam,
+  Word Scramble, Jigsaw) and the Wordle/Quordle/Spelling Bee mode tabs get `:active` press feedback;
+  Wordle/Quordle shakes and the Word Search bad-path flash are shortened to 260–300ms.
 - **Timed Run** lives in `assets/js/timed-run.js` + `assets/css/timed-run.css` and is wired into game pages by
   `src/templates.mjs`. Word Tiles is the reference game: 300-round pool, 30 rounds per run, Easy 90s /
   Medium 60s / Hard 30s per round, nil rounds on timeout, 0.5 points per answer in two-answer rounds

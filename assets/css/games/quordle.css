@@ -49,8 +49,9 @@
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
   cursor: pointer;
-  transition: background var(--dur-1), color var(--dur-1), border-color var(--dur-1);
+  transition: background var(--dur-1), color var(--dur-1), border-color var(--dur-1), scale var(--dur-1) var(--ease-out);
 }
+.qdl__mode:active:not(:disabled) { scale: 0.96; }
 .qdl__modes .qdl__mode:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
 .qdl__modes .qdl__mode:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-left: -1px; }
 @media (hover: hover) and (pointer: fine) {
@@ -244,7 +245,7 @@
 @keyframes qdl-pop {
   50% { transform: scale(1.1); }
 }
-.qdl-board__row.is-shake { animation: qdl-shake 400ms var(--ease-in-out); }
+.qdl-board__row.is-shake { animation: qdl-shake 260ms var(--ease-in-out); }
 @keyframes qdl-shake {
   15% { translate: -5px 0; }
   30% { translate: 4px 0; }

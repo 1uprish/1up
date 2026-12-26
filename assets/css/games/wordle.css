@@ -51,8 +51,9 @@
   background: var(--ui-surface);
   border: 1px solid var(--ui-line);
   cursor: pointer;
-  transition: background var(--dur-1), color var(--dur-1), border-color var(--dur-1);
+  transition: background var(--dur-1), color var(--dur-1), border-color var(--dur-1), scale var(--dur-1) var(--ease-out);
 }
+.wdl__mode:active:not(:disabled) { scale: 0.96; }
 .wdl__modes .wdl__mode:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
 .wdl__modes .wdl__mode:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-left: -1px; }
 @media (hover: hover) and (pointer: fine) {
@@ -121,7 +122,7 @@
   gap: var(--tgap);
   height: var(--tile);
 }
-.wdl__row.is-shake { animation: wdl-shake 400ms var(--ease-in-out); }
+.wdl__row.is-shake { animation: wdl-shake 260ms var(--ease-in-out); }
 .wdl-tile {
   position: relative;
   display: grid;

@@ -151,3 +151,4 @@
   .tj-car.is-drag { scale: 1; }
 }
 .game__panel:fullscreen .g-traffic-jam { max-width: min(100%, 560px); }
+.tj-car:not(.is-drag):active { scale: 0.97; }

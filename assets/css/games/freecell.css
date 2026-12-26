@@ -112,8 +112,9 @@
   pointer-events: auto;
   cursor: grab;
   border-radius: var(--cr);
-  transition: transform 140ms var(--ease-out);
+  transition: transform 140ms var(--ease-out), scale var(--dur-1) var(--ease-out);
 }
+.fc-card:active { scale: 0.97; }
 .fc-card__front {
   position: absolute;
   inset: 0;

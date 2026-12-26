@@ -102,8 +102,9 @@
   border: 1px solid var(--ui-line-strong);
   border-bottom-width: 2px;
   border-radius: var(--radius-lg);
-  transition: background var(--dur-2) linear, border-color var(--dur-2) linear, color var(--dur-2) linear;
+  transition: background var(--dur-2) linear, border-color var(--dur-2) linear, color var(--dur-2) linear, scale var(--dur-1) var(--ease-out);
 }
+.wsc-tile:active { scale: 0.96; }
 .wsc-tile.is-ok {
   color: var(--ui-bg);
   background: var(--ui-text);

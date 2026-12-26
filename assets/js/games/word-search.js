@@ -317,7 +317,7 @@
     flashTimer = setTimeout(function () {
       for (var j = 0; j < badCells.length; j++) badCells[j].classList.remove('is-bad');
       badCells = [];
-    }, 440);
+    }, 300);
   }
 
   /* ---------- clock + persistence ---------- */
