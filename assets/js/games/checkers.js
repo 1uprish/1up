@@ -201,6 +201,28 @@
   /* ---------- state ---------- */
   var mode = 'cpu', level = 'medium';
   var scores = { cpu: { w: 0, d: 0, l: 0 }, pvp: { w: 0, d: 0, l: 0 } };
+
+  function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
+  function ensureLb() {
+    var cur = store.get('lb', null);
+    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
+    cur = {};
+    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    store.set('lb', cur);
+    return cur;
+  }
+  function lbResultFor(outcome) {
+    if (mode !== 'cpu') return { excluded: true, outcome: 'neutral' };
+    ensureLb();
+    var rec = UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
+    return {
+      metric: { label: 'Wins', value: rec.w, display: String(rec.w), hi: true },
+      variant: 'vs Computer \u00B7 ' + levelLabel(),
+      details: [['Record', rec.w + 'W \u00B7 ' + rec.d + 'D \u00B7 ' + rec.l + 'L'], ['Last result', outcome === 'win' ? 'Win' : outcome === 'loss' ? 'Loss' : 'Draw']],
+      outcome: outcome,
+      excluded: false,
+    };
+  }
   var board = startBoard();
   var turn = 1, quiet = 0, reps = {}, hist = [], over = false, winner = 0, reason = '', recorded = false, moveNo = 0;
   var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
@@ -340,8 +362,9 @@
       title = mode === 'cpu' ? (winner === 1 ? 'Board cleared.' : 'Red is beaten.') : side + ' wins.';
       kicker = mode === 'cpu' ? (winner === 1 ? 'You win' : 'Computer wins') : side + ' wins';
     }
+    var lbResult = lbResultFor(!winner ? 'draw' : winner === 1 ? 'win' : 'loss');
     UP.result({
-      mount: el.overlay, kicker: kicker, title: title, text: text,
+      mount: el.overlay, kicker: kicker, title: title, text: text, result: lbResult,
       stats: [[el.labW.textContent, String(sc.w)], ['Draws', String(sc.d)], [el.labL.textContent, String(sc.l)]],
       actions: [{ id: 'again', label: 'New game', kind: 'primary' }, { id: 'view', label: 'View board', kind: 'secondary' }]
     }).then(function (aid) {
@@ -359,11 +382,13 @@
     cont = null; sel = -1; tx = null; tc = false;
     if (!recorded) {
       recorded = true;
+      if (mode === 'cpu') ensureLb();
       var sc = scores[mode];
       if (!w) sc.d++;
       else if (w === 1) sc.w++;
       else sc.l++;
       saveScores();
+      if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, !w ? 'draw' : w === 1 ? 'win' : 'loss');
     }
     save();
     render(anim);

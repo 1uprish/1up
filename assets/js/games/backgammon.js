@@ -34,6 +34,28 @@
   };
   var pts = [], barP, barC, trayP, trayC;
   var state = null, stats = { w: 0, l: 0, g: 0 };
+  function levelLabel() { var l = state && state.level ? state.level : 'medium'; return l.charAt(0).toUpperCase() + l.slice(1); }
+  function ensureLb() {
+    var cur = store.get('lb', null);
+    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
+    cur = {};
+    var bucket = state && state.level ? state.level : 'medium';
+    cur[bucket] = { w: stats.w, d: 0, l: stats.l };
+    store.set('lb', cur);
+    return cur;
+  }
+  function lbResult() {
+    ensureLb();
+    var rec = UP.lbLocal.get(store, 'lb', state.level) || { w: 0, d: 0, l: 0 };
+    var won = state.winner === 'p';
+    return {
+      metric: { label: 'Wins', value: rec.w, display: String(rec.w), hi: true },
+      variant: 'vs Computer \u00B7 ' + levelLabel(),
+      details: [['Record', rec.w + 'W \u00B7 ' + rec.l + 'L'], ['Last game', won ? 'Won' : 'Lost'], ['Your checkers off', state.off[0] + ' / 15']],
+      outcome: won ? 'win' : 'loss',
+      excluded: false,
+    };
+  }
   var sel = null, focusPt = 23, timer = 0, gen = 0, resultTok = 0;
 
     function asc(a, b) { return a - b; }
@@ -273,17 +295,20 @@
     return arr;
   }
 
-    function score(w) {
+  function score(w) {
     if (state.scored) return;
+    ensureLb();
     state.scored = true; stats.g++;
     if (w === 'p') stats.w++; else stats.l++;
     store.set('stats', stats);
+    UP.lbLocal.add(store, 'lb', state.level, w === 'p' ? 'win' : 'loss');
   }
   function showResult(silent) {
     var tok = ++resultTok, won = state.winner === 'p';
     if (!silent) UP.sfx(won ? 'win' : 'lose');
     UP.result({
       mount: dom.overlay,
+      result: lbResult(),
       kicker: won ? 'Single game won' : 'Single game lost',
       title: won ? 'You win.' : 'Computer wins.',
       text: won ? 'All fifteen of your checkers are off the board.' : 'The computer bore off all fifteen of its checkers first.',

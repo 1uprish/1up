@@ -1,5 +1,5 @@
 import {
-  cleanDisplay, cleanGame, cleanLabel, cleanVariant, fail, json, metricDirection, normalizeHandle,
+  cleanDetails, cleanDisplay, cleanGame, cleanLabel, cleanVariant, fail, json, metricDirection, normalizeHandle,
   parseValue, profileByToken, profileOut, randomToken, readBody, sha256hex, tokenFromRequest,
 } from '../../_lib/leaderboard.js';
 
@@ -22,6 +22,8 @@ export async function onRequestPost({ request, env }) {
     const display = cleanDisplay(body.display, value);
     const hi = metricDirection(game, label) ? 1 : 0;
     const rankValue = hi ? -value : value;
+    const details = cleanDetails(body.details);
+    const detailsJson = JSON.stringify(details);
 
     let token = tokenFromRequest(request);
     let profile = await profileByToken(db, token);
@@ -45,22 +47,30 @@ export async function onRequestPost({ request, env }) {
     }
 
     const existing = await db.prepare(
-      'SELECT value, rank_value, display, label, hi, updated_at FROM scores WHERE profile_id = ? AND game = ? AND variant = ?'
+      'SELECT value, rank_value, display, label, hi, details, updated_at FROM scores WHERE profile_id = ? AND game = ? AND variant = ?'
     ).bind(profile.id, game, variant).first();
     let improved = false;
     let current = existing;
     if (!existing) {
       await db.prepare(
-        'INSERT INTO scores (profile_id, game, variant, value, rank_value, display, label, hi, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(profile.id, game, variant, value, rankValue, display, label, hi, now).run();
+        'INSERT INTO scores (profile_id, game, variant, value, rank_value, display, label, hi, details, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(profile.id, game, variant, value, rankValue, display, label, hi, detailsJson, now).run();
       improved = true;
-      current = { value, rank_value: rankValue, display, label, hi, updated_at: now };
+      current = { value, rank_value: rankValue, display, label, hi, details: detailsJson, updated_at: now };
     } else if (rankValue < Number(existing.rank_value)) {
       await db.prepare(
-        'UPDATE scores SET value = ?, rank_value = ?, display = ?, label = ?, hi = ?, updated_at = ? WHERE profile_id = ? AND game = ? AND variant = ?'
-      ).bind(value, rankValue, display, label, hi, now, profile.id, game, variant).run();
+        'UPDATE scores SET value = ?, rank_value = ?, display = ?, label = ?, hi = ?, details = ?, updated_at = ? WHERE profile_id = ? AND game = ? AND variant = ?'
+      ).bind(value, rankValue, display, label, hi, detailsJson, now, profile.id, game, variant).run();
       improved = true;
-      current = { value, rank_value: rankValue, display, label, hi, updated_at: now };
+      current = { value, rank_value: rankValue, display, label, hi, details: detailsJson, updated_at: now };
+    } else {
+      /* Best score stays; the detail line (record, accuracy, etc.) still refreshes from the latest result. */
+      if (detailsJson !== (existing.details || '[]')) {
+        await db.prepare(
+          'UPDATE scores SET details = ? WHERE profile_id = ? AND game = ? AND variant = ?'
+        ).bind(detailsJson, profile.id, game, variant).run();
+      }
+      current = { ...existing, details: detailsJson };
     }
 
     const better = await db.prepare(
@@ -81,6 +91,7 @@ export async function onRequestPost({ request, env }) {
         display: current.display,
         label: current.label,
         hi: !!current.hi,
+        details,
       },
       rank: (Number(better && better.n) || 0) + 1,
       total: Number(total && total.n) || 0,

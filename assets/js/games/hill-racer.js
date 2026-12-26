@@ -233,7 +233,7 @@
     setStatus((reason === 'fuel' ? 'Out of fuel. ' : 'Flipped. ') + dist + ' metres, ' + S.coins + ' coins.');
     var tok = ++resultToken;
     UP.result({
-      mount: el.overlay, kicker: kicker, title: title, text: txt,
+      mount: el.overlay, result: { variant: S.veh.name }, kicker: kicker, title: title, text: txt,
       stats: [['Distance', dist + ' m'], ['Coins', String(S.coins)], ['Best distance', bestDist + ' m'], ['Best coins', String(bestCoins)]],
       actions: [{ id: 'again', label: 'Ride again', kind: 'primary' }, { id: 'garage', label: 'Change vehicle', kind: 'ghost' }]
     }).then(function (id) {

@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS scores (
   display TEXT NOT NULL,
   label TEXT NOT NULL,
   hi INTEGER NOT NULL DEFAULT 0,
+  details TEXT NOT NULL DEFAULT '[]',
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (profile_id, game, variant),
   FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE

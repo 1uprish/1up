@@ -192,6 +192,7 @@
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
+      result: { variant: data.p[S.lvl].n + '\u00D7' + data.p[S.lvl].n + ' \u00B7 Puzzle ' + (S.lvl + 1) },
       kicker: 'Puzzle solved',
       title: 'Cage targets met.',
       text: 'Solved in ' + fmt(secs) + '. ' + (isBest ? 'New best time for this puzzle.' : 'Best for this puzzle: ' + fmt(b) + '.'),

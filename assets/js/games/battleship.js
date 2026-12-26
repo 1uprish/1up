@@ -380,6 +380,7 @@
     if (!silent) UP.sfx(won ? 'win' : 'lose');
     UP.result({
       mount: el.overlay,
+      result: { variant: state.level.charAt(0).toUpperCase() + state.level.slice(1) },
       kicker: won ? 'Enemy fleet destroyed' : 'Fleet lost',
       title: won ? 'You win.' : 'Your fleet is sunk.',
       text: won ? 'All five enemy ships are on the seabed.' : 'The computer sank all five of your ships first.',

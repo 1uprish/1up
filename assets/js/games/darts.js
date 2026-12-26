@@ -264,7 +264,25 @@
     }
     stopLoop(); paintHud(); draw();
     if (!silent) UP.sfx(solo || pWon ? 'win' : 'lose');
-    UP.result({ mount: el.overlay, kicker: kicker, title: title, text: text, stats: stats, actions: [{ id: 'again', label: 'New leg', kind: 'primary' }] }).then(function (id) {
+    var lbResult;
+    if (solo) {
+      lbResult = {
+        metric: { label: 'Darts', value: S.dartsThrown, display: String(S.dartsThrown), hi: false },
+        variant: S.start + ' \u00B7 ' + (S.doubleOut ? 'Double out' : 'Straight out') + ' \u00B7 Solo',
+        details: [['Best for ' + S.start, String(bestFor(S.start, S.doubleOut))], ['Finish', S.doubleOut ? 'Double out' : 'Straight out']],
+        outcome: 'win',
+        excluded: false,
+      };
+    } else {
+      lbResult = {
+        metric: { label: 'Wins vs AI', value: wins, display: String(wins), hi: true },
+        variant: S.start + ' \u00B7 ' + (S.doubleOut ? 'Double out' : 'Straight out') + ' \u00B7 vs AI',
+        details: [['Your score', String(S.p)], ['AI score', String(S.ai)], ['Last leg', pWon ? 'Won' : 'Lost']],
+        outcome: pWon ? 'win' : 'loss',
+        excluded: false,
+      };
+    }
+    UP.result({ mount: el.overlay, result: lbResult, kicker: kicker, title: title, text: text, stats: stats, actions: [{ id: 'again', label: 'New leg', kind: 'primary' }] }).then(function (id) {
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
       if (id === 'again') newLeg(true);

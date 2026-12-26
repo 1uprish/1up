@@ -80,7 +80,7 @@ dist/                   ← build output (deploy this folder)
 | Per-game JS + CSS | 56 KB raw / 16 KB gzip (most stay under 44 / 12) | see build report |
 | Game page HTML | 56 KB raw | see build report |
 | Lazy data files | 240 KB raw each | largest: spelling-bee.json 229.9 KB |
-| First-visit core precache | 1600 KB raw / 340 KB gzip | 1373.8 KB / 273.5 KB (38 files) |
+| First-visit core precache | 1600 KB raw / 340 KB gzip | 1378.3 KB / 274.7 KB (38 files) |
 | Full offline shelf | 12 MB | 8.7 MB (421 files) |
 
 No page may add a third-party request, a raster image or an icon font. Social card and PWA icons are
@@ -151,6 +151,18 @@ npm run deploy      # build, deploy to Cloudflare Pages
   `scripts/leaderboard.sql`, Pages Functions in `functions/api/leaderboard/`). Once added, later
   results from that browser post their best automatically; the handle can be edited, and `/leaderboard/`
   links rows to `x.com/<handle>` or `instagram.com/<handle>`. API checks: `npm run test:api`.
+  The best score keeps the best ranked value, while each entry also stores small game **details**
+  (JSON `details` column, migration in `scripts/leaderboard-details.sql`; e.g. Othello `Record 1W·0D·0L`
+  and `Last game You 5 – 3 Computer`, Wordle accuracy/streak, Memory Match moves/time). Details refresh
+  on every result even when the best score does not improve, and each row on `/leaderboard/` shows them
+  under the handle plus a “Ranked by …” note for the board's metric. Games pass explicit metadata through
+  `UP.result({ result: { metric, variant, details, outcome, excluded } })` — Othello, Chess, Checkers,
+  Connect Four, Tic-Tac-Toe, Gomoku and Backgammon rank **Wins** per difficulty (seeded per-level local
+  records via `UP.lbLocal`, seeded from existing combined records); Othello 2 Players, local-only
+  Codenames and pass-and-play modes are excluded from global boards. Other edge cases: Dominoes (Wins vs
+  Computer), Ludo/Wild Cards (Wins vs bots by table size), Blade Duel (Best streak), Darts, 8-Ball Pool,
+  Typing Test/Race, Spelling Bee, Flag/Capital Quiz, Lights Out, Calcudoku, Battleship, Drift Circuit,
+  Kart Sprint, Hill Racer and others pass explicit variant labels. `best lap` ranks lower-is-better.
 - Time on 1UP is tracked locally (`1up:time`, `1up:time:days`, `1up:time:shelf`, `1up:streak`): the footer
   clock shows the current visit and all-time total, and `/scores/` adds time today, all time, visit streak,
   most-played shelf, a 12-week heatmap and local badges. “Erase local data” clears those too.

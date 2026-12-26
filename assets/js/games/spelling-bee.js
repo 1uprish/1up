@@ -427,6 +427,7 @@
       if (tok !== resultToken) return;
       UP.result({
         mount: el.overlay,
+        result: { variant: mode === 'daily' ? 'Daily' : 'Practice' },
         kicker: 'Queen Bee',
         title: 'Every word found.',
         text: 'You found all ' + p.w.length + ' words' + (pangs > 1 ? ', ' + pangs + ' of them pangrams,' : '') + ' for ' + score + ' points' + (score > puzzleStartBest ? ', a new best score.' : '.'),

@@ -156,7 +156,7 @@
     setStatus('Three laps done on ' + tr.name + '. Best lap ' + fmtT(S.bestSess) + ', total ' + fmtT(total) + '.');
     var tok = ++resultToken, from = S.track;
     UP.result({
-      mount: el.overlay, kicker: 'Time trial', title: S.recordBroken ? 'New track best.' : 'Three laps done.', text: txt,
+      mount: el.overlay, result: { variant: tracks[from].name }, kicker: 'Time trial', title: S.recordBroken ? 'New track best.' : 'Three laps done.', text: txt,
       stats: [['Best lap', fmtT(S.bestSess)], ['Total time', fmtT(total)], ['Track record', fmtT(rec)], ['Laps', String(LAPS)]],
       actions: [{ id: 'again', label: 'Race again', kind: 'primary' }, { id: 'next', label: 'Next track', kind: 'secondary' }]
     }).then(function (id) {

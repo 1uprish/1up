@@ -373,6 +373,7 @@
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
+      result: { variant: label },
       kicker: kicker,
       title: title,
       text: body,

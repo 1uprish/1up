@@ -187,7 +187,7 @@
     if (!silent) UP.sfx(perfect ? 'win' : 'lose');
     setStatus('Round complete. ' + correct + ' of ' + ROUND + ' correct. Score ' + S.score + '.');
     UP.result({
-      mount: el.overlay, kicker: perfect ? 'Perfect round' : 'Round complete · ' + missed + (missed === 1 ? ' miss' : ' misses'),
+      mount: el.overlay, result: { variant: REGION_LABEL[S.region] || 'All' }, kicker: perfect ? 'Perfect round' : 'Round complete · ' + missed + (missed === 1 ? ' miss' : ' misses'),
       title: perfect ? 'Ten out of ten.' : correct + ' of ' + ROUND + ' correct.',
       text: S.nb && S.ns ? 'New best score and streak.' : S.nb ? 'New best score.' : S.ns ? 'New best streak.' : (perfect ? 'Clean sweep. ' : '') + 'Best ' + UP.fmt.num(best) + '.',
       stats: [['Score', UP.fmt.num(S.score)], ['Correct', correct + ' / ' + ROUND], ['Best streak', String(run)]],

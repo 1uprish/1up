@@ -509,6 +509,28 @@
   /* ---------- state ---------- */
   var scores = { cpu: { w: 0, d: 0, l: 0 }, pvp: { w: 0, d: 0, l: 0 } };
   var mode = 'cpu', level = 'medium', flip = 0, rec = 0, gen = 0, pending = 0, lock = false, resultToken = 0, resultShown = false;
+
+  function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
+  function ensureLb() {
+    var cur = store.get('lb', null);
+    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
+    cur = {};
+    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    store.set('lb', cur);
+    return cur;
+  }
+  function lbResultFor(outcome) {
+    if (mode !== 'cpu') return { excluded: true, outcome: 'neutral' };
+    ensureLb();
+    var rec = UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
+    return {
+      metric: { label: 'Wins', value: rec.w, display: String(rec.w), hi: true },
+      variant: 'vs Computer \u00B7 ' + levelLabel(),
+      details: [['Record', rec.w + 'W \u00B7 ' + rec.d + 'D \u00B7 ' + rec.l + 'L'], ['Last result', outcome === 'win' ? 'Win' : outcome === 'loss' ? 'Loss' : 'Draw'], ['Moves', String(Math.ceil(hist.length / 2))]],
+      outcome: outcome,
+      excluded: false,
+    };
+  }
   var pos = null, hist = [], curMoves = [], curKey = '', sel = -1, lastFrom = -1, lastTo = -1, over = null, tabSq = 52;
   var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
   var promoOpen = false, promoMoves = null;
@@ -561,9 +583,11 @@
     if (hist.length) { var u = hist[hist.length - 1].u; lastFrom = sqAt(u.slice(0, 2)); lastTo = sqAt(u.slice(2, 4)); tabSq = lastTo; }
   }
   function recordStat(res) {
+    if (mode === 'cpu') ensureLb();
     var sc = scores[mode];
     if (!res.w) sc.d++; else if (res.w > 0) sc.w++; else sc.l++;
     store.set('stats', scores);
+    if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, !res.w ? 'draw' : res.w > 0 ? 'win' : 'loss');
   }
   function save() {
     store.set('state', { fen: toFen(pos), hist: hist, mode: mode, level: level, flip: flip, rec: rec, u: undosLeft });
@@ -690,8 +714,9 @@
     }
     var actions = [{ id: 'again', label: 'Play again', kind: 'primary' }];
     if (canUndo()) actions.push({ id: 'undo', label: 'Undo last move', kind: 'secondary' });
+    var lbResult = lbResultFor(!res.w ? 'draw' : res.w > 0 ? 'win' : 'loss');
     UP.result({
-      mount: el.overlay, kicker: kicker, title: title, text: text,
+      mount: el.overlay, kicker: kicker, title: title, text: text, result: lbResult,
       stats: [['Moves', String(Math.ceil(hist.length / 2))], mode === 'cpu' ? ['Your record', sc.w + 'W \u00b7 ' + sc.d + 'D \u00b7 ' + sc.l + 'L'] : ['White / Black wins', sc.w + ' / ' + sc.l]],
       actions: actions
     }).then(function (id) {

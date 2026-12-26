@@ -1,6 +1,6 @@
 /* Shared helpers for the /api/leaderboard/* Pages Functions. */
 
-export const LOWER_LABEL = /time|move|guess|mistake|error|swap|hint|shot|stroke|step|attempt|penalt|call|left|deadwood|et\b|reaction|position|accuracy|cards left|pegs left/i;
+export const LOWER_LABEL = /time|move|guess|mistake|error|swap|hint|shot|stroke|step|attempt|penalt|call|left|deadwood|et\b|lap\b|reaction|position|accuracy|cards left|pegs left/i;
 export const GAME_RE = /^[a-z0-9-]{1,48}$/;
 export const PLATFORMS = ['x', 'ig'];
 export const HANDLE_RE = /^[A-Za-z0-9._]{1,30}$/;
@@ -46,6 +46,30 @@ export function parseValue(raw) {
   const n = typeof raw === 'number' ? raw : Number(raw);
   if (!Number.isFinite(n) || n < 0 || n > 1e9) return null;
   return Math.round(n * 1000) / 1000;
+}
+
+/* Per-game detail rows shown under a board entry: [[label, value], ...].
+   Keep it small and plain text; names/values are escaped again on the page. */
+export function cleanDetails(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of raw) {
+    if (out.length >= 4) break;
+    if (!Array.isArray(item) || item.length < 2) continue;
+    const label = String(item[0] == null ? '' : item[0]).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28);
+    const value = String(item[1] == null ? '' : item[1]).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48);
+    if (!label || !value || /^[\u2013\u2014-]$/.test(value)) continue;
+    const key = label.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push([label, value]);
+  }
+  return out;
+}
+
+export function parseDetails(raw) {
+  try { return cleanDetails(JSON.parse(raw || '[]')); } catch (e) { return []; }
 }
 
 export function normalizeHandle(raw) {
@@ -113,7 +137,7 @@ export function profileOut(row) {
 export async function boardPayload(db, { game, variant, limit, token }) {
   const profile = await profileByToken(db, token);
   const rows = await db.prepare(
-    'SELECT p.id AS profile_id, p.platform, p.handle, s.value, s.rank_value, s.display, s.label, s.hi, s.updated_at ' +
+    'SELECT p.id AS profile_id, p.platform, p.handle, s.value, s.rank_value, s.display, s.label, s.hi, s.details, s.updated_at ' +
     'FROM scores s JOIN profiles p ON p.id = s.profile_id ' +
     'WHERE s.game = ? AND s.variant = ? ' +
     'ORDER BY s.rank_value ASC, s.updated_at ASC, p.id ASC LIMIT ?'
@@ -132,6 +156,7 @@ export async function boardPayload(db, { game, variant, limit, token }) {
       display: row.display,
       label: row.label,
       hi: !!row.hi,
+      details: parseDetails(row.details),
       updatedAt: Number(row.updated_at),
       isYou: !!(profile && Number(profile.id) === Number(row.profile_id)),
     };
@@ -139,7 +164,7 @@ export async function boardPayload(db, { game, variant, limit, token }) {
   let me = null;
   if (profile) {
     const mine = await db.prepare(
-      'SELECT value, rank_value, display, label, hi, updated_at FROM scores WHERE profile_id = ? AND game = ? AND variant = ?'
+      'SELECT value, rank_value, display, label, hi, details, updated_at FROM scores WHERE profile_id = ? AND game = ? AND variant = ?'
     ).bind(profile.id, game, variant).first();
     if (mine) {
       const better = await db.prepare(
@@ -153,6 +178,7 @@ export async function boardPayload(db, { game, variant, limit, token }) {
         display: mine.display,
         label: mine.label,
         hi: !!mine.hi,
+        details: parseDetails(mine.details),
         updatedAt: Number(mine.updated_at),
       };
     }

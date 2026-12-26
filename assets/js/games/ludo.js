@@ -174,8 +174,17 @@
     if (won) { var o = MODES[state.mode].filter(function (c) { return c !== 0; })[0]; rows.push([NAMES[o] + ' home', homeCount(o) + ' / 4']); }
     else rows.push(['Winning tokens home', homeCount(w) + ' / 4']);
     if (!silent) UP.sfx(won ? 'win' : 'lose');
+    var botsN = state.mode - 1;
+    var lbResult = {
+      metric: { label: 'Wins', value: stats.w, display: String(stats.w), hi: true },
+      variant: 'vs ' + botsN + ' bot' + (botsN === 1 ? '' : 's'),
+      details: [['Games', stats.w + 'W \u00B7 ' + Math.max(0, stats.p - stats.w) + 'L'], ['Last game', won ? 'You won' : NAMES[w] + ' won'], ['Your tokens home', homeCount(0) + ' / 4']],
+      outcome: won ? 'win' : 'loss',
+      excluded: false,
+    };
     UP.result({
       mount: dom.overlay,
+      result: lbResult,
       kicker: won ? 'Four tokens home' : 'Game over',
       title: won ? 'You win.' : NAMES[w] + ' wins.',
       text: won ? 'All four of your tokens reached home first.' : NAMES[w] + ' brought all four tokens home before you did.',

@@ -409,6 +409,16 @@
   text-transform: uppercase;
 }
 .lb-score { color: var(--ui-text); font-family: var(--font-mono); font-size: 0.875rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-detail {
+  grid-column: 2 / -1;
+  min-width: 0;
+  margin-top: -3px;
+  color: var(--ui-text-3);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
 .lb-foot { max-width: 72ch; margin: 0; color: var(--ui-text-2); font-size: 0.75rem; line-height: 1.5; }
 .lb-empty b { color: var(--ui-text-2); }
 

@@ -234,7 +234,7 @@
     setStatus('Finished ' + ord + ' of 4. Best lap ' + fmtT(S.bestSess) + ', total ' + fmtT(S.raceT) + '.');
     var tok = ++resultToken, from = S.track;
     UP.result({
-      mount: el.overlay, kicker: 'Chequered flag', title: ord + ' place.', text: txt,
+      mount: el.overlay, result: { variant: tracks[S.track].name }, kicker: 'Chequered flag', title: ord + ' place.', text: txt,
       stats: [['Position', ord + ' of 4'], ['Best lap', fmtT(S.bestSess)], ['Total time', fmtT(S.raceT)], ['Track best', fmtT(rec)]],
       actions: [{ id: 'again', label: 'Race again', kind: 'primary' }, { id: 'next', label: 'Next track', kind: 'secondary' }]
     }).then(function (id) {

@@ -390,8 +390,19 @@ if (r.why === 'stuck') text += ' Nobody could move; scored as it stood.';
 for (p = 0; p < m; p++) rows.push([NAMES[p], r.sc[p] + ' sq \u00b7 ' + r.rg[p] + ' reg \u00b7 max ' + r.lg[p]]);
 if (!silent) UP.sfx(you && w.length === 1 && w0 ? 'lose' : w.length > 1 ? 'ok' : 'win');
 var tok = ++rtok;
+var lbResult;
+if (m === 2 && S.rival === 'cpu') {
+  var oc = w.length > 1 ? 'draw' : w[0] === 0 ? 'win' : 'loss';
+  lbResult = {
+    metric: { label: 'Squares', value: r.sc[0], display: String(r.sc[0]), hi: true },
+    variant: 'vs Computer \u00B7 ' + S.diff.charAt(0).toUpperCase() + S.diff.slice(1),
+    details: [['Opponent', NAMES[1] + ' ' + r.sc[1] + ' sq'], ['Regions', r.rg[0] + ' reg \u00B7 max ' + r.lg[0]]],
+    outcome: oc,
+    excluded: false,
+  };
+} else lbResult = { excluded: true, outcome: 'neutral' };
 UP.result({
-mount: ov, kicker: (m === 2 ? 'Duel' : 'Three players') + ' \u00b7 finished', title: title, text: text, stats: rows,
+mount: ov, result: lbResult, kicker: (m === 2 ? 'Duel' : 'Three players') + ' \u00b7 finished', title: title, text: text, stats: rows,
 actions: [{ id: 'again', label: 'Rematch', kind: 'primary' }, { id: 'new', label: 'New game', kind: 'secondary' }]
 }).then(function (id) {
 if (tok !== rtok) return;

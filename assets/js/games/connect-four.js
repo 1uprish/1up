@@ -266,6 +266,28 @@
 
   var mode = 'cpu', level = 'medium';
   var scores = { cpu: { w: 0, d: 0, l: 0 }, pvp: { w: 0, d: 0, l: 0 } };
+
+  function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
+  function ensureLb() {
+    var cur = store.get('lb', null);
+    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
+    cur = {};
+    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    store.set('lb', cur);
+    return cur;
+  }
+  function lbResultFor(outcome) {
+    if (mode !== 'cpu') return { excluded: true, outcome: 'neutral' };
+    ensureLb();
+    var rec = UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
+    return {
+      metric: { label: 'Wins', value: rec.w, display: String(rec.w), hi: true },
+      variant: 'vs Computer \u00B7 ' + levelLabel(),
+      details: [['Record', rec.w + 'W \u00B7 ' + rec.d + 'D \u00B7 ' + rec.l + 'L'], ['Last result', outcome === 'win' ? 'Win' : outcome === 'loss' ? 'Loss' : 'Draw']],
+      outcome: outcome,
+      excluded: false,
+    };
+  }
   var board = zeros();
   var shown = zeros();
   var pieces = zeros();
@@ -371,11 +393,13 @@
       title = winner === 1 ? 'Red connects four.' : 'Yellow connects four.';
       text = 'Four in a row ' + dir + '.';
     }
+    var lbResult = lbResultFor(!winner ? 'draw' : winner === 1 ? 'win' : 'loss');
     UP.result({
       mount: el.overlay,
       kicker: kicker,
       title: title,
       text: text,
+      result: lbResult,
       stats: [[el.labW.textContent, String(sc.w)], ['Draws', String(sc.d)], [el.labL.textContent, String(sc.l)]],
       actions: [
         { id: 'again', label: 'New round', kind: 'primary' },
@@ -397,10 +421,12 @@
     winCells = cells || [];
     lock = true;
     var sc = scores[mode];
+    if (mode === 'cpu') ensureLb();
     if (win === 1) sc.w++;
     else if (!win) sc.d++;
     else sc.l++;
     saveScores();
+    if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, !win ? 'draw' : win === 1 ? 'win' : 'loss');
     render(animIdx);
     setStatus(endText());
     save();
@@ -608,6 +634,13 @@
   el.resetBtn.addEventListener('click', function () {
     scores[mode] = { w: 0, d: 0, l: 0 };
     saveScores();
+    if (mode === 'cpu') {
+      var lrec = store.get('lb', null);
+      if (lrec && typeof lrec === 'object') {
+        lrec.easy = { w: 0, d: 0, l: 0 }; lrec.medium = { w: 0, d: 0, l: 0 }; lrec.hard = { w: 0, d: 0, l: 0 };
+        store.set('lb', lrec);
+      }
+    }
     UP.sfx('tap');
     render(-1);
   });

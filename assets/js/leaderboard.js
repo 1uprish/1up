@@ -36,14 +36,35 @@
   function cleanVariant(raw) {
     return String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48);
   }
-  function variantFor(opts) {
+  function cleanDetails(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [], seen = {};
+    for (var i = 0; i < raw.length && out.length < 4; i++) {
+      var row = raw[i];
+      if (!row || row.length < 2) continue;
+      var label = String(row[0] == null ? '' : row[0]).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28);
+      var value = String(row[1] == null ? '' : row[1]).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48);
+      if (!label || !value || /^[\u2013\u2014-]$/.test(value)) continue;
+      var k = label.toLowerCase();
+      if (seen[k]) continue;
+      seen[k] = 1;
+      out.push([label, value]);
+    }
+    return out;
+  }
+  /* Variant chips: explicit game metadata first, then stats/kicker fallback. */
+  function variantFor(opts, info) {
+    if (info && info.variant) return cleanVariant(info.variant);
+    var res = (opts && opts.result) || {};
+    if (res.variant) return cleanVariant(res.variant);
+    if (opts && opts.variant) return cleanVariant(opts.variant);
     var stats = (opts && opts.stats) || [], map = {}, i, row, label, value;
     for (i = 0; i < stats.length; i++) {
       row = stats[i];
       if (!row) continue;
       label = String(row[0] || '').trim();
       value = String(row[1] || '').trim();
-      if (label) map[label] = value;
+      if (label) map[label.toLowerCase()] = value;
     }
     var parts = [], seen = {};
     function add(v) {
@@ -53,9 +74,28 @@
     var kicker = String((opts && opts.kicker) || '').trim();
     if (/^Daily\b/i.test(kicker)) add('Daily');
     else if (/^Practice\b/i.test(kicker)) add('Practice');
-    var fields = ['Grid', 'Difficulty', 'Board', 'Seats', 'Mode'];
-    for (i = 0; i < fields.length; i++) add(map[fields[i]]);
+    var fields = ['grid', 'difficulty', 'board', 'seats', 'mode', 'players', 'track', 'course'];
+    for (i = 0; i < fields.length; i++) if (map[fields[i]]) add(map[fields[i]]);
     return parts.join(' · ').slice(0, 48);
+  }
+  /* Row details: explicit game details first, otherwise the useful non-metric stat rows. */
+  function detailsFor(info) {
+    if (info && Array.isArray(info.details) && info.details.length) return cleanDetails(info.details);
+    var out = [], seen = {}, stats = (info && info.stats) || [], metric = (info && info.metric) || null;
+    var variantLabel = /^(grid|difficulty|board|seats|mode|players|track|course)$/i;
+    for (var i = 0; i < stats.length && out.length < 3; i++) {
+      var row = stats[i];
+      if (!row) continue;
+      var label = String(row[0] == null ? '' : row[0]).replace(/\s+/g, ' ').trim();
+      var value = String(row[1] == null ? '' : row[1]).replace(/\s+/g, ' ').trim();
+      if (!label || !value || /^[\u2013\u2014-]$/.test(value) || variantLabel.test(label)) continue;
+      if (metric && label.toLowerCase() === String(metric.label || '').toLowerCase()) continue;
+      var k = label.toLowerCase();
+      if (seen[k]) continue;
+      seen[k] = 1;
+      out.push([label, value]);
+    }
+    return cleanDetails(out);
   }
 
   /* ---------- local anonymous identity ---------- */
@@ -107,6 +147,7 @@
       value: meta.metric.value,
       display: meta.metric.display,
     };
+    if (meta.details && meta.details.length) body.details = meta.details;
     if (extra && extra.platform) body.platform = extra.platform;
     if (extra && extra.handle) body.handle = normalizeInput(extra.handle);
     return request('POST', '/api/leaderboard/submit', body, profile && profile.token);
@@ -403,9 +444,12 @@
 
   function attach(ctx) {
     if (!ctx || !ctx.panel || !ctx.slug || !ctx.info || !ctx.info.metric) return;
+    if (ctx.info.excluded) return;
     var metric = ctx.info.metric;
     if (typeof metric.value !== 'number' || !isFinite(metric.value) || !metric.label) return;
-    var meta = { slug: ctx.slug, variant: variantFor(ctx.opts || {}), metric: metric };
+    var variant = variantFor(ctx.opts || {}, ctx.info);
+    var details = detailsFor(ctx.info);
+    var meta = { slug: ctx.slug, variant: variant, metric: metric, details: details };
     var wrap = ctx.wrap || null;
     var host = el('div', 'result__lb');
     host.setAttribute('data-result-lb', '');
@@ -425,6 +469,37 @@
     }
   }
 
+  /* Per-variant local W-D-L records for game-specific boards (Othello, Chess,
+     Checkers, Connect Four, Tic-Tac-Toe, Gomoku). Keeps the leaderboard record
+     exact per difficulty/mode without changing each game's existing HUD saves. */
+  function lbLocalGet(store, key, bucket, seed) {
+    if (!store || !key || !bucket) return { w: 0, d: 0, l: 0 };
+    var rec = store.get(key, null);
+    rec = rec && typeof rec === 'object' && !Array.isArray(rec) ? rec : {};
+    var cur = rec[bucket];
+    if (!cur || typeof cur !== 'object') {
+      cur = seed ? { w: Math.max(0, Number(seed.w) || 0), d: Math.max(0, Number(seed.d) || 0), l: Math.max(0, Number(seed.l) || 0) } : { w: 0, d: 0, l: 0 };
+      rec[bucket] = cur;
+      store.set(key, rec);
+    }
+    return { w: Math.max(0, Number(cur.w) || 0), d: Math.max(0, Number(cur.d) || 0), l: Math.max(0, Number(cur.l) || 0) };
+  }
+  function lbLocalAdd(store, key, bucket, outcome, seed) {
+    var rec = store.get(key, null);
+    rec = rec && typeof rec === 'object' && !Array.isArray(rec) ? rec : {};
+    var cur = rec[bucket];
+    if (!cur || typeof cur !== 'object') {
+      cur = seed ? { w: Math.max(0, Number(seed.w) || 0), d: Math.max(0, Number(seed.d) || 0), l: Math.max(0, Number(seed.l) || 0) } : { w: 0, d: 0, l: 0 };
+    }
+    cur = { w: Math.max(0, Number(cur.w) || 0), d: Math.max(0, Number(cur.d) || 0), l: Math.max(0, Number(cur.l) || 0) };
+    if (outcome === 'win') cur.w++;
+    else if (outcome === 'draw') cur.d++;
+    else if (outcome === 'loss') cur.l++;
+    rec[bucket] = cur;
+    store.set(key, rec);
+    return cur;
+  }
+
   UP.leaderboard = {
     profile: readProfile,
     saveProfile: writeProfile,
@@ -436,6 +511,8 @@
     profileUrl: profileUrl,
     boardHref: boardHref,
     variantFor: variantFor,
+    detailsFor: detailsFor,
+    cleanDetails: cleanDetails,
     submitResult: submitResult,
     updateProfile: updateProfile,
     getBoard: getBoard,
@@ -444,4 +521,5 @@
     closeSheet: closeSheet,
     attach: attach,
   };
+  UP.lbLocal = { get: lbLocalGet, add: lbLocalAdd };
 })();

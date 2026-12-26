@@ -62,6 +62,13 @@
   function setStatus(t) { el.status.textContent = t; }
   function clearResult() { resultToken++; resultShown = false; el.overlay.replaceChildren(); }
   function saveTally() { store.set('tally', { p1: tally.p1, p2: tally.p2, d: tally.d }); }
+  function ensureLb() {
+    var cur = store.get('lb', null);
+    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
+    cur = { cpu: { w: tally.p1, d: tally.d, l: tally.p2 } };
+    store.set('lb', cur);
+    return cur;
+  }
   function nameOf(who) { return mode === 'cpu' ? (who === 1 ? 'You' : 'Computer') : 'Player ' + who; }
   function winsPhrase(who) { return mode === 'cpu' && who === 1 ? 'You win' : nameOf(who) + ' wins'; }
   function leftEnd() { return chain.length ? chain[0].a : -1; }
@@ -347,8 +354,21 @@
       title = 'Domino out.';
       text = nm + ' played the last tile. The opponent had ' + pipStr(winner === 1 ? p2 : p1) + ' left in hand.';
     }
+    var lbResult;
+    if (mode === 'cpu') {
+      ensureLb();
+      var lrec = UP.lbLocal.get(store, 'lb', 'cpu') || { w: 0, d: 0, l: 0 };
+      var oc = reason === 'tie' ? 'draw' : winner === 1 ? 'win' : 'loss';
+      lbResult = {
+        metric: { label: 'Wins', value: lrec.w, display: String(lrec.w), hi: true },
+        variant: 'vs Computer',
+        details: [['Rounds', lrec.w + 'W \u00B7 ' + lrec.l + 'L \u00B7 ' + lrec.d + 'D'], ['Last round', 'You ' + p1 + ' \u00B7 Computer ' + p2 + ' pips left']],
+        outcome: oc,
+        excluded: false,
+      };
+    } else lbResult = { excluded: true, outcome: 'neutral' };
     UP.result({
-      mount: el.overlay, kicker: kicker, title: title, text: text,
+      mount: el.overlay, kicker: kicker, title: title, text: text, result: lbResult,
       stats: [
         [mode === 'cpu' ? 'Your pips left' : 'Player 1 pips left', String(p1)],
         [mode === 'cpu' ? 'Computer pips left' : 'Player 2 pips left', String(p2)],
@@ -369,10 +389,12 @@
     roundOver = true; winner = w; reason = why; lock = true; selected = -1; snapPending = false;
     if (!recorded) {
       recorded = true;
+      if (mode === 'cpu') ensureLb();
       if (why === 'tie') tally.d++;
       else if (w === 1) tally.p1++;
       else if (w === 2) tally.p2++;
       saveTally();
+      if (mode === 'cpu') UP.lbLocal.add(store, 'lb', 'cpu', why === 'tie' ? 'draw' : w === 1 ? 'win' : 'loss');
     }
     save(); render(); setStatus(endText());
     UP.sfx(why === 'tie' || !w ? 'move' : mode === 'cpu' && w === 2 ? 'lose' : 'win');

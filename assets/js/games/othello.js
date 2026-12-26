@@ -212,6 +212,18 @@
   var turn = 1, over = false, winner = 0, lock = false, hints = true;
   var pending = 0, gen = 0, resultToken = 0, resultShown = false, aiJob = 0;
 
+  /* Per-level vs-Computer records for the leaderboard. The old combined record
+     migrates once into the current level so existing history is not lost. */
+  function ensureLb() {
+    var cur = store.get('lb', null);
+    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
+    cur = {};
+    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    store.set('lb', cur);
+    return cur;
+  }
+  function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
+
   function pause(ms) { return UP.reducedMotion() ? 0 : ms; }
   function setStatus(text) { el.status.textContent = text; }
 
@@ -318,11 +330,26 @@
       title = winner === 1 ? 'Black takes the board.' : 'White takes the board.';
       text = winner === 1 ? 'Black finishes with ' + b + ' discs to ' + w + '.' : 'White finishes with ' + w + ' discs to ' + b + '.';
     }
+    var lbResult;
+    if (mode === 'cpu') {
+      ensureLb();
+      var lrec = UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
+      lbResult = {
+        metric: { label: 'Wins', value: lrec.w, display: String(lrec.w), hi: true },
+        variant: 'vs Computer · ' + levelLabel(),
+        details: [['Record', lrec.w + 'W \u00B7 ' + lrec.d + 'D \u00B7 ' + lrec.l + 'L'], ['Last game', 'You ' + b + ' \u2013 ' + w + ' Computer']],
+        outcome: winner === 1 ? 'win' : winner === 2 ? 'loss' : 'draw',
+        excluded: false
+      };
+    } else {
+      lbResult = { excluded: true, outcome: 'neutral' };
+    }
     UP.result({
       mount: el.overlay,
       kicker: kicker,
       title: title,
       text: text,
+      result: lbResult,
       stats: [
         [mode === 'cpu' ? 'Your discs' : 'Black discs', String(b)],
         [mode === 'cpu' ? 'Computer discs' : 'White discs', String(w)],
@@ -349,10 +376,12 @@
     winner = b > w ? 1 : w > b ? 2 : 0;
     if (!skipScore) {
       var sc = scores[mode];
+      if (mode === 'cpu') ensureLb();
       if (winner === 1) sc.w++;
       else if (!winner) sc.d++;
       else sc.l++;
       saveScores();
+      if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, winner === 1 ? 'win' : winner === 2 ? 'loss' : 'draw');
     }
     render(null);
     setStatus(endText());
@@ -571,6 +600,13 @@
   el.resetBtn.addEventListener('click', function () {
     scores[mode] = { w: 0, d: 0, l: 0 };
     saveScores();
+    if (mode === 'cpu') {
+      var lrec = store.get('lb', null);
+      if (lrec && typeof lrec === 'object') {
+        lrec.easy = { w: 0, d: 0, l: 0 }; lrec.medium = { w: 0, d: 0, l: 0 }; lrec.hard = { w: 0, d: 0, l: 0 };
+        store.set('lb', lrec);
+      }
+    }
     UP.sfx('tap');
     render(null);
   });

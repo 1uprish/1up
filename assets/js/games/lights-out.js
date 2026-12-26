@@ -158,6 +158,7 @@
     if (history.length && undosLeft > 0) acts.push({ id: 'undo', label: 'Undo last press', kind: 'secondary' });
     UP.result({
       mount: el.overlay,
+      result: { variant: d },
       kicker: d + ' cleared',
       title: 'All lamps off.',
       text: text,

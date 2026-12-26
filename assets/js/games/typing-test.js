@@ -279,6 +279,7 @@
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
+      result: { variant: mode + 's' },
       kicker: (isBest ? 'New best · ' : "Time's up · ") + mode + 's',
       title: wpm + ' WPM',
       text: isBest ? (prev ? 'Previous best for ' + mode + ' seconds was ' + prev + ' WPM.' : 'First result for ' + mode + ' seconds.') : '',

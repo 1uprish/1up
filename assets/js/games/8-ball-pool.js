@@ -279,8 +279,19 @@
   function showResult(kicker, text) {
     var winner = S.winner, tok = ++resultToken;
     var rows = S.mode === 'ai' ? [['Wins vs AI', String(wins)], ['Losses vs AI', String(losses)]] : [['Mode', '2 players'], ['Winner', pname(winner)]];
+    var lbResult;
+    if (S.mode === 'ai') {
+      var won = winner === 0;
+      lbResult = {
+        metric: { label: 'Wins vs AI', value: wins, display: String(wins), hi: true },
+        variant: 'vs AI',
+        details: [['Losses vs AI', String(losses)], ['Last game', won ? 'Won' : 'Lost']],
+        outcome: won ? 'win' : 'loss',
+        excluded: false,
+      };
+    } else lbResult = { excluded: true, outcome: 'neutral' };
     UP.result({
-      mount: el.overlay, kicker: kicker,
+      mount: el.overlay, result: lbResult, kicker: kicker,
       title: winLabel(winner),
       text: text,
       stats: rows,

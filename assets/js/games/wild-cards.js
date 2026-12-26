@@ -195,8 +195,28 @@
       UP.sfx(winner === 0 ? 'win' : 'lose');
     } else { save(); paint(); }
     var tok = ++resultToken, youWin = winner === 0, left = G.hands[0].length;
+    /* Per-bot-table wins/losses, so the 2-, 3- and 4-player tables are separate boards. */
+    var rKey = String(G.botCount), recAll = store.get('rec', null);
+    var prevWins = Math.max(0, wins - (!loaded && youWin ? 1 : 0));
+    var prevPlayed = Math.max(0, played - (loaded ? 0 : 1));
+    var seed = { w: prevWins, d: 0, l: Math.max(0, prevPlayed - prevWins) };
+    var lrec;
+    if (!recAll || typeof recAll !== 'object' || !recAll[rKey]) {
+      lrec = UP.lbLocal.get(store, 'rec', rKey, seed);
+      if (!loaded) lrec = UP.lbLocal.add(store, 'rec', rKey, youWin ? 'win' : 'loss');
+    } else {
+      lrec = !loaded ? UP.lbLocal.add(store, 'rec', rKey, youWin ? 'win' : 'loss') : (UP.lbLocal.get(store, 'rec', rKey) || { w: 0, d: 0, l: 0 });
+    }
+    var lbResult = {
+      metric: { label: 'Wins', value: lrec.w, display: String(lrec.w), hi: true },
+      variant: 'vs ' + G.botCount + ' bot' + (G.botCount === 1 ? '' : 's'),
+      details: [['Record', lrec.w + 'W \u00B7 ' + lrec.l + 'L'], ['Last game', youWin ? 'You won' : 'Bot ' + winner + ' won'], ['Your cards left', String(left)]],
+      outcome: youWin ? 'win' : 'loss',
+      excluded: false,
+    };
     UP.result({
       mount: el.overlay,
+      result: lbResult,
       kicker: youWin ? 'Round won' : 'Round lost',
       title: youWin ? 'You win.' : 'Bot ' + winner + ' wins.',
       text: youWin ? 'You emptied your hand first and collected the win.' : 'Bot ' + winner + ' emptied their hand first. You had ' + left + ' card' + (left === 1 ? '' : 's') + ' left.',

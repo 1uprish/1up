@@ -36,6 +36,14 @@
   var best = Math.max(0, Number(store.get('best', 0)) || 0), savedBest = best;
   var wins = Math.max(0, Number(store.get('wins', 0)) || 0);
   var S = null, lastT = 0, resultToken = 0, frozen = false, PC = null, PCd = null, raf = 0, cssW = 0;
+  function lbResult(outcome, streakNow, oppNum) {
+    return {
+      metric: { label: 'Best streak', value: best, display: String(best), hi: true },
+      details: [['Total wins', String(wins)], ['Streak', String(streakNow)], ['Opponent', (oppNum + 1) + ' of 5']],
+      outcome: outcome,
+      excluded: false,
+    };
+  }
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function overlayOpen() { return el.overlay.childElementCount > 0; }
@@ -195,6 +203,7 @@
       setStatus('Bout won. Next opponent: ' + nextName + '.');
       UP.result({
         mount: el.overlay, kicker: 'Bout ' + (S.opp + 1) + ' won', title: S.foe.name + ' is down.',
+        result: lbResult('win', streakNow, S.opp),
         text: 'You recover 28 health. Next up: ' + nextName + '.',
         stats: [['Streak', String(streakNow)], ['Best streak', String(best)], ['Health', S.p.hp + ' of 100']],
         actions: [{ id: 'next', label: 'Next opponent', kind: 'primary' }, { id: 'quit', label: 'End run', kind: 'ghost' }]
@@ -208,6 +217,7 @@
       setStatus('Gauntlet cleared. Streak ' + streakNow + '.');
       UP.result({
         mount: el.overlay, kicker: 'Gauntlet cleared', title: 'Five for five.',
+        result: lbResult('win', streakNow, 4),
         text: 'You beat all five opponents in gauntlet ' + S.cycle + ' and recover 28 health. Your streak stands at ' + streakNow + '.',
         stats: [['Streak', String(streakNow)], ['Best streak', String(best)], ['Total wins', String(wins)]],
         actions: [{ id: 'next', label: 'Next gauntlet', kind: 'primary' }, { id: 'reset', label: 'New run', kind: 'secondary' }]
@@ -227,6 +237,7 @@
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay, kicker: 'Duel lost', title: 'Beaten by ' + S.foe.name + '.',
+      result: lbResult('loss', lost, opp),
       text: 'Your streak of ' + lost + ' ends here. Try again with full health and an empty streak.',
       stats: [['Best streak', String(best)], ['Total wins', String(wins)], ['Opponent', (opp + 1) + ' of 5']],
       actions: [{ id: 'again', label: 'Try again', kind: 'primary' }, { id: 'close', label: 'View arena', kind: 'ghost' }]

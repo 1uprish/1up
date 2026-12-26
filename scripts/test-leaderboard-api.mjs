@@ -91,5 +91,26 @@ ok((await call(submit, '/api/leaderboard/submit', 'POST', { game: '2048', varian
 ok((await call(board, '/api/leaderboard?game=BAD%20GAME', 'GET')).status === 400, 'invalid game slug is rejected');
 ok((await call(submit, '/api/leaderboard/submit', 'POST', { game: '2048', variant: '', label: 'Score', value: 9000000000, display: 'x', platform: 'x', handle: 'x' })).status === 400, 'out-of-range score is rejected');
 
+/* ---- per-game details + per-variant ranking (Othello: Wins by difficulty) ---- */
+const othEasy = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'othello', variant: 'vs Computer · Easy', label: 'Wins', value: 0, display: '0', details: [['Record', '0W · 0D · 6L'], ['Last game', 'You 28 – 36 Computer']], platform: 'x', handle: 'oth_easy' });
+const othMedium = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'othello', variant: 'vs Computer · Medium', label: 'Wins', value: 2, display: '2', details: [['Record', '2W · 1D · 3L'], ['Last game', 'You 40 – 24 Computer']], platform: 'x', handle: 'oth_med' });
+const othTok = othMedium.body.token;
+ok(othEasy.status === 200 && othEasy.body.score.details.length === 2 && othEasy.body.score.details[0][0] === 'Record' && othEasy.body.score.hi === true, 'details are stored with the first score (Wins ranks higher-is-better)');
+const othWorse = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'othello', variant: 'vs Computer · Medium', label: 'Wins', value: 1, display: '1', details: [['Record', '2W · 1D · 4L'], ['Last game', 'You 20 – 44 Computer']] }, othTok);
+const othBoard = await call(board, '/api/leaderboard?game=othello&variant=' + encodeURIComponent('vs Computer · Medium'), 'GET', null, othTok);
+const othEasyBoard = await call(board, '/api/leaderboard?game=othello&variant=' + encodeURIComponent('vs Computer · Easy'), 'GET');
+ok(othBoard.body.total === 1 && othEasyBoard.body.total === 1 && othBoard.body.entries[0].display === '2' && othBoard.body.entries[0].handle === 'oth_med', 'difficulty variants keep separate Othello boards');
+ok(othWorse.body.ok && othWorse.body.improved === false && othBoard.body.entries[0].display === '2' && othBoard.body.entries[0].details[0][1] === '2W · 1D · 4L' && othBoard.body.me.details[1][1] === 'You 20 – 44 Computer', 'a non-best result keeps the best score but refreshes details on the board and me');
+const dirtyDetails = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'othello', variant: 'vs Computer · Hard', label: 'Wins', value: 1, display: '1', details: [['A', '1'], ['a', 'dup'], ['', 'skip'], ['B', ''], ['C', '3'], ['D', '4'], ['E', '5']], platform: 'x', handle: 'oth_dirty' });
+ok(dirtyDetails.body.score.details.length === 4 && dirtyDetails.body.score.details[0][0] === 'A' && dirtyDetails.body.score.details.every((d) => d[1] !== ''), 'details are de-duplicated, trimmed to 4 rows and drop empty entries');
+const badDetails = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'othello', variant: 'vs Computer · Hard', label: 'Wins', value: 2, display: '2', details: 'not-an-array' }, dirtyDetails.body.token);
+ok(badDetails.status === 200 && badDetails.body.score.details.length === 0, 'a malformed details payload is ignored without rejecting the score');
+const climb = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'kart-sprint', variant: 'Meadow Mile', label: 'Best lap', value: 31.2, display: '0:31.2', platform: 'x', handle: 'kart_a' });
+const climb2 = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'kart-sprint', variant: 'Meadow Mile', label: 'Best lap', value: 29.8, display: '0:29.8' }, climb.body.token);
+const kartBoard = await call(board, '/api/leaderboard?game=kart-sprint&variant=Meadow%20Mile', 'GET');
+ok(climb.body.score.hi === false && climb2.body.improved && kartBoard.body.entries[0].display === '0:29.8', 'lap-time metrics rank lower-is-better');
+const trackB = await call(submit, '/api/leaderboard/submit', 'POST', { game: 'kart-sprint', variant: 'Harbour Bend', label: 'Best lap', value: 35, display: '0:35.0' }, climb.body.token);
+ok(trackB.body.improved && trackB.body.total === 1 && (await call(meta, '/api/leaderboard/meta?game=kart-sprint', 'GET')).body.variants.length === 2, 'tracks with different names get separate variants via meta');
+
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll leaderboard API checks passed.');
 process.exit(failures ? 1 : 0);

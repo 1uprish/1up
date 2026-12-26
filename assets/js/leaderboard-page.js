@@ -124,11 +124,17 @@
     var total = Number(data.total) || 0;
     var name = gameName(state.slug);
     el.count.textContent = (variant ? variant + ' · ' : '') + total + ' player' + (total === 1 ? '' : 's');
-    el.note.hidden = true;
+    var first = entries[0];
+    if (first && first.label) {
+      el.note.hidden = false;
+      el.note.textContent = 'Ranked by ' + first.label + (first.hi ? ' (higher is better)' : ' (lower is better)') + ' · latest result details under each player.';
+    } else {
+      el.note.hidden = true;
+    }
     el.empty.hidden = entries.length > 0;
     if (!entries.length) {
       el.empty.replaceChildren();
-      el.empty.appendChild(mk('p', 'lb-empty__text', 'No scores yet. Finish a game and tap Add to leaderboard to be first.'));
+      el.empty.appendChild(mk('p', 'lb-empty__text', 'No scores yet. Local scores stay on this device until you finish a game and add your handle on the result card.'));
       var cta = mk('a', 'btn btn--primary btn--sm lb-empty__cta', 'Play ' + name);
       var g0 = bySlug[state.slug];
       cta.href = g0 ? g0.url : '/games/';
@@ -142,6 +148,10 @@
       if (e.isYou) who.appendChild(mk('span', 'lb-you', 'you'));
       li.appendChild(who);
       li.appendChild(mk('span', 'lb-score', e.display));
+      var det = Array.isArray(e.details) && e.details.length
+        ? e.details.map(function (d) { return (d[0] ? d[0] + ': ' : '') + d[1]; }).join(' · ')
+        : '';
+      if (det) li.appendChild(mk('span', 'lb-detail', det));
       el.list.appendChild(li);
     });
     renderMe();

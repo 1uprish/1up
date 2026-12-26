@@ -678,6 +678,48 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
 }
 
 /* ------------------------------------------------------------------ */
+/* 4d. Per-game boards: Othello Wins by difficulty + details           */
+/* ------------------------------------------------------------------ */
+{
+  const octx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const op = await octx.newPage();
+  const oerrs = [];
+  op.on('pageerror', (e) => oerrs.push(String(e)));
+  const OKEY = '1up:v1:othello:';
+  const idleOthello = () => op.waitForFunction(() => typeof window.__otIdle !== 'function' || window.__otIdle(), null, { timeout: 8000 });
+  await op.goto(url + '/games/othello/', { waitUntil: 'networkidle' });
+  await idleOthello();
+  await op.evaluate(({ KEY, board }) => {
+    ['lb', 'state', 'scores', 'hints'].forEach((k) => localStorage.removeItem(KEY + k));
+    localStorage.setItem(KEY + 'state', JSON.stringify({ mode: 'cpu', level: 'hard', board, turn: 1 }));
+    localStorage.setItem(KEY + 'scores', JSON.stringify({ cpu: { w: 0, d: 0, l: 0 }, pvp: { w: 0, d: 0, l: 0 } }));
+  }, { KEY: OKEY, board: [...'0221000000000000000000000000000000000000000001000000200010000000'].map(Number) });
+  await op.reload({ waitUntil: 'networkidle' });
+  await idleOthello();
+  await op.waitForTimeout(80);
+  await op.locator('[data-game="othello"] .ot-cell[data-i="0"]').tap();
+  await op.waitForSelector('.result__panel');
+  ok(await op.locator('.result__topbar [data-lb-add]').isVisible(), 'Othello result offers Add to leaderboard');
+  await op.locator('.result__topbar [data-lb-add]').tap();
+  await op.waitForSelector('.lb-sheet');
+  await op.fill('[data-lb-handle]', 'othello_e2e');
+  await op.locator('.lb-sheet button[type="submit"]').tap();
+  await op.waitForSelector('.result__lb.is-joined .result__lb-rank');
+  ok((await op.locator('.result__lb-who').textContent()).includes('@othello_e2e'), 'Othello score joins the Hard board');
+  await op.goto(url + '/leaderboard/?game=othello&variant=' + encodeURIComponent('vs Computer · Hard'), { waitUntil: 'networkidle' });
+  await op.waitForSelector('.lb-row.is-me');
+  ok((await op.locator('.lb-row.is-me .lb-score').textContent()) === '1' && (await op.locator('.lb-row.is-me .lb-detail').textContent()).includes('Record: 1W · 0D · 0L'), 'Othello board shows Wins, record and last-game details');
+  ok((await op.locator('[data-lb-note]').textContent()).includes('Ranked by Wins') && (await op.locator('.lb-chip').first().textContent()) === 'vs Computer · Hard', 'Othello board is ranked by Wins with a Hard variant chip');
+  await op.goto(url + '/games/othello/', { waitUntil: 'networkidle' });
+  await op.evaluate(({ KEY, board }) => localStorage.setItem(KEY + 'state', JSON.stringify({ mode: 'pvp', level: 'medium', board, turn: 1 })), { KEY: OKEY, board: [...'2111111111111211111111101122212212121222121122221222222212222222'].map(Number) });
+  await op.reload({ waitUntil: 'networkidle' });
+  await op.waitForSelector('.result__panel');
+  ok((await op.locator('.result__lb, [data-lb-add]').count()) === 0, 'Othello 2 Players result is excluded from the global board');
+  ok(oerrs.length === 0, 'Othello leaderboard flow had no page errors' + (oerrs.length ? ' → ' + oerrs[0] : ''));
+  await octx.close();
+}
+
+/* ------------------------------------------------------------------ */
 /* 5. Dark mode screenshots                                            */
 /* ------------------------------------------------------------------ */
 const dark = await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'dark', reducedMotion: 'no-preference' });

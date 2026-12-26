@@ -52,7 +52,7 @@
   };
   var LOWER_GAME = { hearts: /^you$/i, rummy: /^you$/i, darts: /^darts$/i, 'snakes-and-ladders': /^rolls$/i };
 
-  var LOWER_LABEL = /time|move|guess|mistake|error|swap|hint|shot|stroke|step|attempt|penalt|call|left|deadwood|et\b|reaction|position|accuracy|cards left|pegs left/i;
+  var LOWER_LABEL = /time|move|guess|mistake|error|swap|hint|shot|stroke|step|attempt|penalt|call|left|deadwood|et\b|lap\b|reaction|position|accuracy|cards left|pegs left/i;
   var SKIP_LABEL = /^(best\b|best time|best moves|best left|best clean|best any|best streak|best wave|your record|wins?\b|losses?\b|losses vs|draws?\b|streak\b|win rate|played\b|games won|games played|games finished|difficulty|grid|board|mode|winner|reason|answer|puzzle|rack|country|record|hands played|deals played|track best|best lap|best ·|red left|blue left|cages|pairs|squares|high card|your record|serve|phase)/i;
 
   function parseTime(s) {
@@ -132,9 +132,19 @@
   }
 
   function extract(slug, opts) {
-    var metric = metricFromRows(slug, opts && opts.stats) || (opts && opts.result && opts.result.metric ? opts.result.metric : null);
-    var outcome = outcomeOf(opts);
-    return { slug: slug, metric: metric, outcome: outcome, scope: opts && opts.scope ? String(opts.scope) : '', title: opts && opts.title, kicker: opts && opts.kicker, text: opts && opts.text, stats: (opts && opts.stats) || [] };
+    var res = (opts && opts.result) || {};
+    /* A game can state its leaderboard contract explicitly (metric, variant,
+       details, outcome, excluded); otherwise fall back to the stat rows. */
+    var metric = res.metric || metricFromRows(slug, opts && opts.stats) || null;
+    var outcome = res.outcome || outcomeOf(opts);
+    return {
+      slug: slug, metric: metric, outcome: outcome, scope: opts && opts.scope ? String(opts.scope) : '',
+      title: opts && opts.title, kicker: opts && opts.kicker, text: opts && opts.text,
+      stats: (opts && opts.stats) || [],
+      variant: res.variant != null ? String(res.variant) : '',
+      details: Array.isArray(res.details) ? res.details : null,
+      excluded: !!res.excluded,
+    };
   }
 
   function fmtGap(metric, gap) {
@@ -335,7 +345,7 @@
       }
       var topbar = doc.createElement('div');
       topbar.className = 'result__topbar';
-      var lbReady = !!(UP.leaderboard && typeof UP.leaderboard.attach === 'function' && info.metric);
+      var lbReady = !!(UP.leaderboard && typeof UP.leaderboard.attach === 'function' && info.metric && !info.excluded);
       if (pills.length) {
         var pillBox = doc.createElement('div');
         pillBox.className = 'result__pills';
