@@ -12,11 +12,10 @@ export default {
   howTo: [
     'Tap the honeycomb letters or type on a keyboard to build a word of four letters or more.',
     'Every word must contain the centre letter and use only the seven letters on the comb. Letters can be repeated as often as you like.',
-    'Press Enter to submit. Four-letter words score 1 point, longer words score 1 point per letter, and a pangram (a word using all seven letters) earns 7 extra points.',
+    'Press Enter to submit. Four-letter words score 1 point, longer words score 1 point per letter, and a pangram (a word using all seven letters) earns 7 extra points. With A in the centre, BANANA is valid because it contains A and uses only comb letters.',
     'Your score moves a rank ladder from Beginner through Genius to Queen Bee. The total number of words stays hidden until you reach Queen Bee.',
     'Shuffle rearranges the six outer letters, Delete removes the last letter, Clear empties the word, and New puzzle opens another practice hive.',
     'Daily changes with the local date, the same for everyone; Practice draws a fresh hive on demand.',
-    'Example: with A in the centre, BANANA is valid because it contains A and uses only comb letters. A word that uses all seven letters earns the 7-point pangram bonus.',
   ],
   tips: [
     'Look for the pangram early. A single seven-letter word is worth its length plus seven, which is often enough to jump two ranks at once.',

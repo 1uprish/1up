@@ -58,6 +58,8 @@ export default async function ({ page, ok, shot }) {
   await page.locator('.result__actions button', { hasText: 'View board' }).click();
   await page.waitForTimeout(40);
   ok((await page.locator('.ms-row').count()) === 10 && (await txt('[data-ms-left]')) === '0', 'view board shows all ten rows and 0 guesses left');
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.ms-color'); await page.waitForTimeout(80);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).done === true && (await S()).dismissed === true, 'a dismissed result does not return after reload');
   // reload persistence
   await craft(page, 't-craft', { state: { secret: [0, 1, 2, 3], guesses: [{ guess: [0, 1, 3, 4], exact: 2, misplaced: 1 }], current: [5], done: false, won: false, elapsed: 0, started: true }, stats: { best: 2, wins: 1 } });
   await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.ms-color');

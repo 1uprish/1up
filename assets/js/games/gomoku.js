@@ -9,13 +9,22 @@
   var S = null, timer = 0, stats = { w: 0, l: 0, d: 0 }, cur = 112;
   function levelLabel() { var l = S && S.level ? S.level : 'medium'; return l.charAt(0).toUpperCase() + l.slice(1); }
   function ensureLb() {
-    var c = store.get('lb', null);
-    if (c && typeof c === 'object' && !Array.isArray(c)) return c;
-    c = {};
-    var bucket = S && S.mode === 'cpu' ? S.level : 'medium';
-    c[bucket] = { w: stats.w, d: stats.d, l: stats.l };
-    store.set('lb', c);
+    var c = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { w: stats.w, d: stats.d, l: stats.l };
+    if (!c || typeof c !== 'object' || Array.isArray(c) || !src || typeof src !== 'object' || src.w !== s.w || src.d !== s.d || src.l !== s.l) {
+      c = {};
+      var bucket = S && S.mode === 'cpu' ? S.level : 'medium';
+      c[bucket] = { w: s.w, d: s.d, l: s.l };
+      store.set('lb', c);
+      store.set('lbSrc', { w: s.w, d: s.d, l: s.l });
+    }
     return c;
+  }
+  function syncLbSrc() { store.set('lbSrc', { w: stats.w, d: stats.d, l: stats.l }); }
+  function hudRecord() {
+    if (!S || S.mode !== 'cpu') return { w: stats.w, d: stats.d, l: stats.l };
+    ensureLb();
+    return UP.lbLocal.get(store, 'lb', S.level) || { w: 0, d: 0, l: 0 };
   }
   function lbResult(outcome) {
     if (!S || S.mode !== 'cpu') return { excluded: true, outcome: 'neutral' };
@@ -81,7 +90,7 @@
   }
   function paint() {
     el.turn.textContent = S.over ? (S.winner === 1 ? 'Black wins' : S.winner === 2 ? 'White wins' : 'Draw') : (S.turn === 1 ? 'Black' : 'White');
-    el.wins.textContent = String(stats.w); el.losses.textContent = String(stats.l); el.draws.textContent = String(stats.d);
+    var hr = hudRecord(); el.wins.textContent = String(hr.w); el.losses.textContent = String(hr.l); el.draws.textContent = String(hr.d);
     el.modes.forEach(function (b) { var on = b.getAttribute('data-gk-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     el.levels.forEach(function (b) { var on = b.getAttribute('data-gk-level') === S.level; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = S.mode !== 'cpu'; });
     UP.undoUi(el.undo, S.undos, S.history.length > 0, false);
@@ -93,6 +102,7 @@
       if (winner === 1) stats.w++; else if (winner === 2) stats.l++; else stats.d++;
       store.set('stats', stats);
       UP.lbLocal.add(store, 'lb', S.level, winner === 1 ? 'win' : winner === 2 ? 'loss' : 'draw');
+      syncLbSrc();
     }
   }
   function unrecord(winner) {
@@ -105,6 +115,7 @@
       b[k] = Math.max(0, (Number(b[k]) || 0) - 1);
       store.set('lb', cur);
     }
+    syncLbSrc();
   }
   function endGame(winner) {
     S.over = true; S.winner = winner;
@@ -114,7 +125,7 @@
     save(); paint();
     var title = S.mode === 'cpu' ? (winner === 1 ? 'You win.' : winner === 2 ? 'Computer wins.' : 'Draw.') : (winner === 1 ? 'Black wins.' : winner === 2 ? 'White wins.' : 'Draw.');
     UP.sfx(winner === 2 && S.mode === 'cpu' ? 'lose' : winner === 0 ? 'tap' : 'win');
-    UP.result({ mount: el.overlay, result: lbResult(winner === 1 ? 'win' : winner === 2 ? 'loss' : 'draw'), kicker: S.mode === 'cpu' ? 'Vs Computer · ' + S.level : '2 Players', title: title, text: winner === 0 ? 'All 225 intersections are filled.' : (winner === 1 ? 'Black' : 'White') + ' lined up five in a row after ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(stats.w)], ['Losses', String(stats.l)], ['Draws', String(stats.d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.mode, S.level); else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, result: lbResult(winner === 1 ? 'win' : winner === 2 ? 'loss' : 'draw'), kicker: S.mode === 'cpu' ? 'Vs Computer · ' + S.level : '2 Players', title: title, text: winner === 0 ? 'All 225 intersections are filled.' : (winner === 1 ? 'Black' : 'White') + ' lined up five in a row after ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(hudRecord().w)], ['Losses', String(hudRecord().l)], ['Draws', String(hudRecord().d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(S.mode, S.level); else el.overlay.replaceChildren(); });
   }
   function place(idx, who) {
     if (S.over || S.board[idx] !== 0) return false;
@@ -213,6 +224,6 @@
   if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawBoard);
   window.__gk = { get state() { return S; }, place: place, undo: undo, newGame: newGame, aiMove: aiMove, winnerAt: winnerAt, pointScore: pointScore, xy: function (r, c) { var b = cv.getBoundingClientRect(), w = b.width, pad = w * 0.045, step = (w - pad * 2) / (N - 1); return { x: b.left + pad + c * step, y: b.top + pad + r * step }; } };
   load(); paint(); setStatus(turnStatus());
-  if (S.over) setTimeout(function () { el.overlay.replaceChildren(); UP.result({ mount: el.overlay, result: lbResult(S.winner === 1 ? 'win' : S.winner === 2 ? 'loss' : 'draw'), kicker: 'Game over', title: S.winner === 1 ? (S.mode === 'cpu' ? 'You win.' : 'Black wins.') : S.winner === 2 ? (S.mode === 'cpu' ? 'Computer wins.' : 'White wins.') : 'Draw.', text: 'Finished in ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(stats.w)], ['Losses', String(stats.l)], ['Draws', String(stats.d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); }); }, 0);
+  if (S.over) setTimeout(function () { el.overlay.replaceChildren(); UP.result({ mount: el.overlay, result: lbResult(S.winner === 1 ? 'win' : S.winner === 2 ? 'loss' : 'draw'), kicker: 'Game over', title: S.winner === 1 ? (S.mode === 'cpu' ? 'You win.' : 'Black wins.') : S.winner === 2 ? (S.mode === 'cpu' ? 'Computer wins.' : 'White wins.') : 'Draw.', text: 'Finished in ' + S.history.length + ' moves.', stats: [['Moves', String(S.history.length)], ['Wins', String(hudRecord().w)], ['Losses', String(hudRecord().l)], ['Draws', String(hudRecord().d)]], actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newGame(); else el.overlay.replaceChildren(); }); }, 0);
   else if (S.mode === 'cpu' && S.turn === 2) setTimeout(aiMove, UP.reducedMotion() ? 20 : 260);
 })();

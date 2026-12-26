@@ -44,12 +44,21 @@
 
   function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
   function ensureLb() {
-    var cur = store.get('lb', null);
-    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
-    cur = {};
-    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
-    store.set('lb', cur);
+    var cur = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur) || !src || typeof src !== 'object' || src.w !== s.w || src.d !== s.d || src.l !== s.l) {
+      cur = {};
+      cur[level] = { w: s.w, d: s.d, l: s.l };
+      store.set('lb', cur);
+      store.set('lbSrc', { w: s.w, d: s.d, l: s.l });
+    }
     return cur;
+  }
+  function syncLbSrc() { store.set('lbSrc', { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l }); }
+  function hudRecord() {
+    if (mode !== 'cpu') return scores.pvp;
+    ensureLb();
+    return UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
   }
   function lbResultFor(outcome) {
     if (mode !== 'cpu') return { excluded: true, outcome: 'neutral' };
@@ -198,7 +207,7 @@
       el.winLine.setAttribute('x2', el.winLine.getAttribute('x1'));
       el.winLine.setAttribute('y2', el.winLine.getAttribute('y1'));
     }
-    var sc = scores[mode];
+    var sc = hudRecord();
     el.w.textContent = String(sc.w);
     el.d.textContent = String(sc.d);
     el.l.textContent = String(sc.l);
@@ -241,7 +250,7 @@
     if (resultShown || !over) return;
     resultShown = true;
     var tok = ++resultToken;
-    var sc = scores[mode];
+    var sc = hudRecord();
     var kicker, title, text;
     if (!winner) {
       kicker = 'Draw';
@@ -289,7 +298,7 @@
     else if (win === 0) sc.d++;
     else sc.l++;
     saveScores();
-    if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, !win ? 'draw' : win === 1 ? 'win' : 'loss');
+    if (mode === 'cpu') { UP.lbLocal.add(store, 'lb', level, !win ? 'draw' : win === 1 ? 'win' : 'loss'); syncLbSrc(); }
     render(animIdx >= 0 ? animIdx : -1);
     setStatus(endText());
     save();
@@ -460,7 +469,7 @@
       var lrec = store.get('lb', null);
       if (lrec && typeof lrec === 'object') {
         lrec.easy = { w: 0, d: 0, l: 0 }; lrec.medium = { w: 0, d: 0, l: 0 }; lrec.hard = { w: 0, d: 0, l: 0 };
-        store.set('lb', lrec);
+        store.set('lb', lrec); syncLbSrc();
       }
     }
     UP.sfx('tap');

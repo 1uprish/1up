@@ -292,6 +292,6 @@
     ready = true; load(); paint();
     setMsg(cur().done ? 'Time!' : 'Type a word of four letters or more.');
     if (cur().done) { if (!cur().dismissed) { clearTimeout(endTimer); endTimer = setTimeout(showEndAgain, 0); } }
-    else if (cur().started) { stopTick(); if (!cur().paused) { tick = setInterval(tickFn, 250); } else if (!document.hidden) { resumeClock(); } }
+    else if (cur().started) { stopTick(); if (cur().paused) { if (!document.hidden) resumeClock(); } else if (document.hidden) { pauseClock(); } else { tick = setInterval(tickFn, 250); tickFn(); } }
   }).catch(function () { setMsg('Could not load the word list.'); el.add.disabled = true; });
 })();

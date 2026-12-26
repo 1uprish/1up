@@ -36,6 +36,8 @@ export default async function ({ page, ok, shot }) {
   s = await S();
   ok(typeof s.scores.chance === 'number' && s.rolls === 3 && s.held.every((h) => !h) && (await page.locator('.yd-cat[data-yd-cat="chance"]').isDisabled()), 'choosing a box scores it, ends the turn and resets the roll count');
   ok((await txt('[data-yd-turn]')) === '2/13', 'turn advances to 2/13');
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.yd-die');
+  ok((await txt('[data-yd-msg]')) === 'Roll the dice for the next turn.' && (await txt('[data-yd-turn]')) === '2/13', 'reload between turns asks for the next turn roll instead of "Roll the dice to begin"');
   // five of a kind via hook and real click
   await page.evaluate(() => window.__yd.setDice([4, 4, 4, 4, 4], 0));
   await page.click('[data-yd-cat="yacht"]');
@@ -52,10 +54,15 @@ export default async function ({ page, ok, shot }) {
   ok((await txt('.result__kicker')) === 'Scorecard complete' && (await txt('.result__title')) === total + ' points', `filling the last box completes the game with bonus included (${total})`);
   ok((await txt('.result__text')).includes('New best') && (await page.evaluate((k) => localStorage.getItem(k), KEY + 'best')) === String(total), 'best total is saved');
   await shot('complete');
-  await page.locator('.result__actions button', { hasText: 'Play again' }).click();
+  await page.locator('.result__actions button', { hasText: 'View card' }).click();
+  await page.waitForTimeout(80);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).over === true && (await txt('[data-yd-msg]')).includes('Game complete'), 'View card closes the result and keeps the finished scorecard');
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.yd-die');
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await txt('[data-yd-msg]')).includes('Game complete'), 'a dismissed final result does not reopen after reload');
+  await page.click('[data-yd-new]');
   await page.waitForTimeout(80);
   s = await S();
-  ok(s.over === false && Object.keys(s.scores).length === 0 && s.rolls === 3 && (await page.locator(`${ROOT} .result`).count()) === 0, 'Play again clears the card');
+  ok(s.over === false && Object.keys(s.scores).length === 0 && s.rolls === 3 && (await page.locator(`${ROOT} .result`).count()) === 0, 'New game clears the card');
   // reload restores a game in progress
   await page.click('[data-yd-roll]'); await page.waitForTimeout(30);
   await page.click('[data-yd-cat="ones"]'); await page.waitForTimeout(30);

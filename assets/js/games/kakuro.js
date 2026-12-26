@@ -111,10 +111,11 @@
     if (sel < 0 || S.done) return;
     if (!S.started) startTimer();
     S.vals[sel] = d; save(); paint();
-    var bad = badCells();
+    var bad = badCells(), anyBad = false, k;
+    for (k in bad) if (bad[k]) { anyBad = true; break; }
     if (bad[sel]) { UP.sfx('bad'); setStatus('Conflict: that digit repeats or breaks a run.'); return; }
-    if (d === 0) { setStatus('Square cleared.'); return; }
-    setStatus('Digit ' + d + ' placed in row ' + (Math.floor(sel / N) + 1) + ', column ' + (sel % N + 1) + '.');
+    if (d === 0) { setStatus(anyBad ? 'Square cleared. Another clash is still highlighted.' : 'Square cleared.'); return; }
+    setStatus('Digit ' + d + ' placed in row ' + (Math.floor(sel / N) + 1) + ', column ' + (sel % N + 1) + '.' + (anyBad ? ' Another clash is still highlighted.' : ''));
     checkWin();
   }
   function checkWin() {

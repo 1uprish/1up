@@ -84,6 +84,26 @@ export default async function ({ page, ok, shot }) {
   ok(/Foul: scratch/.test(await txt(`${ROOT} [data-status]`)), 'potting the cue ball is reported as a scratch foul');
   ok(cue && Math.abs(cue.x - 170) < 12 && Math.abs(cue.y - 190) < 12, 'scratched cue ball is re-spotted on the head spot');
 
+  // scratch on the break: break ends, turn passes, table stays open
+  await craft(base({ mode: '2p', turn: 0, groups: [null, null], open: true, breakDone: false, balls: [{ id: 0, x: 560, y: 290 }, { id: 1, x: 130, y: 90 }, { id: 10, x: 150, y: 280 }, { id: 8, x: 420, y: 190 }, { id: 2, x: 300, y: 120 }] }));
+  await drag({ x: 560, y: 290 }, { x: 592, y: 324 });
+  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.breakDone && v.turn === 1; }, KEY + 'state', { timeout: 8000 });
+  s = await state();
+  const cueBreak = s.balls.find((b) => b.id === 0);
+  ok(s.breakDone && s.turn === 1 && s.groups[0] === null && s.groups[1] === null, 'scratch on the break ends the break and passes the turn without assigning groups');
+  ok(/Foul on the break \(scratch\)/.test(await txt(`${ROOT} [data-status]`)), 'break scratch is reported as a break foul');
+  ok(cueBreak && Math.abs(cueBreak.x - 170) < 12 && Math.abs(cueBreak.y - 190) < 12, 'cue ball is re-spotted after a break scratch');
+
+  // 2-player result panel labels the winner and avoids AI win/loss metrics
+  await craft(base({ mode: '2p', turn: 0, groups: ['solid', 'stripe'], balls: [{ id: 0, x: 500, y: 224 }, { id: 8, x: 560, y: 284 }, { id: 10, x: 130, y: 120 }, { id: 11, x: 250, y: 280 }] }));
+  await drag({ x: 500, y: 224 }, { x: 534.6, y: 258.6 });
+  await page.waitForSelector(`${ROOT} .result`);
+  ok((await txt('.result__title')) === 'Player 1 wins.', '2-player 8-ball win is labelled for Player 1');
+  const rs = await txt(`${ROOT} .result__stats`);
+  ok(/2 players/.test(rs) && /Player 1/.test(rs) && !/AI|Wins vs/.test(rs), `2-player result stats avoid AI win/loss labels (${rs})`);
+  await page.locator('.result__actions button', { hasText: 'Play again' }).click();
+  await page.waitForTimeout(100);
+
   // AI opponent: easy pot, then continues its turn
   await craft(base({ mode: 'ai', turn: 1, balls: [{ id: 0, x: 480, y: 170 }, { id: 12, x: 560, y: 90 }, { id: 9, x: 120, y: 300 }, { id: 1, x: 130, y: 100 }, { id: 8, x: 300, y: 150 }] }));
   await page.evaluate(() => { window.__origRandom = Math.random; Math.random = () => 0.5; });

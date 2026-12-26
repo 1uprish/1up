@@ -204,12 +204,21 @@
 
   function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
   function ensureLb() {
-    var cur = store.get('lb', null);
-    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
-    cur = {};
-    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
-    store.set('lb', cur);
+    var cur = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur) || !src || typeof src !== 'object' || src.w !== s.w || src.d !== s.d || src.l !== s.l) {
+      cur = {};
+      cur[level] = { w: s.w, d: s.d, l: s.l };
+      store.set('lb', cur);
+      store.set('lbSrc', { w: s.w, d: s.d, l: s.l });
+    }
     return cur;
+  }
+  function syncLbSrc() { store.set('lbSrc', { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l }); }
+  function hudRecord() {
+    if (mode !== 'cpu') return scores.pvp;
+    ensureLb();
+    return UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
   }
   function lbResultFor(outcome) {
     if (mode !== 'cpu') return { excluded: true, outcome: 'neutral' };
@@ -245,7 +254,7 @@
     el.levelsWrap.classList.toggle('is-off', mode !== 'cpu');
     el.labW.textContent = mode === 'cpu' ? 'Wins' : 'Red wins';
     el.labL.textContent = mode === 'cpu' ? 'Losses' : 'Black wins';
-    var sc = scores[mode];
+    var sc = hudRecord();
     el.w.textContent = String(sc.w); el.d.textContent = String(sc.d); el.l.textContent = String(sc.l);
   }
   function canUndo() {
@@ -348,7 +357,7 @@
   function showResult() {
     if (resultShown || !over) return;
     resultShown = true;
-    var tok = ++resultToken, sc = scores[mode], kicker, title, text, side = winner === 1 ? 'Red' : 'Black';
+    var tok = ++resultToken, sc = hudRecord(), kicker, title, text, side = winner === 1 ? 'Red' : 'Black';
     if (!winner) {
       kicker = 'Draw';
       if (reason === 'repetition') { title = 'Threefold repetition.'; text = 'The same position came up three times with the same player to move.'; }
@@ -388,7 +397,7 @@
       else if (w === 1) sc.w++;
       else sc.l++;
       saveScores();
-      if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, !w ? 'draw' : w === 1 ? 'win' : 'loss');
+      if (mode === 'cpu') { UP.lbLocal.add(store, 'lb', level, !w ? 'draw' : w === 1 ? 'win' : 'loss'); syncLbSrc(); }
     }
     save();
     render(anim);
@@ -539,11 +548,15 @@
     } else snap = hist.pop();
     if (!snap) { updateUndo(); return; }
     if (over && recorded) {
-      var sc = scores[mode];
-      if (!winner) sc.d = Math.max(0, sc.d - 1);
-      else if (winner === 1) sc.w = Math.max(0, sc.w - 1);
-      else sc.l = Math.max(0, sc.l - 1);
+      var sc = scores[mode], k = !winner ? 'd' : winner === 1 ? 'w' : 'l';
+      sc[k] = Math.max(0, sc[k] - 1);
       saveScores();
+      if (mode === 'cpu') {
+        ensureLb();
+        var lr = store.get('lb', null), b = lr && lr[level];
+        if (b && typeof b === 'object') { b[k] = Math.max(0, (Number(b[k]) || 0) - 1); store.set('lb', lr); }
+        syncLbSrc();
+      }
     }
     restore(snap);
     save();

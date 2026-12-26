@@ -159,6 +159,14 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(60);
   const hinted = await S();
   ok(hinted.pieces[0][4] >= 0 && hinted.hints === 1, 'Hint locks the first unlocked piece on puzzle 2');
+  ok(await page.evaluate(() => {
+    let seenLoose = false;
+    return [...document.querySelectorAll('.tg-piece')].every((el) => {
+      const locked = el.classList.contains('is-locked');
+      if (!locked) seenLoose = true;
+      return !(locked && seenLoose);
+    });
+  }), 'locked pieces paint beneath loose pieces so a hint never hides loose pieces');
   await page.reload({ waitUntil: 'networkidle' });
   await wait();
   s = await S();
@@ -187,6 +195,15 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('ArrowDown');
   const after = (await S()).pieces[0];
   ok(Math.abs(after[0] - before[0] - 2) < 0.01 && Math.abs(after[1] - before[1] - 2) < 0.01, 'arrow keys move the selected piece by two units');
+  // An arrow-key step into the snap radius locks the piece exactly like a drag does.
+  await page.evaluate(() => {
+    const t = window.__tg.targets[0], p = window.__tg.state.pieces[0];
+    p[0] = t.cx - 3; p[1] = t.cy; p[2] = t.k; p[3] = t.f;
+    window.__tg.select(0);
+  });
+  await page.keyboard.press('ArrowRight');
+  s = await S();
+  ok(s.pieces[0][4] === 0 && Math.abs(s.pieces[0][0] - targets[0].cx) < 0.01 && (await page.locator('.tg-piece.is-locked').count()) === 1, 'arrow-key moves trigger snap when the piece enters its target');
   await page.keyboard.press('Escape');
   ok((await page.evaluate(() => window.__tg.sel)) === -1, 'Escape deselects the piece');
 
@@ -204,5 +221,35 @@ export default async function ({ page, ok, shot }) {
   const board = await boardBox();
   ok(board.width >= 300 && board.height >= 300, `board stays large on mobile (${Math.round(board.width)}px)`);
   await shot('mobile');
+  await page.selectOption('[data-level]', '3');
+  await page.waitForTimeout(100);
+  const picker = await page.evaluate(() => {
+    const sel = document.querySelector('[data-level]'), cs = getComputedStyle(sel);
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const label = sel.options[sel.selectedIndex].textContent;
+    return { label, selW: sel.getBoundingClientRect().width, textW: c.measureText(label).width, sw: document.documentElement.scrollWidth, iw: innerWidth };
+  });
+  ok(picker.label.startsWith('Parallelogram') && picker.selW >= picker.textW + 20, `390x844: "Parallelogram" fits the puzzle picker without truncation (${picker.selW.toFixed(0)}px for ${picker.textW.toFixed(0)}px text)`);
+  ok(picker.sw <= picker.iw, '390x844: the wider picker causes no horizontal overflow');
   await page.click('[data-theme-toggle]'); await page.waitForTimeout(150);
+
+  // A dismissed result stays closed after reload, while a fresh solve still opens it.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const solvedState = await page.evaluate(() => {
+    const st = window.__tg.state, pieces = new Array(7);
+    window.__tg.targets.forEach((t) => { pieces[t.piece] = [t.cx, t.cy, t.k, t.f, t.idx]; });
+    return { v: 1, lvl: st.lvl, pieces: pieces, hints: 0, done: true, dismissed: false };
+  });
+  await page.evaluate(({ k, v }) => localStorage.setItem(k, JSON.stringify(v)), { k: KEY + 'state', v: solvedState });
+  await page.reload({ waitUntil: 'networkidle' });
+  await wait();
+  await page.waitForSelector(`${ROOT} .result`);
+  ok((await page.locator(`${ROOT} .result__title`).count()) === 1, 'reloading a solved silhouette shows the result when it was not dismissed');
+  await page.locator('.result__actions button', { hasText: 'View board' }).click();
+  await page.waitForTimeout(80);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).dismissed === true, 'View board dismisses the result and saves the dismissed flag');
+  await page.reload({ waitUntil: 'networkidle' });
+  await wait();
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).dismissed === true, 'a dismissed result stays closed after reload');
 }

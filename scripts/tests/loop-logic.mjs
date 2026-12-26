@@ -147,4 +147,12 @@ export default async function ({ page, ok, shot }) {
   ok(edgeBox.width >= 24 && edgeBox.height >= 20, `edge hit areas stay usable on mobile (${Math.round(edgeBox.width)}x${Math.round(edgeBox.height)})`);
   await shot('mobile');
   await page.click('[data-theme-toggle]'); await page.waitForTimeout(150);
+
+  // Dismissed win result stays closed after reload
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const winEdges = new Array(60).fill(0);
+  for (const e of sol) winEdges[e] = 1;
+  await craft({ v: 1, lvl: 0, edges: winEdges, hist: [], undos: 3, elapsed: 80, done: true, started: true, dismissed: true });
+  await page.waitForTimeout(80);
+  ok((await page.locator('.result').count()) === 0 && (await S()).dismissed === true && (await txt('.status')).includes('View board'), 'a dismissed win overlay does not return after reload');
 }

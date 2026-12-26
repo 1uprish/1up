@@ -38,6 +38,7 @@ export default async function ({ page, ok, shot }) {
   await clickCell(1, 1);
   s = await S();
   ok(s.towers.length === 1 && (await txt('[data-td-status]')).includes('cannot build on the road'), 'tapping the road is refused with a reason');
+  ok(await page.locator('[data-td-status]').isVisible(), 'build error status is visible, not screen-reader-only');
   await clickCell(2, 2);
   s = await S();
   ok(s.towers.length === 1 && s.selTower === 0 && (await txt('[data-td-info]')).includes('Dart L1'), 'tapping a tower selects it and shows its stats');
@@ -93,10 +94,11 @@ export default async function ({ page, ok, shot }) {
   ok((await S()).speed === 1 && (await page.locator('[data-td-speed]').getAttribute('aria-pressed')) === 'false', 'F toggles back to normal speed');
   await page.click('[data-td-start]');
   await page.waitForTimeout(150);
-  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.click('[data-td-speed]');
+  ok((await S()).speed === 2, 'clicking the speed button switches to double speed');
   await page.keyboard.press(' ');
   s = await S();
-  ok(s.paused === true && (await txt('[data-td-pause]')) === 'Resume', 'Space pauses a running wave');
+  ok(s.paused === true && s.speed === 2 && (await txt('[data-td-pause]')) === 'Resume', 'Space pauses a running wave right after clicking speed instead of toggling speed');
   const tw1 = await page.evaluate(() => window.__td.state.waveT);
   await page.waitForTimeout(200);
   const tw2 = await page.evaluate(() => window.__td.state.waveT);

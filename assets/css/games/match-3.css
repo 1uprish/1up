@@ -14,9 +14,10 @@
 .m3-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
 @media (max-width: 560px) {
   .g-match3 { max-width: none; }
-  .m3-wrap { width: 100%; }
-  .m3-board { gap: 2px; padding: 2px; min-width: 0; }
-  .m3-cell { font-size: 0.95rem; border-radius: 6px; }
+  /* Full-bleed to the panel's 10px padding and 1px gutters: cells grow from 37px to ~42px at 390px wide. */
+  .m3-wrap { width: auto; margin-inline: -10px; }
+  .m3-board { gap: 1px; padding: 1px; min-width: 0; }
+  .m3-cell { font-size: 0.95rem; border-radius: 5px; }
   .m3-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .m3-cell.is-pop { animation: none; } }

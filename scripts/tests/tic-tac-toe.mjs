@@ -10,6 +10,7 @@ export default async function ({ page, ok, shot }) {
     page.evaluate((key) => ({
       state: JSON.parse(localStorage.getItem(key + 'state') || 'null'),
       scores: JSON.parse(localStorage.getItem(key + 'scores') || 'null'),
+      lb: JSON.parse(localStorage.getItem(key + 'lb') || 'null'),
     }), KEY);
   const paint = () =>
     page.evaluate((root) => {
@@ -209,7 +210,7 @@ export default async function ({ page, ok, shot }) {
   ok(v.marks.join('') === '121020021' && v.overlay && v.kicker === 'Computer wins', `full game vs Hard: X 8 -> O 7 wins with the middle column (${v.marks.join('')})`);
   ok(v.win.filter(Boolean).length === 3 && v.win[1] && v.win[4] && v.win[7], 'AI winning column is highlighted');
   ok(v.title === 'O got there first.' && v.status === 'Computer wins. O completes the middle column.', 'loss overlay + status text are accurate');
-  ok(v.stats.join('|') === '0|0|2' && (await read()).scores.cpu.l === 2, 'Losses tally reaches 2 and persists');
+  ok(v.stats.join('|') === '0|0|1' && (await read()).scores.cpu.l === 2 && (await read()).lb.hard.l === 1, 'Hard HUD shows its own loss; combined legacy tally reaches 2');
   await page.waitForTimeout(140);
   await shot('result');
   await page.click(`${ROOT} .result .btn--secondary`);

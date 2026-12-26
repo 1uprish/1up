@@ -214,7 +214,7 @@
   })();
 
   /* ---------- state ---------- */
-  var S = { d: 'easy', cages: [], sol: '', owner: new Int8Array(81), top: new Uint8Array(81), val: new Uint8Array(81), notes: new Uint16Array(81), notesOn: false, sel: 0, solved: false };
+  var S = { d: 'easy', cages: [], sol: '', owner: new Int8Array(81), top: new Uint8Array(81), val: new Uint8Array(81), notes: new Uint16Array(81), notesOn: false, sel: 0, solved: false, dismissed: false };
   var bests = {};
   var history = [];
   var UNDO_MAX = UP.UNDO_MAX || 3, undosLeft = UNDO_MAX;
@@ -269,7 +269,7 @@
   function serialize() {
     var cg = [];
     for (var i = 0; i < S.cages.length; i++) cg.push({ c: S.cages[i].cells, s: S.cages[i].sum });
-    return { d: S.d, s: S.sol, cg: cg, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel, u: undosLeft };
+    return { d: S.d, s: S.sol, cg: cg, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel, u: undosLeft, di: S.dismissed ? 1 : 0 };
   }
   function save() { if (S.cages.length) store.set('state', serialize()); }
 
@@ -566,7 +566,7 @@
       el.overlay.replaceChildren();
       if (id === 'again') newPuzzle(S.d, true);
       else if (id === 'next' && next) newPuzzle(next, true);
-      else focusBoard();
+      else { S.dismissed = true; save(); focusBoard(); }
     });
   }
 
@@ -581,6 +581,7 @@
       return;
     }
     S.solved = true;
+    S.dismissed = false;
     if (runSince) { timeBase = elapsed(); runSince = 0; }
     var secs = timeBase, prev = bests[S.d], newBest = false;
     if (prev == null || secs < prev) {
@@ -625,7 +626,7 @@
   function applyNewPuzzle(diff, g, focus) {
     applyPuzzle(diff, g.cages, g.sol);
     S.val = new Uint8Array(81); S.notes = new Uint16Array(81);
-    S.notesOn = false; S.solved = false; S.sel = 0;
+    S.notesOn = false; S.solved = false; S.dismissed = false; S.sel = 0;
     history = [];
     undosLeft = UNDO_MAX;
     timeBase = 0; runSince = 0; shownSecs = -1;
@@ -677,6 +678,7 @@
       S.notesOn = !!saved.no;
       S.sel = typeof saved.sel === 'number' && saved.sel >= 0 && saved.sel < 81 ? saved.sel | 0 : 0;
       S.solved = !!saved.so;
+      S.dismissed = !!saved.di;
       timeBase = Math.max(0, Math.floor(Number(saved.t) || 0));
       runSince = 0; shownSecs = -1;
       history = [];
@@ -689,8 +691,8 @@
         paint();
         el.time.textContent = UP.fmt.time(timeBase);
         shownSecs = timeBase;
-        showResult(false, timeBase);
-        status('Resumed solved ' + NAMES[S.d] + ' puzzle.');
+        if (!S.dismissed) showResult(false, timeBase);
+        status((S.dismissed ? 'Solved ' : 'Resumed solved ') + NAMES[S.d] + ' puzzle.');
       } else {
         syncTimer();
         paint();

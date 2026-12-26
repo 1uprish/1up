@@ -165,6 +165,20 @@
     return out;
   }
   function prefMode() { var m = Number(store.get('mode', 2)); return MODES[m] ? m : 2; }
+  function modeKey() { return String(state && state.mode ? state.mode : prefMode()); }
+  function ensureLb() {
+    var cur = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { w: stats.w, p: stats.p };
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur) || !src || typeof src !== 'object' || src.w !== s.w || src.p !== s.p) {
+      cur = {};
+      cur[modeKey()] = { w: s.w, d: 0, l: Math.max(0, s.p - s.w) };
+      store.set('lb', cur);
+      store.set('lbSrc', { w: s.w, p: s.p });
+    }
+    return cur;
+  }
+  function syncLbSrc() { store.set('lbSrc', { w: stats.w, p: stats.p }); }
+  function hudRecord() { ensureLb(); return UP.lbLocal.get(store, 'lb', modeKey()) || { w: 0, d: 0, l: 0 }; }
   function save() { store.set('state', state); }
 
   /* ---------- flow ---------- */
@@ -174,11 +188,11 @@
     if (won) { var o = MODES[state.mode].filter(function (c) { return c !== 0; })[0]; rows.push([NAMES[o] + ' home', homeCount(o) + ' / 4']); }
     else rows.push(['Winning tokens home', homeCount(w) + ' / 4']);
     if (!silent) UP.sfx(won ? 'win' : 'lose');
-    var botsN = state.mode - 1;
+    var botsN = state.mode - 1, lrec = hudRecord();
     var lbResult = {
-      metric: { label: 'Wins', value: stats.w, display: String(stats.w), hi: true },
+      metric: { label: 'Wins', value: lrec.w, display: String(lrec.w), hi: true },
       variant: 'vs ' + botsN + ' bot' + (botsN === 1 ? '' : 's'),
-      details: [['Games', stats.w + 'W \u00B7 ' + Math.max(0, stats.p - stats.w) + 'L'], ['Last game', won ? 'You won' : NAMES[w] + ' won'], ['Your tokens home', homeCount(0) + ' / 4']],
+      details: [['Games', lrec.w + 'W \u00B7 ' + lrec.l + 'L'], ['Last game', won ? 'You won' : NAMES[w] + ' won'], ['Your tokens home', homeCount(0) + ' / 4']],
       outcome: won ? 'win' : 'loss',
       excluded: false,
     };
@@ -199,7 +213,14 @@
   function gameOver(c) {
     gen++; clearTimeout(timer);
     state.phase = 'over'; state.winner = c;
-    if (!state.scored) { state.scored = true; stats.p++; if (c === 0) stats.w++; store.set('stats', stats); }
+    if (!state.scored) {
+      state.scored = true;
+      ensureLb();
+      stats.p++; if (c === 0) stats.w++;
+      store.set('stats', stats);
+      UP.lbLocal.add(store, 'lb', modeKey(), c === 0 ? 'win' : 'loss');
+      syncLbSrc();
+    }
     save(); render();
     showResult(false);
   }
@@ -430,8 +451,9 @@
   function render() {
     root.setAttribute('data-phase', state.phase);
     root.setAttribute('data-turn', String(state.turn));
-    dom.w.textContent = UP.fmt.num(stats.w);
-    dom.played.textContent = UP.fmt.num(stats.p);
+    var hr = hudRecord();
+    dom.w.textContent = UP.fmt.num(hr.w);
+    dom.played.textContent = UP.fmt.num(hr.w + hr.d + hr.l);
     dom.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-mode')) === state.mode)); });
     renderPlayers(); renderTokens();
     var v = state.dice || 0, d = dom.die;
@@ -469,7 +491,14 @@
     if (saved) {
       state = saved;
       if (state.phase === 'over') {
-        if (!state.scored) { state.scored = true; stats.p++; if (state.winner === 0) stats.w++; store.set('stats', stats); }
+        if (!state.scored) {
+          state.scored = true;
+          ensureLb();
+          stats.p++; if (state.winner === 0) stats.w++;
+          store.set('stats', stats);
+          UP.lbLocal.add(store, 'lb', modeKey(), state.winner === 0 ? 'win' : 'loss');
+          syncLbSrc();
+        }
         save(); render();
         say(state.winner === 0 ? 'You win. All four of your tokens are home.' : NAMES[state.winner] + ' brought all four tokens home.');
         showResult(true);

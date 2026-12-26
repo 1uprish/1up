@@ -237,7 +237,7 @@
     gap: 6px;
   }
   .wsr-scroll { width: 100%; overflow: visible; }
-  .wsr-board { width: min(100%, 300px); margin-inline: auto; }
+  .wsr-board { width: 100%; max-width: 360px; margin-inline: auto; }
   .wsr-grid { touch-action: none; }
   .wsr-cell { font-size: 0.75rem; }
   .wsr-line { stroke-width: 14px; }

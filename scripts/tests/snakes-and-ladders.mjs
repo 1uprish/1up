@@ -46,6 +46,12 @@ export default async function ({ page, ok, shot }) {
   await force([0]); await page.keyboard.press(' '); await page.waitForTimeout(40); await idle(); await unforce();
   s = await S();
   ok(s.die === 1 && s.pos[0] === 7 && (await tokPos(0)) === '7', 'Space rolls a one and moves 6 to 7');
+  /* Space right after clicking New game rolls instead of re-triggering the focused button */
+  await page.click('[data-sl-new]');
+  await page.waitForTimeout(60);
+  await force([0.5]); await page.keyboard.press(' '); await page.waitForTimeout(40); await idle(); await unforce();
+  s = await S();
+  ok(s.rolls === 1 && s.die === 4 && s.pos[0] === 5 && (await txt('[data-sl-msg]')) === 'You rolled 4: moves from 1 to 5.', 'Space rolls after New game was clicked instead of resetting again');
 
   /* 4. ladder, snake, overshoot and exact finish */
   await craft(mk({ pos: [26, 1, 1, 1], rolls: 5 }));

@@ -17,7 +17,7 @@
 .mm-card.is-bad { border-color: var(--ui-danger); }
 .mm-card:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .mm-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
-.mm-overlay:not(:empty) { pointer-events: auto; background: color-mix(in srgb, var(--ui-surface) 84%, transparent); border-radius: var(--radius-xl); }
+.mm-overlay:not(:empty) { pointer-events: auto; inset: 0 0 -84px 0; background: color-mix(in srgb, var(--ui-surface) 84%, transparent); border-radius: var(--radius-xl); }
 .mm-overlay .result { padding: 8px; max-height: 100%; overflow: hidden; }
 .mm-overlay .result__panel { width: min(100%, 286px); max-height: 100%; overflow-y: auto; padding: 14px 12px 12px; }
 .mm-overlay .result__kicker { margin-bottom: 4px; }
@@ -27,6 +27,6 @@
 .mm-overlay .result__stat { padding: 5px 2px; }
 .mm-overlay .result__actions { gap: 6px; }
 .mm-hint { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); text-align: center; }
-@media (max-width: 560px) { .g-memory .stat { padding: 0 7px; } .mm-seg__b { height: 26px; padding: 0 7px; } .mm-hint { display: none; } }
+@media (max-width: 560px) { .g-memory .stat { padding: 0 7px; } .mm-seg__b { height: 26px; padding: 0 7px; } .mm-hint { display: none; } .mm-overlay:not(:empty) { inset: 0 0 -76px 0; } }
 .mm-card { transition: scale var(--dur-1) var(--ease-out); }
 .mm-card:not(:disabled):active { scale: 0.96; }

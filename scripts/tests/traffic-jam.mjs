@@ -120,6 +120,8 @@ export default async function ({ page, ok, shot }) {
   await page.locator('.result__actions button', { hasText: 'View board' }).click();
   await page.waitForTimeout(80);
   ok((await page.locator('.result').count()) === 0 && (await S()).pos[0][1] === 4, 'View board closes the overlay and keeps the solved board');
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.tj-cell'); await page.waitForTimeout(100);
+  ok((await page.locator('.result').count()) === 0 && (await S()).done === true && (await S()).dismissed === true, 'a dismissed result does not return after reload');
   await page.click('[data-new]');
   await page.waitForTimeout(60);
   s = await S();

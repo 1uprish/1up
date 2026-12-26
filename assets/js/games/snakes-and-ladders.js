@@ -202,11 +202,13 @@
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     var k = e.key;
-    /* Leave Space and number keys to a focused control so it activates natively. */
-    var onCtl = !!(t && t.closest && t.closest('button, a[href], summary, input, select, textarea, [role="button"], [contenteditable="true"]'));
     if (k === 'r' || k === 'R') { e.preventDefault(); startRoll(); }
-    else if (k === ' ') { if (onCtl) return; e.preventDefault(); startRoll(); }
-    else if (k >= '1' && k <= '4') { if (onCtl) return; e.preventDefault(); if (S.n !== Number(k)) newGame(Number(k)); }
+    else if (k === ' ') {
+      /* Space always rolls, even when a control such as New game still has focus. While the result popover is open, leave Space to its focused button. */
+      if (S.over || el.overlay.firstChild) return;
+      e.preventDefault(); startRoll();
+    }
+    else if (k >= '1' && k <= '4') { e.preventDefault(); if (S.n !== Number(k)) newGame(Number(k)); }
   });
 
   /* Keep pixel transforms in step with the responsive square board without animating a resize. */

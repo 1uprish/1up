@@ -37,6 +37,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(40);
   s = await S();
   ok(s.daily.chain.join() === [path[0], path[1]].join() && (await page.locator('.wl-rung').count()) === 2 && (await txt('[data-wl-steps]')) === '1', 'submitting the hinted word adds the first rung');
+  ok(!/to go/i.test(await txt('[data-wl-msg]')) && /1 step so far/.test(await txt('[data-wl-msg]')), 'a non-winning step reports steps so far, not a false letters-to-go count');
   ok(s.daily.started === true, 'the timer starts on the first accepted step');
   // undo removes the rung
   await page.click('[data-wl-undo]');

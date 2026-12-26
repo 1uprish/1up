@@ -512,12 +512,21 @@
 
   function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
   function ensureLb() {
-    var cur = store.get('lb', null);
-    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
-    cur = {};
-    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
-    store.set('lb', cur);
+    var cur = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur) || !src || typeof src !== 'object' || src.w !== s.w || src.d !== s.d || src.l !== s.l) {
+      cur = {};
+      cur[level] = { w: s.w, d: s.d, l: s.l };
+      store.set('lb', cur);
+      store.set('lbSrc', { w: s.w, d: s.d, l: s.l });
+    }
     return cur;
+  }
+  function syncLbSrc() { store.set('lbSrc', { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l }); }
+  function hudRecord() {
+    if (mode !== 'cpu') return scores.pvp;
+    ensureLb();
+    return UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
   }
   function lbResultFor(outcome) {
     if (mode !== 'cpu') return { excluded: true, outcome: 'neutral' };
@@ -587,7 +596,7 @@
     var sc = scores[mode];
     if (!res.w) sc.d++; else if (res.w > 0) sc.w++; else sc.l++;
     store.set('stats', scores);
-    if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, !res.w ? 'draw' : res.w > 0 ? 'win' : 'loss');
+    if (mode === 'cpu') { UP.lbLocal.add(store, 'lb', level, !res.w ? 'draw' : res.w > 0 ? 'win' : 'loss'); syncLbSrc(); }
   }
   function save() {
     store.set('state', { fen: toFen(pos), hist: hist, mode: mode, level: level, flip: flip, rec: rec, u: undosLeft });
@@ -647,7 +656,7 @@
     fillTray(el.capBot, -top, -top > 0 ? takenB : takenW, -top, -top > 0 ? adv : -adv);
   }
   function updateHud() {
-    var sc = scores[mode];
+    var sc = hudRecord();
     el.w.textContent = String(sc.w); el.d.textContent = String(sc.d); el.l.textContent = String(sc.l);
     el.labW.textContent = mode === 'cpu' ? 'Wins' : 'White wins';
     el.labL.textContent = mode === 'cpu' ? 'Losses' : 'Black wins';
@@ -715,9 +724,10 @@
     var actions = [{ id: 'again', label: 'Play again', kind: 'primary' }];
     if (canUndo()) actions.push({ id: 'undo', label: 'Undo last move', kind: 'secondary' });
     var lbResult = lbResultFor(!res.w ? 'draw' : res.w > 0 ? 'win' : 'loss');
+    var rec = hudRecord();
     UP.result({
       mount: el.overlay, kicker: kicker, title: title, text: text, result: lbResult,
-      stats: [['Moves', String(Math.ceil(hist.length / 2))], mode === 'cpu' ? ['Your record', sc.w + 'W \u00b7 ' + sc.d + 'D \u00b7 ' + sc.l + 'L'] : ['White / Black wins', sc.w + ' / ' + sc.l]],
+      stats: [['Moves', String(Math.ceil(hist.length / 2))], mode === 'cpu' ? ['Your record', rec.w + 'W \u00b7 ' + rec.d + 'D \u00b7 ' + rec.l + 'L'] : ['White / Black wins', sc.w + ' / ' + sc.l]],
       actions: actions
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -832,8 +842,15 @@
     lock = false; closePromo();
     if (over && rec) {
       var sc = scores[mode];
-      if (!over.w) sc.d = Math.max(0, sc.d - 1); else if (over.w > 0) sc.w = Math.max(0, sc.w - 1); else sc.l = Math.max(0, sc.l - 1);
+      var k = !over.w ? 'd' : over.w > 0 ? 'w' : 'l';
+      sc[k] = Math.max(0, sc[k] - 1);
       store.set('stats', scores);
+      if (mode === 'cpu') {
+        ensureLb();
+        var lr = store.get('lb', null), b = lr && lr[level];
+        if (b && typeof b === 'object') { b[k] = Math.max(0, (Number(b[k]) || 0) - 1); store.set('lb', lr); }
+        syncLbSrc();
+      }
     }
     var e = null;
     if (mode === 'cpu') { while (hist.length) { e = hist.pop(); if (e.t === 1) break; } }

@@ -63,11 +63,19 @@ export default async function ({ page, ok, shot }) {
   ok(s.mode === 'practice' && s.practice && !s.practice.done && (await page.locator(`${ROOT} .result`).count()) === 0 && (await page.locator('.gg-row').count()) === 0, 'Play practice starts a fresh practice target');
   ok((await page.locator('.gg-map__pin').count()) === 0 && (await page.locator('.gg-map__target').count()) === 0, 'a fresh target clears the map pins and hides the target again');
   const PT = await target();
+  const statsBeforePracticeWin = await page.evaluate((k) => localStorage.getItem(k + 'stats'), KEY);
+  await page.fill('[data-gg-input]', PT.n);
+  await page.click('[data-gg-guess]');
+  await page.waitForSelector(`${ROOT} .result`);
+  ok((await page.evaluate((k) => localStorage.getItem(k + 'stats'), KEY)) === statsBeforePracticeWin, 'a practice win does not change daily solved, streak or best stats');
+  await page.locator('.result__actions button', { hasText: 'New target' }).click();
+  await page.waitForTimeout(60);
+  const PT2 = await target();
   // six wrong guesses lose
-  const wrongs = BANK.countries.filter((c) => c.n !== PT.n).slice(0, 6);
+  const wrongs = BANK.countries.filter((c) => c.n !== PT2.n).slice(0, 6);
   for (let i = 0; i < 6; i++) { await page.fill('[data-gg-input]', wrongs[i].n); await page.click('[data-gg-guess]'); await page.waitForTimeout(30); }
   await page.waitForSelector(`${ROOT} .result`);
-  ok((await txt('.result__title')) === 'Out of guesses' && (await txt('.result__text')).includes(PT.n), 'six wrong guesses end the round and reveal the country');
+  ok((await txt('.result__title')) === 'Out of guesses' && (await txt('.result__text')).includes(PT2.n), 'six wrong guesses end the round and reveal the country');
   ok((await page.locator('.gg-row').count()) === 6 && (await txt('[data-gg-left]')) === '0', 'six rows are shown and guesses left reads 0');
   // reload restores the daily solved state
   await craft(page, 't-craft', { state: null, stats: null, statsDay: null });

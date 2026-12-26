@@ -182,6 +182,14 @@ export default async function ({ page, ok, shot }) {
   await press('ArrowLeft');
   s = await state();
   ok(s.cur.c === 4, 'moves are ignored while paused');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const scrollBefore = await page.evaluate(() => ({ y: window.scrollY, sh: document.documentElement.scrollHeight, ih: innerHeight }));
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(80);
+  const scrollAfter = await page.evaluate(() => window.scrollY);
+  ok(scrollBefore.sh > scrollBefore.ih && scrollAfter === 0, 'Space and Arrow keys do not scroll the page while paused');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   ok(!(await page.locator('[data-veil]').isVisible()), 'Esc resumes');

@@ -156,8 +156,8 @@
     if (!s.started) { s.started = true; runSince = now(); }
     s.chain.push(w); UP.sfx('ok'); save();
     if (w === s.target) { win(); return; }
-    var left = 0; for (var k = 0; k < 4; k++) if (w[k] !== s.target[k]) left++;
-    paint(); setMsg(w + ' added. ' + left + ' letter' + (left === 1 ? '' : 's') + ' to go: reach ' + s.target + '.');
+    var steps = s.chain.length - 1;
+    paint(); setMsg(w + ' added. ' + steps + ' step' + (steps === 1 ? '' : 's') + ' so far. Reach ' + s.target + '.');
   }
   function win() {
     var s = cur(); stopTimer(); s.done = true; s.dismissed = false; var steps = s.chain.length - 1;
@@ -202,7 +202,8 @@
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     if (document.querySelector('dialog[open]')) return;
     var t = e.target, tag = t && t.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || (t && t.isContentEditable)) return;
+    if (!(t === document.body || t === document.documentElement || (t && t.closest && t.closest('[data-game="word-ladder"]')))) return;
     if (el.overlay.childElementCount) return;
     if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); undo(); }
   });

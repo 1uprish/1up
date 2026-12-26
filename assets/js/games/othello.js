@@ -215,13 +215,22 @@
   /* Per-level vs-Computer records for the leaderboard. The old combined record
      migrates once into the current level so existing history is not lost. */
   function ensureLb() {
-    var cur = store.get('lb', null);
-    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
-    cur = {};
-    cur[level] = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
-    store.set('lb', cur);
+    var cur = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l };
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur) || !src || typeof src !== 'object' || src.w !== s.w || src.d !== s.d || src.l !== s.l) {
+      cur = {};
+      cur[level] = { w: s.w, d: s.d, l: s.l };
+      store.set('lb', cur);
+      store.set('lbSrc', { w: s.w, d: s.d, l: s.l });
+    }
     return cur;
   }
+  function hudRecord() {
+    if (mode !== 'cpu') return scores.pvp;
+    ensureLb();
+    return UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
+  }
+  function syncLbSrc() { store.set('lbSrc', { w: scores.cpu.w, d: scores.cpu.d, l: scores.cpu.l }); }
   function levelLabel() { return level.charAt(0).toUpperCase() + level.slice(1); }
 
   function pause(ms) { return UP.reducedMotion() ? 0 : ms; }
@@ -265,7 +274,7 @@
       cell.setAttribute('aria-label', SQ[i] + ', ' + (v === 1 ? 'black disc' : v === 2 ? 'white disc' : legal ? 'legal move for ' + (turn === 1 ? 'Black' : 'White') : 'empty'));
       cell.setAttribute('aria-disabled', legal && !lock ? 'false' : 'true');
     }
-    var c = counts(board), sc = scores[mode];
+    var c = counts(board), sc = hudRecord();
     el.cb.textContent = String(c[0]);
     el.cw.textContent = String(c[1]);
     el.rec.textContent = sc.w + '\u2013' + sc.d + '\u2013' + sc.l;
@@ -330,10 +339,10 @@
       title = winner === 1 ? 'Black takes the board.' : 'White takes the board.';
       text = winner === 1 ? 'Black finishes with ' + b + ' discs to ' + w + '.' : 'White finishes with ' + w + ' discs to ' + b + '.';
     }
-    var lbResult;
+    var lbResult, lrec = null;
     if (mode === 'cpu') {
       ensureLb();
-      var lrec = UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
+      lrec = UP.lbLocal.get(store, 'lb', level) || { w: 0, d: 0, l: 0 };
       lbResult = {
         metric: { label: 'Wins', value: lrec.w, display: String(lrec.w), hi: true },
         variant: 'vs Computer · ' + levelLabel(),
@@ -353,7 +362,7 @@
       stats: [
         [mode === 'cpu' ? 'Your discs' : 'Black discs', String(b)],
         [mode === 'cpu' ? 'Computer discs' : 'White discs', String(w)],
-        ['Record', sc.w + 'W \u00B7 ' + sc.d + 'D \u00B7 ' + sc.l + 'L']
+        ['Record', (mode === 'cpu' ? lrec : sc).w + 'W \u00B7 ' + (mode === 'cpu' ? lrec : sc).d + 'D \u00B7 ' + (mode === 'cpu' ? lrec : sc).l + 'L']
       ],
       actions: [
         { id: 'again', label: 'New round', kind: 'primary' },
@@ -381,7 +390,7 @@
       else if (!winner) sc.d++;
       else sc.l++;
       saveScores();
-      if (mode === 'cpu') UP.lbLocal.add(store, 'lb', level, winner === 1 ? 'win' : winner === 2 ? 'loss' : 'draw');
+      if (mode === 'cpu') { UP.lbLocal.add(store, 'lb', level, winner === 1 ? 'win' : winner === 2 ? 'loss' : 'draw'); syncLbSrc(); }
     }
     render(null);
     setStatus(endText());
@@ -605,6 +614,7 @@
       if (lrec && typeof lrec === 'object') {
         lrec.easy = { w: 0, d: 0, l: 0 }; lrec.medium = { w: 0, d: 0, l: 0 }; lrec.hard = { w: 0, d: 0, l: 0 };
         store.set('lb', lrec);
+        syncLbSrc();
       }
     }
     UP.sfx('tap');

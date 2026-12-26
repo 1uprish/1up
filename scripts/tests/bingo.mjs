@@ -71,7 +71,12 @@ export default async function ({ page, ok, shot }) {
   ok((await txt('.result__kicker')) === 'Bingo!' && (await txt('.result__title')) === '8 calls', 'completing the top row with a called number wins in 8 calls');
   ok((await txt('.result__text')).includes('New best') && (await page.evaluate((k) => localStorage.getItem(k), KEY + 'best')) === '8', 'best call count is saved');
   await shot('win');
-  await page.locator('.result__actions button', { hasText: 'New card' }).click();
+  await page.locator('.result__actions button', { hasText: 'View card' }).click();
+  await page.waitForTimeout(80);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).done === true && (await S()).dismissed === true, 'View card closes the result and marks it dismissed');
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector('.bg-cell'); await page.waitForTimeout(80);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).dismissed === true && (await txt('[data-bg-status]')).includes('Bingo in 8 calls'), 'a dismissed result does not return after reload');
+  await page.click('[data-bg-new]');
   await page.waitForTimeout(80);
   s = await S();
   ok(s.done === false && s.calls === 0 && s.called.length === 0 && (await page.locator(`${ROOT} .result`).count()) === 0, 'New card deals a fresh card and clears the calls');

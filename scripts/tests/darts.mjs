@@ -62,6 +62,17 @@ export default async function ({ page, ok, shot }) {
   s = await stat();
   ok(s.darts === '2' && s.p === before.p && s.status.indexOf('Your throw') > 0, 'reload resumes the leg with score and dart count');
 
+  // bust: from 2 with double out, any single busts; score returns to the turn start and is called out visibly
+  await craft(base({ p: 2, turnStart: 2 }));
+  await page.keyboard.press('Space');
+  await page.evaluate(() => { window.__darts.state.phaseT = 1; });
+  await page.keyboard.press('Space');
+  await page.waitForFunction((k) => { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && v.dartsThrown === 1; }, KEY + 'state', { timeout: 3000 });
+  s = await stat();
+  ok(s.p === '2' && s.darts === '1' && /Bust\./.test(s.status) && /Your throw/.test(s.status), `a bust restores the score and is announced in the status (${s.status})`);
+  ok((await page.locator(`${ROOT} [data-status]`).getAttribute('aria-live')) === 'polite' && await page.locator(`${ROOT} [data-status]`).isVisible(), 'bust status sits in a visible aria-live region');
+  ok(/Bust\./.test(await page.locator('[data-toasts] .toast').last().textContent().catch(() => '')), 'a bust also raises a visible toast');
+
   // crafted checkout on 50, double out: inner bull completes the leg
   await craft(base({ p: 50, turnStart: 50 }));
   s = await stat();

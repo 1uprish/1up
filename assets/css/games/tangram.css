@@ -26,8 +26,8 @@
 .g-tangram .btn--sm { padding-inline: 9px; }
 .tg-sel {
   height: 22px;
-  max-width: 150px;
-  padding: 0;
+  max-width: 190px;
+  padding: 0 18px 0 0;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -95,7 +95,8 @@
 }
 
 @media (max-width: 420px) {
-  .g-tangram .stat { padding: 0 10px; }
+  .g-tangram .stat { padding: 0 4px; }
+  .g-tangram .hud__stats { flex-wrap: wrap; row-gap: 6px; }
   .tg-board, .tg-tools { max-width: none; }
   .tg-tools .btn { height: 44px; }
 }

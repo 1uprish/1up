@@ -279,6 +279,16 @@ export default async function ({ page, ok, shot }) {
     s = await state();
     ok(s.score === 0 && s.pieces.length === 0 && s.over === false && (await num('[data-score]')) === 0, 'New game button restarts with an empty box');
     ok((await num('[data-best]')) === bestBefore && bestBefore > 0, `New game keeps the best score (${bestBefore})`);
+    ok(await page.evaluate(() => document.activeElement === document.querySelector('[data-canvas]')), 'New game moves focus from the HUD button to the game canvas');
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForTimeout(180);
+    await page.keyboard.up('ArrowLeft');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(80);
+    s = await state();
+    ok(s.pieces.length === 1 && s.score === 0 && s.over === false, 'keyboard aim and Space drop work straight after clicking New game (Space drops instead of restarting)');
+    await page.click('[data-new]');
+    await page.waitForTimeout(120);
   }
 
   /* ---- N. mobile fit at 390x844 ---- */

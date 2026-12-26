@@ -127,7 +127,7 @@
   if (S.over) {
     if (S.resultSeen) setMsg('Game complete: ' + grandTotal() + ' points. Press New game to play again.');
     else setTimeout(function () { win(grandTotal()); }, 0);
-  } else if (S.rolls === 3) setMsg('Roll the dice to begin.');
+  } else if (S.rolls === 3) setMsg(Object.keys(S.scores).length ? 'Roll the dice for the next turn.' : 'Roll the dice to begin.');
   else if (S.rolls === 0) setMsg('Last roll. Pick a box to score.');
   else setMsg('Pick a box to score. ' + S.rolls + ' roll' + (S.rolls === 1 ? '' : 's') + ' left.');
 })();

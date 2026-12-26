@@ -195,7 +195,7 @@
   };
   var keys = { left: false, right: false };
   var S = null, lastT = 0, resultToken = 0, frozen = false, PC = null, PCd = null, timers = [], raf = 0, cssW = 0;
-  var unlocked = 1, bank = 0;
+  var unlocked = 1, bank = 0, cleared = new Array(LEVELS.length).fill(0);
 
   /* ---------- helpers ---------- */
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -242,7 +242,7 @@
     S.got = 0; S.t = 0; S.dead = false; S.deadT = 0; S.won = false; S.jumpBuf = 0; S.coyote = 0; S.jumpHeld = false;
     p.x = b.spawn.x; p.y = b.spawn.y; p.vx = 0; p.vy = 0; p.onGround = false; p.ground = null; p.face = 1;
   }
-  function saveProgress(lv) { store.set('progress', { level: lv, unlocked: unlocked, bank: bank }); }
+  function saveProgress(lv) { store.set('progress', { level: lv, unlocked: unlocked, bank: bank, cleared: cleared.slice() }); }
   function measure() {
     var w = cv.clientWidth || 580, dpr = Math.min(2, window.devicePixelRatio || 1), h = w * H / W;
     cssW = w;
@@ -296,7 +296,9 @@
     if (S.won || S.dead) return;
     S.won = true; stop(); S.p.vx = 0; S.p.vy = 0; S.jumpHeld = false; keys.left = keys.right = false; UP.sfx('win');
     var last = S.level === LEVELS.length - 1, got = S.got, tot = S.coins.length, num = S.level + 1;
-    bank += got;
+    var prevBest = cleared[S.level] || 0, gain = got > prevBest ? got - prevBest : 0;
+    if (got > prevBest) cleared[S.level] = got;
+    bank += gain;
     if (last) unlocked = LEVELS.length; else if (unlocked < num + 1) unlocked = num + 1;
     saveProgress(last ? S.level : S.level + 1);
     paintHud();
@@ -305,7 +307,7 @@
     if (last) {
       UP.result({
         mount: el.overlay, kicker: 'Quest complete', title: 'All 12 levels cleared.',
-        text: 'You banked ' + got + ' of ' + tot + ' coins in ' + NAMES[S.level] + '. Total coins banked: ' + bank + '.',
+        text: 'You collected ' + got + ' of ' + tot + ' coins in ' + NAMES[S.level] + (gain > 0 ? ' and banked ' + gain + ' new' + (gain === 1 ? ' coin' : ' coins') : ' with no new coins to bank') + '. Total coins banked: ' + bank + '.',
         stats: [['Levels', '12 of 12'], ['Coins here', got + ' of ' + tot], ['Total coins', String(bank)]],
         actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'replay', label: 'Replay finale', kind: 'ghost' }]
       }).then(function (id) {
@@ -315,7 +317,7 @@
     } else {
       UP.result({
         mount: el.overlay, kicker: 'Level ' + num + ' cleared', title: 'Level cleared.',
-        text: 'You banked ' + got + ' of ' + tot + ' coins. Next up: level ' + (num + 1) + ', ' + NAMES[S.level + 1] + '.',
+        text: 'You collected ' + got + ' of ' + tot + ' coins' + (gain > 0 ? ' and banked ' + gain + ' new' + (gain === 1 ? ' coin' : ' coins') : ' with no new coins to bank') + '. Next up: level ' + (num + 1) + ', ' + NAMES[S.level + 1] + '.',
         stats: [['Coins', got + ' of ' + tot], ['Total coins', String(bank)], ['Unlocked', unlocked + ' of 12']],
         actions: [{ id: 'next', label: 'Next level', kind: 'primary' }, { id: 'replay', label: 'Replay level', kind: 'ghost' }]
       }).then(function (id) {
@@ -631,6 +633,9 @@
     unlocked = clamp(Math.floor(Number(pr.unlocked) || 1), 1, LEVELS.length);
     if (unlocked < startLevel + 1) unlocked = startLevel + 1;
     bank = Math.max(0, Math.floor(Number(pr.bank) || 0));
+    if (Array.isArray(pr.cleared)) {
+      for (var ci = 0; ci < cleared.length; ci++) cleared[ci] = Math.max(0, Math.floor(Number(pr.cleared[ci]) || 0));
+    }
   }
   S = { level: startLevel, got: 0, t: 0, dead: false, deadT: 0, won: false, paused: false, jumpBuf: 0, coyote: 0, jumpHeld: false,
     p: { x: 0, y: 0, vx: 0, vy: 0, onGround: false, ground: null, face: 1 }, grid: null, solid: null, coins: [], enemies: [], plats: [], spikes: [], spawn: null, goal: null };

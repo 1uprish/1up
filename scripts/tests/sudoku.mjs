@@ -449,6 +449,9 @@ export default async function ({ page, ok, shot }) {
   await page.click('.result__actions .btn--ghost');
   await page.waitForTimeout(100);
   ok((await page.locator('.result').count()) === 0, 'View board closes the Medium result overlay');
+  ok((await readState()).di === 1, 'dismissing the result saves the dismissed flag');
+  await reload();
+  ok((await page.locator('.result').count()) === 0 && (await readState()).so === 1, 'a dismissed result stays closed after reload');
 
   // Reloading a solved board shows the result again without touching the best time.
   const curS = await readState();

@@ -103,6 +103,18 @@
     store.set('played', played);
   }
   function msg(text) { el.status.textContent = text || ''; }
+  function currentBots() { return G && G.botCount ? G.botCount : bots; }
+  function ensureRec() {
+    var all = store.get('rec', null);
+    if (all && typeof all === 'object' && !Array.isArray(all) && Object.keys(all).length) return all;
+    var n = currentBots();
+    all = {};
+    all[String(n)] = { w: wins, d: 0, l: Math.max(0, played - wins) };
+    store.set('rec', all);
+    store.set('recSrc', { wins: wins, played: played });
+    return all;
+  }
+  function recFor(botCount) { ensureRec(); return UP.lbLocal.get(store, 'rec', String(botCount)); }
 
   /* ---------- deck + draw ---------- */
   function ensureDeck() {
@@ -188,24 +200,19 @@
   function finish(winner, loaded) {
     G.over = true; G.winner = winner; G.turn = -1; G.pending = null; wildPick = null;
     gen++; clearTimeout(botTimer); botTimer = 0;
+    var tok = ++resultToken, youWin = winner === 0, left = G.hands[0].length, rKey = String(G.botCount);
+    /* Per-bot-table wins/losses, so the 2-, 3- and 4-player tables are separate boards. */
+    ensureRec();
+    var lrec;
     if (!loaded) {
       played++;
-      if (winner === 0) wins++;
+      if (youWin) wins++;
+      lrec = UP.lbLocal.add(store, 'rec', rKey, youWin ? 'win' : 'loss');
       save(); paint();
-      UP.sfx(winner === 0 ? 'win' : 'lose');
-    } else { save(); paint(); }
-    var tok = ++resultToken, youWin = winner === 0, left = G.hands[0].length;
-    /* Per-bot-table wins/losses, so the 2-, 3- and 4-player tables are separate boards. */
-    var rKey = String(G.botCount), recAll = store.get('rec', null);
-    var prevWins = Math.max(0, wins - (!loaded && youWin ? 1 : 0));
-    var prevPlayed = Math.max(0, played - (loaded ? 0 : 1));
-    var seed = { w: prevWins, d: 0, l: Math.max(0, prevPlayed - prevWins) };
-    var lrec;
-    if (!recAll || typeof recAll !== 'object' || !recAll[rKey]) {
-      lrec = UP.lbLocal.get(store, 'rec', rKey, seed);
-      if (!loaded) lrec = UP.lbLocal.add(store, 'rec', rKey, youWin ? 'win' : 'loss');
+      UP.sfx(youWin ? 'win' : 'lose');
     } else {
-      lrec = !loaded ? UP.lbLocal.add(store, 'rec', rKey, youWin ? 'win' : 'loss') : (UP.lbLocal.get(store, 'rec', rKey) || { w: 0, d: 0, l: 0 });
+      lrec = recFor(G.botCount);
+      save(); paint();
     }
     var lbResult = {
       metric: { label: 'Wins', value: lrec.w, display: String(lrec.w), hi: true },
@@ -220,7 +227,7 @@
       kicker: youWin ? 'Round won' : 'Round lost',
       title: youWin ? 'You win.' : 'Bot ' + winner + ' wins.',
       text: youWin ? 'You emptied your hand first and collected the win.' : 'Bot ' + winner + ' emptied their hand first. You had ' + left + ' card' + (left === 1 ? '' : 's') + ' left.',
-      stats: [['Winner', youWin ? 'You' : 'Bot ' + winner], ['Your cards left', String(left)], ['Wins', String(wins)], ['Games finished', String(played)]],
+      stats: [['Winner', youWin ? 'You' : 'Bot ' + winner], ['Your cards left', String(left)], ['Wins', String(lrec.w)], ['Games finished', String(lrec.w + lrec.l)]],
       actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'close', label: 'View table', kind: 'ghost' }]
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -393,7 +400,7 @@
   function paint() {
     if (!G) return;
     var hand = G.hands[0], n = G.hands.length, p, top = topCard(), myTurn = G.turn === 0 && !G.over && wildPick === null, i;
-    el.wins.textContent = UP.fmt.num(wins);
+    el.wins.textContent = UP.fmt.num(recFor(currentBots()).w);
     el.handN.textContent = String(hand.length);
     el.deck.textContent = String(G.deck.length);
     el.deckn.textContent = String(G.deck.length);

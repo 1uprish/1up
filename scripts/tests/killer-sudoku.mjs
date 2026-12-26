@@ -538,8 +538,10 @@ export default async function ({ page, ok, shot }) {
   ok((await readBest()).medium === mt, 'a slower solved reload does not overwrite the best time');
   await page.click('.result__actions .btn--ghost');
   await page.waitForTimeout(120);
+  ok((await page.locator('.result').count()) === 0 && (await readState()).di === 1, 'View board closes the overlay and saves the dismissed flag');
+  await reload();
   dc = await domCells();
-  ok((await page.locator('.result').count()) === 0 && dc.every((c) => c.v !== ''), 'View board closes the overlay and shows the completed grid');
+  ok((await page.locator('.result').count()) === 0 && dc.every((c) => c.v !== ''), 'a dismissed result stays closed after reload and still shows the completed grid');
   await page.keyboard.press('5');
   ok((await readState()).v === cur.s, 'digits are ignored on a solved board');
 

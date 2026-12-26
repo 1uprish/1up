@@ -36,13 +36,22 @@
   var state = null, stats = { w: 0, l: 0, g: 0 };
   function levelLabel() { var l = state && state.level ? state.level : 'medium'; return l.charAt(0).toUpperCase() + l.slice(1); }
   function ensureLb() {
-    var cur = store.get('lb', null);
-    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
-    cur = {};
-    var bucket = state && state.level ? state.level : 'medium';
-    cur[bucket] = { w: stats.w, d: 0, l: stats.l };
-    store.set('lb', cur);
+    var cur = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { w: stats.w, d: 0, l: stats.l };
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur) || !src || typeof src !== 'object' || src.w !== s.w || src.d !== s.d || src.l !== s.l) {
+      cur = {};
+      var bucket = state && state.level ? state.level : 'medium';
+      cur[bucket] = { w: s.w, d: 0, l: s.l };
+      store.set('lb', cur);
+      store.set('lbSrc', { w: s.w, d: 0, l: s.l });
+    }
     return cur;
+  }
+  function syncLbSrc() { store.set('lbSrc', { w: stats.w, d: 0, l: stats.l }); }
+  function hudRecord() {
+    ensureLb();
+    var lv = state && state.level ? state.level : 'medium';
+    return UP.lbLocal.get(store, 'lb', lv) || { w: 0, d: 0, l: 0 };
   }
   function lbResult() {
     ensureLb();
@@ -302,6 +311,7 @@
     if (w === 'p') stats.w++; else stats.l++;
     store.set('stats', stats);
     UP.lbLocal.add(store, 'lb', state.level, w === 'p' ? 'win' : 'loss');
+    syncLbSrc();
   }
   function showResult(silent) {
     var tok = ++resultTok, won = state.winner === 'p';
@@ -312,7 +322,7 @@
       kicker: won ? 'Single game won' : 'Single game lost',
       title: won ? 'You win.' : 'Computer wins.',
       text: won ? 'All fifteen of your checkers are off the board.' : 'The computer bore off all fifteen of its checkers first.',
-      stats: [['Your checkers off', state.off[0] + ' / 15'], ['Computer off', state.off[1] + ' / 15'], ['Games won', stats.w + ' of ' + (stats.w + stats.l)]],
+      stats: [['Your checkers off', state.off[0] + ' / 15'], ['Computer off', state.off[1] + ' / 15'], ['Games won', hudRecord().w + ' of ' + (hudRecord().w + hudRecord().l)]],
       actions: [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'review', label: 'Review board', kind: 'secondary' }]
     }).then(function (id) {
       if (tok !== resultTok) return;
@@ -483,8 +493,9 @@
   function render() {
     root.setAttribute('data-phase', state.phase);
     root.setAttribute('data-turn', state.turn);
-    dom.w.textContent = UP.fmt.num(stats.w);
-    dom.l.textContent = UP.fmt.num(stats.l);
+    var hr = hudRecord();
+    dom.w.textContent = UP.fmt.num(hr.w);
+    dom.l.textContent = UP.fmt.num(hr.l);
     dom.levels.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-level') === state.level)); });
     var ctx = computeNext(), src = {}, dst = {}, i, k, s;
     for (i = 0; i < ctx.next.length; i++) src[ctx.next[i][0]] = 1;

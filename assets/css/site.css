@@ -2012,6 +2012,7 @@ html:not(.has-fs) .play-head__act [data-fullscreen] { display: none; }
   width: min(100%, 640px);
   transform: scale(var(--fs-scale, 1));
   transform-origin: left center;
+  margin-inline: 0;
 }
 .game__panel:fullscreen { align-items: flex-start; }
 .hud {
@@ -2882,7 +2883,7 @@ body[data-page="home"] .hero { border-bottom: 0; }
 @media (min-width: 761px) {
   body[data-page="game"] .play-head { padding-top: 8px; padding-bottom: 14px; }
   body[data-page="game"] .play { padding-top: 14px; }
-  body[data-page="game"] .game__panel { padding: 12px; }
+  body[data-page="game"] .game__panel:not(:fullscreen) { padding: 12px; }
   body[data-page="game"] .play-head__controls { padding: 8px 10px; gap: 5px; }
   body[data-page="game"] .play-head__controls .ctrl-list { gap: 4px; }
 }
@@ -2895,7 +2896,7 @@ body[data-page="home"] .hero { border-bottom: 0; }
   body[data-page="game"] .play-head__title { margin-top: 4px; }
   body[data-page="game"] .play-meta { margin-top: 6px; }
   body[data-page="game"] .play { padding-top: 10px; }
-  body[data-page="game"] .game__panel { padding: 10px; }
+  body[data-page="game"] .game__panel:not(:fullscreen) { padding: 10px; }
 }
 
 /* Live "playing now" badge */

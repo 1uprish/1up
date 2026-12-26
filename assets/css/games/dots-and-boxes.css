@@ -177,7 +177,9 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-/* transparent 44px hit target around each line without changing grid layout */
+/* transparent 44px hit target around each line without changing grid layout.
+   Line buttons sit in their own grid track, so the halo reaches 44px on the
+   standard board; the denser 7x7 grid keeps 38px so neighbouring targets do not overlap. */
 .dab-edge::after {
   content: '';
   position: absolute;
@@ -187,16 +189,15 @@
   background: transparent;
 }
 .dab-edge--h::after {
-  width: max(100%, 36px);
-  height: 36px;
+  width: max(100%, 44px);
+  height: 44px;
 }
 .dab-edge--v::after {
-  width: 36px;
-  height: max(100%, 36px);
+  width: 44px;
+  height: max(100%, 44px);
 }
-/* denser 7x7 board: keep targets from overlapping neighbouring line buttons */
-.dab-grid[data-n="7"] .dab-edge--h::after { width: max(100%, 34px); height: 34px; }
-.dab-grid[data-n="7"] .dab-edge--v::after { width: 34px; height: max(100%, 34px); }
+.dab-grid[data-n="7"] .dab-edge--h::after { width: max(100%, 38px); height: 38px; }
+.dab-grid[data-n="7"] .dab-edge--v::after { width: 38px; height: max(100%, 38px); }
 .dab-edge--h {
   width: calc(100% - 14px);
   height: calc(var(--dot) + 14px);

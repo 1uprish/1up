@@ -55,6 +55,7 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('ArrowRight');
   s = await S();
   ok(s.moves === 1 && s.h[24] === 1 && s.h[23] === 0 && s.h[22] === 0, 'arrow key jumps the selected peg over its neighbour');
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-ps-i') === '24'), 'keyboard focus moves to the landing hole after a jump');
 
   // Reload persistence (board + undo history + undo count)
   await page.reload({ waitUntil: 'networkidle' });
@@ -123,4 +124,16 @@ export default async function ({ page, ok, shot }) {
   ok(holeBox.width >= 40 && holeBox.height >= 40, `touch targets are at least 40px (${Math.round(holeBox.width)}px)`);
   await shot('mobile');
   await page.click('[data-theme-toggle]'); await page.waitForTimeout(150);
+
+  // Dismissed win result stays closed after reload
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await craft(board([22, 23]));
+  await hole(22).click(); await hole(24).click();
+  await page.waitForSelector(`${ROOT} .result`);
+  await page.locator('.result__actions button', { hasText: 'View board' }).click();
+  await page.waitForTimeout(80);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).dismissed === 1, 'View board closes the win result and records it as dismissed');
+  await page.reload({ waitUntil: 'networkidle' }); await page.waitForSelector(`${ROOT} .ps-hole`);
+  await page.waitForTimeout(100);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await S()).done === 1 && (await S()).dismissed === 1, 'a dismissed result does not return after reload');
 }

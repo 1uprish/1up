@@ -125,6 +125,7 @@
     var k = e.key, map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
     if (map[k]) { e.preventDefault(); if (S.paused) { S.paused = false; paintHud(); } turn(map[k]); }
     else if (k === ' ') { e.preventDefault(); togglePause(); }
+    else if (k === 'p' || k === 'P') { e.preventDefault(); togglePause(); }
     else if (k === 'n' || k === 'N') { e.preventDefault(); newGame(); }
   });
   root.querySelectorAll('[data-sn-dir]').forEach(function (b) { b.addEventListener('click', function () { if (S.paused) { S.paused = false; paintHud(); } turn(b.getAttribute('data-sn-dir')); }); });

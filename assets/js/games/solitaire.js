@@ -139,11 +139,12 @@
     L.ch = Math.round(L.cw * 1.38);
     L.rowGap = mobile ? 8 : 10;
     var th = parseFloat(getComputedStyle(el.board).getPropertyValue('--tab-h'));
-    L.tabH = th > 80 ? th : 262;
+    L.baseTabH = th > 80 ? th : 262;
+    L.tabH = L.baseTabH;
     L.tabY = L.pad + L.ch + L.rowGap;
     L.H = L.tabY + L.tabH + L.pad;
     L.ds = Math.max(5, Math.round(L.ch * 0.058));
-    L.us = Math.max(14, Math.round(L.ch * 0.23));
+    L.us = Math.max(14, Math.round(L.ch * 0.27));
     var st = el.board.style;
     st.setProperty('--cw', L.cw.toFixed(2) + 'px');
     st.setProperty('--ch', L.ch + 'px');
@@ -176,6 +177,20 @@
     var noA = noAnim; noAnim = false;
     if (noA) el.cards.classList.add('no-anim');
     var i, c, raw, up, id, y;
+    /* Grow the tableau when face-up cards need more room, so stacks never compress
+       a card's rank/suit strip behind the next card; keep the CSS height as a floor. */
+    var tabH = L.baseTabH || L.tabH;
+    for (c = 0; c < 7; c++) {
+      var reqCol = t[c], reqN = reqCol.length, reqDown = 0, reqUp = 0;
+      for (i = 0; i < reqN; i++) { if (reqCol[i] < 0) reqDown++; else reqUp++; }
+      var reqNeed = reqUp > 0 ? reqDown * L.ds + (reqUp - 1) * L.us : Math.max(0, reqDown - 1) * L.ds;
+      if (reqN > 0 && L.ch + reqNeed > tabH) tabH = L.ch + reqNeed;
+    }
+    if (L.tabH !== tabH || L.H !== L.tabY + tabH + L.pad) {
+      L.tabH = tabH;
+      L.H = L.tabY + tabH + L.pad;
+      el.board.style.height = L.H + 'px';
+    }
     for (c = 0; c < 7; c++) {
       var col = t[c], n = col.length, nDown = 0, nUp = 0;
       for (i = 0; i < n; i++) { if (col[i] < 0) nDown++; else nUp++; }

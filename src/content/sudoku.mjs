@@ -11,12 +11,11 @@ export default {
     'Sudoku is pure logic: no arithmetic, just nine digits and three rules. Every row, every column and every 3×3 box must contain 1 to 9 exactly once. Each puzzle is generated fresh from a random complete grid and checked for exactly one solution. Easy puzzles open with 40 clues; Expert leaves only 24. Pencil marks, undo and up to three hints per puzzle are built in; your grid, notes and timer survive a refresh.',
   howTo: [
     'Select an empty cell by clicking, tapping or using the arrow keys, then enter a digit from 1 to 9 with the pad or keyboard.',
-    'Every row, column and 3×3 box must contain each digit from 1 to 9 exactly once.',
+    'Every row, column and 3×3 box must contain each digit from 1 to 9 exactly once. For example, if a row already shows 1 to 8, the last empty cell must be 9.',
     'A wrong digit gets a “!” mark and adds to your mistake count. There is no limit, so fix it or use Undo and carry on.',
     'Switch on Notes to pencil in candidates. Placing a digit clears that digit from the notes in its row, column and box.',
     'Stuck? Select an empty or wrong cell and press Hint to fill in the correct digit. You get up to 3 hints per puzzle.',
     'Complete the grid to stop the timer. Best times are saved per difficulty for solves made without hints.',
-    'Example: if a row already shows 1, 2, 3, 4, 5, 6, 7 and 8, the last empty cell in that row must be 9.',
   ],
   tips: [
     'Scan one digit at a time. If eight cells in a box, row or column already see a digit, the ninth must take it.',

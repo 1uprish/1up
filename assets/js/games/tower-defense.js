@@ -82,7 +82,10 @@
     return -1;
   }
   function canBuild(c, r) { return inGrid(c, r) && !isPath(c, r) && towerAt(c, r) < 0; }
-  function setStatus(t) { el.status.textContent = t; }
+  function setStatus(t, isError) {
+    el.status.textContent = t;
+    el.status.classList.toggle('is-error', !!isError);
+  }
   function sfx(n) { UP.sfx(n); }
   function strip(tw) { return { c: tw.c, r: tw.r, t: tw.t, lvl: tw.lvl, spent: tw.spent, cd: 0 }; }
 
@@ -276,7 +279,7 @@
     else setStatus('Tower selection cleared.');
     sfx('tap'); paintHud(); paintInfo(); sync();
   }
-  function fail(msg) { setStatus(msg); UP.toast(msg); sfx('bad'); }
+  function fail(msg) { setStatus(msg, true); UP.toast(msg); sfx('bad'); }
   function place(c, r) {
     var t = S.selType;
     if (t < 0) return false;
@@ -297,9 +300,9 @@
     var tw = S.towers[S.selTower];
     if (!tw) { S.selTower = -1; return; }
     var def = TOWERS[tw.t];
-    if (tw.lvl >= 2) { setStatus(def.name + ' tower is already at level 3.'); sfx('bad'); return; }
+    if (tw.lvl >= 2) { setStatus(def.name + ' tower is already at level 3.', true); sfx('bad'); return; }
     var next = def.lv[tw.lvl + 1];
-    if (S.coins < next.cost) { setStatus('Not enough coins to upgrade (' + next.cost + ' needed).'); sfx('bad'); return; }
+    if (S.coins < next.cost) { setStatus('Not enough coins to upgrade (' + next.cost + ' needed).', true); sfx('bad'); return; }
     S.coins -= next.cost; tw.spent += next.cost; tw.lvl++; tw.cd = 0;
     if (S.phase === 'build') save();
     sfx('ok');
@@ -599,8 +602,9 @@
   el.start.addEventListener('click', function () { startWave(); focusCanvas(); });
   el.up.addEventListener('click', function () { upgrade(); });
   el.sell.addEventListener('click', function () { sell(); });
-  el.pause.addEventListener('click', togglePause);
-  el.speed.addEventListener('click', toggleSpeed);
+  /* Pointer clicks release focus so a following Space pauses the wave instead of re-triggering the clicked control. */
+  el.pause.addEventListener('click', function (e) { togglePause(); if (e.detail !== 0) el.pause.blur(); });
+  el.speed.addEventListener('click', function (e) { toggleSpeed(); if (e.detail !== 0) el.speed.blur(); });
   el.fresh.addEventListener('click', function () { newGame(true); });
 
   document.addEventListener('keydown', function (e) {

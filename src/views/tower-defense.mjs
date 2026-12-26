@@ -41,7 +41,7 @@ export default function view() {
       <button class="btn btn--ghost btn--sm" type="button" data-td-sell hidden>Sell</button>
     </div>
   </div>
-  <p class="td-sr" data-td-status aria-live="polite"></p>
+  <p class="td-status" data-td-status aria-live="polite"></p>
   <div class="td-overlay" data-td-overlay></div>
 </div>`;
 }

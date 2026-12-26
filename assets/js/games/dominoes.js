@@ -63,12 +63,18 @@
   function clearResult() { resultToken++; resultShown = false; el.overlay.replaceChildren(); }
   function saveTally() { store.set('tally', { p1: tally.p1, p2: tally.p2, d: tally.d }); }
   function ensureLb() {
-    var cur = store.get('lb', null);
-    if (cur && typeof cur === 'object' && !Array.isArray(cur)) return cur;
-    cur = { cpu: { w: tally.p1, d: tally.d, l: tally.p2 } };
-    store.set('lb', cur);
+    var cur = store.get('lb', null), src = store.get('lbSrc', null);
+    var s = { p1: tally.p1, p2: tally.p2, d: tally.d };
+    if (!cur || typeof cur !== 'object' || Array.isArray(cur) || !src || typeof src !== 'object' || src.p1 !== s.p1 || src.p2 !== s.p2 || src.d !== s.d) {
+      cur = {};
+      cur[mode] = { w: s.p1, d: s.d, l: s.p2 };
+      store.set('lb', cur);
+      store.set('lbSrc', s);
+    }
     return cur;
   }
+  function syncLbSrc() { store.set('lbSrc', { p1: tally.p1, p2: tally.p2, d: tally.d }); }
+  function hudRecord() { ensureLb(); return UP.lbLocal.get(store, 'lb', mode) || { w: 0, d: 0, l: 0 }; }
   function nameOf(who) { return mode === 'cpu' ? (who === 1 ? 'You' : 'Computer') : 'Player ' + who; }
   function winsPhrase(who) { return mode === 'cpu' && who === 1 ? 'You win' : nameOf(who) + ' wins'; }
   function leftEnd() { return chain.length ? chain[0].a : -1; }
@@ -318,7 +324,7 @@
   function render() {
     var active = !roundOver && !lock;
     renderChain(); renderHand(); renderMeta(); renderBtns();
-    el.w1.textContent = String(tally.p1); el.wd.textContent = String(tally.d); el.w2.textContent = String(tally.p2);
+    var hr = hudRecord(); el.w1.textContent = String(hr.w); el.wd.textContent = String(hr.d); el.w2.textContent = String(hr.l);
     el.lab1.textContent = mode === 'cpu' ? 'You' : 'Player 1';
     el.lab2.textContent = mode === 'cpu' ? 'CPU' : 'Player 2';
     el.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
@@ -372,7 +378,7 @@
       stats: [
         [mode === 'cpu' ? 'Your pips left' : 'Player 1 pips left', String(p1)],
         [mode === 'cpu' ? 'Computer pips left' : 'Player 2 pips left', String(p2)],
-        ['Rounds: ' + (mode === 'cpu' ? 'you-CPU' : 'P1-P2'), tally.p1 + '-' + tally.p2 + ' · ' + tally.d + ' drawn']
+        ['Rounds: ' + (mode === 'cpu' ? 'you-CPU' : 'P1-P2'), hudRecord().w + '-' + hudRecord().l + ' · ' + hudRecord().d + ' drawn']
       ],
       actions: [{ id: 'again', label: 'New round', kind: 'primary' }, { id: 'view', label: 'View table', kind: 'secondary' }]
     }).then(function (id) {
@@ -389,12 +395,13 @@
     roundOver = true; winner = w; reason = why; lock = true; selected = -1; snapPending = false;
     if (!recorded) {
       recorded = true;
-      if (mode === 'cpu') ensureLb();
+      ensureLb();
       if (why === 'tie') tally.d++;
       else if (w === 1) tally.p1++;
       else if (w === 2) tally.p2++;
       saveTally();
-      if (mode === 'cpu') UP.lbLocal.add(store, 'lb', 'cpu', why === 'tie' ? 'draw' : w === 1 ? 'win' : 'loss');
+      UP.lbLocal.add(store, 'lb', mode, why === 'tie' ? 'draw' : w === 1 ? 'win' : 'loss');
+      syncLbSrc();
     }
     save(); render(); setStatus(endText());
     UP.sfx(why === 'tie' || !w ? 'move' : mode === 'cpu' && w === 2 ? 'lose' : 'win');

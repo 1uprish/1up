@@ -191,6 +191,15 @@ export default async function ({ page, ok, shot }) {
   let b = await panelInRoot();
   ok(b.inside, `result panel stays on screen within the game root width (${b.ph}px)`);
   await shot('result');
+  await page.locator(ROOT + ' .result__actions button', { hasText: 'Replay level' }).click();
+  await page.waitForTimeout(160);
+  await put({ x: 134, y: 264, vx: 0, vy: 0 });
+  await page.waitForTimeout(110);
+  await put({ x: 560, y: 294, vx: 0, vy: 0 });
+  await page.waitForTimeout(240);
+  pr = await page.evaluate(() => JSON.parse(localStorage.getItem('1up:v1:jump-quest:progress')));
+  ok(pr && pr.bank === 1 && pr.cleared && pr.cleared[0] === 1, `replaying a cleared level does not re-bank the same coins (${JSON.stringify(pr)})`);
+  ok((await txt('.result__text')).includes('no new coins to bank'), 'replay overlay says no new coins were banked');
   await page.locator(ROOT + ' .result__actions button', { hasText: 'Next level' }).click();
   await page.waitForTimeout(160);
   s = await S();

@@ -683,10 +683,17 @@ export default async function ({ page, ok, shot }) {
     const first = cards[0].getBoundingClientRect();
     const last = cards[cards.length - 1].getBoundingClientRect();
     const second = cards[1].getBoundingClientRect();
-    return { boardBottom: Math.round(b.bottom), lastBottom: Math.round(last.bottom), n: cards.length, step: +(second.y - first.y).toFixed(1), lastH: Math.round(last.height) };
+    let rankCut = -99;
+    for (let i = 0; i < cards.length - 1; i++) {
+      const ix = cards[i].querySelector('.sol-card__ix').getBoundingClientRect();
+      const nextTop = cards[i + 1].getBoundingClientRect().top;
+      rankCut = Math.max(rankCut, ix.bottom - nextTop);
+    }
+    return { boardBottom: Math.round(b.bottom), lastBottom: Math.round(last.bottom), n: cards.length, step: +(second.y - first.y).toFixed(1), lastH: Math.round(last.height), rankCut: +rankCut.toFixed(1) };
   });
   ok(tall.n === 13 && tall.lastBottom <= tall.boardBottom - 4, `a 13-card column still fits inside the board (bottom ${tall.lastBottom} vs ${tall.boardBottom})`);
   ok(tall.step > 6, `a 13-card column compresses its overlap but keeps cards distinguishable (step ${tall.step}px)`);
+  ok(tall.rankCut <= 0.5, `stacked face-up cards show their full rank and suit strip (worst overlap ${tall.rankCut}px)`);
   await clickCard(cd(HR, 10), 0.05);
   ok((await selCount()) === 10, 'clicking a buried card in a long column selects the 10-card run from there');
   await page.keyboard.press('Escape');

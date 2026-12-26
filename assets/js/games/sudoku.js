@@ -178,7 +178,7 @@
   })();
 
   /* ---------- state ---------- */
-  var S = { d: 'easy', puz: '', sol: '', val: new Uint8Array(81), notes: new Uint16Array(81), notesOn: false, sel: 0, mi: 0, hi: 0, hinted: false, solved: false };
+  var S = { d: 'easy', puz: '', sol: '', val: new Uint8Array(81), notes: new Uint16Array(81), notesOn: false, sel: 0, mi: 0, hi: 0, hinted: false, solved: false, dismissed: false };
   var bests = {};
   var history = [];
   var UNDO_MAX = UP.UNDO_MAX || 3, HINT_MAX = 3, undosLeft = UNDO_MAX;
@@ -235,7 +235,7 @@
 
   /* ---------- persistence ---------- */
   function serialize() {
-    return { d: S.d, p: S.puz, s: S.sol, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), mi: S.mi, hi: S.hi, h: S.hinted ? 1 : 0, so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel, u: undosLeft };
+    return { d: S.d, p: S.puz, s: S.sol, v: toStr(S.val), n: Array.prototype.slice.call(S.notes), t: elapsed(), mi: S.mi, hi: S.hi, h: S.hinted ? 1 : 0, so: S.solved ? 1 : 0, no: S.notesOn ? 1 : 0, sel: S.sel, u: undosLeft, di: S.dismissed ? 1 : 0 };
   }
   function save() { if (S.puz && S.sol) store.set('state', serialize()); }
 
@@ -463,7 +463,7 @@
       el.overlay.replaceChildren();
       if (id === 'again') newPuzzle(S.d, true);
       else if (id === 'next' && next) newPuzzle(next, true);
-      else focusBoard();
+      else { S.dismissed = true; save(); focusBoard(); }
     });
   }
 
@@ -471,6 +471,7 @@
     if (S.solved) return;
     for (var i = 0; i < 81; i++) if (S.val[i] !== +S.sol.charAt(i)) return;
     S.solved = true;
+    S.dismissed = false;
     if (runSince) { timeBase = elapsed(); runSince = 0; }
     var secs = timeBase, prev = bests[S.d], newBest = false;
     if (!S.hinted && (prev == null || secs < prev)) {
@@ -505,7 +506,7 @@
     S.d = diff; S.puz = g.p; S.sol = g.s;
     S.val = new Uint8Array(81); S.notes = new Uint16Array(81);
     for (var gi = 0; gi < 81; gi++) if (S.puz.charAt(gi) !== '0') S.val[gi] = +S.puz.charAt(gi);
-    S.notesOn = false; S.mi = 0; S.hi = 0; S.hinted = false; S.solved = false;
+    S.notesOn = false; S.mi = 0; S.hi = 0; S.hinted = false; S.solved = false; S.dismissed = false;
     S.sel = firstEmpty();
     history = [];
     undosLeft = UNDO_MAX;
@@ -561,6 +562,7 @@
       S.hi = Math.min(HINT_MAX, Math.max(0, Math.floor(Number(saved.hi) || 0)));
       S.hinted = !!saved.h || S.hi > 0;
       S.solved = !!saved.so;
+      S.dismissed = !!saved.di;
       timeBase = Math.max(0, Math.floor(Number(saved.t) || 0));
       runSince = 0; shownSecs = -1;
       history = [];
@@ -570,8 +572,8 @@
         el.time.textContent = UP.fmt.time(timeBase);
         shownSecs = timeBase;
         paint();
-        showResult(false, timeBase);
-        status('Resumed solved ' + NAMES[S.d] + ' puzzle.');
+        if (!S.dismissed) showResult(false, timeBase);
+        status((S.dismissed ? 'Solved ' : 'Resumed solved ') + NAMES[S.d] + ' puzzle.');
       } else {
         syncTimer();
         paint();

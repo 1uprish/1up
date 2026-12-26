@@ -145,4 +145,11 @@ export default async function ({ page, ok, shot }) {
   ok(keyBox.width >= 34 && keyBox.height >= 40, `number pad keys are usable on mobile (${Math.round(keyBox.width)}x${Math.round(keyBox.height)})`);
   await shot('mobile');
   await page.click('[data-theme-toggle]'); await page.waitForTimeout(150);
+
+  // Dismissed win result stays closed after reload
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const winVals = p0.s.split('').map(Number);
+  await craft({ v: 1, lvl: 0, vals: winVals, notes: new Array(16).fill(0), hist: [], undos: 3, elapsed: 65, done: true, started: true, dismissed: true });
+  await page.waitForTimeout(80);
+  ok((await page.locator('.result').count()) === 0 && (await S()).dismissed === true && (await txt('.status')).includes('View grid'), 'a dismissed win overlay does not return after reload');
 }

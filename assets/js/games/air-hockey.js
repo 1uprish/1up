@@ -8,11 +8,19 @@
   var root = document.querySelector('[data-game="air-hockey"]');
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('air-hockey');
-  var W = 640, H = 360, RL = 16, RR = 624, RT = 44, RB = 316, CY = 180, GY1 = 148, GY2 = 212;
-  var PR = 21, KR = 12, MAXP = 920, KEYS = 430, GOAL = 7;
+  /* Goal mouth is wider than the mallet+puck contact diameter (66 px) and sits inside the crease,
+     so a centred mallet cannot seal it and the AI can pick a corner. */
+  var W = 640, H = 360, RL = 16, RR = 624, RT = 44, RB = 316, CY = 180, GY1 = 124, GY2 = 236;
+  var PR = 21, KR = 12, MAXP = 920, KEYS = 430, GOAL = 7, RAIL_T = RT + KR, RAIL_B = RB - KR, GX = RL - 8;
   var PB = { x0: RL + PR + 4, x1: 320 - PR - 5, y0: RT + PR + 4, y1: RB - PR - 4 };
   var AB = { x0: 320 + PR + 5, x1: RR - PR - 4, y0: RT + PR + 4, y1: RB - PR - 4 };
-  var DIFF = { easy: { sp: 250, err: 76, react: 0.3, label: 'Easy' }, normal: { sp: 365, err: 56, react: 0.19, label: 'Normal' }, hard: { sp: 480, err: 42, react: 0.11, label: 'Hard' } };
+  /* err is the maximum keeper aiming error in px; it is well above the 33 px contact radius so every
+     difficulty concedes. firm is the chance of a near-perfect save. aim is the AI shot angle noise (rad). */
+  var DIFF = {
+    easy: { sp: 250, err: 88, react: 0.3, firm: 0.25, aim: 0.09, label: 'Easy' },
+    normal: { sp: 360, err: 68, react: 0.19, firm: 0.25, aim: 0.06, label: 'Normal' },
+    hard: { sp: 470, err: 54, react: 0.12, firm: 0.25, aim: 0.04, label: 'Hard' }
+  };
 
   var cv = root.querySelector('[data-canvas]'), ctx = cv.getContext('2d');
   var el = {
@@ -62,8 +70,41 @@
   }
   function resetPrev() { prevPx = S.px; prevPy = S.py; prevAx = S.ax; prevAy = S.ay; }
   function aiErrFor(par) {
-    if (Math.random() < 0.4) return (Math.random() < 0.5 ? -1 : 1) * (6.6 + Math.random() * 0.8);
+    if (Math.random() < par.firm) return (Math.random() < 0.5 ? -1 : 1) * (6.6 + Math.random() * 0.8);
     return (Math.random() * 2 - 1) * par.err;
+  }
+  /* ---------- AI shooting ---------- */
+  function segDist(px, py, ax, ay, bx, by) {
+    var vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay, len2 = vx * vx + vy * vy;
+    var t = len2 ? clamp((wx * vx + wy * vy) / len2, 0, 1) : 0;
+    return hypot(px - (ax + vx * t), py - (ay + vy * t));
+  }
+  /* Pick a shot from the AI mallet that avoids the player's mallet: a direct goal target with maximum
+     clearance, or a one-rail bank shot when the direct lane is covered. Returns null if neither works. */
+  function planShot(px, py, pmx, pmy) {
+    var need = PR + KR + 5, best = null, bank = null, i, ty, clr, r, rail, A, B, den, xb, c1, c2;
+    for (i = 0; i <= 16; i++) {
+      ty = GY1 + 11 + (GY2 - GY1 - 22) * i / 16;
+      clr = segDist(pmx, pmy, px, py, GX, ty);
+      if (!best || clr > best.clr) best = { clr: clr, x: GX, y: ty };
+    }
+    if (best.clr > need) return best;
+    for (r = 0; r < 2; r++) {
+      rail = r ? RAIL_B : RAIL_T;
+      for (i = 0; i <= 16; i++) {
+        ty = GY1 + 11 + (GY2 - GY1 - 22) * i / 16;
+        A = rail - py; B = ty - rail; den = B - 0.94 * A;
+        if (Math.abs(den) < 0.0001) continue;
+        xb = (B * px - 0.94 * A * GX) / den;
+        if (!isFinite(xb) || xb > px - 30 || xb < pmx + 40 || xb < 320 || xb > RR - 60) continue;
+        c1 = segDist(pmx, pmy, px, py, xb, rail);
+        c2 = segDist(pmx, pmy, xb, rail, GX, ty);
+        clr = Math.min(c1, c2);
+        if (!bank || clr > bank.clr) bank = { clr: clr, x: xb, y: rail };
+      }
+    }
+    if (bank && bank.clr > need) return bank;
+    return bank || best;
   }
 
   /* ---------- match flow ---------- */
@@ -127,6 +168,18 @@
       k.vx -= 1.9 * vn * nx; k.vy -= 1.9 * vn * ny;
       UP.sfx('tap');
       if (who === 0) S.aiErr = aiErrFor(DIFF[S.diff]);
+      else {
+        /* AI returns: aim at the open lane or a bank shot instead of just reflecting, with difficulty noise. */
+        var par = DIFF[S.diff], plan = planShot(k.x, k.y, S.px, S.py), ang, dx2, dy2, dd, spd;
+        if (plan) {
+          dx2 = plan.x - k.x; dy2 = plan.y - k.y; dd = hypot(dx2, dy2);
+          if (dd > 0.001) {
+            ang = Math.atan2(dy2, dx2) + (Math.random() * 2 - 1) * par.aim;
+            spd = Math.min(MAXP, Math.max(hypot(k.vx, k.vy), 320));
+            k.vx = Math.cos(ang) * spd; k.vy = Math.sin(ang) * spd;
+          }
+        }
+      }
     }
     sp = hypot(k.vx, k.vy);
     if (sp < 150) { k.vx += nx * (150 - sp); k.vy += ny * (150 - sp); sp = 150; }

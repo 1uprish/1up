@@ -328,6 +328,12 @@
 .game__panel:fullscreen .g-solitaire {
   width: min(100%, 780px);
   max-width: none;
+  margin-inline: 0;
+}
+/* Desktop fullscreen: reserve the left gutter for the .fs-ui head/controls/score
+   (the shared game-page padding rule has higher specificity and shrinks it to 12px). */
+@media (min-width: 761px) {
+  body[data-page="game"] .game__panel:fullscreen { padding: 28px 28px 28px 300px; }
 }
 .game__panel:fullscreen .sol__board {
   max-width: 720px;

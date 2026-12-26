@@ -202,10 +202,11 @@
 
 @media (max-width: 420px) {
   .mc-board {
-    width: calc(100% + 16px);
-    margin-inline: -8px;
-    gap: 2px;
-    padding: 3px;
+    /* Full-bleed to the panel's 10px padding with 1px gutters keeps every pit >= 44px wide on a 375-390px phone. */
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+    gap: 1px;
+    padding: 2px;
     border-radius: 14px;
     grid-template-columns: 0.62fr repeat(6, minmax(0, 1fr)) 0.62fr;
     grid-template-rows: repeat(2, minmax(52px, auto));

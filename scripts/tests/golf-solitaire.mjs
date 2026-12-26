@@ -153,7 +153,10 @@ export default async function ({ page, ok, shot }) {
   ok((await txt('[data-gs-deal]')) === '1/7' && (await page.locator('[data-undo]').isDisabled()), 'HUD shows deal 1 of 7 and undo is disabled once the deal is over');
   await page.waitForTimeout(200);
   await shot('result');
-  await page.locator('.result__actions button', { hasText: 'Next deal' }).click();
+  await page.locator('.result__actions button', { hasText: 'View board' }).click();
+  await page.waitForTimeout(100);
+  ok((await page.locator(`${ROOT} .result`).count()) === 0 && (await page.locator('[data-gs-next]').isVisible()) && (await txt('[data-gs-next]')) === 'Next deal', 'View board closes the result and keeps a Next deal control on the panel');
+  await page.locator('[data-gs-next]').click();
   await page.waitForTimeout(100);
   s = await S();
   ok(s.dealNo === 2 && s.runScore === 80 && s.over === false && s.cleared === 0 && s.redeals === 1 && s.undos === 3, 'Next deal commits the score and deals the next shuffle');

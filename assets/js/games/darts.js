@@ -25,7 +25,7 @@
     starts: Array.prototype.slice.call(root.querySelectorAll('[data-start]')),
     finishes: Array.prototype.slice.call(root.querySelectorAll('[data-finish]'))
   };
-  var S = null, raf = 0, lastT = 0, aiTimer = 0, resultToken = 0, wins = Math.max(0, Math.floor(Number(store.get('wins', 0)) || 0));
+  var S = null, raf = 0, lastT = 0, aiTimer = 0, resultToken = 0, wins = Math.max(0, Math.floor(Number(store.get('wins', 0)) || 0)), losses = Math.max(0, Math.floor(Number(store.get('losses', 0)) || 0));
   var dpCache = {}, routeCache = {}, pal = null, palDark = null, boardLayer = null, boardKey = '';
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -110,6 +110,16 @@
   /* ---------- state ---------- */
   function bestKey(start, dbl) { return 'best_' + start + (dbl ? '_do' : '_so'); }
   function bestFor(start, dbl) { return Math.max(0, Math.floor(Number(store.get(bestKey(start, dbl), 0)) || 0)); }
+  function aiKey(start, dbl) { return String(start) + (dbl ? '_do' : '_so'); }
+  function ensureAiRec(start, dbl) {
+    var cur = store.get('aiRec', null);
+    if (cur && typeof cur === 'object' && !Array.isArray(cur) && Object.keys(cur).length) return cur;
+    cur = {};
+    cur[aiKey(start, dbl)] = { w: wins, d: 0, l: losses };
+    store.set('aiRec', cur);
+    return cur;
+  }
+  function aiRecord(start, dbl) { ensureAiRec(start, dbl); return UP.lbLocal.get(store, 'aiRec', aiKey(start, dbl)); }
   function freshLeg(mode, start, dbl) {
     return {
       v: 1, mode: mode, start: start, doubleOut: dbl, p: start, ai: start, turn: 0, left: 3, turnStart: start,
@@ -157,7 +167,9 @@
   function pressThrow() {
     if (!S || S.over || overlayOpen() || S.turn === 1) return;
     if (S.phase === 'angle') {
-      S.lockAngle = currentAngle(); S.phase = 'power'; S.phaseT = 0;
+      S.lockAngle = currentAngle(); S.phase = 'power';
+      /* Start the radial power sweep at a random phase so an instant double tap never lands on a fixed score (inner bull). */
+      S.phaseT = Math.random() * 4;
       UP.sfx('tap'); setStatus('Angle locked. Press Space or tap again to set the power.');
       draw();
     } else if (S.phase === 'power') {
@@ -248,8 +260,11 @@
     if (S.mode === 'solo') {
       var key = bestKey(S.start, S.doubleOut), n = S.dartsThrown, prev = bestFor(S.start, S.doubleOut);
       if (!prev || n < prev) store.set(key, n);
-    } else if (winner === 0) { wins++; store.set('wins', wins); }
-    else store.set('losses', Math.max(0, Math.floor(Number(store.get('losses', 0)) || 0)) + 1);
+    } else {
+      ensureAiRec(S.start, S.doubleOut);
+      if (winner === 0) { wins++; UP.lbLocal.add(store, 'aiRec', aiKey(S.start, S.doubleOut), 'win'); store.set('wins', wins); }
+      else { losses++; UP.lbLocal.add(store, 'aiRec', aiKey(S.start, S.doubleOut), 'loss'); store.set('losses', losses); }
+    }
   }
   function showLegEnd(silent) {
     var tok = ++resultToken, solo = S.mode === 'solo', pWon = S.winner === 0, title, kicker, text, stats;
@@ -260,7 +275,8 @@
     } else {
       kicker = pWon ? 'Checked out' : 'Leg lost'; title = pWon ? 'You win.' : 'AI wins.';
       text = pWon ? 'You checked out ' + S.start + ' in ' + S.dartsThrown + ' darts while the AI had ' + S.ai + ' left.' : 'The AI checked out ' + S.start + ' with ' + (S.aiDarts + 0) + ' darts while you had ' + S.p + ' left.';
-      stats = [['Your score', String(S.p)], ['AI score', String(S.ai)], ['Wins vs AI', String(wins)]];
+      var ar = aiRecord(S.start, S.doubleOut);
+      stats = [['Your score', String(S.p)], ['AI score', String(S.ai)], ['Wins vs AI', String(ar.w)]];
     }
     stopLoop(); paintHud(); draw();
     if (!silent) UP.sfx(solo || pWon ? 'win' : 'lose');
@@ -274,10 +290,11 @@
         excluded: false,
       };
     } else {
+      var recAi = aiRecord(S.start, S.doubleOut);
       lbResult = {
-        metric: { label: 'Wins vs AI', value: wins, display: String(wins), hi: true },
+        metric: { label: 'Wins vs AI', value: recAi.w, display: String(recAi.w), hi: true },
         variant: S.start + ' \u00B7 ' + (S.doubleOut ? 'Double out' : 'Straight out') + ' \u00B7 vs AI',
-        details: [['Your score', String(S.p)], ['AI score', String(S.ai)], ['Last leg', pWon ? 'Won' : 'Lost']],
+        details: [['Record', recAi.w + 'W \u00B7 ' + recAi.l + 'L'], ['Your score', String(S.p)], ['AI score', String(S.ai)], ['Last leg', pWon ? 'Won' : 'Lost']],
         outcome: pWon ? 'win' : 'loss',
         excluded: false,
       };
