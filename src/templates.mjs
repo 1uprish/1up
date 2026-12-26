@@ -100,8 +100,8 @@ function header(active) {
       <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span class="i-menu">${icon('menu', 18)}</span><span class="i-close">${icon('close', 18)}</span></button>
     </div>
   </div>
-  <nav class="mnav" id="mnav" data-mobile-nav aria-label="Mobile" hidden>${mnav}</nav>
-</header>`;
+</header>
+<nav class="mnav" id="mnav" data-mobile-nav aria-label="Mobile" hidden>${mnav}</nav>`;
 }
 
 function footer() {

@@ -386,15 +386,28 @@
     mBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
   if (mBtn && mNav) {
-    mBtn.addEventListener('click', function () { setMenu(mNav.hidden); });
-    mNav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
-    doc.addEventListener('click', function (e) {
-      var t = e.target;
-      if (!mNav.hidden && t && t.closest && !t.closest('.hdr')) setMenu(false);
+    /* iOS WebKit can deliver a ghost click with no fresh press right after opening
+       (and the menu used to vanish again in the same tick). Only honor a click that
+       follows a pointerdown, or a keyboard click (detail 0). */
+    var menuPressed = false;
+    mBtn.addEventListener('pointerdown', function () { menuPressed = true; });
+    mBtn.addEventListener('pointercancel', function () { menuPressed = false; });
+    mBtn.addEventListener('click', function (e) {
+      if (e.detail !== 0 && !menuPressed) return;
+      menuPressed = false;
+      setMenu(mNav.hidden);
     });
+    mNav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    /* Close on a press outside the header/sheet. pointerdown (capture) instead of a
+       document click: iOS ghost clicks land on <html> after the sheet opens, and
+       non-clickable areas still dismiss on touch. */
+    doc.addEventListener('pointerdown', function (e) {
+      var t = e.target;
+      if (!mNav.hidden && t && t.closest && !t.closest('.hdr, .mnav')) setMenu(false);
+    }, true);
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mNav.hidden) { setMenu(false); mBtn.focus(); } });
-    /* Opening search/shortcuts or rotating/resizing to the desktop header closes the sheet
-       so its open state and aria-expanded never go stale. */
+    /* Opening search/shortcuts/fullscreen or rotating/resizing to the desktop header
+       closes the sheet so its open state and aria-expanded never go stale. */
     doc.addEventListener('click', function (e) {
       var t = e.target;
       if (!mNav.hidden && t && t.closest && t.closest('[data-search-open], [data-shortcuts-open], [data-fullscreen], [data-fs-exit]')) setMenu(false);

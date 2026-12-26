@@ -731,21 +731,26 @@ code {
   .menu-btn { display: none; }
 }
 .mnav {
-  position: absolute;
+  /* Fixed outside the sticky header: iOS Safari mis-paints absolutely positioned
+     sheets inside a sticky compositor layer, and a root-level sheet stays above
+     transformed/masked page sections. */
+  position: fixed;
   left: 0;
   right: 0;
-  top: 100%;
+  top: calc(var(--hdr-h) + 1px);
   z-index: var(--z-drawer);
   /* Short and landscape phones: the sheet scrolls instead of running past the screen. */
   max-height: calc(100vh - var(--hdr-h) - 1px);
   max-height: calc(100dvh - var(--hdr-h) - 1px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
   padding: 4px 0 calc(10px + env(safe-area-inset-bottom));
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-line-strong);
   box-shadow: var(--elev-2);
+}
+@media (min-width: 940px) {
+  .mnav { display: none !important; }
 }
 .mnav a {
   display: flex;

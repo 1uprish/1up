@@ -175,6 +175,7 @@ const menuState = () => mp.evaluate(() => ({
   focused: !!(document.activeElement && document.activeElement.matches('[data-menu-toggle]')),
 }));
 await mp.goto(url + '/', { waitUntil: 'networkidle' });
+ok(await mp.evaluate(() => { const n = document.querySelector('[data-mobile-nav]'); return getComputedStyle(n).position === 'fixed' && !n.closest('.hdr'); }), 'mobile menu is a fixed root-level sheet (not inside the sticky header)');
 await mp.locator('[data-menu-toggle]').tap();
 let ms = await menuState();
 ok(!ms.hidden && ms.expanded === 'true' && ms.label === 'Close menu', 'mobile menu button announces its open state');
@@ -182,13 +183,24 @@ await mp.locator('[data-menu-toggle]').tap();
 ms = await menuState();
 ok(ms.hidden && ms.expanded === 'false' && ms.label === 'Open menu', 'tapping the menu button again closes the menu');
 await mp.locator('[data-menu-toggle]').tap();
+// iOS WebKit ghost clicks: a synthetic click on <html> or an un-pressed click on the button must not shut the sheet
+await mp.evaluate(() => {
+  document.documentElement.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  document.querySelector('[data-menu-toggle]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+});
+ms = await menuState();
+ok(!ms.hidden && ms.expanded === 'true', 'iOS ghost clicks on the page or the button do not close the open menu');
 await mp.keyboard.press('Escape');
 ms = await menuState();
 ok(ms.hidden && ms.expanded === 'false' && ms.focused, 'Escape closes the mobile menu and returns focus to the menu button');
+await mp.keyboard.press('Enter');
+ms = await menuState();
+ok(!ms.hidden && ms.expanded === 'true', 'keyboard activation (click without a pointer press) opens the menu');
+await mp.keyboard.press('Escape');
 await mp.locator('[data-menu-toggle]').tap();
 await mp.touchscreen.tap(6, 620);
 ms = await menuState();
-ok(ms.hidden && mp.url() === url + '/', 'tapping outside the header closes the mobile menu');
+ok(ms.hidden && mp.url() === url + '/', 'pressing outside the header closes the mobile menu');
 await mp.locator('[data-menu-toggle]').tap();
 await mp.locator('[data-search-open]').tap();
 await mp.waitForTimeout(150);
