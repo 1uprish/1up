@@ -736,7 +736,13 @@ code {
   right: 0;
   top: 100%;
   z-index: var(--z-drawer);
-  padding: 4px 0 10px;
+  /* Short and landscape phones: the sheet scrolls instead of running past the screen. */
+  max-height: calc(100vh - var(--hdr-h) - 1px);
+  max-height: calc(100dvh - var(--hdr-h) - 1px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0 calc(10px + env(safe-area-inset-bottom));
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-line-strong);
   box-shadow: var(--elev-2);
@@ -2555,7 +2561,8 @@ html:not(.has-fs) .play-head__act [data-fullscreen] { display: none; }
   .ftr__list a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media (pointer: coarse) and (max-width: 939px) {
-  .hdr__act { gap: 2px; }
+  /* 4px gap + 2px bleed: each header control gets 44px of hit area without overlapping its neighbour. */
+  .hdr__act { gap: 4px; }
   .hdr__act > * { position: relative; }
   .hdr__act > *::after { content: ''; position: absolute; inset: -2px; }
   .hdr__act .icon-btn { width: 40px; height: 40px; }
@@ -2685,7 +2692,7 @@ body[data-page="catalog"] .page-head{padding-bottom:24px}
 
 
 /* Header "More" shelves dropdown, aligned with primary nav */
-@media (pointer: coarse) and (max-width: 370px) { .hdr__act .hdr__rnd { display: none; } }
+@media (pointer: coarse) and (max-width: 370px) { .hdr__act .hdr__rand { display: none; } }
 .specs .spec__time{color:var(--ui-accent)}@media (max-width:859px){.specs .spec:last-child{grid-column:1 / -1;border-right:0}}
 @media (min-width:860px) and (max-width:1180px){.specs .spec{padding-left:12px;padding-right:12px}.specs .spec--time .t-label{letter-spacing:0;font-size:0.625rem}.specs .spec .t-small{font-size:0.7rem}}
 .resume-card__snap:has(.resume-card__fb){min-width:130px}
@@ -2820,13 +2827,20 @@ body[data-page="game"] .play > .container { width: 100%; }
 .ftr .ftr__pills .tag { padding: 6px 10px 5px; font-size: 0.625rem; background: transparent; border-color: color-mix(in srgb, var(--ui-on-accent) 36%, transparent); color: var(--ui-on-accent); }
 @media (max-width: 859px) { .ftr__pills { display: none; } }
 
-/* Home: keep the desktop header and side-by-side hero down to 900px (accounts for scrollbar at ~950px window widths) */
+/* Home: side-by-side hero down to 900px (accounts for scrollbar at ~950px window widths).
+   The header itself stays on the 940px desktop-nav breakpoint so landscape phones keep the menu button. */
 @media (min-width: 900px) {
-  .nav { display: flex; margin-inline: 0 auto; }
-  .menu-btn { display: none; }
   .hero { display: flex; align-items: center; min-height: calc(100svh - var(--hdr-h) - 199px); padding: clamp(16px, 3.5vh, 48px) 0 calc(clamp(16px, 3.5vh, 48px) + 8px); }
   .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 56px; }
   .hero > .hero__grid { width: 100%; }
+}
+/* Narrow phones / fold cover screens: shrink gutters and the header gap so the menu button stays on screen. */
+@media (max-width: 340px) {
+  :root { --gutter: 12px; }
+  .hdr__in { gap: 6px; }
+  .hdr__act { gap: 2px; }
+  .hdr__act > *::after { inset: 0; }
+  .ftr__base { flex-wrap: wrap; }
 }
 
 /* Recent game thumbnails follow the active theme mode (dark thumbnails in dark mode) */
@@ -2935,4 +2949,20 @@ body[data-page="catalog"] .filters, body[data-page="shelf"] .filters { justify-c
   .game__panel:fullscreen .fs-ui__score { order: 0; gap: 14px; align-items: center; }
   .game__panel:fullscreen .game { order: 1; margin-top: 6px; flex: none; }
   .game__panel:fullscreen .fs-ui__min { position: absolute; top: 12px; right: 12px; }
+}
+
+/* Touch controls audit: phone toolbars, tabs and keys keep a 44px finger target.
+   Board cells stay grid-fit (their sizes come from the board, not from chrome). */
+@media (pointer: coarse) {
+  .brand { min-height: 44px; }
+  .btn { min-height: 44px; min-width: 44px; }
+  select, input[type='text'], input[type='number'] { min-height: 44px; }
+  button.chip, a.chip, button.dc-chip, button.hc-chip, button.ks-chip, button.dom-pick { min-height: 44px; }
+  button[class*='-seg__b'], .gbb-tab, .st-tab, .wdl__mode, .qdl__mode, .conn-share,
+  button.gwc-del, button.gwh-clear, button.gbb-ibtn, button.gbb-sbtn, button.wdl-key, button.qdl-key, button.hng-key { min-height: 44px; }
+  button[class*='-seg__b'], button.ch-iconbtn, button.gwc-tool, .mc-arrow, .cw-arrow, button.gwc-del, button.gwh-clear, button.gbb-ibtn { min-width: 44px; }
+  button.ch-iconbtn { min-height: 44px; }
+  /* Tiny info dot: keep its look, grow only the tap area. */
+  .sc-info { position: relative; }
+  .sc-info::after { content: ''; position: absolute; inset: -14px; }
 }

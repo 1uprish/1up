@@ -377,17 +377,33 @@
   /* ---------- mobile nav ---------- */
   var mBtn = $('[data-menu-toggle]');
   var mNav = $('[data-mobile-nav]');
+  var mqDesk = window.matchMedia ? window.matchMedia('(min-width: 940px)') : null;
   function setMenu(open) {
     if (!mBtn || !mNav) return;
     mNav.hidden = !open;
+    if (open) mNav.scrollTop = 0;
     mBtn.setAttribute('aria-expanded', String(open));
     mBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
   if (mBtn && mNav) {
     mBtn.addEventListener('click', function () { setMenu(mNav.hidden); });
     mNav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
-    doc.addEventListener('click', function (e) { if (!mNav.hidden && !e.target.closest('.hdr')) setMenu(false); });
+    doc.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!mNav.hidden && t && t.closest && !t.closest('.hdr')) setMenu(false);
+    });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mNav.hidden) { setMenu(false); mBtn.focus(); } });
+    /* Opening search/shortcuts or rotating/resizing to the desktop header closes the sheet
+       so its open state and aria-expanded never go stale. */
+    doc.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!mNav.hidden && t && t.closest && t.closest('[data-search-open], [data-shortcuts-open], [data-fullscreen], [data-fs-exit]')) setMenu(false);
+    });
+    if (mqDesk) {
+      var closeAtDesk = function () { if (mqDesk.matches && !mNav.hidden) setMenu(false); };
+      if (mqDesk.addEventListener) mqDesk.addEventListener('change', closeAtDesk);
+      else if (mqDesk.addListener) mqDesk.addListener(closeAtDesk);
+    }
   }
 
   /* ---------- command palette ---------- */

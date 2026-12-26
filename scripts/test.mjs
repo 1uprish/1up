@@ -167,6 +167,119 @@ ok(mp.url() === url + '/games/', 'mobile menu link navigates and closes');
 await mp.screenshot({ path: join(shots, 'catalog-mobile.png') });
 await mp.screenshot({ path: join(shots, 'catalog-mobile-full.png'), fullPage: true });
 
+// Mobile menu: toggle reachable, close paths, short/landscape and narrow screens
+const menuState = () => mp.evaluate(() => ({
+  hidden: document.querySelector('[data-mobile-nav]').hidden,
+  expanded: document.querySelector('[data-menu-toggle]').getAttribute('aria-expanded'),
+  label: document.querySelector('[data-menu-toggle]').getAttribute('aria-label'),
+  focused: !!(document.activeElement && document.activeElement.matches('[data-menu-toggle]')),
+}));
+await mp.goto(url + '/', { waitUntil: 'networkidle' });
+await mp.locator('[data-menu-toggle]').tap();
+let ms = await menuState();
+ok(!ms.hidden && ms.expanded === 'true' && ms.label === 'Close menu', 'mobile menu button announces its open state');
+await mp.locator('[data-menu-toggle]').tap();
+ms = await menuState();
+ok(ms.hidden && ms.expanded === 'false' && ms.label === 'Open menu', 'tapping the menu button again closes the menu');
+await mp.locator('[data-menu-toggle]').tap();
+await mp.keyboard.press('Escape');
+ms = await menuState();
+ok(ms.hidden && ms.expanded === 'false' && ms.focused, 'Escape closes the mobile menu and returns focus to the menu button');
+await mp.locator('[data-menu-toggle]').tap();
+await mp.touchscreen.tap(6, 620);
+ms = await menuState();
+ok(ms.hidden && mp.url() === url + '/', 'tapping outside the header closes the mobile menu');
+await mp.locator('[data-menu-toggle]').tap();
+await mp.locator('[data-search-open]').tap();
+await mp.waitForTimeout(150);
+ok(await mp.locator('[data-palette]').evaluate((d) => d.open) && await mp.locator('[data-mobile-nav]').isHidden(), 'opening search closes the mobile menu');
+await mp.keyboard.press('Escape');
+await mp.locator('[data-menu-toggle]').tap();
+await mp.setViewportSize({ width: 1200, height: 800 });
+await mp.waitForTimeout(150);
+ms = await menuState();
+ok(ms.hidden && ms.expanded === 'false', 'resizing into the desktop header closes the mobile menu and resets aria-expanded');
+await mp.setViewportSize({ width: 390, height: 844 });
+
+// Short/landscape phone: menu stays on screen and scrolls to its last link
+const land = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'light', reducedMotion: 'reduce' });
+const lp = await land.newPage();
+await lp.goto(url + '/', { waitUntil: 'networkidle' });
+const landBtn = await lp.evaluate(() => { const r = document.querySelector('[data-menu-toggle]').getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, vw: innerWidth }; });
+ok(landBtn.left >= 0 && landBtn.right <= landBtn.vw && landBtn.top >= 0, '844×390 landscape phone keeps the menu button on screen');
+await lp.locator('[data-menu-toggle]').tap();
+await lp.waitForTimeout(100);
+const landMenu = await lp.evaluate(() => {
+  const n = document.querySelector('[data-mobile-nav]'); const r = n.getBoundingClientRect(); const s = getComputedStyle(n);
+  return { hidden: n.hidden, bottom: r.bottom, vh: innerHeight, overflowY: s.overflowY, scrollable: n.scrollHeight > n.clientHeight };
+});
+ok(!landMenu.hidden && landMenu.bottom <= landMenu.vh + 1 && landMenu.overflowY === 'auto' && landMenu.scrollable, 'landscape menu fits the viewport and scrolls');
+await lp.screenshot({ path: join(shots, 'mobile-menu-landscape.png') });
+await lp.locator('[data-mobile-nav] a[href="/scores/"]').tap();
+await lp.waitForURL('**/scores/');
+ok(lp.url() === url + '/scores/', 'last link in the landscape menu is reachable and navigates');
+await land.close();
+
+const big = await browser.newContext({ viewport: { width: 932, height: 430 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+const bp = await big.newPage();
+await bp.goto(url + '/', { waitUntil: 'networkidle' });
+const bigHdr = await bp.evaluate(() => ({ menu: getComputedStyle(document.querySelector('[data-menu-toggle]')).display, nav: getComputedStyle(document.querySelector('.nav')).display }));
+ok(bigHdr.menu !== 'none' && bigHdr.nav === 'none', '932px landscape phone keeps the menu button (desktop nav starts at 940px)');
+await big.close();
+
+const narrow = await browser.newContext({ viewport: { width: 280, height: 653 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const np = await narrow.newPage();
+await np.goto(url + '/', { waitUntil: 'networkidle' });
+const nar = await np.evaluate(() => { const r = document.querySelector('[data-menu-toggle]').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, iw: innerWidth, left: r.left, right: r.right }; });
+ok(nar.sw <= nar.iw && nar.left >= 0 && nar.right <= nar.iw, '280px narrow phone: no horizontal overflow and the menu button is on screen');
+await np.locator('[data-menu-toggle]').tap();
+await np.waitForTimeout(100);
+ok(await np.locator('[data-mobile-nav]').isVisible(), '280px narrow phone: menu opens');
+await narrow.close();
+
+// Touch controls audit: every page + live game at phone width with a coarse pointer.
+// Toolbar buttons, tabs, selects, chips and header controls keep a ≥40px hit area
+// (44px by CSS, 2px bleed counts). Board cells and letter keys are grid-sized and exempt.
+{
+  const tc = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: 'light', reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const tp = await tc.newPage();
+  const exempt = '[role="gridcell"], .mj-tile, .ms-cell, .bs-cell, .go-pt, .ot-cell, .chk-sq, .dab-edge, .ll-edge, .bg-pt, .bg-barz, .bg-tray, .rm-card, .tp-card, .gsu__c, .gki__c, .wdl-key, .qdl-key, .sc-info, .stats-bars__col';
+  const small = [], over = [], stuck = [];
+  let checked = 0;
+  const paths = [...new Set([...PAGES.filter((p) => p !== '/random/' && p !== '/this-page-does-not-exist/'), ...LIVE_GAMES.map((g) => g.url)])];
+  for (const path of paths) {
+    let loaded = false;
+    for (let attempt = 0; attempt < 2 && !loaded; attempt++) {
+      try { await tp.goto(url + path, { waitUntil: 'domcontentloaded', timeout: 20000 }); loaded = true; }
+      catch (e) { /* retry once: 100+ back-to-back navigations can stall a dev-server socket */ }
+    }
+    if (!loaded) { stuck.push(path); continue; }
+    await tp.waitForTimeout(35);
+    const res = await tp.evaluate((exemptSel) => {
+      const out = []; let n = 0;
+      const vis = (el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && parseFloat(s.opacity || 1) > 0 && r.width > 1 && r.height > 1 && !el.closest('[hidden]') && !el.closest('dialog:not([open])'); };
+      for (const el of document.querySelectorAll('button, select, input:not([type="hidden"]), textarea, a.btn, a.icon-btn, a.chip, a.game-pill')) {
+        if (!vis(el) || el.matches(exemptSel) || el.closest(exemptSel) || el.closest('.skip')) continue;
+        n++;
+        let bleed = 0; const af = getComputedStyle(el, '::after');
+        if (af.content && af.content !== 'none') { const inset = Math.min(parseFloat(af.top) || 0, parseFloat(af.left) || 0); if (inset < 0) bleed = -inset; }
+        const r = el.getBoundingClientRect();
+        const w = r.width + bleed * 2, h = r.height + bleed * 2;
+        if (w < 40 || h < 40) out.push(`${(el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 24)} ${Math.round(w)}×${Math.round(h)}`);
+      }
+      return { n, out, overflow: document.documentElement.scrollWidth - innerWidth };
+    }, exempt);
+    checked += res.n;
+    for (const x of res.out) small.push(path + ' ' + x);
+    if (res.overflow > 0) over.push(`${path} +${res.overflow}px`);
+  }
+  ok(checked > 1500, `touch audit visited every page and game (${checked} controls checked)`);
+  ok(small.length === 0, `touch targets: every toolbar control is ≥40px${small.length ? ' → ' + small.slice(0, 8).join(' | ') : ''}`);
+  ok(over.length === 0, `touch layouts: no horizontal overflow with coarse-pointer controls${over.length ? ' → ' + over.slice(0, 8).join(' | ') : ''}`);
+  ok(stuck.length === 0, `touch audit loaded every page${stuck.length ? ' → stuck on ' + stuck.slice(0, 6).join(', ') : ''}`);
+  await tc.close();
+}
+
 /* ------------------------------------------------------------------ */
 /* 3. Catalog sort and cards                                            */
 /* ------------------------------------------------------------------ */
@@ -574,6 +687,23 @@ await op.waitForFunction(() => !!navigator.serviceWorker.controller, null, { tim
 ok(await op.evaluate(() => !!navigator.serviceWorker.controller), 'service worker takes control');
 await op.waitForTimeout(300);
 ok(await op.locator('footer .ftr__pills .tag').first().isVisible(), 'footer shows offline facts row');
+// Version guard: saved offline assets (stored without ?v=) only answer requests for this build;
+// a different build's ?v= must go to the network instead of mixing old JS/CSS with new HTML.
+const swProbe = await op.evaluate(async () => {
+  const name = (await caches.keys()).find((k) => k.startsWith('1up-'));
+  const ver = name.replace(/^1up-/, '');
+  const c = await caches.open(name);
+  const put = (u, body) => c.put(u, new Response(body, { headers: { 'content-type': 'text/javascript' } }));
+  await put('/assets/sw-probe.js?v=other-build', 'STALE');
+  const other = await fetch('/assets/sw-probe.js?v=' + ver).then(async (r) => ({ status: r.status, text: await r.text() })).catch(() => ({ status: 0, text: '' }));
+  await c.delete('/assets/sw-probe.js?v=other-build');
+  await put('/assets/sw-probe.js', 'SAME');
+  const same = await fetch('/assets/sw-probe.js?v=' + ver).then(async (r) => ({ status: r.status, text: await r.text() })).catch(() => ({ status: 0, text: '' }));
+  await c.delete('/assets/sw-probe.js');
+  return { ver, other, same };
+});
+ok(!!swProbe.ver && swProbe.other.status === 404 && swProbe.other.text !== 'STALE', 'service worker never answers a different build’s ?v= asset from the cache');
+ok(swProbe.same.status === 200 && swProbe.same.text === 'SAME', 'service worker still serves same-build saved assets by their ?v= URL');
 // Make sure the catalog and fonts are cached too: visit them once.
 await op.goto(url + '/games/', { waitUntil: 'networkidle' });
 await op.goto(url + '/games/2048/', { waitUntil: 'networkidle' });

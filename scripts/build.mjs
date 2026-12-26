@@ -259,6 +259,25 @@ async function fetchFresh(u) {
   return res && res.ok ? res : null;
 }
 
+/* Match exact URLs first. "Save all games" stores assets without ?v=, so an
+   unversioned entry may stand in for a versioned request from this same build.
+   A stored ?v= from another build is never a fallback: an older worker must
+   not answer a fresh page's ?v= request with the previous release's JS/CSS. */
+async function cacheMatch(req) {
+  const c = await caches.open(CACHE);
+  const exact = await c.match(req);
+  if (exact) return exact;
+  const reqUrl = new URL(req.url);
+  const v = reqUrl.searchParams.get('v');
+  if (v && v !== VERSION) return undefined;
+  const keys = await c.keys();
+  for (const k of keys) {
+    const ku = new URL(k.url);
+    if (ku.origin === reqUrl.origin && ku.pathname === reqUrl.pathname && !ku.search) return c.match(k);
+  }
+  return undefined;
+}
+
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
@@ -303,7 +322,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    cacheMatch(req).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
         if (res && res.ok) {
