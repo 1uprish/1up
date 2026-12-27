@@ -63,13 +63,13 @@
 /* board */
 .cw-boardwrap { position: relative; display: flex; justify-content: center; }
 .cw-board {
-  display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); width: min(100%, 362px); aspect-ratio: 1 / 1; padding: 4px; gap: 2px;
+  display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: repeat(11, minmax(0, 1fr)); width: min(100%, 362px); aspect-ratio: 1 / 1; padding: 4px; gap: 2px;
   background: var(--ui-inset); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-xl); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .cw-row { display: contents; }
 .cw-block { background: var(--ui-text); border-radius: 2px; }
 .cw-cell {
-  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; background: var(--cw-tile);
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; overflow: hidden; background: var(--cw-tile);
   border: 1px solid var(--ui-line); border-radius: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background var(--dur-1) linear, box-shadow var(--dur-1) linear, scale var(--dur-1) var(--ease-out);
 }

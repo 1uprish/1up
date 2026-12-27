@@ -66,8 +66,8 @@ export default async function ({ page, ok, shot }) {
     return {
       state: JSON.parse(localStorage.getItem(key + 'state') || 'null'),
       stats: JSON.parse(localStorage.getItem(key + 'stats') || 'null'),
-      hint: q('[data-hint-t]').textContent, hintK: q('[data-hint-k]').textContent, status: q('[data-status]').textContent,
-      turn: q('[data-turn-v]').textContent, turnK: q('[data-turn-k]').textContent,
+      status: q('[data-status]').textContent, time: q('[data-time]').textContent,
+      turn: (qa('.go-chip').find((e) => e.classList.contains('is-turn'))?.querySelector('.go-chip__name')?.textContent) || '',
       walls: qa('.go-wall').map((e) => +e.getAttribute('data-edge')),
       slots: qa('.go-slot').map((e) => ({ e: +e.getAttribute('data-edge'), b: e.classList.contains('go-slot--build'), k: e.classList.contains('go-slot--break'), on: e.classList.contains('is-on'), key: e.classList.contains('is-key') })),
       moves: qa('.go-cell.is-move').map((e) => +e.getAttribute('data-c')),
@@ -75,10 +75,10 @@ export default async function ({ page, ok, shot }) {
       targets: qa('.go-cell.is-target').map((e) => +e.getAttribute('data-c')),
       sealed: qa('.go-cell.is-sec').map((e) => [+e.getAttribute('data-c'), +e.getAttribute('data-own')]),
       pieces: qa('.go-piece').filter((e) => !e.hidden).map((e) => ({ p: +/go-p(\d)/.exec(e.className)[1], c: +e.dataset.cell, sel: e.classList.contains('is-sel'), t: e.textContent })),
-      chips: qa('.go-chip').filter((e) => !e.hidden).map((e) => ({ n: e.querySelector('.go-chip__n').textContent, name: e.querySelector('b').textContent, tag: e.querySelector('.go-chip__tag').textContent, on: e.classList.contains('is-turn') })),
+      chips: qa('.go-chip').filter((e) => !e.hidden).map((e) => ({ n: e.querySelector('.go-chip__n').textContent, name: e.querySelector('.go-chip__name').textContent, tag: e.querySelector('.go-chip__tag').textContent, on: e.classList.contains('is-turn') })),
       overlay: !!q('.result'), kicker: q('.result__kicker')?.textContent || '', title: q('.result__title')?.textContent || '',
       text: q('.result__text')?.textContent || '', rstats: qa('.result__stat').map((e) => e.querySelector('dt').textContent + '=' + e.querySelector('dd').textContent),
-      rec: q('[data-rec]').textContent, rivalHidden: q('[data-rival-box]').hidden, kb: document.querySelector(root).classList.contains('is-kb'),
+      rec: q('[data-time]').textContent + ' ' + q('[data-w]').textContent + 'W ' + q('[data-d]').textContent + 'D ' + q('[data-l]').textContent + 'L', rivalHidden: q('[data-rival-box]').hidden, kb: document.querySelector(root).classList.contains('is-kb'),
       mode: qa('[data-mode]').filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.getAttribute('data-mode'))[0],
       rival: qa('[data-rival]').filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.getAttribute('data-rival'))[0],
       level: qa('[data-level]').filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.getAttribute('data-level'))[0],
@@ -101,11 +101,11 @@ export default async function ({ page, ok, shot }) {
   let v = await view();
   ok(await page.locator(ROOT).count() === 1, 'root [data-game="wall-go"] renders once');
   ok(await page.locator(sel('.go-cell')).count() === 49 && await page.locator(sel('.go-coord--x span')).count() === 7 && await page.locator(sel('.go-coord--y span')).count() === 7, '7x7 cells and A-G / 1-7 coordinate labels render');
-  ok(v.state.phase === 'place' && v.mode === '2' && v.level === 'medium' && v.rival === 'cpu' && !v.rivalHidden, 'fresh game defaults to Duel vs CPU on Medium, placement phase');
+  ok(v.state.phase === 'place' && v.mode === '2' && v.level === 'medium' && v.rival === 'cpu' && !v.rivalHidden, 'fresh game defaults to Duel vs Computer on Medium, placement phase');
   ok(v.pieces.length === 4 && sorted(v.pieces.filter((p) => p.p === 0).map((p) => p.c)).join(',') === sorted([cell('B2'), cell('F6')]).join(',') && sorted(v.pieces.filter((p) => p.p === 1).map((p) => p.c)).join(',') === sorted([cell('F2'), cell('B6')]).join(','), 'Duel starts with Red on B2/F6 and Blue on F2/B6');
   ok(v.pieces.every((p) => p.t === ''), 'pieces are plain colour circles without letters');
   ok(v.targets.length === 45 && v.targets.every((c) => !v.pieces.some((p) => p.c === c)), 'placement highlights the 45 empty squares');
-  ok(v.chips.length === 2 && v.chips.every((c) => c.n === '0') && v.turn === 'You' && v.hintK === 'Place' && /empty square/i.test(v.hint), 'HUD shows You to place, 0-0 sealed scores and two chips');
+  ok(v.chips.length === 2 && v.chips.every((c) => c.n === '0') && v.turn === 'You' && v.time === '0:00', 'HUD shows You to place, 0-0 sealed scores, time and two chips');
   ok(v.fold.bottom <= 800 && v.fold.sw <= v.fold.iw, `1280x800: game fits above the fold (bottom ${v.fold.bottom}) with no horizontal overflow`);
   ok(v.fold.bw >= 425 && Math.abs(v.fold.bw - v.fold.bh) <= 1, `desktop board is a ~430px square (${v.fold.bw}x${v.fold.bh})`);
   await snap('initial');
@@ -116,8 +116,8 @@ export default async function ({ page, ok, shot }) {
   ok(v.pieces.length >= 5 && v.pieces.some((p) => p.p === 0 && p.c === cell('D4')), 'clicking D4 places a red piece there');
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.place === 3 && s.phase === 'place'; }, [KEY], { timeout: 2500 });
   v = await view();
-  ok(v.pieces.length === 7 && v.pieces.filter((p) => p.p === 1).length === 4, 'computer places its two Duel pieces in between (order Red, CPU, CPU)');
-  ok(v.targets.length === 42 && v.turn === 'You' && v.hintK === 'Place', 'You place again after the computer, 42 squares open');
+  ok(v.pieces.length === 7 && v.pieces.filter((p) => p.p === 1).length === 4, 'computer places its two Duel pieces in between (order You, Computer, Computer)');
+  ok(v.targets.length === 42 && v.turn === 'You', 'You place again after the computer, 42 squares open');
   ok(new Set(v.pieces.map((p) => p.c)).size === 7, 'no two pieces share a square');
   await clickCell(v.pieces[0].c);
   v = await view();
@@ -125,8 +125,8 @@ export default async function ({ page, ok, shot }) {
   await clickCell(cell('C4'));
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.phase === 'move' && s.turn === 0; }, [KEY], { timeout: 1500 });
   v = await view();
-  ok(v.pieces.length === 8 && v.state.phase === 'move' && v.state.turn === 0 && v.turn === 'You' && v.turnK === 'Turn', 'after your second placement the move phase starts with You');
-  ok(v.targets.length === 0 && /select your piece/i.test(v.hint) && v.chips.length === 2, 'move phase asks You to select a piece');
+  ok(v.pieces.length === 8 && v.state.phase === 'move' && v.state.turn === 0 && v.turn === 'You', 'after your second placement the move phase starts with You');
+  ok(v.targets.length === 0 && v.chips.length === 2, 'move phase starts with no placement targets');
 
   /* ---------- 2. scoring on crafted final positions ---------- */
   const W1 = regionWalls([['A1', 'B1', 'A2', 'B2'], ['F7', 'G7', 'G6']]);
@@ -136,7 +136,7 @@ export default async function ({ page, ok, shot }) {
   ok(v.rstats.join('|') === 'You=4 sq · 1 reg · max 4|Computer=3 sq · 1 reg · max 3', `result stats list squares, regions and largest region (${v.rstats.join(' | ')})`);
   ok(v.chips.map((c) => c.n).join(',') === '4,3', 'HUD chips show sealed squares so far (4 / 3)');
   ok(v.sealed.filter((s) => s[1] === 0).length === 4 && v.sealed.filter((s) => s[1] === 1).length === 3, 'sealed regions are tinted by owner on the board');
-  ok((await read()).stats.duel.w === 1 && /Duel 1W 0D 0L/.test(v.rec), `win counted and shown in the Duel record (${v.rec})`);
+  ok((await read()).stats.duel.w === 1 && /1W 0D 0L/.test(v.rec), `win counted and shown in the Duel record (${v.rec})`);
   await snap('result');
   await reload();
   v = await view();
@@ -173,7 +173,7 @@ export default async function ({ page, ok, shot }) {
   await craft(mk({ phase: 'over', pieces: ['A1', null, null, null, 'F6', null, null, null], walls: W4 }), { duel: { w: 0, d: 0, l: 0 }, three: { w: 0, d: 0, l: 0 } });
   v = await view();
   ok(v.overlay && v.title === 'Draw.' && v.text === 'Shared: level on 4 squares and on largest region (4 each).', `level on squares and largest region is a draw (${v.title} / ${v.text})`);
-  ok(v.stats.duel.d === 1 && /Duel 0W 1D 0L/.test(v.rec), 'draw is counted and shown in the record');
+  ok(v.stats.duel.d === 1 && /0W 1D 0L/.test(v.rec), 'draw is counted and shown in the record');
 
   // Three-player final: a computer rival wins; three stat rows and a loss in the 3P record.
   const W5 = regionWalls([['A1', 'B1', 'A2', 'B2'], ['F1', 'G1'], ['D4', 'E4', 'D5', 'E5', 'D6', 'E6']]);
@@ -181,13 +181,13 @@ export default async function ({ page, ok, shot }) {
   v = await view();
   ok(v.overlay && v.kicker === 'Three players · finished' && v.title === 'Player 3 wins.' && v.text === 'Player 3 sealed 6 squares; Player 1 4, Player 2 2.', `three-player final names the winning rival and all scores (${v.kicker} / ${v.title} / ${v.text})`);
   ok(v.rstats.join('|') === 'Player 1=4 sq · 1 reg · max 4|Player 2=2 sq · 1 reg · max 2|Player 3=6 sq · 1 reg · max 6' && v.chips.map((c) => c.n).join(',') === '4,2,6', 'three-player overlay and chips list all three players');
-  ok(v.stats.three.l === 1 && v.stats.duel.l === 0 && /vs CPU · 3P 0W 0D 1L/.test(v.rec), `3P loss is counted separately from the Duel record (${v.rec})`);
+  ok(v.stats.three.l === 1 && v.stats.duel.l === 0 && /0W 0D 1L/.test(v.rec), `3P loss is counted separately from the Duel record (${v.rec})`);
 
   /* ---------- 3. movement and wall rules (pass and play so turns stay put) ---------- */
   const mv = mk({ rival: 'local', pieces: ['D4', 'A1', null, null, 'F4', 'D5', null, null], walls: [E('D4', 'E4')] });
   await craft(mv);
   v = await view();
-  ok(!v.overlay && v.rival === 'local' && /select your piece/i.test(v.hint), 'pass-and-play state restores with Player 1 to move');
+  ok(!v.overlay && v.rival === 'local' && v.turn === 'Player 1', 'pass-and-play state restores with Player 1 to move');
   await clickCell(cell('D4'));
   v = await view();
   ok(v.pieces.some((p) => p.sel && p.c === cell('D4')), 'clicking a red piece selects it');
@@ -209,7 +209,7 @@ export default async function ({ page, ok, shot }) {
   v = await view();
   ok(v.state.pc[0] === cell('C5') && v.state.walls.includes(26) && v.state.walls.includes(21) && v.state.turn === 1 && v.turn === 'Player 2', 'clicking a wall slot commits the move and the wall, then passes the turn to Player 2');
   ok(v.walls.includes(26) && v.pieces.find((p) => p.p === 0 && !p.sel).c === cell('C5') && !v.overlay, 'board shows the piece on C5 and the new wall');
-  ok(/select your piece/i.test(v.hint) && v.chips.find((c) => c.on).name === 'Player 2', 'pass-and-play hands the turn to Player 2');
+  ok(v.chips.find((c) => c.on).name === 'Player 2', 'pass-and-play hands the turn to Player 2');
 
   // Corner piece: staying put offers only the two interior sides (never the outer border).
   await craft(mk({ rival: 'local', pieces: ['A1', null, null, null, 'F4', 'G7', null, null], walls: [] }));
@@ -238,7 +238,7 @@ export default async function ({ page, ok, shot }) {
   }
   await clickCell(cell('D4'));
   v = await view();
-  ok(v.moves.length === 0 && v.slots.length === 0 && /boxed in/i.test(v.hint) && v.pieces.some((p) => p.sel && p.c === cell('D4')), `a fully walled-in piece has no moves and is labelled boxed in (${v.hint})`);
+  ok(v.moves.length === 0 && v.slots.length === 0 && v.pieces.some((p) => p.sel && p.c === cell('D4')), 'a fully walled-in piece has no moves');
   await clickCell(cell('D4'));
   v = await view();
   ok(!v.pieces.some((p) => p.sel), 'clicking a boxed-in selected piece deselects it (it cannot stay put)');
@@ -367,7 +367,7 @@ export default async function ({ page, ok, shot }) {
   // Difficulty selector + accumulated record.
   await page.click(sel('.go-seg--lvl [data-level="easy"]'));
   v = await view();
-  ok(v.level === 'easy' && v.state.diff === 'easy' && /vs CPU · Duel 1W 0D 0L/.test(v.rec), `difficulty buttons update level and state; record strip shows the accumulated Duel record (${v.rec})`);
+  ok(v.level === 'easy' && v.state.diff === 'easy' && /1W 0D 0L/.test(v.rec), `difficulty buttons update level and state; record shows the accumulated Duel record (${v.rec})`);
   await page.click(sel('.go-seg--lvl [data-level="medium"]'));
 
   /* ---------- 6. skipped turns ---------- */
@@ -423,7 +423,7 @@ export default async function ({ page, ok, shot }) {
   await snap('keyboard');
 
   /* ---------- 8. three-player and pass-and-play placement via controls ---------- */
-  await page.click(sel('[data-new]'));
+  await page.click('[data-game-new]');
   await page.click(sel('.go-seg--mode [data-mode="3"]'));
   await page.waitForTimeout(80);
   v = await view();
@@ -446,7 +446,7 @@ export default async function ({ page, ok, shot }) {
   ok(v.mode === '2' && v.rival === 'local' && v.state.phase === 'place' && v.targets.length === 45 && v.turn === 'Player 1', 'Pass & play Duel starts with Player 1 placing');
   await clickCell(cell('D4'));
   v = await view();
-  ok(v.state.turn === 1 && v.turn === 'Player 2' && v.hintK === 'Place' && v.targets.length === 44, 'no computer move: the device passes straight to Player 2');
+  ok(v.state.turn === 1 && v.turn === 'Player 2' && v.targets.length === 44, 'no computer move: the device passes straight to Player 2');
   await clickCell(cell('D5'));
   v = await view();
   ok(v.state.turn === 1 && v.turn === 'Player 2' && v.targets.length === 43, 'Player 2 places twice in a row');
@@ -467,7 +467,7 @@ export default async function ({ page, ok, shot }) {
   const before = JSON.stringify(v.state);
   await reload();
   v = await view();
-  ok(JSON.stringify(v.state) === before && v.walls.includes(E('D4', 'E4')) && v.turn === 'Player 2' && v.level === 'hard' && v.rival === 'local' && /select your piece/i.test(v.hint), 'reload restores the exact position, turn, mode, level and rival');
+  ok(JSON.stringify(v.state) === before && v.walls.includes(E('D4', 'E4')) && v.turn === 'Player 2' && v.level === 'hard' && v.rival === 'local', 'reload restores the exact position, turn, mode, level and rival');
 
   /* ---------- 10. dark mode, mobile fit, screenshots ---------- */
   // Three-player mid-game with two sealed regions, Red to move and Red's D4 piece next to two walls it could break.
@@ -523,10 +523,27 @@ export default async function ({ page, ok, shot }) {
   await page.waitForTimeout(120);
 
   // fresh Duel placement on mobile
-  await page.click(sel('[data-new]'));
+  await page.click('[data-game-new]');
   await page.click(sel('.go-seg--mode [data-mode="2"]'));
   await page.waitForTimeout(80);
   v = await view();
   ok(v.fold.bottom <= 844 && v.fold.sw <= v.fold.iw && v.targets.length === 45, `390x844: fresh Duel placement fits above the fold (bottom ${v.fold.bottom})`);
   await snap('mobile-duel');
+
+  /* ---------- 11. clicking a player name renames that player ---------- */
+  ok(await page.locator(sel('[data-rename]')).count() === 0, 'no separate Rename button in the control bar');
+  await page.click(sel('.go-chip[data-chip="0"] .go-chip__name'));
+  await page.waitForSelector('.go-rename-dlg[open]');
+  await page.waitForTimeout(60);
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-rn') === '0'), 'clicking You opens the rename dialog focused on that player');
+  await page.fill('.go-rename-input, .go-rename__input[data-rn="0"]', 'Alice');
+  await page.click('.go-rename__actions button[type="submit"]');
+  await page.waitForTimeout(120);
+  v = await view();
+  ok(v.chips[0].name === 'Alice' && v.turn === 'Alice', 'renaming from the score name updates the active chip name');
+  await page.click(sel('.go-chip[data-chip="1"] .go-chip__name'));
+  await page.waitForSelector('.go-rename-dlg[open]');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(60);
+  ok(await page.locator('.go-rename-dlg[open]').count() === 0, 'Escape closes the rename dialog');
 }

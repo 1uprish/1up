@@ -199,7 +199,12 @@ npm run deploy      # build, deploy to Cloudflare Pages
   play buttons. Result dialogs offer **Add to leaderboard** + **New round** + **Exit** for every
   game; tapping the game shows the finished board, and an unposted result returns on the next visit.
   The handle sheet drops the platform legend and preview line. Wall Go shows plain colour circles
-  with You/Computer/Player 1–3 labels (and per-setup rename) instead of Red/Blue/Green names.
+  with You/Computer/Player 1–3 labels, no separate Rename button (click any player name to rename),
+  and a centred board with compact vertical score chips flanking it. Wall Go's bar is centred and
+  shows time + Wins/Losses/Draws; the separate turn, hint and record lines are gone. What used to
+  be CPU is labelled Computer everywhere. Every game page now has **New game** in the titlebar
+  under Fullscreen (the old in-panel new-game controls are hidden so boards stay clean); below
+  900px the titlebar actions become a vertical icon-only stack on the right. (v2.2.2)
 - **Timed Run** lives in `assets/js/timed-run.js` + `assets/css/timed-run.css` and is wired into game pages by
   `src/templates.mjs`. Word Tiles is the reference game: 300-round pool, 30 rounds per run, Easy 90s /
   Medium 60s / Hard 30s per round, nil rounds on timeout, 0.5 points per answer in two-answer rounds

@@ -234,8 +234,8 @@ function readNames() { var o = store.get('names', null); nameStore = o && typeof
 function saveNames(arr) { nameStore[nameKey()] = arr; store.set('names', nameStore); }
 var SD = ['up', 'right', 'down', 'left'], SU = ['North', 'East', 'South', 'West'];
 function q(s) { return root.querySelector(s); }
-var bd = q('[data-board]'), wl = q('[data-walls]'), sl = q('[data-slots]'), pcs = q('[data-pieces]'), cue = q('[data-cur]'), ov = q('[data-overlay]'), scs = q('[data-scores]'), hkEl = q('[data-hint-k]'), htEl = q('[data-hint-t]'), tk = q('[data-turn-k]'), tv = q('[data-turn-v]'), tt = q('[data-turn-tok]'), rc = q('[data-rec]'), st = q('[data-status]'), newB = q('[data-new]'), rb = q('[data-rival-box]');
-var cellEls = [].slice.call(q('[data-cells]').children), pieceEls = [].slice.call(pcs.children), chipEls = [].slice.call(scs.children).map(function (d) { return { root: d, n: d.lastChild, name: d.querySelector('b'), tag: d.querySelector('.go-chip__tag') }; }), S = null, stats = null, shown = null, timer = 0, gen = 0, rtok = 0;
+var bd = q('[data-board]'), wl = q('[data-walls]'), sl = q('[data-slots]'), pcs = q('[data-pieces]'), cue = q('[data-cur]'), ov = q('[data-overlay]'), st = q('[data-status]'), newB = q('[data-new]'), rb = q('[data-rival-box]'), timeEl = q('[data-time]'), statW = q('[data-w]'), statL = q('[data-l]'), statD = q('[data-d]');
+var cellEls = [].slice.call(q('[data-cells]').children), pieceEls = [].slice.call(pcs.children), chipEls = [0, 1, 2].map(function (p) { var d = q('[data-chip="' + p + '"]'); return { root: d, n: d.querySelector('.go-chip__n'), name: d.querySelector('.go-chip__name'), tag: d.querySelector('.go-chip__tag') }; }), S = null, stats = null, shown = null, timer = 0, gen = 0, rtok = 0, clockSecs = 0, clockTimer = 0, clockStart = 0;
 var ui = { sel: -1, brk: -1, dest: -1, ks: -1, cur: 24 };
 function each(s, f) { [].forEach.call(root.querySelectorAll(s), f); }
 function tpos(k) { return (k + 0.5) * 100 / 7 / 0.112 + '%'; }
@@ -248,6 +248,21 @@ function brkList(a, pi) { var o = [], i; for (i = 0; i < a.length; i++) if (a[i]
 function isAI(p) { return S.mode === 3 ? p > 0 : S.rival === 'cpu' && p === 1; }
 function actsNow() { return genActions(S.mode, S.walls, S.pc, S.brk, S.turn, []); }
 function say(m) { st.textContent = m; }
+function fmtClock(sec) { var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+function paintClock() { if (timeEl) timeEl.textContent = fmtClock(clockSecs); }
+function stopClock() { if (clockTimer) { clearInterval(clockTimer); clockTimer = 0; } }
+function startClock() {
+  stopClock();
+  if (!S || S.phase === 'over') return;
+  clockStart = Date.now() - clockSecs * 1000;
+  clockTimer = setInterval(function () {
+    if (!S || S.phase === 'over') { stopClock(); return; }
+    clockSecs = Math.floor((Date.now() - clockStart) / 1000);
+    paintClock();
+    try { store.set('time', clockSecs); } catch (e) {}
+  }, 250);
+}
+function resetClock() { clockSecs = 0; paintClock(); try { store.set('time', 0); } catch (e) {} startClock(); }
 function focusB() { bd.focus({ preventScroll: true }); }
 function resetUi() { ui.sel = ui.brk = ui.dest = ui.ks = -1; }
 function save() { store.set('state', packState(S)); }
@@ -264,11 +279,12 @@ return s + ' ' + pname(S.turn) + ' to move.';
 function newGame(m) {
 gen++; clearTimeout(timer); rtok++;
 S = freshState(m, S ? S.diff : 'medium', S ? S.rival : 'cpu', (Date.now() & 0x7fffffff) || 7);
-shown = null; resetUi(); ov.replaceChildren(); save(); render(); schedAi();
+shown = null; resetUi(); ov.replaceChildren(); save(); resetClock(); render(); schedAi();
 say('New game. ' + pname(S.turn) + ' first.');
 }
 function complete() {
 var r = resultOf(S), key = S.mode === 3 ? 'three' : S.rival === 'cpu' ? 'duel' : null;
+stopClock(); try { store.set('time', clockSecs); } catch (e) {}
 S.result = r; r.counted = true;
 if (!key) return;
 stats[key][r.win.length > 1 ? 'd' : r.win[0] ? 'l' : 'w']++;
@@ -434,7 +450,7 @@ else { b.setAttribute('aria-label', 'Break ' + eLab(e)); b.textContent = '\u00d7
 return b;
 }
 function render() {
-var m = S.mode, over = S.phase === 'over', i, p, e, c, k, a, cls, tp = over ? 0 : S.turn, human, acts = [], dests = {}, sides = {}, bl = [], seenB = {}, occ = new Int8Array(NC).fill(-1), sc, secOwn, placeT, pe, show, wf, sf, b, pos, x, ch, rec, n, hk, ht, nd = 0;
+var m = S.mode, over = S.phase === 'over', i, p, e, c, k, a, cls, tp = over ? 0 : S.turn, human, acts = [], dests = {}, sides = {}, bl = [], seenB = {}, occ = new Int8Array(NC).fill(-1), sc, secOwn, placeT, pe, show, wf, sf, b, pos, x, ch, rec;
 root.setAttribute('data-turn', tp);
 each('[data-mode]', function (x) { x.setAttribute('aria-pressed', +x.getAttribute('data-mode') === m); });
 rb.hidden = m === 3;
@@ -485,9 +501,6 @@ pe.style.translate = tpos(show % 7) + ' ' + tpos((show / 7) | 0);
 }
 cue.style.translate = cpos(ui.cur % 7) + ' ' + cpos((ui.cur / 7) | 0);
 var dn = dispNames();
-tk.textContent = over ? 'Final' : S.phase === 'place' ? 'Place' : 'Turn';
-tv.textContent = over ? 'Finished' : dn[S.turn];
-tt.textContent = ''; tt.className = 'go-tok go-p' + tp;
 for (p = 0; p < 3; p++) {
 ch = chipEls[p]; ch.root.hidden = p >= m;
 if (ch.root.hidden) continue;
@@ -495,17 +508,8 @@ ch.name.textContent = dn[p];
 ch.n.textContent = sc.sc[p]; ch.root.classList.toggle('is-turn', !over && S.turn === p);
 if (m === 3) { ch.tag.hidden = false; ch.tag.textContent = 'Break \u00d7' + S.brk[p]; ch.tag.className = 'go-chip__tag' + (S.brk[p] ? ' is-on' : ''); } else ch.tag.hidden = true;
 }
-rec = stats[m === 2 ? 'duel' : 'three']; n = dn[S.turn];
-rc.textContent = m === 2 && S.rival === 'local' ? 'Pass & play \u00b7 Duel' : 'vs CPU \u00b7 ' + (m === 2 ? 'Duel' : '3P') + ' ' + rec.w + 'W ' + rec.d + 'D ' + rec.l + 'L';
-for (k in dests) nd++;
-if (over) { hk = 'Done'; ht = 'Game over.'; }
-else if (S.phase === 'place') { hk = 'Place'; ht = isAI(S.turn) ? n + ' places\u2026' : 'Pick an empty square.'; }
-else if (isAI(S.turn)) { hk = 'Wait'; ht = n + ' thinks\u2026'; }
-else if (ui.sel < 0) { hk = 'Move'; ht = 'Select your piece.'; }
-else if (ui.dest >= 0) { hk = 'Build'; ht = ui.ks >= 0 ? SU[ui.ks] + ' side picked. Enter builds.' : 'Pick a highlighted side of ' + cn(ui.dest) + ' for your wall.'; }
-else if (ui.brk >= 0) { hk = 'Break'; ht = 'Pick a square beyond the gap.'; }
-else { hk = 'Move'; ht = nd ? 'Pick a highlighted square (own square = stay).' + (bl.length ? ' Tap a \u00d7 wall, or press B, to break.' : '') : bl.length ? 'Boxed in: break a \u00d7 wall.' : 'Boxed in: pick another piece.'; }
-hkEl.textContent = hk; htEl.textContent = ht;
+rec = stats[m === 2 ? 'duel' : 'three'];
+statW.textContent = String(rec.w); statL.textContent = String(rec.l); statD.textContent = String(rec.d);
 }
 function load() {
 S = unpackState(store.get('state', null));
@@ -514,40 +518,46 @@ shown = null; resetUi();
 if (S.phase === 'move') advance(S, -1);
 if (S.phase === 'over' && !S.result) complete();
 save(); render();
+clockSecs = Math.max(0, Number(store.get('time', 0)) || 0);
+if (S.phase === 'over') { stopClock(); paintClock(); } else startClock();
 if (S.phase === 'over') showResult(true); else schedAi();
 say(S.phase === 'over' ? 'Restored. Game over.' : 'Restored. ' + pname(S.turn) + ' to move.');
 }
 var renameDlg = null;
+function placeRename() {
+  if (!renameDlg || !renameDlg.open) return;
+  var board = q('.go-board') || q('[data-game]');
+  if (!board) return;
+  var r = board.getBoundingClientRect();
+  var vw = window.innerWidth, vh = window.innerHeight, pad = 14;
+  var w = renameDlg.offsetWidth, h = renameDlg.offsetHeight;
+  var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  var x = Math.max(pad, Math.min(vw - pad - w, cx - w / 2));
+  var y = Math.max(pad, Math.min(vh - pad - h, cy - h / 2));
+  renameDlg.style.left = Math.round(x) + 'px';
+  renameDlg.style.top = Math.round(y) + 'px';
+}
 function buildRenameDialog() {
 renameDlg = document.createElement('dialog');
-renameDlg.className = 'sheet go-rename-dlg';
+renameDlg.className = 'result__panel go-rename-dlg';
 renameDlg.setAttribute('aria-label', 'Rename players');
 var form = document.createElement('form');
-form.className = 'sheet__box go-rename__box';
+form.className = 'go-rename__box';
 form.setAttribute('method', 'dialog');
 form.setAttribute('novalidate', '');
-var head = document.createElement('div');
-head.className = 'sheet__head';
-var title = document.createElement('span');
-title.className = 't-label';
+var title = document.createElement('h3');
+title.className = 'result__title';
 title.textContent = 'Rename players';
-var close = document.createElement('button');
-close.type = 'button';
-close.className = 'icon-btn';
-close.setAttribute('aria-label', 'Close rename dialog');
-close.textContent = '\u00d7';
-close.addEventListener('click', function () { renameDlg.close(); });
-head.appendChild(title); head.appendChild(close);
-form.appendChild(head);
+form.appendChild(title);
 var fields = document.createElement('div');
 fields.className = 'go-rename__fields';
 form.appendChild(fields);
 var acts = document.createElement('div');
 acts.className = 'go-rename__actions';
 var save = document.createElement('button');
-save.type = 'submit'; save.className = 'btn btn--primary btn--sm'; save.textContent = 'Save names';
+save.type = 'submit'; save.className = 'btn btn--primary'; save.textContent = 'Save names';
 var cancel = document.createElement('button');
-cancel.type = 'button'; cancel.className = 'btn btn--ghost btn--sm'; cancel.textContent = 'Cancel';
+cancel.type = 'button'; cancel.className = 'btn btn--ghost'; cancel.textContent = 'Cancel';
 cancel.addEventListener('click', function () { renameDlg.close(); });
 acts.appendChild(save); acts.appendChild(cancel);
 form.appendChild(acts);
@@ -564,8 +574,12 @@ form.addEventListener('submit', function (ev) {
   focusB();
 });
 renameDlg.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); renameDlg.close(); } });
+renameDlg.addEventListener('close', function () {
+  window.removeEventListener('resize', placeRename);
+  window.removeEventListener('scroll', placeRename, true);
+});
 }
-function openRename() {
+function openRename(focusP) {
 if (!renameDlg) buildRenameDialog();
 var host = document.fullscreenElement || document.body;
 if (renameDlg.parentNode !== host) host.appendChild(renameDlg);
@@ -590,9 +604,22 @@ for (i = 0; i < d.length; i++) {
   fields.appendChild(label);
 }
 if (typeof renameDlg.showModal === 'function') { if (!renameDlg.open) renameDlg.showModal(); } else renameDlg.setAttribute('open', '');
-setTimeout(function () { var first = fields.querySelector('input'); if (first) { try { first.focus({ preventScroll: true }); first.select(); } catch (e) {} } }, 30);
+placeRename();
+requestAnimationFrame(placeRename);
+window.addEventListener('resize', placeRename);
+window.addEventListener('scroll', placeRename, true);
+setTimeout(function () {
+  placeRename();
+  var target = fields.querySelector('[data-rn="' + (focusP == null ? 0 : focusP) + '"]') || fields.querySelector('input');
+  if (target) { try { target.focus({ preventScroll: true }); target.select(); } catch (e) {} }
+}, 30);
 }
-q('[data-rename]').addEventListener('click', function () { UP.sfx('tap'); openRename(); });
+root.addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-rename-player]');
+  if (!b) return;
+  UP.sfx('tap');
+  openRename(+b.getAttribute('data-rename-player'));
+});
 q('.go-bar').addEventListener('click', function (ev) {
 var b = ev.target.closest('button'), m, l;
 if (!b) return;
@@ -601,7 +628,7 @@ if (b.hasAttribute('data-mode')) { m = +b.getAttribute('data-mode'); if (m !== S
 if (b.hasAttribute('data-rival')) {
 if (S.mode !== 2 || b.getAttribute('data-rival') === S.rival) return;
 S.rival = b.getAttribute('data-rival'); resetUi(); UP.sfx('tap'); save(); sync();
-say(S.rival === 'local' ? 'Pass and play.' : 'Vs CPU.'); return;
+say(S.rival === 'local' ? 'Pass and play.' : 'Vs Computer.'); return;
 }
 l = b.getAttribute('data-level');
 if (l && LV[l] && l !== S.diff) { S.diff = l; UP.sfx('tap'); save(); render(); say('Level: ' + l + '.'); }

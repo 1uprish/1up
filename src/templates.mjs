@@ -714,12 +714,12 @@ export function pageGame(g) {
         <div class="play-live">${liveBadge()}</div>
       </div>
       <div class="play-head__controls" aria-label="Controls">
-        <span class="t-label">Controls</span>
         ${ctrlList}
       </div>
       <div class="play-head__act">
         <button class="btn btn--secondary btn--sm" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 15)}<span data-fav-label>Save</span></button>
-        <button class="btn btn--secondary btn--sm" type="button" data-fullscreen>${icon('expand', 15)}<span data-fs-label>Fullscreen</span></button>
+        <button class="btn btn--secondary btn--sm" type="button" data-fullscreen aria-label="Fullscreen">${icon('expand', 15)}<span data-fs-label>Fullscreen</span></button>
+        <button class="btn btn--secondary btn--sm" type="button" data-game-new aria-label="New game">${icon('restart', 15)}<span>New game</span></button>
       </div>
     </div>
   </div>

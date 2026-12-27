@@ -372,6 +372,58 @@
     var recent = prefs.recent.filter(function (s) { return s !== slug; });
     recent.unshift(slug);
     prefs.recent = recent.slice(0, 8);
+
+    /* Titlebar New game: every game keeps its own restart control, but it is
+       moved out of the play panel so the board stays clean. */
+    var globalNew = $('[data-game-new]');
+    if (globalNew) {
+      var gameNewControl = null;
+      if (slug !== 'connections') {
+        var newBtns = gameEl.querySelectorAll('button'), bestScore = 0, i, j;
+        for (i = 0; i < newBtns.length; i++) {
+          var nb = newBtns[i];
+          if (nb === globalNew) continue;
+          if (nb.closest && nb.closest('.result, .lb-sheet, dialog, .go-rename-dlg')) continue;
+          if (nb.hasAttribute('data-rename-player')) continue;
+          var ntxt = (nb.textContent || '').replace(/\s+/g, ' ').trim();
+          var naria = nb.getAttribute('aria-label') || '';
+          var ntitle = nb.getAttribute('title') || '';
+          var attrNames = [];
+          for (j = 0; j < nb.attributes.length; j++) attrNames.push(nb.attributes[j].name);
+          var attrStr = ' ' + attrNames.join(' ') + ' ';
+          var score = 0;
+          if (/(^| )data-(new|[a-z0-9-]+-new|new-word)( |$)/.test(attrStr)) score = 10;
+          else if (/(^| )data-(restart|[a-z0-9-]+-restart)( |$)/.test(attrStr)) score = 9;
+          else if (/(^| )data-retry( |$)/.test(attrStr)) score = 7;
+          else if (/(^| )data-reset( |$)/.test(attrStr) && !/scores|record|stats/i.test(ntxt + ' ' + naria + ' ' + ntitle)) score = 6;
+          else if (/(^| )data-shuffle( |$)/.test(attrStr)) score = 4;
+          else if (/(^| )data-deal( |$)/.test(attrStr)) score = 3;
+          if (/^(new game|new round|new puzzle|new deal|new run|new match|new card|new rack|new ladder|new word|new target|new climb|new leg|new board|new$|rematch|restart|restart level|reset)$/i.test(ntxt) || /^new game\b/i.test(naria)) score = Math.max(score, 7);
+          if (/reset (scores|record|stats)/i.test(ntxt + ' ' + naria)) score = 0;
+          if (score > bestScore) { bestScore = score; gameNewControl = nb; }
+        }
+        if (gameNewControl && slug !== 'simon-says') {
+          gameNewControl.style.display = 'none';
+          gameNewControl.setAttribute('data-moved-to-titlebar', '');
+        }
+      }
+      if (slug === 'simon-says') gameNewControl = gameEl.querySelector('[data-ss-start]');
+      globalNew.addEventListener('click', function () {
+        if (slug === 'connections') {
+          var random = doc.querySelector('[data-arch-random]');
+          if (!random) {
+            var arch = doc.querySelector('[data-archive]');
+            if (arch && !arch.disabled) arch.click();
+            random = doc.querySelector('[data-arch-random]');
+          }
+          if (random) { random.click(); return; }
+          location.href = location.pathname + '?new';
+          return;
+        }
+        if (gameNewControl) { gameNewControl.click(); return; }
+        location.href = location.pathname + '?new';
+      });
+    }
   }
 
   /* ---------- mobile nav ---------- */
@@ -596,6 +648,7 @@
     doc.addEventListener('fullscreenchange', function () {
       var on = doc.fullscreenElement === panel;
       if (label) label.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
+      btn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
       btn.setAttribute('aria-pressed', String(on));
       $$('.fs-ui').forEach(function (x) { x.setAttribute('aria-hidden', String(!on)); });
       fitFullscreen();

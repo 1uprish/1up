@@ -1,42 +1,44 @@
 /* Wall Go */
-.g-go{--stage-max:660px;--pad:14px;--plate:#d7d3c7;--pline:#b3ae9f;--cell:#f6f4ed;--grid:#cbc6b8;--wall:#23221d;--r:#bf412b;--b:#34618d;--g:#3b7453;--ink:#fff8f3;position:relative;width:100%;max-width:var(--stage-max);margin-inline:auto;container-type:inline-size}
+.g-go{--stage-max:760px;--pad:14px;--plate:#d7d3c7;--pline:#b3ae9f;--cell:#f6f4ed;--grid:#cbc6b8;--wall:#23221d;--r:#bf412b;--b:#34618d;--g:#3b7453;--ink:#fff8f3;position:relative;width:100%;max-width:var(--stage-max);margin-inline:auto;container-type:inline-size}
 .dark .g-go{--plate:#262521;--pline:#3c3b35;--cell:#1b1b18;--grid:#34332d;--wall:#e4e0d4;--r:#e26c54;--b:#6fa2d4;--g:#6ab088;--ink:#12110f}
 @media(max-width:640px){.g-go{--pad:12px}}
 .g-go .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .go-p0{--tk:var(--r)}.go-p1{--tk:var(--b)}.go-p2{--tk:var(--g)}
 .go-tok{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tk)}
-.go-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.go-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin-bottom:8px}
 .go-seg{display:inline-flex;gap:2px;padding:2px;background:var(--ui-inset);border:1px solid var(--ui-line);border-radius:var(--radius-lg)}
-.go-seg--mode{order:1}.go-rename{order:2;margin-left:auto;padding-inline:10px}.go-new{order:2;margin-left:6px;padding-inline:10px}.go-seg--rival{order:3}.go-seg--lvl{order:4;margin-left:auto}
+.go-seg--mode{order:1}.go-new{order:2;padding-inline:10px}.go-seg--rival{order:3}.go-seg--lvl{order:4}.go-meta{order:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;min-width:0}
+.go-stat{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.go-stat .t-label{font-size:0.625rem;color:var(--ui-text-3)}
+.go-stat .t-num{font-size:0.75rem;font-weight:650;color:var(--ui-text)}
 .go-seg__b{height:32px;padding:0 9px;border-radius:var(--radius-md);font-size:12px;white-space:nowrap;color:var(--ui-text-2)}
 .go-seg__b[aria-pressed=true]{background:var(--ui-text);color:var(--ui-bg)}
-.go-main{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'turn rec' 'scores scores' 'board board' 'hint hint';align-items:center;gap:5px 8px}
-.go-turn{grid-area:turn;display:flex;align-items:center;gap:8px;min-width:0}
-.go-turn__who{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600}
-.go-rec{grid-area:rec;justify-self:end;color:var(--ui-text-3)}
-.go-scores{grid-area:scores;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-.go-chip{display:flex;align-items:center;gap:6px;min-width:0;padding:5px 7px;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:8px}
+.go-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'scores' 'board';align-items:center;justify-items:stretch;gap:8px}
+.go-scores{grid-area:scores;display:flex;justify-content:center;align-items:center;gap:8px;min-width:0}
+.go-rail{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.go-chip__name{padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:color var(--dur-1),text-decoration-color var(--dur-1)}
+@media (hover:hover) and (pointer:fine){.go-chip__name:hover{color:var(--ui-accent-text);text-decoration-color:currentColor}}
+.go-chip__name:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;border-radius:3px}
+.go-chip{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:86px;max-width:128px;padding:7px 8px 6px;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:10px;text-align:center}
 .go-chip.is-turn{border-color:var(--ui-accent)}
-.go-chip__id{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.15}
-.go-chip__id b{font-size:12px;font-weight:600}
+.go-chip__id{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:100%;line-height:1.15}
+.go-chip__name{font-size:12px}
 .go-chip__tag{font:600 9px/1.2 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;font-style:normal;color:var(--ui-text-4);white-space:nowrap}
 .go-chip__tag.is-on{color:var(--ui-accent-text)}
-.go-chip__n{flex:none;font-size:18px}
-.go-hint{grid-area:hint;margin:0;min-height:1.4em;font-size:12px;line-height:1.4;color:var(--ui-text-2)}
-.go-hint .t-label{margin-right:6px}
+.go-chip__n{flex:none;font-size:20px;line-height:1.05}
 @container (min-width:580px){
-.go-bar{flex-wrap:nowrap;margin-bottom:10px}
-.go-seg--rival{order:2}.go-seg--lvl{order:3;margin-left:0}.go-rename{order:4;margin-left:auto}.go-new{order:5;margin-left:6px}
+.go-bar{margin-bottom:10px}
+.go-seg--rival{order:2}.go-seg--lvl{order:3}.go-meta{order:4}
 .go-seg__b{padding:0 10px}
-.go-main{grid-template-columns:minmax(0,430px) minmax(0,1fr);grid-template-areas:'board turn' 'board scores' 'board hint' 'board rec';grid-template-rows:auto auto 1fr auto;align-items:start;gap:8px 16px}
-.go-scores{grid-auto-flow:row;grid-auto-columns:auto}
-.go-chip{padding:7px 10px 7px 8px}
-.go-chip .go-tok{width:26px;height:26px;font-size:13px}
-.go-chip__id b{font-size:13px}
-.go-chip__n{font-size:22px}
-.go-hint{font-size:13px}
-.go-rec{justify-self:start}
-.go-piece{font-size:14px}
+.go-main{grid-template-columns:minmax(0,1fr) minmax(0,430px) minmax(0,1fr);grid-template-areas:'left board right';grid-template-rows:430px;align-items:start;justify-items:stretch;gap:0 12px}
+.go-scores{display:contents}
+.go-rail--l{grid-area:left;height:430px;display:flex;align-items:center;justify-content:center}
+.go-rail--r{grid-area:right;height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.go-board{grid-area:board}
+.go-chip{padding:9px 10px 8px;min-width:96px}
+.go-chip .go-tok{width:28px;height:28px}
+.go-chip__name{font-size:13px}
+.go-chip__n{font-size:24px}
 }
 .go-board{grid-area:board;position:relative;justify-self:center;width:100%;max-width:430px;aspect-ratio:1;padding:var(--pad);background:var(--plate);border:1px solid var(--pline);border-radius:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
 .go-board:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
@@ -84,18 +86,23 @@
 
 @media (prefers-reduced-motion: reduce){.go-piece,.go-cur{transition:none}}
 
-/* Rename players dialog */
-.go-rename__box{display:flex;flex-direction:column;gap:12px}
-.go-rename__fields{display:grid;gap:10px}
+/* Rename players card: same result-card panel, centred on the board */
+.go-rename-dlg{position:fixed;inset:auto;margin:0;padding:0;width:min(286px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;color:var(--ui-text);z-index:120}
+.go-rename-dlg::backdrop{background:rgb(0 0 0 / 0.34);animation:result-scrim-in 160ms ease both}
+.go-rename__box{display:flex;flex-direction:column;gap:12px;padding:20px 18px 18px}
+.go-rename__box .result__title{margin:0;text-align:center}
+.go-rename__fields{display:grid;gap:10px;text-align:left}
 .go-rename__field{display:flex;flex-direction:column;gap:4px}
-.go-rename__input{height:40px;padding:0 10px;border:1px solid var(--ui-line-strong);border-radius:var(--radius-md);background:var(--ui-inset);color:var(--ui-text);font:inherit;font-size:0.875rem}
+.go-rename__input{height:40px;padding:0 10px;border:1px solid var(--ui-line-strong);border-radius:var(--radius-md);background:var(--ui-inset);color:var(--ui-text);font:inherit;font-size:0.875rem;width:100%}
 .go-rename__input:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
-.go-rename__actions{display:flex;gap:8px;flex-wrap:wrap}
-.go-rename__actions .btn{flex:1 1 120px}
+.go-rename__actions{display:grid;gap:8px}
+.go-rename__actions .btn{width:100%}
 
 /* touch targets */
 @media (pointer: coarse) {
   .go-seg__b { height: 44px; min-width: 44px; }
-  .go-new, .go-rename { min-height: 44px; }
+  .go-new { min-height: 44px; }
+  .go-chip__name { position: relative; min-height: 32px; min-width: 40px; }
+  .go-chip__name::after { content: ''; position: absolute; inset: -6px -4px; }
   .go-rename__input { height: 44px; font-size: 16px; }
 }

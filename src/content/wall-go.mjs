@@ -10,7 +10,7 @@ export default {
   intro:
     'Wall Go is the 7\u00d77 territory game from The Devil\u2019s Plan. Each turn you move one of your pieces up to two squares, then build a wall on one side of the square it lands on. At the end, every region holding only your pieces scores its squares. Duel the computer, pass one device between two players, or face two rivals in a three-player match.',
   howTo: [
-    'Place your pieces first. Duel: Red holds B2 and F6, Blue holds F2 and B6, and both place two more in the order Red, Blue, Blue, Red. Three players: Red, Blue and Green place two each in the order Red, Blue, Green, Green, Blue, Red. Columns run A–G left to right, rows 1–7 top to bottom.',
+    'Place your pieces first. Duel: the red pieces hold B2 and F6, the blue pieces hold F2 and B6, and both sides place two more in the order red, blue, blue, red. Three players: the red, blue and green sets place two each in the order red, blue, green, green, blue, red. Columns run A–G left to right, rows 1–7 top to bottom.',
     'On your turn, select one of your pieces and move it 0, 1 or 2 steps up, down, left or right. A two-step move can go straight or turn one corner. Pieces cannot pass through or land on a wall or another piece.',
     'Then build one wall on a highlighted side of the square your piece ended on. You must build a wall every turn, and walls never go on the outer border. Walls block everyone, including you. A piece with no legal step cannot stay put or build.',
     'The game ends as soon as no region holds pieces of two different players. A region holding one player’s pieces scores all its squares for that player; empty regions score for nobody. Most squares wins. If scores are level, the larger single region wins, and if that is level too the game is shared.',
@@ -30,7 +30,7 @@ export default {
     },
     {
       q: 'Can I play Wall Go with a friend on the same device?',
-      a: 'Yes. In Duel mode choose Pass & play and Red and Blue take turns on one screen. Three-player games are you against two computer rivals.',
+      a: 'Yes. In Duel mode choose Pass & play and Player 1 and Player 2 take turns on one screen. Three-player games are you against two Computer rivals.',
     },
     {
       q: 'What happens when I have no legal move?',
@@ -48,7 +48,7 @@ export default {
     ['New game', ['New game'], 'button above the board; changing mode starts a fresh game'],
   ],
   meta: { players: '1\u20133 players', time: '5\u201315 min', offline: true },
-  stageMax: '660px',
+  stageMax: '760px',
   js: 'games/wall-go.js',
   css: 'games/wall-go.css',
 };
