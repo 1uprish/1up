@@ -2990,10 +2990,12 @@ body[data-page="catalog"] .filters, body[data-page="shelf"] .filters { justify-c
 /* Game pages: all score/best/win/loss metrics sit at the bottom-left corner of the game box */
 @media (min-width:900px){
 body[data-page=game] .game__panel>.panel-metrics{position:absolute!important;left:16px!important;right:auto!important;bottom:16px!important;top:auto!important;z-index:4;display:block!important;width:max-content!important;max-width:calc(100% - 32px)!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;contain:none!important;container-type:normal!important}
-body[data-page=game] .panel-metrics__hud{display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;width:max-content!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important;gap:0!important}
+body[data-page=game] .panel-metrics__hud{display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;width:max-content!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important;gap:16px!important}
 body[data-page=game] .panel-metrics .hud__stats,body[data-page=game] .panel-metrics .go-meta{display:flex!important;flex:none!important;flex-wrap:wrap!important;align-items:flex-end!important;justify-content:flex-start!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;gap:0!important}
 body[data-page=game] .panel-metrics .stat{flex:none!important;min-width:0!important;padding:0 12px!important;gap:3px!important}
 body[data-page=game] .panel-metrics .stat:first-child{padding-left:0!important}
 body[data-page=game] .panel-metrics .stat>.t-label{font-size:.625rem!important;letter-spacing:.06em!important}
 body[data-page=game] .panel-metrics .stat__v{font-size:1.125rem!important}
 }
+
+body[data-page=game] .panel-metrics__hud > .ff-seg{flex:none!important}

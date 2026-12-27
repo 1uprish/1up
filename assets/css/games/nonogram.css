@@ -416,3 +416,61 @@
 /* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
 .g-nonogram{--ng-cell-bg:#f7f5ee; --ng-line:#bbb6a7;}
 .dark .g-nonogram{--ng-cell-bg:#272620; --ng-line:#46443b;}
+
+/* Desktop layout: controls on top, grid centred in the middle */
+@media (min-width: 900px) {
+  .game__panel > .g-nonogram {
+    position: absolute;
+    inset: 16px;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  .ng-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+    z-index: 5;
+  }
+  .ng-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: none;
+    margin: 0;
+    z-index: 5;
+  }
+  .ng-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ng-wrap {
+    width: auto;
+    max-width: 100%;
+    overflow: visible;
+  }
+  .ng-board {
+    transform: translate(calc(var(--ng-cw) / -2), calc(var(--ng-ch) / -2));
+  }
+  .ng-overlay {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+}
+
+/* Desktop: larger board and bottom-left puzzle picker */
+@media (min-width: 900px) {
+  .g-nonogram[data-size='5'] { --ng-cell: 64px; --ng-cw: 58px; --ng-ch: 66px; --ng-fs: 0.875rem; }
+  .g-nonogram[data-size='10'] { --ng-cell: 42px; --ng-cw: 58px; --ng-ch: 68px; --ng-fs: 0.75rem; }
+  .g-nonogram[data-size='15'] { --ng-cell: 32px; --ng-cw: 58px; --ng-ch: 70px; --ng-fs: 0.625rem; }
+  body[data-page=game] .panel-metrics__hud > .ng-pick { flex: 0 0 auto; }
+  body[data-page=game] .panel-metrics .ng-menu { top: auto; bottom: calc(100% + 6px); }
+}

@@ -210,8 +210,7 @@
     }
   }
   function setFace() {
-    el.face.dataset.state = over ? (won ? 'won' : 'lost') : 'playing';
-    el.face.setAttribute('aria-label', over ? 'New game: ' + (won ? 'board cleared' : 'mine hit') : 'New game');
+    if (el.face) { el.face.dataset.state = over ? (won ? 'won' : 'lost') : 'playing'; el.face.setAttribute('aria-label', over ? 'New game: ' + (won ? 'board cleared' : 'mine hit') : 'New game'); }
   }
   function checkPan() {
     var can = el.wrap.scrollWidth > el.wrap.clientWidth + 1;
@@ -528,7 +527,7 @@
     if (fv) el.board.classList.add('is-keys');
   });
 
-  el.face.addEventListener('click', function () { newGame(diff, true); });
+  if (el.face) el.face.addEventListener('click', function () { newGame(diff, true); });
   el.newBtn.addEventListener('click', function () { newGame(diff, true); });
   el.modes.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-diff]') : null;

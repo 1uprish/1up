@@ -411,3 +411,31 @@
 /* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
 .gnerdle{--ng-key-bg:#f7f5ee;}
 .dark .gnerdle{--ng-key-bg:#272620;}
+
+/* Number pad styled like the Sudoku keypad */
+.nerdle-keys {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.nerdle-key {
+  height: 46px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 9px;
+  background: var(--ng-key-bg);
+  color: var(--ng-key-fg);
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.nerdle-key[data-k='enter'] {
+  grid-column: span 2;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.nerdle-key[data-k='back'] {
+  grid-column: span 1;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+}

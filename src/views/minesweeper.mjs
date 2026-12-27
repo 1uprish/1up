@@ -2,14 +2,6 @@
 export default function view() {
   return `<div class="game g-minesweeper" data-game="minesweeper" data-diff="easy">
   <div class="ms-top">
-    <button class="ms-face" type="button" data-face data-state="playing" aria-label="New game" title="New game">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"/>
-        <g class="ms-face__play"><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M8.2 14.2c1 1.4 2.3 2.1 3.8 2.1s2.8-.7 3.8-2.1"/></g>
-        <g class="ms-face__win"><path d="M5.5 9.6h13"/><rect x="6.6" y="9.6" width="4.6" height="3.1" rx="1" fill="currentColor" stroke="none"/><rect x="12.8" y="9.6" width="4.6" height="3.1" rx="1" fill="currentColor" stroke="none"/><path d="M7.6 14.2c1.2 2 2.7 3 4.4 3s3.2-1 4.4-3"/></g>
-        <g class="ms-face__sad"><path d="m7.4 8.6 3 3m0-3-3 3M13.6 8.6l3 3m0-3-3 3"/><path d="M8.6 17.2c.9-1.6 2-2.4 3.4-2.4s2.5.8 3.4 2.4"/></g>
-      </svg>
-    </button>
     <div class="ms-modes" data-modes role="group" aria-label="Difficulty">
       <button class="ms-mode" type="button" data-diff="easy" aria-pressed="true">Easy <span class="ms-mode__n">9×9</span></button>
       <button class="ms-mode" type="button" data-diff="medium" aria-pressed="false">Medium <span class="ms-mode__n">16×16</span></button>

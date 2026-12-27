@@ -779,20 +779,32 @@
       var game = panel.querySelector(':scope > .game, :scope > [data-game]');
       if (!game) return;
       var slug = game.getAttribute('data-game');
-      if (slug === '2048' || slug === 'sudoku' || slug === 'killer-sudoku') return;
+      if (slug === 'sudoku' || slug === 'killer-sudoku') return;
       var hud = game.querySelector('.hud');
       var stats = game.querySelector('.hud__stats') || game.querySelector('.go-meta');
       if (!stats) return;
+      var extra = slug === 'nonogram' ? game.querySelector('.ng-pick') : slug === 'flow-free' ? game.querySelector('.ff-seg') : null;
       var wrap = doc.createElement('div');
       wrap.className = 'panel-metrics ' + game.className;
       var inner = doc.createElement('div');
       inner.className = 'panel-metrics__hud' + (hud ? ' ' + hud.className : '');
+      if (extra) inner.appendChild(extra);
       inner.appendChild(stats);
       wrap.appendChild(inner);
       panel.appendChild(wrap);
     }
     if (doc.readyState === 'complete') setTimeout(pinMetrics, 0);
     else window.addEventListener('load', function () { setTimeout(pinMetrics, 0); });
+  })();
+
+  (function () {
+    var sel = '.status,[class*="status"],[class*="msg"],[class*="-hint"],[class*="__hint"],.waffle-note,.ad-ptip,.wsr-note,.td-info__txt,.go-foot,.an-label,.wl-label,.gg-label,.sp-target__note';
+    function clean() {
+      var p = $('[data-game-panel]');
+      if (p) $$(sel, p).forEach(function (e) { e.style.display = 'none'; });
+    }
+    clean();
+    window.addEventListener('load', clean);
   })();
 
   /* ---------- game page: fit the play area to the rest of the first screen ---------- */

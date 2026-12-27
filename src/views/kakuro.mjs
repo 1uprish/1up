@@ -14,6 +14,5 @@ export default function view() {
     <div class="kk-overlay" data-kk-overlay></div>
   </div>
   <p class="status" data-kk-status aria-live="polite"></p>
-  <p class="kk-hint"><span class="t-label">Rule</span> Each run adds up to its clue; digits 1–9 never repeat inside a run.</p>
 </div>`;
 }

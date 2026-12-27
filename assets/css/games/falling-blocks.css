@@ -254,7 +254,9 @@
   .fblk-side {
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
     width: 220px;
     gap: 8px;
   }

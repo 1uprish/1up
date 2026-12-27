@@ -157,21 +157,19 @@
     height: auto;
     margin: 0;
   }
-  .g2048 .hud {
+  .game__panel > .g2048:not(.panel-metrics) > .hud {
     position: absolute;
-    left: 0;
+    left: auto;
     right: 0;
-    bottom: 0;
+    top: 0;
+    bottom: auto;
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: auto;
     margin: 0;
   }
-  .g2048 .hud__stats { gap: 0; }
-  .g2048 .hud .stat { padding: 0 12px; }
-  .g2048 .hud .stat:first-child { padding-left: 0; }
-  .g2048 .hud .stat__v { font-size: 1.125rem; }
   .g2048 .b2048 {
     position: absolute;
     top: 50%;
