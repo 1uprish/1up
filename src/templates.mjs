@@ -86,8 +86,8 @@ function header(active) {
     <a class="brand" href="/" aria-label="1UP home"><span class="brand__mark" aria-hidden="true">1UP</span></a>
     <nav class="nav" aria-label="Primary">${nav}</nav>
     <div class="hdr__act">
-      <button class="srch" type="button" data-search-open aria-label="Search games">
-        ${icon('search', 17)}<span class="srch__txt">Search games</span><kbd class="kbd" data-kbd-cmd>⌘K</kbd>
+      <button class="srch" type="button" data-search-open aria-label="Search games" title="Search games (⌘K)">
+        ${icon('search', 17)}
       </button>
       <a class="icon-btn hdr__rand" href="/random/" aria-label="Random game">${icon('shuffle', 18)}</a>
       <a class="icon-btn hdr__scores" href="/scores/" aria-label="My scores: saved games, stats and scores" title="My scores: saved games, stats and scores"${cur('scores')}>${icon('account', 18)}</a>
