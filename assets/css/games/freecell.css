@@ -295,3 +295,6 @@
 @media (min-width: 761px) {
   body[data-page="game"] .game__panel:fullscreen { padding: 28px 28px 28px 300px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-freecell{--fc-board:#e8e6df; --fc-slot:#dcdad3; --fc-slot-line:#bbb6a7; --fc-card:#f7f5ee; --fc-card-line:#bbb6a7;}
+.dark .g-freecell{--fc-board:#1f1f1c; --fc-slot:#2b2a27; --fc-slot-line:#46443b; --fc-card:#272620; --fc-card-line:#46443b;}

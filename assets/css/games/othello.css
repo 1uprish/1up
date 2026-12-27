@@ -330,3 +330,6 @@
 .game__panel:fullscreen .ot-stage {
   width: min(100%, 560px, calc(100svh - 260px));
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-ot{--ot-board:#e8e6df; --ot-line:#bbb6a7; --ot-edge:#bbb6a7; --ot-b-edge:#bbb6a7; --ot-w-edge:#bbb6a7;}
+.dark .g-ot{--ot-board:#1f1f1c; --ot-line:#46443b; --ot-edge:#46443b; --ot-b-edge:#46443b; --ot-w-edge:#46443b;}

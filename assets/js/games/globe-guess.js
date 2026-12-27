@@ -37,6 +37,8 @@
     if (raw && raw.daily && validSub(raw.daily, 'daily')) st.daily = raw.daily;
     if (raw && raw.practice && validSub(raw.practice, 'practice')) st.practice = raw.practice;
     if (!st.daily) st.daily = freshSub('daily', dailyIdx(), todayDay());
+    st.mode = 'practice';
+    if (!st.practice) st.practice = freshSub('practice', Math.floor(Math.random() * C.length), 0);
     S = st;
     stats = store.get('stats', { solved: 0, streak: 0, last: 0, best: null }); if (!stats || typeof stats !== 'object') stats = { solved: 0, streak: 0, last: 0, best: null };
     if (stats.streak > 0 && stats.last && stats.last < todayDay() - 1) { stats.streak = 0; store.set('stats', stats); }

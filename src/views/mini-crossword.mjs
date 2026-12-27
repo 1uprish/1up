@@ -4,17 +4,13 @@ export default function view() {
   <div class="mc-wrap">
     <div class="hud mc-hud">
       <div class="hud__stats">
-        <div class="stat"><span class="t-label" data-caplabel>Daily</span><span class="stat__v mc-cap" data-capdate>–</span></div>
+        <div class="stat"><span class="t-label" data-caplabel>Practice</span><span class="stat__v mc-cap" data-capdate>–</span></div>
         <div class="stat"><span class="t-label">Time</span><output class="stat__v t-num" data-time aria-live="off">0:00</output></div>
         <div class="stat"><span class="t-label">Solved</span><span class="stat__v t-num" data-solved>0</span></div>
         <div class="stat"><span class="t-label">Streak</span><span class="stat__v t-num" data-streak>0</span></div>
         <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>
       </div>
       <div class="hud__act">
-        <div class="mc-seg" role="group" aria-label="Puzzle mode">
-          <button class="mc-seg__b" type="button" data-mode="daily" aria-pressed="true">Daily</button>
-          <button class="mc-seg__b" type="button" data-mode="practice" aria-pressed="false">Practice</button>
-        </div>
       </div>
     </div>
     <div class="mc-stage">

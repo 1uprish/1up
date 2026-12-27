@@ -21,12 +21,8 @@ export default function view() {
     '</div>'
   ).join('\n');
 
-  return `<div class="wdl game" data-game="wordle" data-mode="daily" data-ready="0" data-done="0">
+  return `<div class="wdl game" data-game="wordle" data-mode="practice" data-ready="0" data-done="0">
   <div class="hud wdl__hud">
-    <div class="wdl__modes" role="group" aria-label="Game mode">
-      <button class="wdl__mode is-on" type="button" data-mode-btn="daily" aria-pressed="true" disabled>Daily</button>
-      <button class="wdl__mode" type="button" data-mode-btn="practice" aria-pressed="false" disabled>Practice</button>
-    </div>
     <div class="hud__stats wdl__stats" aria-label="Current mode totals">
       <div class="stat"><span class="t-label">Streak</span><span class="stat__v t-num" data-streak>0</span></div>
       <div class="stat"><span class="t-label">Win %</span><span class="stat__v t-num" data-winpct>0%</span></div>

@@ -413,3 +413,6 @@
 }
 
 .game__panel:fullscreen .g-nonogram { width: min(100%, 680px); max-width: none; }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-nonogram{--ng-cell-bg:#f7f5ee; --ng-line:#bbb6a7;}
+.dark .g-nonogram{--ng-cell-bg:#272620; --ng-line:#46443b;}

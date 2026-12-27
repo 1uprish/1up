@@ -92,3 +92,6 @@
   .dr-rivals { gap: 5px; }
   .dr-chip { flex: 1 1 auto; justify-content: center; min-height: 40px; padding-inline: 7px; font-size: 0.625rem; letter-spacing: 0.04em; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-drag-race{--dr-line:#bbb6a7;}
+.dark .g-drag-race{--dr-line:#46443b;}

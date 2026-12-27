@@ -14,14 +14,14 @@ export default {
     'Press Space, click the clue bar or tap the same square again to switch between the across and down answers at that square. Tab and Shift+Tab jump to the next or previous clue.',
     'Backspace deletes the current or previous letter, and the arrow keys move around the grid.',
     'Check marks wrong letters without giving away the right ones. Reveal fills in the current square, the current answer or the whole grid. Revealed squares are locked and marked, and any puzzle finished with a reveal is not a clean solve.',
-    'Finish every square correctly and the timer stops. Daily is the same puzzle for everyone on the same date; Practice deals a random puzzle from the pool with its own saved progress.',
+    'Finish every square correctly and the timer stops. Each round deals a random puzzle from the pool with its own saved progress.',
     'Example: if 1 Across is PLAY and you type P in the first square, the cursor moves to the second square. Press Space to switch to the down answer that crosses there.',
   ],
   tips: [
     'Start with the clue you are surest of, then let its letters feed the crossing answers. A letter that satisfies two words at once is usually right.',
     'Short clues often want small common words. If a clue reads oddly, try a British spelling: COLOUR, HONOUR, CENTRE, THEATRE.',
     'One wrong letter blocks two answers at once. If a corner will not resolve, press Check to find mistakes before reaching for Reveal.',
-    'Reveals cost you the clean solve, so keep them as a last resort: a single revealed square ends your Daily streak.',
+    'Reveals cost you the clean solve, so keep them as a last resort: a single revealed square resets your streak.',
   ],
   faq: [
     {
@@ -29,12 +29,12 @@ export default {
       a: 'Yes. Every grid and clue was written for 1UP Games and checked for rotational symmetry, fair crossings and common words. No puzzle or clue is copied from another crossword.',
     },
     {
-      q: 'How does the daily puzzle work?',
-      a: 'Daily puzzle number 1 went live on 1 January 2026. The 300 puzzles are shuffled into a fresh random order for each 300-day cycle, so every grid appears once before any repeat. Everyone playing on the same date gets the same grid.',
+      q: 'How many puzzles are there?',
+      a: 'There are 300 puzzles in the pool. Each new round deals a fresh random grid, so the puzzles keep changing.',
     },
     {
       q: 'Do Check and Reveal affect my stats?',
-      a: 'Check only marks wrong letters, so a solve after checking still counts as clean. Reveal fills in correct letters: a puzzle finished with any revealed square is recorded as assisted, not solved. It adds nothing to your solved total, cannot set a best time, and a revealed Daily resets your streak.',
+      a: 'Check only marks wrong letters, so a solve after checking still counts as clean. Reveal fills in correct letters: a puzzle finished with any revealed square is recorded as assisted, not solved. It adds nothing to your solved total, cannot set a best time, and a revealed puzzle resets your streak.',
     },
     {
       q: 'How do I type on a phone?',
@@ -42,7 +42,7 @@ export default {
     },
     {
       q: 'What counts as a streak?',
-      a: 'A streak is consecutive days with a clean Daily solve; Practice puzzles never change it. Each Daily result is recorded once per date, so clearing and replaying a finished grid does not change your stats.',
+      a: 'A streak builds with each clean solve. Clearing and replaying a finished grid does not change your stats.',
     },
   ],
   controls: [

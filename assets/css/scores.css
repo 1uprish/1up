@@ -4,12 +4,11 @@
 .sc-stat .t-label { color: var(--ui-text-4); font-size: 0.625rem; }
 .sc-stat__v { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
 .sc-stat__name { font-size: clamp(1rem, 1.45vw, 1.25rem); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; }
-.sc-stat--info { position: relative; }
 .sc-stat__lbl { display: inline-flex; align-items: center; gap: 6px; }
 .sc-info { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; font: inherit; font-size: 0.625rem; font-weight: 700; line-height: 1; color: var(--ui-text-3); background: transparent; border: 1px solid var(--ui-line-strong); border-radius: 50%; cursor: pointer; }
 .sc-info:hover { color: var(--ui-text); }
 .sc-info[aria-expanded="true"] { color: var(--ui-accent-text); border-color: var(--ui-accent-text); }
-.sc-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: max-content; min-width: 210px; max-width: 280px; padding: 10px 12px; background: var(--ui-surface); border: 1px solid var(--ui-line-strong); border-radius: var(--radius-lg); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); }
+.sc-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: max-content; min-width: 210px; max-width: 280px; padding: 10px 12px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-lg); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22); }
 .sc-pop[hidden] { display: none; }
 .sc-pop__h { margin: 0 0 8px; font-size: 0.6875rem; line-height: 1.4; color: var(--ui-text-3); }
 .sc-pop__h:last-child { margin-bottom: 0; }
@@ -75,3 +74,12 @@
 
 /* Scores page head: match the All games page head */
 body[data-page="scores"] .page-head { border-bottom: 0; padding-bottom: 16px; }
+
+/* Saved games stat card opens the saved-games palette dialog */
+.sc-stat--saved { appearance: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color var(--dur-1), background var(--dur-1); }
+@media (hover: hover) and (pointer: fine) {
+  .sc-stat--saved:hover { border-color: var(--ui-line-strong); background: var(--ui-hover); }
+}
+.sc-stat--saved:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.sc-saved__title { flex: 1; min-width: 0; font-size: 1rem; color: var(--ui-text); }
+.sc-saved__empty { padding: 22px 12px; font-size: 0.875rem; line-height: 1.5; color: var(--ui-text-3); }

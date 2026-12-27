@@ -74,3 +74,6 @@
   .hoops-seg .btn { flex: 1 1 0; min-height: 40px; padding-inline: 6px; }
   .g-hoops .hud__act > .btn { min-height: 40px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-hoops{--bb-line:#bbb6a7; --bb-board:#e8e6df;}
+.dark .g-hoops{--bb-line:#46443b; --bb-board:#1f1f1c;}

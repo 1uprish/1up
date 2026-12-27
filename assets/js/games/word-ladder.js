@@ -75,7 +75,7 @@
     var raw = store.get('state', null), st = { v: 1, mode: raw && raw.mode === 'practice' ? 'practice' : 'daily', daily: null, practice: null };
     if (raw && raw.daily && validSub(raw.daily, 'daily')) st.daily = raw.daily;
     if (raw && raw.practice && validSub(raw.practice, 'practice')) st.practice = raw.practice;
-    if (st.mode === 'practice' && !st.practice) st.mode = 'daily';
+    st.mode = 'practice';
     [st.daily, st.practice].forEach(function (sub) {
       if (!sub) return;
       if (typeof sub.undosLeft !== 'number' || sub.undosLeft < 0 || sub.undosLeft > 3) sub.undosLeft = UP.UNDO_MAX || 3;
@@ -221,7 +221,8 @@
     if (!d || typeof d.w !== 'string') throw new Error('bad');
     decode(d.w).forEach(function (w) { if (w.length !== 4) return; var u = w.toUpperCase(); W4.add(u); for (var i = 0; i < 4; i++) { var k = u.slice(0, i) + '_' + u.slice(i + 1), arr = PAT.get(k); if (!arr) { arr = []; PAT.set(k, arr); } arr.push(u); } });
     ready = false; load();
-    if (S.daily) { ready = true; bootPaint(); }
-    else { paintPending(); setTimeout(finishDaily, 0); }
+    ready = true;
+    if (!S.practice) newPractice();
+    bootPaint();
   }).catch(function () { setMsg('Could not load the word list.'); el.add.disabled = true; });
 })();

@@ -197,3 +197,6 @@
 .go-overlay .result__stat { padding: 5px 2px; }
 .go-overlay .result__text + .result__actions { margin-top: 10px; }
 .go-overlay .result__actions { gap: 6px; }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-go-9x9{--go-line:#bbb6a7; --go-edge:#bbb6a7; --go-b-edge:#bbb6a7; --go-w-edge:#bbb6a7;}
+.dark .g-go-9x9{--go-line:#46443b; --go-edge:#46443b; --go-b-edge:#46443b; --go-w-edge:#46443b;}

@@ -371,3 +371,127 @@
 @media (pointer: coarse) {
   .gki__tab, .gki__key, .gki__tool { height: 44px; }
 }
+
+/* Killer Sudoku layout: difficulty top-centre, board centre, stats bottom-left, 3x3 keypad + tools bottom-right */
+.gki__pad {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 220px;
+  max-width: 220px;
+  gap: 6px;
+  margin-inline: auto;
+}
+.gki__key {
+  height: 46px;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--ui-text);
+  background: var(--gki-key);
+  border: 1px solid var(--gki-key-edge);
+  border-bottom-width: 1px;
+  border-radius: 9px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gki__key:hover {
+    background: var(--ui-hover);
+    border-color: var(--ui-line-strong);
+  }
+}
+.gki__key.is-marked {
+  color: var(--ui-accent-text);
+  border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--gki-key-edge));
+  background: color-mix(in srgb, var(--ui-accent) 8%, var(--gki-key));
+}
+.gki__tools {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+@media (min-width: 900px) {
+  .game__panel > .gki {
+    position: absolute;
+    inset: 16px;
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  .gki__tabs {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 360px);
+    margin: 0;
+    order: initial;
+  }
+  .gki__board {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 360px;
+    margin: 0;
+    order: initial;
+  }
+  .gki__hud {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    width: auto;
+    margin: 0;
+  }
+  .gki__hud .stat { padding: 0 12px; }
+  .gki__hud .stat:first-child { padding-left: 0; }
+  .gki__hud .stat__v { font-size: 1.125rem; }
+  .gki__hud .btn--sm { height: 32px; padding: 0 12px; font-size: 0.8125rem; }
+  .gki__ctrl {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: 220px;
+    min-width: 0;
+    margin: 0;
+  }
+  .gki__pad {
+    order: initial;
+    width: 220px;
+    max-width: 220px;
+    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gki__key { height: 46px; font-size: 1.125rem; }
+  .gki__tools {
+    order: initial;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+  }
+  .gki__tool {
+    height: 30px;
+    padding: 0 1px;
+    gap: 2px;
+    font-size: 0.5625rem;
+    white-space: nowrap;
+  }
+  .gki__tool .ico { width: 10px; height: 10px; flex: none; }
+  .gki__hint { display: none; }
+}
+
+/* Icon-only tool buttons */
+.gki__tool span { display: none; }
+.gki__tool { padding: 0; }
+.gki__tool .ico { width: 14px; height: 14px; }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.gki{--gki-cell:#f7f5ee; --gki-rule:#bbb6a7; --gki-key:#f7f5ee; --gki-key-edge:#bbb6a7;}
+.dark .gki{--gki-cell:#272620; --gki-rule:#46443b; --gki-key:#272620; --gki-key-edge:#46443b;}

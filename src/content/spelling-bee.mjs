@@ -8,14 +8,14 @@ export default {
   tagline: 'Seven letters, one centre letter. Find every word you can.',
   blurb: 'Build words of four letters or more from a hive of seven. Every word must use the centre letter.',
   intro:
-    'Spelling Bee hands you a hive of seven letters with one centre letter and asks how many words you can build. Every word needs at least four letters, may use any of the seven letters as often as you like, and must include the centre letter. Each round uses the full cleaned ENABLE1 word list for its hive and has at least one pangram that uses all seven letters for a bonus. Climb the ranks from Beginner to Queen Bee in today’s daily hive or in practice.',
+    'Spelling Bee hands you a hive of seven letters with one centre letter and asks how many words you can build. Every word needs at least four letters, may use any of the seven letters as often as you like, and must include the centre letter. Each round uses the full cleaned ENABLE1 word list for its hive and has at least one pangram that uses all seven letters for a bonus. Climb the ranks from Beginner to Queen Bee.',
   howTo: [
     'Tap the honeycomb letters or type on a keyboard to build a word of four letters or more.',
     'Every word must contain the centre letter and use only the seven letters on the comb. Letters can be repeated as often as you like.',
     'Press Enter to submit. Four-letter words score 1 point, longer words score 1 point per letter, and a pangram (a word using all seven letters) earns 7 extra points. With A in the centre, BANANA is valid because it contains A and uses only comb letters.',
     'Your score moves a rank ladder from Beginner through Genius to Queen Bee. The total number of words stays hidden until you reach Queen Bee.',
     'Shuffle rearranges the six outer letters, Delete removes the last letter, Clear empties the word, and New puzzle opens another practice hive.',
-    'Daily changes with the local date, the same for everyone; Practice draws a fresh hive on demand.',
+    'Each new puzzle draws a fresh hive on demand.',
   ],
   tips: [
     'Look for the pangram early. A single seven-letter word is worth its length plus seven, which is often enough to jump two ranks at once.',
@@ -40,8 +40,8 @@ export default {
       a: 'Each of the 333 puzzles uses the public-domain ENABLE1 word-game dictionary: every four to ten letter word that uses only that hive’s letters and includes the centre letter counts, with profanity and slurs removed and at least one pangram per hive. The full list stays hidden while you play.',
     },
     {
-      q: 'How does the daily puzzle work?',
-      a: 'The daily hive is picked from a shuffled 333-hive cycle using the local date, so everyone opening the game on the same day gets the same puzzle and every hive appears once before any repeat. Practice mode picks a different random hive. Your progress in both modes, plus your stats, is saved in this browser.',
+      q: 'Can I play more hives?',
+      a: 'Yes. Each new puzzle picks a different random hive from the 333-hive pool, and your progress plus your stats are saved in this browser.',
     },
   ],
   controls: [

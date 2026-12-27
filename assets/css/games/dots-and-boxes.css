@@ -390,3 +390,6 @@
   .dab-sz__b { height: 44px; min-width: 44px; }
   .g-dab .hud__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-dab{--dab-bg-line:#bbb6a7;}
+.dark .g-dab{--dab-bg-line:#46443b;}

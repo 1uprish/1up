@@ -34,7 +34,7 @@ export default function view() {
         <button class="btn btn--secondary btn--sm" type="button" data-resume>Resume</button>
       </div>
     </div>
-    <aside class="fblk-side" aria-label="Piece previews and controls">
+    <aside class="fblk-side" aria-label="Piece previews">
       <div class="fblk-box">
         <span class="t-label">Hold</span>
         <canvas class="fblk-mini fblk-hold" data-hold aria-hidden="true"></canvas>
@@ -42,16 +42,6 @@ export default function view() {
       <div class="fblk-box">
         <span class="t-label">Next</span>
         <canvas class="fblk-mini fblk-next" data-next aria-hidden="true"></canvas>
-      </div>
-      <div class="fblk-pad" role="group" aria-label="On-screen game controls">
-        <button class="fblk-btn" type="button" data-act="hold" aria-label="Hold piece" title="Hold piece (C)">${ic.hold}</button>
-        <button class="fblk-btn" type="button" data-act="pause" aria-label="Pause" aria-pressed="false" title="Pause (P)"><span class="fblk-ic-pause">${ic.pause}</span><span class="fblk-ic-play">${ic.play}</span></button>
-        <button class="fblk-btn" type="button" data-act="ccw" aria-label="Rotate counter-clockwise" title="Rotate counter-clockwise (Z)">${ic.ccw}</button>
-        <button class="fblk-btn" type="button" data-act="cw" aria-label="Rotate clockwise" title="Rotate clockwise (↑ or X)">${ic.cw}</button>
-        <button class="fblk-btn" type="button" data-act="left" aria-label="Move left" title="Move left (←)">${ic.left}</button>
-        <button class="fblk-btn" type="button" data-act="right" aria-label="Move right" title="Move right (→)">${ic.right}</button>
-        <button class="fblk-btn" type="button" data-act="soft" aria-label="Soft drop" title="Soft drop (↓)">${ic.soft}</button>
-        <button class="fblk-btn fblk-btn--drop" type="button" data-act="drop" aria-label="Hard drop" title="Hard drop (Space)">${ic.drop}</button>
       </div>
     </aside>
     <div class="fblk-overlay" data-overlay></div>

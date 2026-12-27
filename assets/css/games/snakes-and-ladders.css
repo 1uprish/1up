@@ -333,3 +333,6 @@
   width: min(100%, 760px);
   max-width: none;
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-snakes-and-ladders{--sl-board:#e8e6df; --sl-cell:#f7f5ee; --sl-cell-alt:#e8e6df; --sl-tok-edge:#bbb6a7; --sl-die-bg:#f7f5ee; --sl-die-edge:#bbb6a7;}
+.dark .g-snakes-and-ladders{--sl-board:#1f1f1c; --sl-cell:#272620; --sl-cell-alt:#1f1f1c; --sl-tok-edge:#46443b; --sl-die-bg:#272620; --sl-die-edge:#46443b;}

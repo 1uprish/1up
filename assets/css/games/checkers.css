@@ -304,3 +304,6 @@
   .chk-seg__b { height: 44px; }
   .g-chk .hud__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-chk{--chk-tray:#e8e6df; --chk-tray-line:#bbb6a7;}
+.dark .g-chk{--chk-tray:#1f1f1c; --chk-tray-line:#46443b;}

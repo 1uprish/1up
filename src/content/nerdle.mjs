@@ -5,16 +5,16 @@ export default {
   category: 'puzzle',
   order: 7,
   name: 'Nerdle',
-  tagline: 'The daily equation, six guesses deep.',
+  tagline: 'The arithmetic equation, six guesses deep.',
   blurb: 'Guess a hidden eight-character equation in six tries. Every guess has to be real maths.',
   intro:
-    'Nerdle is a daily arithmetic puzzle: the hidden answer is a complete equation of exactly eight characters, made from digits, operators and one equals sign. You get six tries, and every guess must itself be a true equation, so the puzzle rewards reading a sum as carefully as reading a word. Tiles turn green, purple or grey after each try. A new daily equation arrives at local midnight, with unlimited practice alongside it.',
+    'Nerdle is an arithmetic puzzle: the hidden answer is a complete equation of exactly eight characters, made from digits, operators and one equals sign. You get six tries, and every guess must itself be a true equation, so the puzzle rewards reading a sum as carefully as reading a word. Tiles turn green, purple or grey after each try, and a new equation is ready whenever you are.',
   howTo: [
     'Enter an equation of exactly eight characters using digits, + − × ÷ and one =, then press Enter. The right side must be a plain whole number with no leading zero.',
     'Every guess must be a true equation under normal order of operations: × and ÷ before + and −, left to right for ties.',
     'Green means the symbol is in the right spot, purple means it appears elsewhere in the equation, grey means the equation does not use it. Each tile also shows ✓, ↔ or ✕.',
     'Solve in six guesses or fewer. A guess that is not a valid equation shakes and does not cost a try.',
-    'Return after local midnight for a new daily equation, or switch to Practice for unlimited equations.',
+    'Start a new round for a fresh equation whenever you like.',
     'Example: if the answer is 12+35=47 and you guess 21+35=56, the +, 3, 5 and = turn green, the 2 and 1 turn purple, and the last 5 and 6 turn grey.',
   ],
   tips: [
@@ -33,11 +33,11 @@ export default {
     },
     {
       q: 'Do Practice games count towards my stats?',
-      a: 'No. Played, win percentage, streak and the 1–6 guess distribution only count Daily games, so your streak reflects days you solved. Practice keeps its own count of equations solved and never repeats the previous one.',
+      a: 'Played, win percentage, streak and the 1–6 guess distribution track your equations, and new equations never repeat the previous one.',
     },
     {
-      q: 'When does the daily puzzle change?',
-      a: 'At local midnight on your device. The daily equation is drawn from a shuffled cycle of 8,500 equations keyed to the date, so everyone gets the same puzzle and no equation repeats until the whole list has been used. Reloading or returning later the same day brings back the same puzzle and your progress in it.',
+      q: 'Can I play more equations?',
+      a: 'Yes. Each new round draws another equation from the shuffled pool, and no equation repeats until the whole list has been used. Reloading brings back your progress in the current equation.',
     },
     {
       q: 'Which equations can be the hidden answer?',
@@ -48,7 +48,7 @@ export default {
     ['Type digits and operators', ['0–9', '+', '−', '×', '÷', '='], 'or click the keypad'],
     ['Submit the guess', ['Enter'], ''],
     ['Delete a symbol', ['Backspace'], ''],
-    ['Switch mode', ['Daily', 'Practice'], 'buttons above the board'],
+    ['New round', ['New'], 'start a fresh equation'],
   ],
   meta: { players: '1 player', time: '2–5 min', offline: true },
   stageMax: '720px',

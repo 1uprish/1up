@@ -5,12 +5,12 @@
   var prefs = window.UP && window.UP.prefs ? window.UP.prefs : { recent: [] };
   function $(sel) { return doc.querySelector(sel); }
 
-  /* ---------- home: recent game snapshot cards (last 3 played, "Play again") ---------- */
+  /* ---------- home: recent game snapshot cards (last 4 played, "Play again") ---------- */
   var contBox = $('[data-continue]');
   if (contBox) {
     var cGames = window.__UP_GAMES || [], cBy = {};
     cGames.forEach(function (g) { if (g.live) cBy[g.slug] = g; });
-    var cList = prefs.recent.map(function (s) { return cBy[s]; }).filter(Boolean).slice(0, 3);
+    var cList = prefs.recent.map(function (s) { return cBy[s]; }).filter(Boolean).slice(0, 4);
     if (cList.length) {
       cList.forEach(function (g) {
         var card = doc.createElement('a');
@@ -53,55 +53,6 @@
         contBox.appendChild(card);
       });
       contBox.hidden = false;
-    }
-  }
-
-  /* ---------- home: hero game-name ticker ---------- */
-  var ticker = $('[data-game-ticker]');
-  var tickerTrack = ticker ? ticker.querySelector('[data-ticker-track]') : null;
-  if (ticker && tickerTrack) {
-    var tGames = (window.__UP_GAMES || []).filter(function (g) { return g && g.live && g.url && g.name; });
-    if (tGames.length) {
-      /* mix categories round-robin so the strip is not all one shelf */
-      var byCat = {}, catOrder = [];
-      tGames.forEach(function (g) {
-        if (!byCat[g.cat]) { byCat[g.cat] = []; catOrder.push(g.cat); }
-        byCat[g.cat].push(g);
-      });
-      var mixed = [], n = 0, more = true;
-      while (more) {
-        more = false;
-        catOrder.forEach(function (c) {
-          if (n < byCat[c].length) { mixed.push(byCat[c][n]); more = true; }
-        });
-        n++;
-      }
-      var makeGroup = function (hidden) {
-        var grp = doc.createElement('div');
-        grp.className = 'gticker__group';
-        if (hidden) grp.setAttribute('aria-hidden', 'true');
-        mixed.forEach(function (g) {
-          var a = doc.createElement('a');
-          a.className = 'game-pill pig-' + g.cat;
-          a.href = g.url;
-          if (hidden) a.tabIndex = -1;
-          var d = doc.createElement('i'); d.className = 'dot dot--pig';
-          a.appendChild(d);
-          a.appendChild(doc.createTextNode(g.name));
-          grp.appendChild(a);
-        });
-        return grp;
-      };
-      tickerTrack.innerHTML = '';
-      var tg1 = makeGroup(false), tg2 = makeGroup(true);
-      tickerTrack.appendChild(tg1);
-      tickerTrack.appendChild(tg2);
-      var setTickerDur = function () {
-        var w = tg1.getBoundingClientRect().width;
-        if (w > 0) tickerTrack.style.setProperty('--gticker-dur', Math.max(20, Math.round(w / 42)) + 's');
-      };
-      setTickerDur();
-      window.addEventListener('resize', setTickerDur);
     }
   }
 
@@ -174,9 +125,15 @@
           window.requestAnimationFrame(function () { next.classList.remove('is-out'); });
         });
       };
+      var prev = -1;
       window.setInterval(function () {
         if (doc.hidden) return;
-        cur = (cur + 1) % slides.length;
+        var nextIndex = cur;
+        while (slides.length > 1 && (nextIndex === cur || nextIndex === prev)) {
+          nextIndex = Math.floor(Math.random() * slides.length);
+        }
+        prev = cur;
+        cur = nextIndex;
         var slide = slides[cur];
         var old = artBox.querySelector('.art');
         if (reduced || !old) { swap(slide); return; }

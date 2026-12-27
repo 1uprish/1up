@@ -8,14 +8,10 @@ export default function view() {
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-an-best>–</span></div>
     </div>
     <div class="hud__act">
-      <div class="an-seg" role="group" aria-label="Mode">
-        <button class="an-seg__b is-on" type="button" data-an-mode="daily" aria-pressed="true">Daily</button>
-        <button class="an-seg__b" type="button" data-an-mode="practice" aria-pressed="false">Practice</button>
-      </div>
     </div>
   </div>
   <div class="an-stage">
-    <p class="an-label t-label" data-an-label>Daily rack</p>
+    <p class="an-label t-label" data-an-label>Practice rack</p>
     <div class="an-rack" data-an-rack aria-label="Letter rack"></div>
     <form class="an-form" data-an-form autocomplete="off">
       <input class="an-input" data-an-input type="text" placeholder="Type a word…" aria-label="Type a word from the rack" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" />

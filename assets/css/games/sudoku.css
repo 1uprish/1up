@@ -334,3 +334,132 @@
 @media (pointer: coarse) {
   .gsu__tab, .gsu__key, .gsu__tool { height: 44px; }
 }
+
+/* Sudoku layout: difficulty top-centre, board centre, stats bottom-left, 3x3 keypad + tools bottom-right */
+.gsu {
+  --gsu-pad-bg: var(--gsu-key);
+  --gsu-pad-edge: var(--gsu-key-edge);
+  --gsu-pad-fg: var(--ui-text);
+}
+.gsu__pad {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 220px;
+  max-width: 220px;
+  gap: 6px;
+  margin-inline: auto;
+}
+.gsu__key {
+  height: 46px;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--gsu-pad-fg);
+  background: var(--gsu-pad-bg);
+  border: 1px solid var(--gsu-pad-edge);
+  border-bottom-width: 1px;
+  border-radius: 9px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gsu__key:hover {
+    background: color-mix(in srgb, var(--gsu-pad-bg) 84%, var(--gsu-pad-fg));
+    border-color: color-mix(in srgb, var(--gsu-pad-fg) 35%, var(--gsu-pad-edge));
+  }
+}
+.gsu__key.is-marked {
+  color: var(--ui-accent-text);
+  border-color: color-mix(in srgb, var(--ui-accent) 55%, var(--gsu-pad-edge));
+  background: color-mix(in srgb, var(--ui-accent) 8%, var(--gsu-pad-bg));
+}
+.gsu__tools {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 900px) {
+  .game__panel > .gsu {
+    position: absolute;
+    inset: 16px;
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  .gsu__tabs {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 360px);
+    margin: 0;
+    order: initial;
+  }
+  .gsu__board {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 480px;
+    margin: 0;
+    order: initial;
+  }
+  .gsu__hud {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    width: auto;
+    margin: 0;
+  }
+  .gsu__hud .stat { padding: 0 12px; }
+  .gsu__hud .stat:first-child { padding-left: 0; }
+  .gsu__hud .stat__v { font-size: 1.125rem; }
+  .gsu__hud .btn--sm { height: 32px; padding: 0 12px; font-size: 0.8125rem; }
+  .gsu__ctrl {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: 220px;
+    min-width: 0;
+    margin: 0;
+  }
+  .gsu__pad {
+    order: initial;
+    width: 220px;
+    max-width: 220px;
+    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gsu__key { height: 46px; font-size: 1.125rem; }
+  .gsu__tools {
+    order: initial;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+  }
+  .gsu__tool {
+    height: 30px;
+    padding: 0 1px;
+    gap: 2px;
+    font-size: 0.5625rem;
+    white-space: nowrap;
+  }
+  .gsu__tool .ico { width: 10px; height: 10px; flex: none; }
+  .gsu__hint { display: none; }
+}
+
+/* Icon-only tool buttons */
+.gsu__tool span { display: none; }
+.gsu__tool { padding: 0; }
+.gsu__tool .ico { width: 14px; height: 14px; }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.gsu{--gsu-cell:#f7f5ee; --gsu-rule:#bbb6a7; --gsu-key:#f7f5ee; --gsu-key-edge:#bbb6a7;}
+.dark .gsu{--gsu-cell:#272620; --gsu-rule:#46443b; --gsu-key:#272620; --gsu-key-edge:#46443b;}

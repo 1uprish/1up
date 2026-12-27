@@ -255,3 +255,6 @@
   pointer-events: auto;
   background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-world-conquest{--wc-paper:#e8e6df; --wc-frame:#bbb6a7; --wc-die-edge:#bbb6a7;}
+.dark .g-world-conquest{--wc-paper:#1f1f1c; --wc-frame:#46443b; --wc-die-edge:#46443b;}

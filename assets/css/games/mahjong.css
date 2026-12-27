@@ -306,3 +306,6 @@
 }
 
 .game__panel:fullscreen .g-mahjong { width: min(100%, 760px); max-width: none; }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-mahjong{--mj-board-bg:#e8e6df; --mj-face:#f7f5ee; --mj-face-hi:#f7f5ee; --mj-edge:#bbb6a7; --mj-edge-dark:#bbb6a7; --mj-border:#bbb6a7;}
+.dark .g-mahjong{--mj-board-bg:#1f1f1c; --mj-face:#272620; --mj-face-hi:#272620; --mj-edge:#46443b; --mj-edge-dark:#46443b; --mj-border:#46443b;}

@@ -325,3 +325,6 @@
   .c4-seg__b { height: 44px; }
   .g-c4 .hud__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-c4{--c4-plate:#e8e6df; --c4-plate-edge:#bbb6a7; --c4-well:#f7f5ee; --c4-well-shade:#f7f5ee;}
+.dark .g-c4{--c4-plate:#1f1f1c; --c4-plate-edge:#46443b; --c4-well:#272620; --c4-well-shade:#272620;}

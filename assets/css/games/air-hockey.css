@@ -79,3 +79,6 @@
 @media (hover: none), (pointer: coarse) {
   .ah-canvas { cursor: default; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-air-hockey{--ah-edge:#bbb6a7; --ah-line:#bbb6a7;}
+.dark .g-air-hockey{--ah-edge:#46443b; --ah-line:#46443b;}

@@ -4,17 +4,13 @@ export default function view() {
   <div class="cw-wrap">
     <div class="hud cw-hud">
       <div class="hud__stats">
-        <div class="stat"><span class="t-label" data-cw-puzzlelabel>Daily</span><span class="stat__v cw-puzzleno" data-cw-puzzle>–</span></div>
+        <div class="stat"><span class="t-label" data-cw-puzzlelabel>Puzzle</span><span class="stat__v cw-puzzleno" data-cw-puzzle>–</span></div>
         <div class="stat"><span class="t-label">Time</span><output class="stat__v t-num" data-cw-time aria-live="off">0:00</output></div>
         <div class="stat"><span class="t-label">Solved</span><span class="stat__v t-num" data-cw-solved>0</span></div>
         <div class="stat"><span class="t-label">Streak</span><span class="stat__v t-num" data-cw-streak>0</span></div>
         <div class="stat cw-hud__best"><span class="t-label">Best</span><span class="stat__v t-num" data-cw-best>–</span></div>
       </div>
       <div class="hud__act">
-        <div class="cw-seg" role="group" aria-label="Puzzle mode">
-          <button class="cw-seg__b" type="button" data-cw-mode="daily" aria-pressed="true">Daily</button>
-          <button class="cw-seg__b" type="button" data-cw-mode="archive" aria-pressed="false">Archive</button>
-        </div>
         <button class="btn btn--ghost btn--sm cw-archbtn" type="button" data-cw-archive-btn aria-expanded="false" aria-controls="cw-archive" hidden>Puzzles</button>
       </div>
     </div>

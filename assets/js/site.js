@@ -770,6 +770,31 @@
     try { new MutationObserver(sync).observe(p, { subtree: true, childList: true, characterData: true }); } catch (e) { setInterval(sync, 400); }
   })();
 
+  /* ---------- game page: pin score/best/win/loss metrics to the bottom-left corner ---------- */
+  (function () {
+    function pinMetrics() {
+      if (!window.matchMedia || !matchMedia('(min-width: 900px)').matches) return;
+      var panel = $('[data-game-panel]');
+      if (!panel || $('.panel-metrics', panel)) return;
+      var game = panel.querySelector(':scope > .game, :scope > [data-game]');
+      if (!game) return;
+      var slug = game.getAttribute('data-game');
+      if (slug === '2048' || slug === 'sudoku' || slug === 'killer-sudoku') return;
+      var hud = game.querySelector('.hud');
+      var stats = game.querySelector('.hud__stats') || game.querySelector('.go-meta');
+      if (!stats) return;
+      var wrap = doc.createElement('div');
+      wrap.className = 'panel-metrics ' + game.className;
+      var inner = doc.createElement('div');
+      inner.className = 'panel-metrics__hud' + (hud ? ' ' + hud.className : '');
+      inner.appendChild(stats);
+      wrap.appendChild(inner);
+      panel.appendChild(wrap);
+    }
+    if (doc.readyState === 'complete') setTimeout(pinMetrics, 0);
+    else window.addEventListener('load', function () { setTimeout(pinMetrics, 0); });
+  })();
+
   /* ---------- game page: fit the play area to the rest of the first screen ---------- */
   (function () {
     var p = $('.play'); if (!p) return;

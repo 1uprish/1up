@@ -10,7 +10,7 @@ export const SITE = {
   url: 'https://1upgames.xyz',
   tagline: 'Play anything. Install nothing.',
   description:
-    'Free browser games that open in a blink and work offline. 2048, Daily Word, Wall Go, Solitaire and more. No install, no sign-up, no tracking.',
+    'Free browser games that open in a blink and work offline. 2048, Wordle, Wall Go, Solitaire and more. No install, no sign-up, no tracking.',
   email: '1uprish@gmail.com',
   year: 2026,
   version: '2.2.2',
@@ -48,14 +48,14 @@ export const CATEGORIES = [
     name: 'Word & Typing',
     nav: 'Word',
     title: 'Word & typing games',
-    lede: 'Daily word puzzles, crosswords and typing tests. 24 word and typing games to choose from, including Daily Word and Typing Shooter.',
-    short: 'Daily word puzzles, crosswords and typing speed tests. Quick rounds for word people and fast fingers.',
+    lede: 'Word puzzles, crosswords and typing tests. 24 word and typing games to choose from, including Wordle and Typing Shooter.',
+    short: 'Word puzzles, crosswords and typing speed tests. Quick rounds for word people and fast fingers.',
     intro:
-      'Word and typing games fit into a coffee break better than anything else. Guess a five-letter word, group sixteen into four, work through a themed crossword, then test your speed with live WPM. This shelf brings together 24 games, from Daily Word and Connections to Typing Speed Test and Typing Shooter, all with a real keyboard or on-screen keys and stats kept in your browser. No account, no leaderboard pressure.',
+      'Word and typing games fit into a coffee break better than anything else. Guess a five-letter word, group sixteen into four, work through a themed crossword, then test your speed with live WPM. This shelf brings together 24 games, from Wordle and Connections to Typing Speed Test and Typing Shooter, all with a real keyboard or on-screen keys and stats kept in your browser. No account, no leaderboard pressure.',
     faq: [
       {
-        q: 'Is there a new word puzzle every day?',
-        a: 'The daily games change at midnight in your local time. When you finish early, practice modes keep you going with unlimited rounds.',
+        q: 'Can I keep playing more word puzzles?',
+        a: 'Yes. Every word and typing game offers unlimited rounds, so you can start a fresh puzzle whenever you like.',
       },
       {
         q: 'How is typing speed calculated?',

@@ -207,7 +207,7 @@
   function renderRank() {
     var r = rankAt(score), top = r === TOP;
     el.rankName.textContent = RANKS[r][0];
-    el.rankNext.textContent = top ? 'All words found' : 'Next: ' + RANKS[r + 1][0];
+    if (el.rankNext) el.rankNext.textContent = '';
     var pct = top ? 100 : Math.max(0, Math.min(100, Math.round((score - curTh[r]) / (curTh[r + 1] - curTh[r]) * 100)));
     el.rankFill.style.transform = 'scaleX(' + (pct / 100) + ')';
     el.rankBar.setAttribute('aria-valuenow', String(pct));
@@ -497,8 +497,12 @@
     else daily = { date: todayKey, idx: dailyIdx, found: [], g: false, q: false, seen: false, c: false };
     var sp = store.get('practice', null);
     practice = validPuzzleState(sp, false) ? normalize(sp, false) : null;
-    var sm = store.get('mode', 'daily');
-    mode = sm === 'practice' && practice ? 'practice' : 'daily';
+    mode = 'practice';
+    if (!practice) {
+      var pIdx = dailyIdx;
+      if (data.length > 1) { pIdx = Math.floor(Math.random() * (data.length - 1)); if (pIdx >= dailyIdx) pIdx += 1; }
+      practice = { idx: pIdx, found: [], g: false, q: false, seen: false, c: false };
+    }
     activate();
     save();
     var st = cur();

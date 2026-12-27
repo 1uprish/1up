@@ -30,16 +30,17 @@ export default function view() {
       <button class="btn btn--secondary btn--sm" type="button" data-new>New puzzle</button>
     </div>
   </div>
+  <div class="gsu__tabs" data-tabs role="group" aria-label="Difficulty">${tabs}</div>
   <div class="gsu__board" data-board role="group" tabindex="0" aria-label="Sudoku grid. Use the arrow keys to move, 1 to 9 to enter a digit, N for notes and U to undo.">
     <div class="gsu__grid" data-grid></div>
   </div>
   <div class="gsu__ctrl">
-    <div class="gsu__tabs" data-tabs role="group" aria-label="Difficulty">${tabs}</div>
-    <div class="gsu__pad" data-pad role="group" aria-label="Number pad">${keys}<button class="gsu__key gsu__key--erase" type="button" data-action="erase" aria-label="Erase cell">${ICON.erase}</button></div>
+    <div class="gsu__pad" data-pad role="group" aria-label="Number pad">${keys}</div>
     <div class="gsu__tools" role="group" aria-label="Tools">
-      <button class="btn btn--sm gsu__tool" type="button" data-undo disabled>${ICON.undo}<span>Undo</span></button>
-      <button class="btn btn--sm gsu__tool" type="button" data-notes aria-pressed="false">${ICON.notes}<span>Notes</span></button>
-      <button class="btn btn--sm gsu__tool" type="button" data-hint>${ICON.hint}<span>Hint</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-action="erase" aria-label="Erase cell">${ICON.erase}<span>Erase</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-undo aria-label="Undo" disabled>${ICON.undo}<span>Undo</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-notes aria-label="Notes" aria-pressed="false">${ICON.notes}<span>Notes</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-hint aria-label="Hint">${ICON.hint}<span>Hint</span></button>
     </div>
   </div>
   <p class="gsu__sr" data-status aria-live="polite"></p>

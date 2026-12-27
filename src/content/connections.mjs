@@ -8,13 +8,13 @@ export default {
   tagline: 'Sixteen words, four hidden groups, four lives.',
   blurb: 'Group sixteen words into four sets of four that share a theme. Four mistakes and the board is up.',
   intro:
-    'Connections is a daily grouping puzzle: sixteen words sit in a four-by-four grid and four groups of four are hidden among them. Pick the words that belong together and submit. A correct set locks in with its category name and difficulty colour, from straightforward yellow to tricky purple. You have four lives; each wrong set costs one, and finding three of the four words in a group earns a "One away" warning before the lives run out.',
+    'Connections is a grouping puzzle: sixteen words sit in a four-by-four grid and four groups of four are hidden among them. Pick the words that belong together and submit. A correct set locks in with its category name and difficulty colour, from straightforward yellow to tricky purple. You have four lives; each wrong set costs one, and finding three of the four words in a group earns a "One away" warning before the lives run out.',
   howTo: [
     'Tap or click four words that share something in common, then press Submit. Tap a selected word again to take it back.',
     'A correct group locks in above the grid with its category name. Yellow is the most straightforward tier, then green, blue and purple for the trickiest wordplay.',
     'A wrong set costs one of your four lives. If exactly three of your four words belong together, the game says “One away”. Submitting the same four words again is free and shown as “Already guessed”.',
     'Solve all four groups to win. Run out of lives and the remaining groups are revealed. Shuffle rearranges the unsolved words at no cost.',
-    'Daily is one puzzle picked from a shuffled date-keyed cycle, the same for everyone, and locks once finished. Archive lets you pick any puzzle from the 306-puzzle bank or start a random one you have not played yet.',
+    'Archive lets you pick any puzzle from the 306-puzzle bank or start a random one you have not played yet.',
     'Example: if four words are all types of bread, select those four and press Submit. If only three of them belong, the game tells you “One away”.',
   ],
   tips: [
@@ -37,8 +37,8 @@ export default {
       a: 'They label difficulty, not topic. Yellow (circle) is straightforward, green (diamond) is medium, blue (triangle) is difficult and purple (square) is tricky wordplay. Each tier also shows its name and symbol, so colour is never the only clue.',
     },
     {
-      q: 'How do Daily and Archive differ?',
-      a: 'Daily draws one puzzle from the 306-puzzle bank by local date, shuffled into a fresh random order for each 306-day cycle, keeps everyone on the same board, and locks once you win or run out of lives. Archive lets you practise any puzzle in the bank; Random unused picks one you have not finished yet and resets the pool only when all of them have been played. Each mode keeps its own stats in this browser.',
+      q: 'How does the archive work?',
+      a: 'Archive lets you practise any puzzle in the 306-puzzle bank; Random unused picks one you have not finished yet and resets the pool only when all of them have been played. Your stats stay in this browser.',
     },
   ],
   controls: [

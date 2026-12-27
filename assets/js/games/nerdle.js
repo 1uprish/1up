@@ -58,7 +58,7 @@
 
   var answers = [];
   var ready = false;
-  var mode = 'daily';
+  var mode = 'practice';
   var cur = null;             // { day?, answer, guesses: [string] }
   var input = '';
   var rows = [];
@@ -571,9 +571,8 @@
     el.status.textContent = 'New practice equation. 6 guesses left.';
   }
   function start() {
-    var savedMode = store.get('mode', 'daily');
-    mode = savedMode === 'practice' ? 'practice' : 'daily';
-    cur = mode === 'daily' ? loadDaily() : loadPractice();
+    mode = 'practice';
+    cur = loadPractice();
     updateHud();
     render(false);
     if (isOverNow()) showEnd();

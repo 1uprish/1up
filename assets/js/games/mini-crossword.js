@@ -973,8 +973,8 @@
     stats = cleanStats(store.get('stats', null));
     statsDay = Number(store.get('statsDay', -1));
     if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
-    mode = store.get('mode', 'daily') === 'practice' ? 'practice' : 'daily';
-    cur = mode === 'daily' ? loadDaily() : loadPractice(false);
+    mode = 'practice';
+    cur = loadPractice(false);
     persist();
     enterPuzzle();
   }

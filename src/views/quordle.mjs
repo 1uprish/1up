@@ -22,12 +22,8 @@ export default function view() {
     '</div>'
   ).join('\n');
 
-  return `<div class="qdl game" data-game="quordle" data-mode="daily" data-ready="0" data-done="0">
+  return `<div class="qdl game" data-game="quordle" data-mode="practice" data-ready="0" data-done="0">
   <div class="hud qdl__hud">
-    <div class="qdl__modes" role="group" aria-label="Game mode">
-      <button class="qdl__mode is-on" type="button" data-mode-btn="daily" aria-pressed="true" disabled>Daily</button>
-      <button class="qdl__mode" type="button" data-mode-btn="practice" aria-pressed="false" disabled>Practice</button>
-    </div>
     <div class="hud__stats qdl__stats" aria-label="Current mode totals">
       <div class="stat"><span class="t-label">Streak</span><span class="stat__v t-num" data-streak>0</span></div>
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>

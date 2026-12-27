@@ -22,11 +22,10 @@
   var RM = UP.reducedMotion();
   var store = UP.store('falling-blocks');
 
-  var COLS = 10, ROWS = 20, CW = 24, CH = 24;
+  var COLS = 16, ROWS = 20, CW = 24, CH = 24;
   var LOCK_MS = 500, MAX_RESETS = 15, DAS = 150, ARR = 40;
   var TYPES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
   var BOX = { I: 4, O: 2, T: 3, S: 3, Z: 3, J: 3, L: 3 };
-  var SPAWN_C = { I: 3, O: 4, T: 3, S: 3, Z: 3, J: 3, L: 3 };
   var GRAV = [800, 720, 630, 550, 470, 380, 300, 220, 160, 120, 100, 90, 80];
   var LINE_PTS = [0, 100, 300, 500, 800];
   var NEXT_W = 8.4, NEXT_H = 4.4;
@@ -41,6 +40,8 @@
     J: [[0, 0], [1, 0], [1, 1], [1, 2]],
     L: [[0, 2], [1, 0], [1, 1], [1, 2]]
   };
+  var SPAWN_C = {};
+  TYPES.forEach(function (t) { SPAWN_C[t] = Math.floor((COLS - BOX[t]) / 2); });
   var ROT = {};
   TYPES.forEach(function (t) {
     var n = BOX[t], arr = [BASE[t]];
@@ -322,8 +323,7 @@
   }
   function updatePauseUI() {
     el.veil.hidden = !paused;
-    act.pause.setAttribute('aria-pressed', String(paused));
-    act.pause.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+    if (act.pause) { act.pause.setAttribute('aria-pressed', String(paused)); act.pause.setAttribute('aria-label', paused ? 'Resume' : 'Pause'); }
   }
 
   /* ---------- loop ---------- */
@@ -658,13 +658,14 @@
     newGame(true);
   });
   el.resume.addEventListener('click', function () { if (paused) togglePause(); });
-  act.pause.addEventListener('click', function () { togglePause(); });
-  act.hold.addEventListener('click', function () { holdSwap(); });
-  act.ccw.addEventListener('click', function () { rotate(-1); });
-  act.cw.addEventListener('click', function () { rotate(1); });
-  act.drop.addEventListener('click', function () { hardDrop(); });
+  if (act.pause) act.pause.addEventListener('click', function () { togglePause(); });
+  if (act.hold) act.hold.addEventListener('click', function () { holdSwap(); });
+  if (act.ccw) act.ccw.addEventListener('click', function () { rotate(-1); });
+  if (act.cw) act.cw.addEventListener('click', function () { rotate(1); });
+  if (act.drop) act.drop.addEventListener('click', function () { hardDrop(); });
 
   function bindHold(btn, down, up) {
+    if (!btn) return;
     btn.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();

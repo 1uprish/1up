@@ -74,7 +74,7 @@
 
   var puzzles = [];
   var ready = false;
-  var mode = 'daily';
+  var mode = 'practice';
   var cur = null;             // { day?, idx, board, start, left, used, status, share? }
   var sel = -1;
   var tiles = [];
@@ -579,9 +579,8 @@
     el.status.textContent = 'New practice waffle. 15 swaps left.';
   }
   function start() {
-    var m = store.get('mode', 'daily');
-    mode = m === 'practice' ? 'practice' : 'daily';
-    cur = mode === 'daily' ? loadDaily() : loadPractice();
+    mode = 'practice';
+    cur = loadPractice();
     updateHud();
     render(null);
     announce();

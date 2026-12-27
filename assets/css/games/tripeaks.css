@@ -445,3 +445,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tp-tab.is-hint .tp-card__front::after { animation: none; opacity: 1; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-tripeaks{--tp-paper:#e8e6df; --tp-slot:#dcdad3; --tp-slot-line:#bbb6a7; --tp-card:#f7f5ee; --tp-card-line:#bbb6a7;}
+.dark .g-tripeaks{--tp-paper:#1f1f1c; --tp-slot:#2b2a27; --tp-slot-line:#46443b; --tp-card:#272620; --tp-card-line:#46443b;}

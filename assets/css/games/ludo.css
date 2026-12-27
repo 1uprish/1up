@@ -362,3 +362,6 @@
   .ld-seg__b { height: 44px; min-width: 44px; }
   .ld-hud__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-ld{--ld-panel:#e8e6df; --ld-slot:#dcdad3; --ld-line:#bbb6a7; --ld-die-bg:#f7f5ee; --ld-die-line:#bbb6a7;}
+.dark .g-ld{--ld-panel:#1f1f1c; --ld-slot:#2b2a27; --ld-line:#46443b; --ld-die-bg:#272620; --ld-die-line:#46443b;}

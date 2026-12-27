@@ -189,16 +189,13 @@
   function loadState() {
     var s = store.get('state', null);
     var today = todayKey();
-    var clean = { v: 1, mode: 'daily', used: [], daily: null, practice: null };
+    var clean = { v: 1, mode: 'practice', used: [], daily: null, practice: null };
     if (s && typeof s === 'object') {
-      if (s.mode === 'practice') clean.mode = 'practice';
       clean.used = sanitizeUsed(s.used);
-      if (s.daily && s.daily.d === today) clean.daily = sanitizeBoard(s.daily, true);
       if (s.practice) clean.practice = sanitizeBoard(s.practice, false);
     }
     state = clean;
-    if (!state.daily || state.daily.d !== today) newDaily();
-    if (state.mode === 'practice' && !state.practice) newPractice();
+    if (!state.practice) newPractice();
     saveState();
   }
   function recordResult(mode, done, count) {

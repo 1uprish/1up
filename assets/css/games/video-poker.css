@@ -288,3 +288,6 @@
   .vp-bar .btn { height: 44px; }
   .g-video-poker .hud__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-video-poker{--c-face:#f7f5ee; --c-line:#bbb6a7;}
+.dark .g-video-poker{--c-face:#272620; --c-line:#46443b;}

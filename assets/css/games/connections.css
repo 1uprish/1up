@@ -223,3 +223,6 @@
 @media (max-width: 360px) { .conn-arch__btn { height: 42px; } }
 @media (prefers-reduced-motion: reduce) { .conn-group.is-new, .conn-panel, .conn-word.is-shake { animation: none !important; } }
 .game__panel:fullscreen .gconn { width: min(100%, 520px); max-width: none; --conn-row: 72px; }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.gconn{--conn-tile:#f7f5ee;}
+.dark .gconn{--conn-tile:#272620;}

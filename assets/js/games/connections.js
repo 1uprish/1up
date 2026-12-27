@@ -128,9 +128,9 @@ return pool[Math.floor(Math.random() * pool.length)];
 }
 function loadState() {
 var s = store.get('state', null), today = todayKey(), todayP = UP.daily.pick(puzzles.length, 'connections', puzzleNo(today) - 1);
-var clean = { mode: 'daily', daily: null, practice: null, used: [], results: {} }, pi;
+var clean = { mode: 'practice', daily: null, practice: null, used: [], results: {} }, pi;
 if (s && typeof s === 'object') {
-if (s.mode === 'practice') clean.mode = 'practice';
+clean.mode = 'practice';
 if (s.daily && s.daily.d === today) {
 clean.daily = cleanBoard(s.daily, todayP);
 if (clean.daily) clean.daily.d = today;

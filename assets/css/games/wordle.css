@@ -450,3 +450,6 @@
   width: min(100%, 560px);
   max-width: none;
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.wdl{--w-key-bg:#f7f5ee; --w-key-line:#bbb6a7; --w-tile-line:#bbb6a7; --w-filled-line:#bbb6a7;}
+.dark .wdl{--w-key-bg:#272620; --w-key-line:#46443b; --w-tile-line:#46443b; --w-filled-line:#46443b;}

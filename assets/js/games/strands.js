@@ -163,7 +163,12 @@
     var d = raw.daily && raw.daily.date === tk ? cleanSub(raw.daily, tk) : null;
     st.daily = d && d.idx === dIdx ? d : freshSub(dIdx, tk);
     st.practice = cleanSub(raw.practice, '');
-    if (st.mode === 'practice' && !st.practice) st.mode = 'daily';
+    st.mode = 'practice';
+    if (!st.practice) {
+      var pIdx = Math.floor(Math.random() * puzzles.length);
+      while (st.used.indexOf(pIdx) !== -1 && st.used.length < puzzles.length) pIdx = (pIdx + 1) % puzzles.length;
+      st.practice = freshSub(pIdx, '');
+    }
     state = st;
   }
   function loadStats() {
@@ -264,7 +269,7 @@
     el.best.textContent = stats.best ? UP.fmt.time(stats.best) : '–';
     el.streak.textContent = String(stats.streak);
     el.time.textContent = UP.fmt.time(Math.floor(elapsedMs() / 1000));
-    el.puzzle.textContent = state.mode === 'daily' ? 'Daily · ' + dateLabel(new Date()) : 'Practice · ' + (s.idx + 1) + '/' + puzzles.length;
+    el.puzzle.textContent = 'Practice';
     el.theme.textContent = p.theme;
     el.modes.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); });
     root.setAttribute('data-mode', state.mode);

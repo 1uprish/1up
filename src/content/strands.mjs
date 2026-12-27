@@ -8,7 +8,7 @@ export default {
   tagline: 'Six by six letters, one theme, one spangram.',
   blurb: 'Trace the theme words hidden in a 6×6 grid. Every square belongs to a word, and one spangram spans the board edge to edge.',
   intro:
-    'Strands hides a set of themed words inside a 6-by-6 grid of letters. Words follow neighbouring squares in any of eight directions, and between them they use all 36 squares exactly once. One special word, the spangram, runs from one edge of the grid to the opposite edge. Trace every theme word to stop the clock. Along the way, any other valid word you spot counts as a bonus, and every three bonus words charge a hint. A new daily puzzle is ready each day, and practice lets you work through the rest of the collection at your own pace.',
+    'Strands hides a set of themed words inside a 6-by-6 grid of letters. Words follow neighbouring squares in any of eight directions, and between them they use all 36 squares exactly once. One special word, the spangram, runs from one edge of the grid to the opposite edge. Trace every theme word to stop the clock. Along the way, any other valid word you spot counts as a bonus, and every three bonus words charge a hint. Work through the rest of the collection at your own pace.',
   howTo: [
     'Trace a word by dragging through neighbouring squares, or tap the letters one at a time and tap the last letter again to submit. Words need at least four letters, can bend in any direction, and cannot reuse a square within the same word.',
     'Every square on the grid belongs to exactly one theme word. A theme word turns teal and locks in place when you find it.',
@@ -33,8 +33,8 @@ export default {
       a: 'Each new bonus word adds one charge to the meter and three charges make a hint, up to a total of 3 hints for the puzzle. Pressing Hint spends the three charges and highlights one theme word on the grid, preferring ordinary theme words before the spangram. Trace that word to lock it in. Only one hint can be active at a time, the button shows how many hints remain and disables when they are gone, and using a hint is recorded on your result.',
     },
     {
-      q: 'How does the daily puzzle work?',
-      a: 'The daily puzzle is chosen from your device’s local date, so everyone opening the page on the same day gets the same puzzle and it changes at midnight. There are 76 original puzzles in the collection, shuffled into a fresh random order for each 76-day cycle, so every puzzle appears once before any repeat and an old date is replaced by that day’s puzzle rather than left open. Practice and New puzzle serve the next puzzle you have not tried yet.',
+      q: 'How do I get another puzzle?',
+      a: 'There are 76 original puzzles in the collection, and New puzzle serves the next puzzle you have not tried yet. Each puzzle appears once before any repeat.',
     },
     {
       q: 'Do all 36 squares get used?',
@@ -42,7 +42,7 @@ export default {
     },
     {
       q: 'Is my progress saved?',
-      a: 'Yes. Your current puzzle, found words, bonus words, hint meter and elapsed time are saved in this browser and restored after a reload. The timer starts on your first tap or drag, pauses while the tab is hidden and stops when the puzzle is complete. Solved puzzles, your daily streak and your best time are kept as well.',
+      a: 'Yes. Your current puzzle, found words, bonus words, hint meter and elapsed time are saved in this browser and restored after a reload. The timer starts on your first tap or drag, pauses while the tab is hidden and stops when the puzzle is complete. Solved puzzles, your streak and your best time are kept as well.',
     },
   ],
   controls: [

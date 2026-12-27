@@ -237,3 +237,6 @@
   pointer-events: auto;
   background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-chinese-checkers{--cc-edge:#bbb6a7; --cc-peg-edge:#bbb6a7;}
+.dark .g-chinese-checkers{--cc-edge:#46443b; --cc-peg-edge:#46443b;}

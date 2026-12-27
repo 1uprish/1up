@@ -1,4 +1,4 @@
-.g-globe { position: relative; width: 100%; max-width: var(--stage-max, 480px); margin-inline: auto; }
+.g-globe { position: relative; width: 100%; max-width: 800px; margin-inline: auto; }
 .gg-seg { display: inline-flex; padding: 2px; background: var(--ui-inset); border: 1px solid var(--ui-line); border-radius: var(--radius-lg); }
 .gg-seg__b { height: 28px; padding: 0 10px; font-family: var(--font-mono); font-size: 0.625rem; font-weight: 600; text-transform: uppercase; color: var(--ui-text-3); background: transparent; border: 0; border-radius: var(--radius-md); cursor: pointer; }
 .gg-seg__b.is-on { color: var(--ui-text); background: var(--ui-surface); box-shadow: var(--elev-1), inset 0 0 0 1px var(--ui-line-strong); }
@@ -9,7 +9,7 @@
 .gg-input:focus { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .gg-form .btn { height: 40px; flex: none; }
 .gg-msg { min-height: 20px; margin: 6px 0; font-size: 0.8125rem; font-weight: 600; color: var(--ui-text-2); }
-.gg-map { margin: 6px 0 8px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-lg); overflow: hidden; }
+.gg-map { margin: 10px 0; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-lg); overflow: hidden; }
 .gg-map__svg { display: block; width: 100%; height: auto; aspect-ratio: 360 / 144; }
 .gg-map__land { fill: color-mix(in srgb, var(--ui-text) 10%, transparent); stroke: var(--ui-line-strong); stroke-width: 0.7; fill-rule: evenodd; vector-effect: non-scaling-stroke; }
 .gg-map__pin { fill: var(--ui-text); stroke: var(--ui-surface); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
@@ -21,7 +21,7 @@
 .gg-map__head { fill: var(--ui-text-3); }
 .gg-map__head--last { fill: var(--ui-accent); }
 .gg-map__link { fill: none; stroke: var(--ui-accent); stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.gg-guesses { list-style: none; margin: 0; padding: 0 2px 0 0; display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; scrollbar-width: thin; }
+.gg-guesses { list-style: none; margin: 0; padding: 0 2px 0 0; display: flex; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto; scrollbar-width: thin; }
 .gg-row { display: grid; grid-template-columns: minmax(0, 1.4fr) auto 22px minmax(60px, 1fr); align-items: center; gap: 8px; padding: 6px 8px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--radius-md); }
 .gg-row__name { overflow: hidden; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .gg-row__dist { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ui-text-2); white-space: nowrap; }

@@ -38,11 +38,11 @@ export default {
     },
     {
       q: 'Do Practice waffles affect my stats and streak?',
-      a: 'No. Played, wins, streak, star distribution and best swap count come from Daily waffles only. Practice offers unlimited freshly scrambled boards and keeps its own solved count.',
+      a: 'Played, wins, streak, star distribution and best swap count cover every waffle you play, and fresh scrambled boards are available whenever you like.',
     },
     {
-      q: 'Can I undo a swap or restart the daily waffle?',
-      a: 'There is no undo. Reset returns the current waffle to its starting letters and restores all 15 swaps. Your Daily result and stats are recorded once per day, so resetting after finishing does not change them.',
+      q: 'Can I undo a swap or restart the waffle?',
+      a: 'There is no undo. Reset returns the current waffle to its starting letters and restores all 15 swaps. Resetting after finishing does not change your recorded result.',
     },
   ],
   controls: [

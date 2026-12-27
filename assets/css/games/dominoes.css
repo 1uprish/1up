@@ -412,3 +412,6 @@
 .game__panel:fullscreen .dom-board {
   height: min(36vh, 260px);
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-dom{--dom-felt:#e8e6df; --dom-felt-line:#bbb6a7; --dom-tile:#f7f5ee; --dom-tile-edge:#bbb6a7;}
+.dark .g-dom{--dom-felt:#1f1f1c; --dom-felt-line:#46443b; --dom-tile:#272620; --dom-tile-edge:#46443b;}

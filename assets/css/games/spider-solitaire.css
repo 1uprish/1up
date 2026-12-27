@@ -361,3 +361,6 @@
   .sp__segbtn { height: 44px; min-width: 44px; }
   .sp__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-spider-solitaire{--sp-board:#e8e6df; --sp-slot:#dcdad3; --sp-slot-line:#bbb6a7; --sp-card:#f7f5ee; --sp-card-line:#bbb6a7;}
+.dark .g-spider-solitaire{--sp-board:#1f1f1c; --sp-slot:#2b2a27; --sp-slot-line:#46443b; --sp-card:#272620; --sp-card-line:#46443b;}

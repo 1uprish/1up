@@ -29,16 +29,17 @@ export default function view() {
       <button class="btn btn--secondary btn--sm" type="button" data-new>New puzzle</button>
     </div>
   </div>
+  <div class="gki__tabs" data-tabs role="group" aria-label="Difficulty">${tabs}</div>
   <div class="gki__board" data-board role="group" tabindex="0" aria-label="Killer Sudoku grid. Use the arrow keys to move, 1 to 9 to enter a digit, N for notes and U to undo.">
     <div class="gki__grid" data-grid></div>
   </div>
   <div class="gki__ctrl">
-    <div class="gki__tabs" data-tabs role="group" aria-label="Difficulty">${tabs}</div>
-    <div class="gki__pad" data-pad role="group" aria-label="Number pad">${keys}<button class="gki__key gki__key--erase" type="button" data-action="erase" aria-label="Erase cell">${ICON.erase}</button></div>
+    <div class="gki__pad" data-pad role="group" aria-label="Number pad">${keys}</div>
     <div class="gki__tools" role="group" aria-label="Tools">
-      <button class="btn btn--sm gki__tool" type="button" data-undo disabled>${ICON.undo}<span>Undo</span></button>
-      <button class="btn btn--sm gki__tool" type="button" data-notes aria-pressed="false">${ICON.notes}<span>Notes</span></button>
-      <button class="btn btn--sm gki__tool" type="button" data-check>${ICON.check}<span>Check</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-action="erase" aria-label="Erase cell">${ICON.erase}<span>Erase</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-undo aria-label="Undo" disabled>${ICON.undo}<span>Undo</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-notes aria-label="Notes" aria-pressed="false">${ICON.notes}<span>Notes</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-check aria-label="Check">${ICON.check}<span>Check</span></button>
     </div>
   </div>
   <p class="gki__sr" data-status aria-live="polite"></p>

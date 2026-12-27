@@ -14,7 +14,7 @@ export default {
     'Each board scores the guess on its own: green is the right letter in the right spot, amber is in that word elsewhere, grey is not in that word.',
     'A solved board locks with its word on show and stops taking guesses. The other boards keep going.',
     'You have nine guesses in total. Solve all four boards within nine to win. If the ninth guess leaves a board open, you lose and all four words are revealed.',
-    'Daily gives everyone the same four words for the local date; Practice starts a fresh random round.',
+    'Each round picks four fresh random words to solve.',
     'Example: guess CRANE and one board may show A as green while another shows A as amber, because each board has its own hidden word.',
   ],
   tips: [
@@ -32,19 +32,19 @@ export default {
       a: 'Each key shows the best state that letter has reached on any board so far: green if it has been correct somewhere, amber if it has been present somewhere, grey if it has been absent everywhere it was tried. Shape marks on keys and tiles repeat the state without relying on colour.',
     },
     {
-      q: 'Is the daily puzzle the same for everyone?',
-      a: 'Yes. The daily draws four distinct words from the answer list with a date-seeded random engine, so every player sees the same boards and puzzle number that day. Practice picks random words and avoids repeats until fewer than four unused words remain.',
+      q: 'How are the words chosen?',
+      a: 'Each round picks four distinct words from the answer list and avoids repeats until fewer than four unused words remain.',
     },
     {
       q: 'What is saved in this browser?',
-      a: 'Your boards in progress, the words used in the current practice pool, and separate Daily and Practice records for games played, wins, current streak and best guess count. The stats show only your own play.',
+      a: 'Your boards in progress, the words used in the current pool, and records for games played, wins, current streak and best guess count. The stats show only your own play.',
     },
   ],
   controls: [
     ['Type a letter', ['A', '–', 'Z'], 'or tap the on-screen keys; it appears on every open board'],
     ['Submit a guess', ['Enter'], 'or the Enter key on screen'],
     ['Delete a letter', ['Backspace'], 'or the backspace key on screen'],
-    ['Switch mode or restart', ['Daily', 'Practice', 'New'], 'buttons above the boards; New starts a fresh practice round'],
+    ['New round', ['New'], 'starts a fresh round above the boards'],
   ],
   meta: { players: '1 player', time: '2–5 min', offline: true },
   stageMax: '480px',

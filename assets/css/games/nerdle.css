@@ -408,3 +408,6 @@
 @media (pointer: coarse) {
   .nerdle-seg__b, .nerdle-key { height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.gnerdle{--ng-key-bg:#f7f5ee;}
+.dark .gnerdle{--ng-key-bg:#272620;}

@@ -70,3 +70,6 @@
   .pool-seg .btn { flex: 1 1 0; min-height: 40px; padding-inline: 6px; }
   .g-pool .hud__act > .btn { min-height: 40px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-pool{--pool-felt:#e8e6df; --pool-edge:#bbb6a7;}
+.dark .g-pool{--pool-felt:#1f1f1c; --pool-edge:#46443b;}

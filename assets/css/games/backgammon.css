@@ -416,3 +416,6 @@
   .bg-seg__b { height: 44px; min-width: 44px; }
   .bg-hud__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-bg{--bg-field:#e8e6df; --bg-frame:#bbb6a7; --bg-bar-line:#bbb6a7; --bg-tray:#e8e6df; --bg-die-bg:#f7f5ee; --bg-die-line:#bbb6a7;}
+.dark .g-bg{--bg-field:#1f1f1c; --bg-frame:#46443b; --bg-bar-line:#46443b; --bg-tray:#1f1f1c; --bg-die-bg:#272620; --bg-die-line:#46443b;}

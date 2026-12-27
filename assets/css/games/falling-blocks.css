@@ -52,8 +52,8 @@
 .fblk-stage {
   position: relative;
   width: 100%;
-  max-width: 232px;
-  aspect-ratio: 1 / 2;
+  max-width: 280px;
+  aspect-ratio: 4 / 5;
   justify-self: end;
   background: var(--fb-bg);
   border: 1px solid var(--ui-line-strong);
@@ -224,3 +224,43 @@
 /* fullscreen: keep the well tall but inside the viewport */
 .game__panel:fullscreen .g-falling-blocks { max-width: 660px; }
 .game__panel:fullscreen .fblk-stage { height: min(80vh, 640px); }
+
+/* Desktop layout: wider board centred, Hold/Next boxes bottom-right */
+@media (min-width: 900px) {
+  .game__panel > .g-falling-blocks {
+    position: absolute;
+    inset: 16px;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  .fblk-wrap {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .fblk-stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 480px;
+    height: 600px;
+    max-width: none;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .fblk-side {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 220px;
+    gap: 8px;
+  }
+  .fblk-hold { width: min(100%, 120px); }
+  .fblk-next { width: min(100%, 190px); }
+}
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-falling-blocks{--fb-line:#bbb6a7;}
+.dark .g-falling-blocks{--fb-line:#46443b;}

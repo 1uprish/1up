@@ -150,6 +150,7 @@
     grid: root.querySelector('[data-grid]'),
     overlay: root.querySelector('[data-overlay]'),
     pad: root.querySelector('[data-pad]'),
+    erase: root.querySelector('[data-action="erase"]'),
     undo: root.querySelector('[data-undo]'),
     notes: root.querySelector('[data-notes]'),
     hint: root.querySelector('[data-hint]'), hintLbl: root.querySelector('[data-hint] span'),
@@ -281,6 +282,7 @@
     el.notes.setAttribute('aria-pressed', String(S.notesOn));
     var lock = S.solved, pbs = el.pad.querySelectorAll('button');
     for (var pi = 0; pi < pbs.length; pi++) pbs[pi].disabled = lock;
+    if (el.erase) el.erase.disabled = lock;
     var hintsLeft = Math.max(0, HINT_MAX - (S.hi || 0));
     el.notes.disabled = lock; el.hint.disabled = lock || hintsLeft <= 0;
     if (el.hintLbl) el.hintLbl.textContent = 'Hint (' + hintsLeft + ')';
@@ -604,8 +606,8 @@
   el.pad.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-key]') : null;
     if (b) { place(+b.getAttribute('data-key')); return; }
-    if (e.target.closest('[data-action="erase"]')) erase();
   });
+  if (el.erase) el.erase.addEventListener('click', erase);
   el.undo.addEventListener('click', undo);
   el.notes.addEventListener('click', toggleNotes);
   el.hint.addEventListener('click', hint);

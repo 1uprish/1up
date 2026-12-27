@@ -527,3 +527,6 @@
     white-space: nowrap;
   }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-mini-crossword{--mc-word-line:#bbb6a7;}
+.dark .g-mini-crossword{--mc-word-line:#46443b;}

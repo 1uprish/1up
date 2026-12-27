@@ -80,3 +80,6 @@
 @media (prefers-reduced-motion: reduce) {
   .mg-canvas.is-aiming { cursor: crosshair; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-mini-golf{--mg-line:#bbb6a7; --mg-sand-edge:#bbb6a7; --mg-rough-line:#bbb6a7;}
+.dark .g-mini-golf{--mg-line:#46443b; --mg-sand-edge:#46443b; --mg-rough-line:#46443b;}

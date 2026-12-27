@@ -84,7 +84,6 @@
   height: 26px;
   padding: 0 2px;
   margin-bottom: 4px;
-  border-bottom: 1px solid var(--ui-line-soft);
 }
 .st-now .t-label { flex: none; color: var(--ui-text-4); font-size: 0.625rem; }
 .st-now__w {
@@ -352,7 +351,6 @@
   gap: 8px 10px;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--ui-line-soft);
 }
 .st-hint {
   display: flex;

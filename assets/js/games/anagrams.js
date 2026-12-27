@@ -191,6 +191,7 @@
       var total = validWordsFor(sub.rack).length;
       sub.total = Math.max(total, sub.found.length);
     });
+    st.mode = 'practice';
     S = st; stats = store.get('stats', { best: null }); if (!stats || typeof stats !== 'object') stats = { best: null };
     statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     save();
@@ -289,7 +290,9 @@
     if (!d || typeof d.w !== 'string' || !Array.isArray(racks) || !racks.length) throw new Error('bad');
     decode(d.w).forEach(function (w) { DICT.add(w); if (w.length >= MIN && w.length <= MAX) { var k = w.split('').sort().join(''); var arr = SIG.get(k); if (!arr) { arr = []; SIG.set(k, arr); } arr.push(w.toUpperCase()); } });
     RACKS = racks.map(function (b) { return { base: b, count: 0 }; });
-    ready = true; load(); paint();
+    ready = true; load();
+    if (!S.practice) newPractice();
+    paint();
     setMsg(cur().done ? 'Time!' : 'Type a word of four letters or more.');
     if (cur().done) { if (!cur().dismissed) { clearTimeout(endTimer); endTimer = setTimeout(showEndAgain, 0); } }
     else if (cur().started) { stopTick(); if (cur().paused) { if (!document.hidden) resumeClock(); } else if (document.hidden) { pauseClock(); } else { tick = setInterval(tickFn, 250); tickFn(); } }

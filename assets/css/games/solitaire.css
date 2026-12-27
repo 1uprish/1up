@@ -345,3 +345,6 @@
   .sol__segbtn { height: 44px; min-width: 44px; }
   .sol__act .btn { min-height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-solitaire{--sol-board:#e8e6df; --sol-slot:#dcdad3; --sol-slot-line:#bbb6a7; --sol-card:#f7f5ee; --sol-card-line:#bbb6a7;}
+.dark .g-solitaire{--sol-board:#1f1f1c; --sol-slot:#2b2a27; --sol-slot-line:#46443b; --sol-card:#272620; --sol-card-line:#46443b;}

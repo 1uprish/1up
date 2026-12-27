@@ -127,3 +127,6 @@
 @media (max-width: 720px) {
   .jq-hint { display: none; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-jump-quest{--jq-rock-line:#bbb6a7; --jq-gird-line:#bbb6a7;}
+.dark .g-jump-quest{--jq-rock-line:#46443b; --jq-gird-line:#46443b;}

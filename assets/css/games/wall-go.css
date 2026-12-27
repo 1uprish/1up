@@ -106,3 +106,6 @@
   .go-chip__name::after { content: ''; position: absolute; inset: -6px -4px; }
   .go-rename__input { height: 44px; font-size: 16px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-go{--plate:#e8e6df; --pline:#bbb6a7; --cell:#f7f5ee;}
+.dark .g-go{--plate:#1f1f1c; --pline:#46443b; --cell:#272620;}

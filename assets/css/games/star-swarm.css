@@ -96,3 +96,6 @@
   .ss-pad__btn { height: 46px; }
   .ss-status { margin-top: 6px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-star-swarm{--ss-line:#bbb6a7;}
+.dark .g-star-swarm{--ss-line:#46443b;}

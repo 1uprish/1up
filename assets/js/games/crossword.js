@@ -608,11 +608,9 @@
     stats = cleanStats(store.get('stats', null));
     statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     results = store.get('results', {}); if (!results || typeof results !== 'object') results = {};
-    mode = store.get('mode', 'daily') === 'archive' ? 'archive' : 'daily';
-    if (mode === 'archive') {
-      var idx = store.get('archiveIdx', -1); if (typeof idx !== 'number' || idx < 0 || idx >= puzzles.length || Math.floor(idx) !== idx) idx = dailyIdx(todayDay());
-      cur = loadArchive(idx);
-    } else cur = loadDaily();
+    mode = 'archive';
+    var idx = store.get('archiveIdx', -1); if (typeof idx !== 'number' || idx < 0 || idx >= puzzles.length || Math.floor(idx) !== idx) idx = dailyIdx(todayDay());
+    cur = loadArchive(idx);
     persist(); enterPuzzle();
   }
   function loadData() {

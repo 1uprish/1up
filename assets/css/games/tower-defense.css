@@ -240,3 +240,6 @@
   pointer-events: auto;
   background: color-mix(in srgb, var(--ui-surface) 86%, transparent);
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-tower-defense{--td-field:#e8e6df; --td-road-edge:#bbb6a7; --td-edge:#bbb6a7;}
+.dark .g-tower-defense{--td-field:#1f1f1c; --td-road-edge:#46443b; --td-edge:#46443b;}

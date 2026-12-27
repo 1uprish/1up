@@ -224,7 +224,7 @@ function gcard(g, { wide = false } = {}) {
         <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>${cat.name}</span><span class="gcard__facts"><span class="t-label gcard__spec gcard__players">${g.meta.players}</span><span class="t-label gcard__spec gcard__time">${g.meta.time}</span></span></div>
         <h3 class="gcard__title ${wide ? 't-display gcard__title--xl' : 't-title'}">${esc(g.name)}</h3>
         <p class="gcard__desc ${wide ? 't-body' : 't-small'}">${esc(g.blurb)}</p>
-        <div class="gcard__foot"><span class="gcard__play">Play ${icon('arrowRight', 16)}</span><span class="t-label gcard__code">${g.code}</span></div>
+        <div class="gcard__foot"><span class="gcard__play">Play ${icon('arrowRight', 16)}</span></div>
       </div>
       <button class="fav" type="button" data-fav="${g.slug}" aria-pressed="false" aria-label="Save ${esc(g.name)} to favorites">${icon('star', 16)}</button>
     </article>`;
@@ -235,7 +235,7 @@ function gcard(g, { wide = false } = {}) {
       <div class="gcard__meta"><span class="tag tag--pig"><i class="dot dot--pig"></i>${cat.name}</span><span class="t-label gcard__spec">Queued</span></div>
       <h3 class="gcard__title t-title">${esc(g.name)}</h3>
       <p class="gcard__desc t-small">${esc(g.blurb)}</p>
-      <div class="gcard__foot"><span class="tag tag--soon">Soon</span><span class="t-label gcard__code">${g.code}</span></div>
+      <div class="gcard__foot"><span class="tag tag--soon">Soon</span></div>
     </div>
   </article>`;
 }
@@ -352,7 +352,7 @@ ${overlays()}
 const HOME_FAQ = [
   {
     q: 'What is 1UP Games?',
-    a: `1UP Games is a shelf of free browser games on ${SITE.domain}: 2048, a daily word game, Wall Go, Solitaire, Sudoku and more. Every game opens in your browser with no install and no sign-up, and keeps working offline once loaded.`,
+    a: `1UP Games is a shelf of free browser games on ${SITE.domain}: 2048, a word guessing game, Wall Go, Solitaire, Sudoku and more. Every game opens in your browser with no install and no sign-up, and keeps working offline once loaded.`,
   },
   {
     q: 'Are the games really free?',
@@ -396,7 +396,7 @@ export function pageHome() {
   const benchPanel = next.length
     ? `<aside class="panel bench" aria-label="On the bench">
         <div class="panel__bar"><span class="t-label">On the bench</span><span class="t-label">Next up</span></div>
-        <ol class="bench__list">${next.map((g) => `<li class="pig-${g.category}"><span class="t-num bench__n">${g.code}</span><div class="bench__txt"><div class="t-title">${esc(g.name)}</div><p class="t-small">${esc(g.blurb)}</p></div><span class="tag tag--soon">Soon</span></li>`).join('')}</ol>
+        <ol class="bench__list">${next.map((g) => `<li class="pig-${g.category}"><div class="bench__txt"><div class="t-title">${esc(g.name)}</div><p class="t-small">${esc(g.blurb)}</p></div><span class="tag tag--soon">Soon</span></li>`).join('')}</ol>
         <p class="t-small bench__note">One at a time, to the same spec. <a class="link" href="#bench">See the full bench</a></p>
       </aside>`
     : '';
@@ -405,12 +405,11 @@ export function pageHome() {
     const list = plannedInCategory(cat.slug);
     return `<div class="bench-col pig-${cat.slug}">
       <div class="bench-col__head"><span class="tag tag--pig"><i class="dot dot--pig"></i>${cat.name}</span><span class="t-label">${list.length} queued</span></div>
-      <ul class="bench-rows">${list.map((g) => `<li><span>${esc(g.name)}</span><span class="t-label">${g.code}</span></li>`).join('')}</ul>
+      <ul class="bench-rows">${list.map((g) => `<li><span>${esc(g.name)}</span></li>`).join('')}</ul>
     </div>`;
   }).join('');
 
   const liveMeta = `${live.categoryName} · ${live.meta.players} · ${live.meta.time}`;
-  const fallbackPills = start.slice(0, 6).map((g) => `<a class="game-pill pig-${g.category}" href="${g.url}"><i class="dot dot--pig"></i>${esc(g.name)}</a>`).join('');
   const content = `<section class="hero">
   <div class="container hero__grid">
     <div class="hero__copy">
@@ -432,9 +431,6 @@ export function pageHome() {
   </div>
 </section>
 
-<div class="gticker gticker--strip" data-game-ticker>
-  <div class="gticker__track" data-ticker-track><div class="gticker__group">${fallbackPills}</div></div>
-</div>
 <section class="specs" aria-label="1UP Games at a glance">
   <div class="container specs__grid">
     <div class="spec"><span class="t-label">Sign-ups</span><span class="spec__v t-num">0</span><span class="t-small">Open a game, start playing.</span></div>
@@ -532,7 +528,7 @@ export function pageCatalog() {
   const content = `<section class="page-head">
   <div class="container">
     <h1 class="t-display page-head__title">Every game<br>on the shelf<span class="hero__dot">.</span></h1>
-    <p class="page-head__lede t-body">All ${N_TOTAL} games in one place, from 2048 and Daily Word to Chess, Solitaire and Snake. Sort the list or just browse below.</p>
+    <p class="page-head__lede t-body">All ${N_TOTAL} games in one place, from 2048 and Wordle to Chess, Solitaire and Snake. Sort the list or just browse below.</p>
   </div>
 </section>
 <section class="sec sec--flush">
@@ -575,7 +571,7 @@ export function pageCatalog() {
 
   return layout({
     title: `All ${N_TOTAL} games: ${CATEGORIES.map((c) => c.name).join(', ')}`,
-    desc: clip(`Browse all ${N_TOTAL} free browser games on 1UP Games: 2048, Daily Word, Wall Go, Solitaire, Sudoku, Chess and more. No install, works offline.`, 158),
+    desc: clip(`Browse all ${N_TOTAL} free browser games on 1UP Games: 2048, Wordle, Wall Go, Solitaire, Sudoku, Chess and more. No install, works offline.`, 158),
     path: '/games/',
     active: 'games',
     pageId: 'catalog',
@@ -614,7 +610,7 @@ export function pageCategory(cat) {
 ${planned.length ? `<section class="sec sec--rule">
   <div class="container">
     ${secHead('02', 'The bench', 'Queued on this shelf')}
-    <ul class="queue">${planned.map((g) => `<li class="pig-${cat.slug}"><span class="t-num queue__n">${g.code}</span><div class="queue__txt"><span class="t-title">${esc(g.name)}</span><span class="t-small">${esc(g.blurb)}</span></div><span class="tag tag--soon">Soon</span></li>`).join('')}</ul>
+    <ul class="queue">${planned.map((g) => `<li class="pig-${cat.slug}"><div class="queue__txt"><span class="t-title">${esc(g.name)}</span><span class="t-small">${esc(g.blurb)}</span></div><span class="tag tag--soon">Soon</span></li>`).join('')}</ul>
   </div>
 </section>` : ''}
 <section class="sec sec--rule" id="faq">
@@ -862,11 +858,10 @@ export function pageScores() {
       <div class="sc-stat"><span class="t-label">Games with a record</span><span class="sc-stat__v t-num" data-sc-played>0</span></div>
       <div class="sc-stat"><span class="t-label">Wins &amp; solves</span><span class="sc-stat__v t-num" data-sc-wins>0</span></div>
       <div class="sc-stat"><span class="t-label">Visit streak</span><span class="sc-stat__v t-num" data-sc-vstreak>0 days</span></div>
-      <div class="sc-stat sc-stat--info">
-        <span class="t-label sc-stat__lbl">Win streak<button class="sc-info" type="button" data-sc-winstreak-info aria-label="Which games count toward your win streak?" aria-expanded="false" aria-controls="sc-winstreak-pop">i</button></span>
-        <span class="sc-stat__v t-num" data-sc-winstreak>0</span>
-        <div class="sc-pop" id="sc-winstreak-pop" data-sc-winstreak-pop hidden></div>
-      </div>
+      <button class="sc-stat sc-stat--saved" type="button" data-sc-saved-open aria-label="Open saved games">
+        <span class="t-label">Saved games</span>
+        <span class="sc-stat__v t-num" data-sc-saved>0</span>
+      </button>
     </div>
     <div class="catalog-grid sc-catalog" data-sc-grid>${LIVE_GAMES.map((g) => scoreCard(g)).join('')}</div>
     <div class="sc-empty" data-sc-empty hidden>
@@ -874,7 +869,18 @@ export function pageScores() {
       <p class="t-small">Play any game and your time and best records will show up here. <a class="link" href="/games/">Browse all games</a></p>
     </div>
   </div>
-</section>`;
+</section>
+<dialog class="palette" data-sc-saved-dialog aria-label="Saved games">
+  <div class="palette__box">
+    <div class="palette__field">
+      ${icon('star', 18)}
+      <span class="sc-saved__title">Saved games</span>
+      <kbd class="kbd">Esc</kbd>
+    </div>
+    <ul class="palette__list" data-sc-saved-list aria-label="Saved games"></ul>
+    <div class="palette__foot"><span class="palette__note">Saved in this browser.</span></div>
+  </div>
+</dialog>`;
   return layout({
     title: 'Your scores',
     desc: 'Your time and personal bests on 1UP Games, saved in this browser. No account, no upload, works offline.',
@@ -1054,7 +1060,7 @@ export function pageLeaderboard() {
     .map((g) => `<option value="${g.slug}" data-cat="${g.category}">${esc(g.name)}</option>`).join('');
   const shelfOptions = [
     `<option value="all">All shelves</option>`,
-    ...CATEGORIES.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`),
+    ...CATEGORIES.map((c) => `<option value="${c.slug}">${esc(c.nav || c.name)}</option>`),
   ].join('');
   const content = `<section class="page-head">
   <div class="container">
@@ -1065,8 +1071,8 @@ export function pageLeaderboard() {
 <section class="sec sec--flush">
   <div class="container lb-page" data-lb-page>
     <div class="filters lb-bar">
-      <label class="filter-sort lb-fieldsel"><span class="t-label">Shelf</span><select class="lb-select" data-lb-shelf aria-label="Choose a shelf">${shelfOptions}</select></label>
-      <label class="filter-sort lb-fieldsel"><span class="t-label">Game</span><select class="lb-select" data-lb-game aria-label="Choose a game">${options}</select></label>
+      <label class="filter-sort lb-fieldsel lb-fieldsel--shelf"><span class="t-label">Shelf</span><select class="lb-select" data-lb-shelf aria-label="Choose a shelf">${shelfOptions}</select></label>
+      <label class="filter-sort lb-fieldsel lb-fieldsel--game"><span class="t-label">Game</span><select class="lb-select" data-lb-game aria-label="Choose a game">${options}</select></label>
       <div class="lb-variants" data-lb-variants role="group" aria-label="Board variant" hidden></div>
     </div>
     <div class="lb-me" data-lb-me hidden></div>

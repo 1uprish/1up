@@ -484,3 +484,6 @@
   .hrt-pass { min-height: 44px; }
   .hrt-summary__btn { height: 44px; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-hearts{--c-face:#f7f5ee; --c-line:#bbb6a7; --c-table-line:#bbb6a7;}
+.dark .g-hearts{--c-face:#272620; --c-line:#46443b; --c-table-line:#46443b;}

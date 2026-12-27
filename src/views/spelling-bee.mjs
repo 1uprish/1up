@@ -13,11 +13,7 @@ export default function view() {
   </div>
   <div class="gbb-stage" data-stage>
     <div class="gbb-bar">
-      <div class="gbb-tabs" role="group" aria-label="Puzzle mode">
-        <button class="gbb-tab is-on" type="button" data-mode="daily" aria-pressed="true">Daily</button>
-        <button class="gbb-tab" type="button" data-mode="practice" aria-pressed="false">Practice</button>
-      </div>
-      <span class="gbb-label t-label" data-puzzle>Daily</span>
+      <span class="gbb-label t-label" data-puzzle>Practice</span>
     </div>
     <div class="gbb-word is-empty" data-word role="img" aria-label="Current word: empty"><span class="gbb-word__ph">Tap or type letters</span></div>
     <div class="gbb-hive" data-hive role="group" aria-label="Honeycomb of seven letters"></div>
@@ -29,7 +25,7 @@ export default function view() {
     </div>
     <p class="gbb-msg" data-msg aria-hidden="true"></p>
     <div class="gbb-rank">
-      <div class="gbb-rank__row"><span class="gbb-rank__now" data-rank>Beginner</span><span class="gbb-rank__next" data-next>Next: Good Start</span></div>
+      <div class="gbb-rank__row"><span class="gbb-rank__now" data-rank>Beginner</span></div>
       <div class="gbb-rank__bar" data-rankbar role="progressbar" aria-label="Rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-rankfill></i></div>
     </div>
     <div class="gbb-foundwrap">

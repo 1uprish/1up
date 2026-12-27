@@ -404,3 +404,6 @@
 @media (prefers-reduced-motion: reduce) {
   .py-tab.is-hint .py-face::after, .py-waste.is-hint .py-face::after { animation: none; opacity: 1; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-pyramid{--py-paper:#e8e6df; --py-slot:#dcdad3; --py-slot-line:#bbb6a7; --py-card:#f7f5ee; --py-card-line:#bbb6a7;}
+.dark .g-pyramid{--py-paper:#1f1f1c; --py-slot:#2b2a27; --py-slot-line:#46443b; --py-card:#272620; --py-card-line:#46443b;}

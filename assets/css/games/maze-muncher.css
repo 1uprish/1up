@@ -115,3 +115,6 @@
 @media (prefers-reduced-motion: reduce) {
   .mm-canvas { scroll-behavior: auto; }
 }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-maze-muncher{--mm-face:#f7f5ee;}
+.dark .g-maze-muncher{--mm-face:#272620;}

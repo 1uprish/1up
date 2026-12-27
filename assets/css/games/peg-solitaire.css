@@ -121,3 +121,6 @@
   .ps-hole.is-sel::before, .ps-hole:active::before { scale: 1; }
 }
 .game__panel:fullscreen .g-peg-solitaire { max-width: min(100%, 560px); }
+/* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
+.g-peg-solitaire{--ps-peg-edge:#bbb6a7;}
+.dark .g-peg-solitaire{--ps-peg-edge:#46443b;}

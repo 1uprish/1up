@@ -9,8 +9,41 @@
   var CATNAME = {};
   GAMES.forEach(function (g) { CATNAME[g.cat] = g.catName; });
   var grid = document.querySelector('[data-sc-grid]'), emptyBox = document.querySelector('[data-sc-empty]');
-  var sumEl = { played: document.querySelector('[data-sc-played]'), wins: document.querySelector('[data-sc-wins]'), winstreak: document.querySelector('[data-sc-winstreak]') };
-  var winPop = document.querySelector('[data-sc-winstreak-pop]'), winBtn = document.querySelector('[data-sc-winstreak-info]');
+  var sumEl = { played: document.querySelector('[data-sc-played]'), wins: document.querySelector('[data-sc-wins]'), saved: document.querySelector('[data-sc-saved]') };
+  var savedOpen = document.querySelector('[data-sc-saved-open]'), savedDlg = document.querySelector('[data-sc-saved-dialog]'), savedList = document.querySelector('[data-sc-saved-list]');
+  function savedSlugs() { try { var v = JSON.parse(localStorage.getItem('1up:favs') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function savedGames() {
+    var bySlug = {}; GAMES.forEach(function (g) { bySlug[g.slug] = g; });
+    return savedSlugs().map(function (slug) { return bySlug[slug]; }).filter(Boolean);
+  }
+  function paintSaved() {
+    var list = savedGames();
+    if (sumEl.saved) sumEl.saved.textContent = String(list.length);
+    if (!savedList) return;
+    savedList.replaceChildren();
+    if (!list.length) {
+      var empty = document.createElement('li');
+      empty.className = 'sc-saved__empty';
+      empty.textContent = 'No saved games yet. Tap Save on any game to keep it here.';
+      savedList.appendChild(empty);
+      return;
+    }
+    list.forEach(function (g) {
+      var li = document.createElement('li');
+      li.className = 'palette__row pig-' + g.cat;
+      var a = document.createElement('a');
+      a.className = 'palette__item';
+      a.href = g.url;
+      var name = document.createElement('span'); name.className = 'palette__name'; name.textContent = g.name;
+      var cat = document.createElement('span'); cat.className = 'palette__cat';
+      var dot = document.createElement('i'); dot.className = 'dot dot--pig';
+      cat.appendChild(dot); cat.appendChild(document.createTextNode(g.catName || g.cat));
+      var go = document.createElement('span'); go.className = 'palette__go'; go.textContent = 'Play \u21B5';
+      a.appendChild(name); a.appendChild(cat); a.appendChild(go);
+      li.appendChild(a);
+      savedList.appendChild(li);
+    });
+  }
   var toastTimer = 0;
   var timeEl = { today: document.querySelector('[data-sc-today]'), total: document.querySelector('[data-sc-total]'), streak: document.querySelector('[data-sc-vstreak]'), game: document.querySelector('[data-sc-topgame]'), shelf: document.querySelector('[data-sc-topshelf]'), heat: document.querySelector('[data-sc-heat]') };
   var heatTip = document.createElement('div'), heatCells = [], heatHot = null, heatKeyIdx = -1, heatTouchCell = null, heatKb = false;
@@ -442,20 +475,7 @@
     all.forEach(function (x) { if (x.streak > 0) streaks.push(x); });
     streaks.sort(function (a, b) { return b.streak - a.streak; });
     tick(sumEl.played, withRecord.length, String); tick(sumEl.wins, wins, fmtN);
-    tick(sumEl.winstreak, streaks.length ? streaks[0].streak : 0, String);
-    if (winPop) {
-      winPop.replaceChildren();
-      if (streaks.length) {
-        var ul = document.createElement('ul');
-        var lead = document.createElement('p'); lead.className = 'sc-pop__h'; lead.textContent = 'Win streaks by game'; winPop.appendChild(lead);
-        streaks.forEach(function (x) {
-          var li = document.createElement('li'); var nm = document.createElement('span'); nm.textContent = x.g.name; var v = document.createElement('b'); v.className = 't-num'; v.textContent = String(x.streak); li.appendChild(nm); li.appendChild(v); ul.appendChild(li);
-        });
-        winPop.appendChild(ul);
-      } else {
-        var p = document.createElement('p'); p.className = 'sc-pop__h'; p.textContent = 'No win streaks yet. Win a game or keep a daily streak going and it will show here.'; winPop.appendChild(p);
-      }
-    }
+    paintSaved();
     grid.querySelectorAll('[data-sc-card]').forEach(function (card) {
       var x = bySlug[card.getAttribute('data-sc-card')];
       if (!x) { card.hidden = true; return; }
@@ -471,12 +491,16 @@
     emptyBox.hidden = played.length !== 0;
   }
 
-  if (winBtn && winPop) {
-    winBtn.addEventListener('click', function () { var open = winPop.hidden; winPop.hidden = !open; winBtn.setAttribute('aria-expanded', String(open)); });
-    document.addEventListener('click', function (e) {
-      if (winPop.hidden || !e.target.closest) return;
-      if (!e.target.closest('[data-sc-winstreak-pop]') && !e.target.closest('[data-sc-winstreak-info]')) { winPop.hidden = true; winBtn.setAttribute('aria-expanded', 'false'); }
-    });
+  if (savedOpen && savedDlg) {
+    if (typeof savedDlg.showModal !== 'function') savedOpen.hidden = true;
+    else {
+      savedOpen.addEventListener('click', function () {
+        paintSaved();
+        if (!savedDlg.open) savedDlg.showModal();
+        if (savedList) savedList.scrollTop = 0;
+      });
+      savedDlg.addEventListener('click', function (e) { if (e.target === savedDlg) savedDlg.close(); });
+    }
   }
   window.addEventListener('storage', function (e) { if (!e.key || e.key.indexOf(PREFIX) === 0 || e.key.indexOf('1up:') === 0) render(); });
   window.addEventListener('pageshow', render);

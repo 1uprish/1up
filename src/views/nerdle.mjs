@@ -8,16 +8,12 @@ export default function view() {
         <div class="stat"><span class="t-label">Win %</span><span class="stat__v t-num" data-winpct>0%</span></div>
       </div>
       <div class="hud__act">
-        <div class="nerdle-seg" role="group" aria-label="Game mode">
-          <button class="nerdle-seg__b" type="button" data-mode="daily" aria-pressed="true">Daily</button>
-          <button class="nerdle-seg__b" type="button" data-mode="practice" aria-pressed="false">Practice</button>
-        </div>
         <button class="btn btn--ghost btn--sm" type="button" data-share hidden>Share</button>
         <button class="btn btn--ghost btn--sm" type="button" data-new hidden>New</button>
       </div>
     </div>
     <div class="nerdle-stage">
-      <div class="nerdle-cap"><span class="t-label" data-cap>Daily</span><span class="t-label nerdle-cap__r" data-cap-r>6 guesses</span></div>
+      <div class="nerdle-cap"><span class="t-label" data-cap>Practice</span><span class="t-label nerdle-cap__r" data-cap-r>6 guesses</span></div>
       <div class="nerdle-body">
         <div class="nerdle-main">
           <div class="nerdle-board" data-board role="group" aria-label="Six rows of eight tiles. Committed guesses appear here."></div>

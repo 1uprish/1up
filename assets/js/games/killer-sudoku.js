@@ -185,6 +185,7 @@
     grid: root.querySelector('[data-grid]'),
     overlay: root.querySelector('[data-overlay]'),
     pad: root.querySelector('[data-pad]'),
+    erase: root.querySelector('[data-action="erase"]'),
     undo: root.querySelector('[data-undo]'),
     notes: root.querySelector('[data-notes]'),
     check: root.querySelector('[data-check]'),
@@ -392,6 +393,7 @@
     el.notes.setAttribute('aria-pressed', String(S.notesOn));
     var lock = S.solved, pbs = el.pad.querySelectorAll('button');
     for (var pi = 0; pi < pbs.length; pi++) pbs[pi].disabled = lock;
+    if (el.erase) el.erase.disabled = lock;
     el.notes.disabled = lock; el.check.disabled = lock;
     UP.undoUi(el.undo, undosLeft, history.length > 0, S.solved);
     el.filled.textContent = an.filled + '/81';
@@ -725,8 +727,8 @@
   el.pad.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-key]') : null;
     if (b) { place(+b.getAttribute('data-key')); return; }
-    if (e.target.closest('[data-action="erase"]')) erase();
   });
+  if (el.erase) el.erase.addEventListener('click', erase);
   el.undo.addEventListener('click', undo);
   el.notes.addEventListener('click', toggleNotes);
   el.check.addEventListener('click', check);

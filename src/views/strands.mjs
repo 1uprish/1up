@@ -13,11 +13,7 @@ export default function view() {
     </div>
   </div>
   <div class="st-bar">
-    <div class="st-modes" role="group" aria-label="Puzzle mode">
-      <button class="st-tab is-on" type="button" data-mode="daily" aria-pressed="true">Daily</button>
-      <button class="st-tab" type="button" data-mode="practice" aria-pressed="false">Practice</button>
-    </div>
-    <span class="st-meta"><span data-puzzle>Daily</span> · <strong data-theme></strong></span>
+    <span class="st-meta"><span data-puzzle>Practice</span> · <strong data-theme></strong></span>
   </div>
   <div class="st-now" data-nowwrap data-state="idle">
     <span class="t-label">Current word</span>
