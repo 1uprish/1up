@@ -9,9 +9,9 @@
   var bySlug = {};
   games.forEach(function (g) { bySlug[g.slug] = g; });
   var el = {
+    shelf: root.querySelector('[data-lb-shelf]'),
     game: root.querySelector('[data-lb-game]'),
     variants: root.querySelector('[data-lb-variants]'),
-    play: root.querySelector('[data-lb-play]'),
     me: root.querySelector('[data-lb-me]'),
     count: root.querySelector('[data-lb-count]'),
     note: root.querySelector('[data-lb-note]'),
@@ -20,9 +20,17 @@
     loading: root.querySelector('[data-lb-loading]'),
   };
   var state = { slug: '', variant: '', variants: [], board: null, req: 0 };
+  var allGameOptions = Array.prototype.slice.call(el.game.options);
 
   function variantLabel(v) { return v ? v : 'Overall'; }
-  function gameName(slug) { return bySlug[slug] ? bySlug[slug].name : slug; }
+  function syncGameOptions(shelf, keepSlug) {
+    var next = allGameOptions.filter(function (o) {
+      return shelf === 'all' || o.getAttribute('data-cat') === shelf;
+    });
+    el.game.replaceChildren.apply(el.game, next);
+    if (keepSlug && next.some(function (o) { return o.value === keepSlug; })) el.game.value = keepSlug;
+    else if (next.length) el.game.value = next[0].value;
+  }
   function updateURL() {
     try {
       var url = '/leaderboard/?game=' + encodeURIComponent(state.slug);
@@ -122,7 +130,6 @@
     var entries = Array.isArray(data.entries) ? data.entries : [];
     var variant = state.variant;
     var total = Number(data.total) || 0;
-    var name = gameName(state.slug);
     el.count.textContent = (variant ? variant + ' · ' : '') + total + ' player' + (total === 1 ? '' : 's');
     var first = entries[0];
     if (first && first.label) {
@@ -135,10 +142,6 @@
     if (!entries.length) {
       el.empty.replaceChildren();
       el.empty.appendChild(mk('p', 'lb-empty__text', 'No scores yet. Local scores stay on this device until you finish a game and add your handle on the result card.'));
-      var cta = mk('a', 'btn btn--primary btn--sm lb-empty__cta', 'Play ' + name);
-      var g0 = bySlug[state.slug];
-      cta.href = g0 ? g0.url : '/games/';
-      el.empty.appendChild(cta);
     }
     el.list.replaceChildren();
     entries.forEach(function (e) {
@@ -172,9 +175,6 @@
     var token = ++state.req;
     state.slug = slug;
     state.variant = wantVariant || '';
-    var g = bySlug[slug];
-    el.play.href = g ? g.url : '/games/';
-    el.play.textContent = g ? 'Play ' + g.name : 'Browse games';
     el.count.textContent = '';
     showLoading();
     renderMe();
@@ -197,6 +197,12 @@
     });
   }
 
+  el.shelf.addEventListener('change', function () {
+    var shelf = el.shelf.value;
+    syncGameOptions(shelf, shelf === 'all' ? state.slug : '');
+    loadGame(el.game.value, '');
+  });
+
   el.game.addEventListener('change', function () {
     loadGame(el.game.value, '');
   });
@@ -205,6 +211,9 @@
     var q = new URLSearchParams(location.search);
     var slug = q.get('game') || '2048';
     if (!bySlug[slug]) slug = bySlug['2048'] ? '2048' : (games[0] ? games[0].slug : '2048');
+    var shelf = bySlug[slug] && bySlug[slug].cat ? bySlug[slug].cat : 'all';
+    el.shelf.value = shelf;
+    syncGameOptions(shelf, slug);
     el.game.value = slug;
     loadGame(slug, q.get('variant') || '');
   }

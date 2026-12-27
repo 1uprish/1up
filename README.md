@@ -194,6 +194,12 @@ npm run deploy      # build, deploy to Cloudflare Pages
   Tap-driven tokens (Match-3, Water Sort, Memory Match, Flow Free, FreeCell, Rummy, Traffic Jam,
   Word Scramble, Jigsaw) and the Wordle/Quordle/Spelling Bee mode tabs get `:active` press feedback;
   Wordle/Quordle shakes and the Word Search bad-path flash are shortened to 260–300ms.
+- Leaderboard, result dialogs and Wall Go (v2.2.1): `/leaderboard/` uses the same page head,
+  centered container and pill filter row as the listing pages, with Shelf/Game dropdowns and no
+  play buttons. Result dialogs offer **Add to leaderboard** + **New round** + **Exit** for every
+  game; tapping the game shows the finished board, and an unposted result returns on the next visit.
+  The handle sheet drops the platform legend and preview line. Wall Go shows plain colour circles
+  with You/Computer/Player 1–3 labels (and per-setup rename) instead of Red/Blue/Green names.
 - **Timed Run** lives in `assets/js/timed-run.js` + `assets/css/timed-run.css` and is wired into game pages by
   `src/templates.mjs`. Word Tiles is the reference game: 300-round pool, 30 rounds per run, Easy 90s /
   Medium 60s / Hard 30s per round, nil rounds on timeout, 0.5 points per answer in two-answer rounds

@@ -220,10 +220,22 @@ if (ph === 'over' && or && Array.isArray(or.sc) && or.sc.length === m && Array.i
 else if (ph === 'over') { S.phase = 'move'; advance(S, -1); }
 return S;
 }
-var NAMES = ['Red', 'Blue', 'Green'], GL = ['R', 'B', 'G'], SD = ['up', 'right', 'down', 'left'], SU = ['North', 'East', 'South', 'West'];
+var nameStore = {};
+function nameKey() { return S.mode === 3 ? 'three' : S.rival === 'local' ? 'duel-local' : 'duel-cpu'; }
+function defaultNames(key) { return key === 'three' ? ['Player 1', 'Player 2', 'Player 3'] : key === 'duel-local' ? ['Player 1', 'Player 2'] : ['You', 'Computer']; }
+function cleanName(s) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 14); }
+function dispNames() {
+var key = nameKey(), d = defaultNames(key), saved = Array.isArray(nameStore[key]) ? nameStore[key] : [], out = [], i;
+for (i = 0; i < d.length; i++) out.push(cleanName(saved[i]) || d[i]);
+return out;
+}
+function pname(p) { return dispNames()[p] || ''; }
+function readNames() { var o = store.get('names', null); nameStore = o && typeof o === 'object' ? o : {}; }
+function saveNames(arr) { nameStore[nameKey()] = arr; store.set('names', nameStore); }
+var SD = ['up', 'right', 'down', 'left'], SU = ['North', 'East', 'South', 'West'];
 function q(s) { return root.querySelector(s); }
 var bd = q('[data-board]'), wl = q('[data-walls]'), sl = q('[data-slots]'), pcs = q('[data-pieces]'), cue = q('[data-cur]'), ov = q('[data-overlay]'), scs = q('[data-scores]'), hkEl = q('[data-hint-k]'), htEl = q('[data-hint-t]'), tk = q('[data-turn-k]'), tv = q('[data-turn-v]'), tt = q('[data-turn-tok]'), rc = q('[data-rec]'), st = q('[data-status]'), newB = q('[data-new]'), rb = q('[data-rival-box]');
-var cellEls = [].slice.call(q('[data-cells]').children), pieceEls = [].slice.call(pcs.children), chipEls = [].slice.call(scs.children).map(function (d) { return { root: d, n: d.lastChild, tag: d.querySelector('.go-chip__tag') }; }), S = null, stats = null, shown = null, timer = 0, gen = 0, rtok = 0;
+var cellEls = [].slice.call(q('[data-cells]').children), pieceEls = [].slice.call(pcs.children), chipEls = [].slice.call(scs.children).map(function (d) { return { root: d, n: d.lastChild, name: d.querySelector('b'), tag: d.querySelector('.go-chip__tag') }; }), S = null, stats = null, shown = null, timer = 0, gen = 0, rtok = 0;
 var ui = { sel: -1, brk: -1, dest: -1, ks: -1, cur: 24 };
 function each(s, f) { [].forEach.call(root.querySelectorAll(s), f); }
 function tpos(k) { return (k + 0.5) * 100 / 7 / 0.112 + '%'; }
@@ -241,19 +253,19 @@ function resetUi() { ui.sel = ui.brk = ui.dest = ui.ks = -1; }
 function save() { store.set('state', packState(S)); }
 function loadStats() { var s = store.get('stats', {}), o = { duel: { w: 0, d: 0, l: 0 }, three: { w: 0, d: 0, l: 0 } }, k, j; for (k in o) for (j in o[k]) o[k][j] = Math.max(0, (s && s[k] && s[k][j]) | 0); return o; }
 function describe(p, from, a) {
-return NAMES[p] + (a[3] >= 0 ? ' breaks a wall and moves ' : from === a[1] ? ' stays at ' : ' moves ') + cn(from) + (from === a[1] ? '' : ' to ' + cn(a[1])) + ', builds a wall.';
+return pname(p) + (a[3] >= 0 ? ' breaks a wall and moves ' : from === a[1] ? ' stays at ' : ' moves ') + cn(from) + (from === a[1] ? '' : ' to ' + cn(a[1])) + ', builds a wall.';
 }
 function nextNote(by) {
 if (S.phase === 'over') return S.result && S.result.why === 'stuck' ? ' Nobody can move; game over.' : ' Game over.';
 var s = '', t = by;
-for (var k = 0; k < S.mode && (t = (t + 1) % S.mode) !== S.turn; k++) s += ' ' + NAMES[t] + ' skipped.';
-return s + ' ' + NAMES[S.turn] + ' to move.';
+for (var k = 0; k < S.mode && (t = (t + 1) % S.mode) !== S.turn; k++) s += ' ' + pname(t) + ' skipped.';
+return s + ' ' + pname(S.turn) + ' to move.';
 }
 function newGame(m) {
 gen++; clearTimeout(timer); rtok++;
 S = freshState(m, S ? S.diff : 'medium', S ? S.rival : 'cpu', (Date.now() & 0x7fffffff) || 7);
 shown = null; resetUi(); ov.replaceChildren(); save(); render(); schedAi();
-say('New game. ' + NAMES[S.turn] + ' first.');
+say('New game. ' + pname(S.turn) + ' first.');
 }
 function complete() {
 var r = resultOf(S), key = S.mode === 3 ? 'three' : S.rival === 'cpu' ? 'duel' : null;
@@ -280,7 +292,7 @@ var c, pl, a, p, from;
 if (S.phase === 'place') {
 if (!isAI(S.turn) || (c = aiPlace(S)) < 0) return;
 pl = own(S.mode, PO[S.mode][S.place]);
-placeAt(S, c); UP.sfx('tap'); say(NAMES[pl] + ' at ' + cn(c) + '.'); sync(); return;
+placeAt(S, c); UP.sfx('tap'); say(pname(pl) + ' at ' + cn(c) + '.'); sync(); return;
 }
 if (S.phase !== 'move' || !isAI(S.turn) || !(a = aiChoose(S, p = S.turn))) return;
 from = S.pc[a[0]]; applyAct(S, a); resetUi(); UP.sfx(a[3] >= 0 ? 'ok' : 'move');
@@ -289,10 +301,10 @@ say(describe(p, from, a) + nextNote(p)); sync();
 function place(c) {
 var pl = own(S.mode, PO[S.mode][S.place]);
 placeAt(S, c); UP.sfx('tap');
-say(NAMES[pl] + ' at ' + cn(c) + '. ' + NAMES[S.turn] + (S.phase === 'move' ? ' to move.' : ' next.'));
+say(pname(pl) + ' at ' + cn(c) + '. ' + pname(S.turn) + (S.phase === 'move' ? ' to move.' : ' next.'));
 sync();
 }
-function pick(pi) { ui.sel = pi; ui.dest = ui.brk = ui.ks = -1; UP.sfx('tap'); say(NAMES[S.turn] + ' at ' + cn(S.pc[pi]) + ' selected.'); render(); }
+function pick(pi) { ui.sel = pi; ui.dest = ui.brk = ui.ks = -1; UP.sfx('tap'); say(pname(S.turn) + ' at ' + cn(S.pc[pi]) + ' selected.'); render(); }
 function build(c) { ui.dest = c; ui.ks = -1; UP.sfx('move'); render(); say('At ' + cn(c) + '. Build a wall.'); }
 function commit(a) { var p = S.turn, from = S.pc[a[0]]; applyAct(S, a); resetUi(); UP.sfx('ok'); say(describe(p, from, a) + nextNote(p)); sync(); }
 function onCell(c) {
@@ -382,13 +394,15 @@ if (k === 'Enter' || k === ' ') enter(); else if (k === 'Escape') esc(); else bK
 function showResult(silent) {
 if (shown === S.result) return;
 shown = S.result; clearTimeout(timer);
-var r = S.result, m = S.mode, w = r.win, w0 = w[0], top = r.sc[w0], nm = NAMES[w0], you = m === 3 || S.rival === 'cpu', tied = 0, rl = 0, los = [], rows = [], p, title, text;
-for (p = 0; p < m; p++) if (p !== w0) { if (r.sc[p] === top) { tied = 1; rl = Math.max(rl, r.lg[p]); } los.push(NAMES[p] + ' ' + r.sc[p]); }
-title = w.length > 1 ? 'Draw.' : you && !w0 ? 'You win.' : nm + ' wins.';
+var r = S.result, m = S.mode, w = r.win, w0 = w[0], top = r.sc[w0], dn = dispNames(), nm = dn[w0], tied = 0, rl = 0, los = [], rows = [], p, title, text;
+for (p = 0; p < m; p++) if (p !== w0) { if (r.sc[p] === top) { tied = 1; rl = Math.max(rl, r.lg[p]); } los.push(dn[p] + ' ' + r.sc[p]); }
+var cpuDuel = m === 2 && S.rival === 'cpu';
+var humanWin = cpuDuel || m === 3 ? w0 === 0 : true;
+title = w.length > 1 ? 'Draw.' : cpuDuel && w0 === 0 ? 'You win.' : nm + ' wins.';
 text = w.length > 1 ? 'Shared: level on ' + top + ' squares and on largest region (' + r.lg[w0] + ' each).' : tied ? 'Level on ' + top + ' squares; ' + nm + ' wins on the larger region (' + r.lg[w0] + ' to ' + rl + ').' : nm + ' sealed ' + top + ' squares; ' + los.join(', ') + '.';
 if (r.why === 'stuck') text += ' Nobody could move; scored as it stood.';
-for (p = 0; p < m; p++) rows.push([NAMES[p], r.sc[p] + ' sq \u00b7 ' + r.rg[p] + ' reg \u00b7 max ' + r.lg[p]]);
-if (!silent) UP.sfx(you && w.length === 1 && w0 ? 'lose' : w.length > 1 ? 'ok' : 'win');
+for (p = 0; p < m; p++) rows.push([dn[p], r.sc[p] + ' sq \u00b7 ' + r.rg[p] + ' reg \u00b7 max ' + r.lg[p]]);
+if (!silent) UP.sfx(w.length > 1 ? 'ok' : humanWin ? 'win' : 'lose');
 var tok = ++rtok;
 var lbResult;
 if (m === 2 && S.rival === 'cpu') {
@@ -396,7 +410,7 @@ if (m === 2 && S.rival === 'cpu') {
   lbResult = {
     metric: { label: 'Squares', value: r.sc[0], display: String(r.sc[0]), hi: true },
     variant: 'vs Computer \u00B7 ' + S.diff.charAt(0).toUpperCase() + S.diff.slice(1),
-    details: [['Opponent', NAMES[1] + ' ' + r.sc[1] + ' sq'], ['Regions', r.rg[0] + ' reg \u00B7 max ' + r.lg[0]]],
+    details: [['Opponent', dn[1] + ' ' + r.sc[1] + ' sq'], ['Regions', r.rg[0] + ' reg \u00B7 max ' + r.lg[0]]],
     outcome: oc,
     excluded: false,
   };
@@ -465,27 +479,29 @@ pe.hidden = i >= (m === 2 ? 8 : 6) || c < 0;
 if (pe.hidden) continue;
 p = own(m, i); show = ui.sel === i && ui.dest >= 0 ? ui.dest : c;
 pe.className = 'go-piece go-p' + p + (ui.sel === i ? ' is-sel' : '');
-pe.textContent = GL[p];
+pe.textContent = '';
 pe.dataset.cell = String(show);
 pe.style.translate = tpos(show % 7) + ' ' + tpos((show / 7) | 0);
 }
 cue.style.translate = cpos(ui.cur % 7) + ' ' + cpos((ui.cur / 7) | 0);
+var dn = dispNames();
 tk.textContent = over ? 'Final' : S.phase === 'place' ? 'Place' : 'Turn';
-tv.textContent = over ? 'Finished' : NAMES[S.turn];
-tt.textContent = GL[tp]; tt.className = 'go-tok go-p' + tp;
+tv.textContent = over ? 'Finished' : dn[S.turn];
+tt.textContent = ''; tt.className = 'go-tok go-p' + tp;
 for (p = 0; p < 3; p++) {
 ch = chipEls[p]; ch.root.hidden = p >= m;
 if (ch.root.hidden) continue;
+ch.name.textContent = dn[p];
 ch.n.textContent = sc.sc[p]; ch.root.classList.toggle('is-turn', !over && S.turn === p);
 if (m === 3) { ch.tag.hidden = false; ch.tag.textContent = 'Break \u00d7' + S.brk[p]; ch.tag.className = 'go-chip__tag' + (S.brk[p] ? ' is-on' : ''); } else ch.tag.hidden = true;
 }
-rec = stats[m === 2 ? 'duel' : 'three']; n = NAMES[S.turn];
+rec = stats[m === 2 ? 'duel' : 'three']; n = dn[S.turn];
 rc.textContent = m === 2 && S.rival === 'local' ? 'Pass & play \u00b7 Duel' : 'vs CPU \u00b7 ' + (m === 2 ? 'Duel' : '3P') + ' ' + rec.w + 'W ' + rec.d + 'D ' + rec.l + 'L';
 for (k in dests) nd++;
 if (over) { hk = 'Done'; ht = 'Game over.'; }
 else if (S.phase === 'place') { hk = 'Place'; ht = isAI(S.turn) ? n + ' places\u2026' : 'Pick an empty square.'; }
 else if (isAI(S.turn)) { hk = 'Wait'; ht = n + ' thinks\u2026'; }
-else if (ui.sel < 0) { hk = 'Move'; ht = 'Select a ' + n.toLowerCase() + ' piece.'; }
+else if (ui.sel < 0) { hk = 'Move'; ht = 'Select your piece.'; }
 else if (ui.dest >= 0) { hk = 'Build'; ht = ui.ks >= 0 ? SU[ui.ks] + ' side picked. Enter builds.' : 'Pick a highlighted side of ' + cn(ui.dest) + ' for your wall.'; }
 else if (ui.brk >= 0) { hk = 'Break'; ht = 'Pick a square beyond the gap.'; }
 else { hk = 'Move'; ht = nd ? 'Pick a highlighted square (own square = stay).' + (bl.length ? ' Tap a \u00d7 wall, or press B, to break.' : '') : bl.length ? 'Boxed in: break a \u00d7 wall.' : 'Boxed in: pick another piece.'; }
@@ -499,8 +515,84 @@ if (S.phase === 'move') advance(S, -1);
 if (S.phase === 'over' && !S.result) complete();
 save(); render();
 if (S.phase === 'over') showResult(true); else schedAi();
-say(S.phase === 'over' ? 'Restored. Game over.' : 'Restored. ' + NAMES[S.turn] + ' to move.');
+say(S.phase === 'over' ? 'Restored. Game over.' : 'Restored. ' + pname(S.turn) + ' to move.');
 }
+var renameDlg = null;
+function buildRenameDialog() {
+renameDlg = document.createElement('dialog');
+renameDlg.className = 'sheet go-rename-dlg';
+renameDlg.setAttribute('aria-label', 'Rename players');
+var form = document.createElement('form');
+form.className = 'sheet__box go-rename__box';
+form.setAttribute('method', 'dialog');
+form.setAttribute('novalidate', '');
+var head = document.createElement('div');
+head.className = 'sheet__head';
+var title = document.createElement('span');
+title.className = 't-label';
+title.textContent = 'Rename players';
+var close = document.createElement('button');
+close.type = 'button';
+close.className = 'icon-btn';
+close.setAttribute('aria-label', 'Close rename dialog');
+close.textContent = '\u00d7';
+close.addEventListener('click', function () { renameDlg.close(); });
+head.appendChild(title); head.appendChild(close);
+form.appendChild(head);
+var fields = document.createElement('div');
+fields.className = 'go-rename__fields';
+form.appendChild(fields);
+var acts = document.createElement('div');
+acts.className = 'go-rename__actions';
+var save = document.createElement('button');
+save.type = 'submit'; save.className = 'btn btn--primary btn--sm'; save.textContent = 'Save names';
+var cancel = document.createElement('button');
+cancel.type = 'button'; cancel.className = 'btn btn--ghost btn--sm'; cancel.textContent = 'Cancel';
+cancel.addEventListener('click', function () { renameDlg.close(); });
+acts.appendChild(save); acts.appendChild(cancel);
+form.appendChild(acts);
+renameDlg.appendChild(form);
+renameDlg.addEventListener('click', function (ev) { if (ev.target === renameDlg) renameDlg.close(); });
+form.addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var inputs = fields.querySelectorAll('[data-rn]'), arr = [], i;
+  for (i = 0; i < inputs.length; i++) arr.push(cleanName(inputs[i].value));
+  saveNames(arr);
+  renameDlg.close();
+  render();
+  if (S.phase !== 'over') say(pname(S.turn) + ' to move.');
+  focusB();
+});
+renameDlg.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); renameDlg.close(); } });
+}
+function openRename() {
+if (!renameDlg) buildRenameDialog();
+var host = document.fullscreenElement || document.body;
+if (renameDlg.parentNode !== host) host.appendChild(renameDlg);
+var fields = renameDlg.querySelector('.go-rename__fields'), d = dispNames(), key = nameKey(), defaults = defaultNames(key), i;
+fields.replaceChildren();
+for (i = 0; i < d.length; i++) {
+  var label = document.createElement('label');
+  label.className = 'go-rename__field';
+  var cap = document.createElement('span');
+  cap.className = 't-label';
+  cap.textContent = defaults[i];
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'go-rename__input';
+  input.maxLength = 14;
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('data-rn', String(i));
+  input.setAttribute('aria-label', 'Name for ' + defaults[i]);
+  input.value = d[i];
+  label.appendChild(cap); label.appendChild(input);
+  fields.appendChild(label);
+}
+if (typeof renameDlg.showModal === 'function') { if (!renameDlg.open) renameDlg.showModal(); } else renameDlg.setAttribute('open', '');
+setTimeout(function () { var first = fields.querySelector('input'); if (first) { try { first.focus({ preventScroll: true }); first.select(); } catch (e) {} } }, 30);
+}
+q('[data-rename]').addEventListener('click', function () { UP.sfx('tap'); openRename(); });
 q('.go-bar').addEventListener('click', function (ev) {
 var b = ev.target.closest('button'), m, l;
 if (!b) return;
@@ -521,5 +613,5 @@ if (s) onSlot(+s.getAttribute('data-edge')); else if (c) { ui.cur = +c.getAttrib
 focusB();
 });
 bd.addEventListener('keydown', onKey);
-stats = loadStats(); load();
+stats = loadStats(); readNames(); load();
 })();

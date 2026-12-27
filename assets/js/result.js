@@ -51,6 +51,9 @@
     hearts: 'You', spades: 'Us · You & West', 'tic-tac-toe': 'Wins', 'connect-four': 'Wins', checkers: 'Wins'
   };
   var LOWER_GAME = { hearts: /^you$/i, rummy: /^you$/i, darts: /^darts$/i, 'snakes-and-ladders': /^rolls$/i };
+  var RESTART_IDS = { again: 1, new: 1, next: 1, replay: 1, practice: 1, reset: 1, first: 1 };
+  var NON_RESTART_IDS = { close: 1, view: 1, look: 1, review: 1, stay: 1, grid: 1, share: 1, undo: 1, pack: 1, change: 1, garage: 1, home: 1, back: 1, quit: 1, diff: 1, mode: 1, keep: 1 };
+  var sawResultSinceLoad = false;
 
   var LOWER_LABEL = /time|move|guess|mistake|error|swap|hint|shot|stroke|step|attempt|penalt|call|left|deadwood|et\b|lap\b|reaction|position|accuracy|cards left|pegs left/i;
   var SKIP_LABEL = /^(best\b|best time|best moves|best left|best clean|best any|best streak|best wave|your record|wins?\b|losses?\b|losses vs|draws?\b|streak\b|win rate|played\b|games won|games played|games finished|difficulty|grid|board|mode|winner|reason|answer|puzzle|rack|country|record|hands played|deals played|track best|best lap|best ·|red left|blue left|cages|pairs|squares|high card|your record|serve|phase)/i;
@@ -180,13 +183,29 @@
 
   var SHARE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
   function lastKey(slug) { return '1up:v1:' + slug + ':lastResult'; }
-  function saveLastResult(slug, info) {
+  function stateSnap(slug) {
+    try { return localStorage.getItem('1up:v1:' + slug + ':state'); } catch (e) { return null; }
+  }
+  function saveLastResult(slug, info, opts, isNewBest) {
     if (!slug || !info || (!info.metric && info.outcome === 'neutral')) return;
     try {
       localStorage.setItem(lastKey(slug), JSON.stringify({
         outcome: info.outcome || 'neutral',
         metric: info.metric ? { label: info.metric.label, value: info.metric.value, display: info.metric.display, hi: !!info.metric.hi } : null,
-        seed: info.seed || ''
+        seed: info.seed || '',
+        isNewBest: !!isNewBest,
+        prevBest: info.prevBest || null,
+        posted: false,
+        handled: false,
+        stateSnap: stateSnap(slug),
+        payload: opts ? {
+          kicker: opts.kicker || '',
+          title: opts.title || '',
+          text: opts.text || '',
+          stats: opts.stats || [],
+          actions: opts.actions || [],
+          scope: info.scope || ''
+        } : null
       }));
     } catch (e) {}
   }
@@ -197,6 +216,22 @@
       if (!v.metric && (!v.outcome || v.outcome === 'neutral')) return null;
       return v;
     } catch (e) { return null; }
+  }
+  function markLastResultPosted(slug) {
+    try {
+      var v = readLastResult(slug);
+      if (!v) return;
+      v.posted = true;
+      localStorage.setItem(lastKey(slug), JSON.stringify(v));
+    } catch (e) {}
+  }
+  function markLastResultHandled(slug) {
+    try {
+      var v = readLastResult(slug);
+      if (!v) return;
+      v.handled = true;
+      localStorage.setItem(lastKey(slug), JSON.stringify(v));
+    } catch (e) {}
   }
   var shareFab = null;
   function showShareFab(slug, info) {
@@ -263,31 +298,117 @@
     panel.appendChild(burst);
   }
 
+  function pickRestartAction(actions) {
+    var list = actions || [], i, a;
+    for (i = 0; i < list.length; i++) {
+      a = list[i];
+      if (a && a.kind === 'primary' && RESTART_IDS[a.id]) return a;
+    }
+    for (i = 0; i < list.length; i++) {
+      a = list[i];
+      if (a && RESTART_IDS[a.id]) return a;
+    }
+    for (i = 0; i < list.length; i++) {
+      a = list[i];
+      if (a && !NON_RESTART_IDS[a.id]) return a;
+    }
+    return null;
+  }
+
+  function findRestartButton() {
+    var root = doc.querySelector('[data-game]');
+    if (!root) return null;
+    var buttons = root.querySelectorAll('button');
+    var best = null, bestScore = 0;
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      if (b.disabled || b.hidden || !b.getClientRects().length) continue;
+      if (b.closest && b.closest('.result, .result__panel, .lb-sheet, .challenge-sheet')) continue;
+      var txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      var attrNew = false, attrOther = false, j;
+      for (j = 0; j < b.attributes.length; j++) {
+        var an = b.attributes[j].name;
+        if (/^data-(new|.*-new)$/.test(an)) attrNew = true;
+        else if (/^data-(restart|.*-restart|deal|shuffle|start|.*-start|again)$/.test(an)) attrOther = true;
+      }
+      var score = 0;
+      if (/^(new round|new game|new puzzle|new deal|new run|new match|new rack|new ladder|new target|new card|new leg|new hand|new word|play again|try again|race again|run again|ride again|climb again|rematch|restart|start|deal|shuffle|next puzzle|next level|next word|next box|next silhouette|next race|next opponent|next gauntlet)$/i.test(txt)) score = 5;
+      else if (attrNew) score = 4;
+      else if (attrOther) score = 3;
+      else if (/\b(new|play again|restart|start|shuffle|deal)\b/i.test(txt) && !/reset|scores|bankroll|credits|stats|archive|history|help|rules|sound|theme/i.test(txt)) score = 2;
+      if (score > bestScore) { bestScore = score; best = b; }
+    }
+    return best;
+  }
+
+  function restartGame() {
+    var btn = findRestartButton();
+    if (btn) {
+      try { btn.click(); return; } catch (e) {}
+    }
+    location.href = location.pathname + '?new';
+  }
+
+  function exitHref(slug) {
+    try {
+      var list = window.__UP_GAMES || [];
+      for (var i = 0; i < list.length; i++) if (list[i].slug === slug && list[i].cat) return '/' + list[i].cat + '/';
+    } catch (e) {}
+    return '/games/';
+  }
+
+  function findMount() {
+    var root = doc.querySelector('[data-game]');
+    if (root) {
+      var nodes = root.querySelectorAll('*');
+      for (var i = 0; i < nodes.length; i++) {
+        var attrs = nodes[i].attributes;
+        for (var j = 0; j < attrs.length; j++) {
+          var n = attrs[j].name;
+          if (n === 'data-overlay' || (n.indexOf('data-') === 0 && /overlay$/.test(n))) return nodes[i];
+        }
+      }
+    }
+    var host = doc.querySelector('.game__panel') || root;
+    if (!host) return null;
+    var div = doc.createElement('div');
+    div.className = 'result-mount';
+    host.appendChild(div);
+    return div;
+  }
+
   function result(opts) {
     return new Promise(function (resolve) {
       var mount = opts.mount;
       if (!mount) { resolve('dismiss'); return; }
+      var replay = !!opts.__replay;
+      var savedRec = replay && opts.__saved ? opts.__saved : null;
+      if (!replay) sawResultSinceLoad = true;
       var prevFocus = doc.activeElement;
       var root = doc.querySelector('[data-game]');
       var slug = opts.game || (root && root.getAttribute('data-game')) || '';
       var info = extract(slug, opts);
       var isNewBest = false;
-      var prevBest = trackedBest(slug, info.scope);
+      var prevBest = replay && savedRec && savedRec.prevBest ? { metric: savedRec.prevBest } : trackedBest(slug, info.scope);
       var gameBestFlag = false;
-      if (typeof UP.consumeNewBest === 'function') {
-        var nbTime = UP.consumeNewBest();
-        gameBestFlag = !!(nbTime && Date.now() - nbTime < 2600);
-      }
-      if (opts.text && /new (personal )?best/i.test(opts.text)) gameBestFlag = true;
-      if (info.metric) {
-        if (prevBest && prevBest.metric && prevBest.metric.hi === info.metric.hi) {
-          var diff = info.metric.value - prevBest.metric.value;
-          if (info.metric.hi ? diff > 0 : diff < 0) isNewBest = true;
+      if (!replay) {
+        if (typeof UP.consumeNewBest === 'function') {
+          var nbTime = UP.consumeNewBest();
+          gameBestFlag = !!(nbTime && Date.now() - nbTime < 2600);
         }
-        if (gameBestFlag) isNewBest = true;
-      } else if (gameBestFlag) isNewBest = true;
+        if (opts.text && /new (personal )?best/i.test(opts.text)) gameBestFlag = true;
+        if (info.metric) {
+          if (prevBest && prevBest.metric && prevBest.metric.hi === info.metric.hi) {
+            var diff = info.metric.value - prevBest.metric.value;
+            if (info.metric.hi ? diff > 0 : diff < 0) isNewBest = true;
+          }
+          if (gameBestFlag) isNewBest = true;
+        } else if (gameBestFlag) isNewBest = true;
+      } else if (savedRec) {
+        isNewBest = !!savedRec.isNewBest;
+      }
 
-      var session = updateSession(info.outcome);
+      var session = replay ? sessionState : updateSession(info.outcome);
       info.isNewBest = isNewBest;
       info.prevBest = prevBest && prevBest.metric ? prevBest.metric : null;
       info.metricBefore = prevBest && prevBest.metric ? prevBest.metric.value : null;
@@ -299,9 +420,6 @@
       var scrim = doc.createElement('div');
       scrim.className = 'result-scrim';
       scrim.setAttribute('aria-hidden', 'true');
-      scrim.addEventListener('click', function () {
-        if (opts.dismissible) close('dismiss');
-      });
       var wrap = doc.createElement('div');
       wrap.className = 'result';
       wrap.setAttribute('popover', 'manual');
@@ -326,7 +444,7 @@
       hideShareFab();
       if (!challengeActive) {
         info.seed = challenge && typeof challenge.seed === 'function' ? challenge.seed() : '';
-        saveLastResult(slug, info);
+        if (!replay) saveLastResult(slug, info, opts, isNewBest);
       }
 
       /* Pills: new best / session streak / near best. Suppressed in a received
@@ -418,11 +536,27 @@
 
       var actions = doc.createElement('div'); actions.className = 'result__actions';
       var first = null;
+      var closed = false;
       function onKey(e) {
-        if (e.key === 'Escape' && opts.dismissible) { e.preventDefault(); close('dismiss'); }
+        if (e.key === 'Escape') { e.preventDefault(); dismiss(); }
       }
-      function close(id) {
+      function onOutside(e) {
+        var t = e.target;
+        if (t && t.closest && (t.closest('.result__panel') || t.closest('.lb-sheet') || t.closest('.challenge-sheet'))) return;
+        var host = doc.querySelector('.game__panel') || doc.querySelector('[data-game]');
+        if (!host) return;
+        var r = host.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          e.preventDefault();
+          e.stopPropagation();
+          dismiss();
+        }
+      }
+      function teardown() {
+        if (closed) return;
+        closed = true;
         doc.removeEventListener('keydown', onKey);
+        doc.removeEventListener('pointerdown', onOutside, true);
         window.removeEventListener('resize', place);
         window.removeEventListener('scroll', place, true);
         if (scrim.parentNode) scrim.parentNode.removeChild(scrim);
@@ -457,9 +591,23 @@
         if (prevFocus && prevFocus !== doc.body && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
           try { prevFocus.focus({ preventScroll: true }); } catch (e) {}
         }
+      }
+      function close(id) {
+        teardown();
         resolve(id);
       }
-      (opts.actions || []).forEach(function (a) {
+      function dismiss() {
+        /* Close the card so the finished board is visible, but leave the game's
+           result promise pending: its dismissed flags stay unsaved so the dialog
+           can return the next time the player comes back to the game. */
+        teardown();
+      }
+      var restartAction = pickRestartAction(opts.actions || []);
+      var actionList = [
+        { id: restartAction ? restartAction.id : '__restart', label: 'New round', kind: 'primary' },
+        { id: '__exit', label: 'Exit', kind: 'secondary' }
+      ];
+      actionList.forEach(function (a) {
         var b = doc.createElement('button');
         b.type = 'button';
         b.className = 'btn ' + (a.kind === 'primary' ? 'btn--primary' : a.kind === 'ghost' ? 'btn--ghost' : 'btn--secondary');
@@ -468,6 +616,19 @@
         b.addEventListener('click', function (e) {
           if (e.detail !== 0 && !armed) return;
           if (UP.sfx) UP.sfx('tap');
+          if (a.id === '__exit') {
+            markLastResultHandled(slug);
+            dismiss();
+            location.href = exitHref(slug);
+            return;
+          }
+          if (replay || a.id === '__restart' || !restartAction) {
+            markLastResultHandled(slug);
+            dismiss();
+            restartGame();
+            return;
+          }
+          markLastResultHandled(slug);
           close(a.id);
         });
         actions.appendChild(b);
@@ -479,7 +640,7 @@
       }
 
       /* Track personal best after rendering so the first result comparison is clean. */
-      if (!challengeActive && info.metric) {
+      if (!challengeActive && !replay && info.metric) {
         if (!prevBest || !prevBest.metric || prevBest.metric.hi !== info.metric.hi || (info.metric.hi ? info.metric.value > prevBest.metric.value : info.metric.value < prevBest.metric.value)) {
           saveTrackedBest(slug, info.metric, info.scope);
         }
@@ -526,12 +687,14 @@
       window.addEventListener('resize', place);
       window.addEventListener('scroll', place, true);
       doc.addEventListener('keydown', onKey);
+      doc.addEventListener('pointerdown', onOutside, true);
       if (first) requestAnimationFrame(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } });
     });
   }
 
   UP.resultMeta = { extract: extract, outcomeOf: outcomeOf, parseNum: parseNum, fmtGap: fmtGap };
   UP.result = result;
+  UP.resultMarkPosted = markLastResultPosted;
 
   doc.addEventListener('DOMContentLoaded', function () {
     if (UP.challenge && typeof UP.challenge.active === 'function' && UP.challenge.active()) return;
@@ -539,6 +702,27 @@
     var slug = root && root.getAttribute('data-game');
     if (!slug) return;
     var last = readLastResult(slug);
-    if (last) showShareFab(slug, last);
+    if (!last) return;
+    showShareFab(slug, last);
+    if (last.posted || last.handled || !last.payload || !last.payload.title) return;
+    if (last.stateSnap !== undefined && stateSnap(slug) !== last.stateSnap) return;
+    /* If the game did not restore its own finished overlay, bring the same
+       result card back so the player can still post the score. */
+    setTimeout(function () {
+      if (sawResultSinceLoad || doc.querySelector('.result')) return;
+      var mount = findMount();
+      if (!mount) return;
+      result({
+        mount: mount,
+        kicker: last.payload.kicker || '',
+        title: last.payload.title || '',
+        text: last.payload.text || '',
+        stats: last.payload.stats || [],
+        actions: last.payload.actions || [],
+        scope: last.payload.scope || '',
+        __replay: true,
+        __saved: last
+      });
+    }, 500);
   });
 })();

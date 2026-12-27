@@ -103,9 +103,9 @@ export default async function ({ page, ok, shot }) {
   ok(await page.locator(sel('.go-cell')).count() === 49 && await page.locator(sel('.go-coord--x span')).count() === 7 && await page.locator(sel('.go-coord--y span')).count() === 7, '7x7 cells and A-G / 1-7 coordinate labels render');
   ok(v.state.phase === 'place' && v.mode === '2' && v.level === 'medium' && v.rival === 'cpu' && !v.rivalHidden, 'fresh game defaults to Duel vs CPU on Medium, placement phase');
   ok(v.pieces.length === 4 && sorted(v.pieces.filter((p) => p.p === 0).map((p) => p.c)).join(',') === sorted([cell('B2'), cell('F6')]).join(',') && sorted(v.pieces.filter((p) => p.p === 1).map((p) => p.c)).join(',') === sorted([cell('F2'), cell('B6')]).join(','), 'Duel starts with Red on B2/F6 and Blue on F2/B6');
-  ok(v.pieces.every((p) => p.t === (p.p === 0 ? 'R' : 'B')), 'pieces carry an initial (R / B), so colour is not the only cue');
+  ok(v.pieces.every((p) => p.t === ''), 'pieces are plain colour circles without letters');
   ok(v.targets.length === 45 && v.targets.every((c) => !v.pieces.some((p) => p.c === c)), 'placement highlights the 45 empty squares');
-  ok(v.chips.length === 2 && v.chips.every((c) => c.n === '0') && v.turn === 'Red' && v.hintK === 'Place' && /empty square/i.test(v.hint), 'HUD shows Red to place, 0-0 sealed scores and two chips');
+  ok(v.chips.length === 2 && v.chips.every((c) => c.n === '0') && v.turn === 'You' && v.hintK === 'Place' && /empty square/i.test(v.hint), 'HUD shows You to place, 0-0 sealed scores and two chips');
   ok(v.fold.bottom <= 800 && v.fold.sw <= v.fold.iw, `1280x800: game fits above the fold (bottom ${v.fold.bottom}) with no horizontal overflow`);
   ok(v.fold.bw >= 425 && Math.abs(v.fold.bw - v.fold.bh) <= 1, `desktop board is a ~430px square (${v.fold.bw}x${v.fold.bh})`);
   await snap('initial');
@@ -117,7 +117,7 @@ export default async function ({ page, ok, shot }) {
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.place === 3 && s.phase === 'place'; }, [KEY], { timeout: 2500 });
   v = await view();
   ok(v.pieces.length === 7 && v.pieces.filter((p) => p.p === 1).length === 4, 'computer places its two Duel pieces in between (order Red, CPU, CPU)');
-  ok(v.targets.length === 42 && v.turn === 'Red' && v.hintK === 'Place', 'Red places again after the computer, 42 squares open');
+  ok(v.targets.length === 42 && v.turn === 'You' && v.hintK === 'Place', 'You place again after the computer, 42 squares open');
   ok(new Set(v.pieces.map((p) => p.c)).size === 7, 'no two pieces share a square');
   await clickCell(v.pieces[0].c);
   v = await view();
@@ -125,15 +125,15 @@ export default async function ({ page, ok, shot }) {
   await clickCell(cell('C4'));
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.phase === 'move' && s.turn === 0; }, [KEY], { timeout: 1500 });
   v = await view();
-  ok(v.pieces.length === 8 && v.state.phase === 'move' && v.state.turn === 0 && v.turn === 'Red' && v.turnK === 'Turn', 'after Red\'s second placement the move phase starts with Red');
-  ok(v.targets.length === 0 && /select a red piece/i.test(v.hint) && v.chips.length === 2, 'move phase asks Red to select a piece');
+  ok(v.pieces.length === 8 && v.state.phase === 'move' && v.state.turn === 0 && v.turn === 'You' && v.turnK === 'Turn', 'after your second placement the move phase starts with You');
+  ok(v.targets.length === 0 && /select your piece/i.test(v.hint) && v.chips.length === 2, 'move phase asks You to select a piece');
 
   /* ---------- 2. scoring on crafted final positions ---------- */
   const W1 = regionWalls([['A1', 'B1', 'A2', 'B2'], ['F7', 'G7', 'G6']]);
   await craft(mk({ phase: 'over', pieces: ['B2', null, null, null, 'G7', null, null, null], walls: W1 }));
   v = await view();
-  ok(v.overlay && v.title === 'You win.' && v.text === 'Red sealed 4 squares; Blue 3.', `sealed regions score their squares, the empty 42-cell region scores nobody (${v.title} / ${v.text})`);
-  ok(v.rstats.join('|') === 'Red=4 sq · 1 reg · max 4|Blue=3 sq · 1 reg · max 3', `result stats list squares, regions and largest region (${v.rstats.join(' | ')})`);
+  ok(v.overlay && v.title === 'You win.' && v.text === 'You sealed 4 squares; Computer 3.', `sealed regions score their squares, the empty 42-cell region scores nobody (${v.title} / ${v.text})`);
+  ok(v.rstats.join('|') === 'You=4 sq · 1 reg · max 4|Computer=3 sq · 1 reg · max 3', `result stats list squares, regions and largest region (${v.rstats.join(' | ')})`);
   ok(v.chips.map((c) => c.n).join(',') === '4,3', 'HUD chips show sealed squares so far (4 / 3)');
   ok(v.sealed.filter((s) => s[1] === 0).length === 4 && v.sealed.filter((s) => s[1] === 1).length === 3, 'sealed regions are tinted by owner on the board');
   ok((await read()).stats.duel.w === 1 && /Duel 1W 0D 0L/.test(v.rec), `win counted and shown in the Duel record (${v.rec})`);
@@ -157,16 +157,16 @@ export default async function ({ page, ok, shot }) {
   const W2 = regionWalls([['A1', 'B1'], ['F6', 'G6']]);
   await craft(mk({ phase: 'over', pieces: ['A1', 'F6', 'G6', null, 'B1', null, null, null], walls: W2 }));
   v = await view();
-  ok(v.overlay && v.title === 'You win.' && v.rstats.join('|') === 'Red=3 sq · 1 reg · max 2|Blue=1 sq · 0 reg · max 1', `mixed region with immobile pieces scores 1 per piece, single-owner regions score fully (${v.rstats.join(' | ')})`);
-  ok(v.text === 'Red sealed 3 squares; Blue 1. Nobody could move; scored as it stood.', `stuck ending is explained (${v.text})`);
+  ok(v.overlay && v.title === 'You win.' && v.rstats.join('|') === 'You=3 sq · 1 reg · max 2|Computer=1 sq · 0 reg · max 1', `mixed region with immobile pieces scores 1 per piece, single-owner regions score fully (${v.rstats.join(' | ')})`);
+  ok(v.text === 'You sealed 3 squares; Computer 1. Nobody could move; scored as it stood.', `stuck ending is explained (${v.text})`);
   ok(v.chips.map((c) => c.n).join(',') === '3,1' && v.sealed.length === 2 && v.sealed.every((x) => x[1] === 0), 'HUD and board tints agree with the stuck score');
 
   // Level on squares, decided by the larger single region: Red 6+2, Blue 4+4.
   const W3 = regionWalls([['A1', 'B1', 'A2', 'B2', 'A3', 'B3'], ['C1', 'D1'], ['E1', 'F1', 'E2', 'F2'], ['G1', 'G2', 'G3', 'G4']]);
   await craft(mk({ phase: 'over', pieces: ['A1', 'C1', null, null, 'E1', 'G1', null, null], walls: W3 }));
   v = await view();
-  ok(v.overlay && v.title === 'You win.' && v.text === 'Level on 8 squares; Red wins on the larger region (6 to 4).', `tie on squares is broken by the larger single region (${v.text})`);
-  ok(v.rstats.join('|') === 'Red=8 sq · 2 reg · max 6|Blue=8 sq · 2 reg · max 4', 'tie-break stats show 2 regions each and largest 6 vs 4');
+  ok(v.overlay && v.title === 'You win.' && v.text === 'Level on 8 squares; You wins on the larger region (6 to 4).', `tie on squares is broken by the larger single region (${v.text})`);
+  ok(v.rstats.join('|') === 'You=8 sq · 2 reg · max 6|Computer=8 sq · 2 reg · max 4', 'tie-break stats show 2 regions each and largest 6 vs 4');
 
   // Same squares and same largest region -> draw.
   const W4 = regionWalls([['A1', 'B1', 'A2', 'B2'], ['F6', 'G6', 'F7', 'G7']]);
@@ -179,15 +179,15 @@ export default async function ({ page, ok, shot }) {
   const W5 = regionWalls([['A1', 'B1', 'A2', 'B2'], ['F1', 'G1'], ['D4', 'E4', 'D5', 'E5', 'D6', 'E6']]);
   await craft(mk({ mode: 3, phase: 'over', pieces: ['B2', null, 'G1', null, 'E5', null], walls: W5 }), { duel: { w: 0, d: 0, l: 0 }, three: { w: 0, d: 0, l: 0 } });
   v = await view();
-  ok(v.overlay && v.kicker === 'Three players · finished' && v.title === 'Green wins.' && v.text === 'Green sealed 6 squares; Red 4, Blue 2.', `three-player final names the winning rival and all scores (${v.kicker} / ${v.title} / ${v.text})`);
-  ok(v.rstats.join('|') === 'Red=4 sq · 1 reg · max 4|Blue=2 sq · 1 reg · max 2|Green=6 sq · 1 reg · max 6' && v.chips.map((c) => c.n).join(',') === '4,2,6', 'three-player overlay and chips list all three players');
+  ok(v.overlay && v.kicker === 'Three players · finished' && v.title === 'Player 3 wins.' && v.text === 'Player 3 sealed 6 squares; Player 1 4, Player 2 2.', `three-player final names the winning rival and all scores (${v.kicker} / ${v.title} / ${v.text})`);
+  ok(v.rstats.join('|') === 'Player 1=4 sq · 1 reg · max 4|Player 2=2 sq · 1 reg · max 2|Player 3=6 sq · 1 reg · max 6' && v.chips.map((c) => c.n).join(',') === '4,2,6', 'three-player overlay and chips list all three players');
   ok(v.stats.three.l === 1 && v.stats.duel.l === 0 && /vs CPU · 3P 0W 0D 1L/.test(v.rec), `3P loss is counted separately from the Duel record (${v.rec})`);
 
   /* ---------- 3. movement and wall rules (pass and play so turns stay put) ---------- */
   const mv = mk({ rival: 'local', pieces: ['D4', 'A1', null, null, 'F4', 'D5', null, null], walls: [E('D4', 'E4')] });
   await craft(mv);
   v = await view();
-  ok(!v.overlay && v.rival === 'local' && /select a red piece/i.test(v.hint), 'pass-and-play state restores with Red to move');
+  ok(!v.overlay && v.rival === 'local' && /select your piece/i.test(v.hint), 'pass-and-play state restores with Player 1 to move');
   await clickCell(cell('D4'));
   v = await view();
   ok(v.pieces.some((p) => p.sel && p.c === cell('D4')), 'clicking a red piece selects it');
@@ -207,9 +207,9 @@ export default async function ({ page, ok, shot }) {
   await clickCell(cell('C5'));
   await clickSlot(26);
   v = await view();
-  ok(v.state.pc[0] === cell('C5') && v.state.walls.includes(26) && v.state.walls.includes(21) && v.state.turn === 1 && v.turn === 'Blue', 'clicking a wall slot commits the move and the wall, then passes the turn to Blue');
+  ok(v.state.pc[0] === cell('C5') && v.state.walls.includes(26) && v.state.walls.includes(21) && v.state.turn === 1 && v.turn === 'Player 2', 'clicking a wall slot commits the move and the wall, then passes the turn to Player 2');
   ok(v.walls.includes(26) && v.pieces.find((p) => p.p === 0 && !p.sel).c === cell('C5') && !v.overlay, 'board shows the piece on C5 and the new wall');
-  ok(/select a blue piece/i.test(v.hint) && v.chips.find((c) => c.on).name === 'Blue', 'pass-and-play hands the turn to Blue');
+  ok(/select your piece/i.test(v.hint) && v.chips.find((c) => c.on).name === 'Player 2', 'pass-and-play hands the turn to Player 2');
 
   // Corner piece: staying put offers only the two interior sides (never the outer border).
   await craft(mk({ rival: 'local', pieces: ['A1', null, null, null, 'F4', 'G7', null, null], walls: [] }));
@@ -251,7 +251,7 @@ export default async function ({ page, ok, shot }) {
   const tpBase = { mode: 3, diff: 'medium', pieces: ['D4', 'A7', 'F4', 'G6', 'A1', 'G1'], walls: [E('D4', 'E4'), E('D3', 'D4')], brk: [1, 1, 1] };
   await craft(mk(tpBase));
   v = await view();
-  ok(v.mode === '3' && v.chips.length === 3 && v.chips.every((c) => c.tag === 'Break ×1') && v.turn === 'Red' && v.state.brk.join() === '1,1,1', 'three-player state shows Red/Blue/Green chips with a wall break each');
+  ok(v.mode === '3' && v.chips.length === 3 && v.chips.every((c) => c.tag === 'Break ×1') && v.turn === 'Player 1' && v.state.brk.join() === '1,1,1', 'three-player state shows Player 1/2/3 chips with a wall break each');
   await clickCell(cell('D4'));
   v = await view();
   ok(sorted(v.slots.filter((s) => s.k).map((s) => s.e)).join(',') === sorted([E('D4', 'E4'), E('D3', 'D4')]).join(',') && v.slots.every((s) => s.k), 'selected piece offers its two adjacent walls as break slots');
@@ -333,25 +333,25 @@ export default async function ({ page, ok, shot }) {
   await craft(puzzle, { duel: { w: 0, d: 0, l: 0 }, three: { w: 0, d: 0, l: 0 } });
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.turn === 0 && s.seq === 38; }, [KEY], { timeout: 2500 });
   v = await view();
-  ok(v.state.pc[7] === cell('A3') && v.state.walls.includes(12) && !v.state.walls.includes(17) && v.walls.includes(12) && v.turn === 'Red', `Medium (Blue) moves A4 to A3 with wall 12, walking into Red's sealing move (pc ${v.state.pc.join(',')} add ${v.state.walls.filter((e) => !puzzle.walls.includes(e)).join(',')} turn ${v.state.turn} seq ${v.state.seq})`);
+  ok(v.state.pc[7] === cell('A3') && v.state.walls.includes(12) && !v.state.walls.includes(17) && v.walls.includes(12) && v.turn === 'You', `Medium (Computer) moves A4 to A3 with wall 12, walking into your sealing move (pc ${v.state.pc.join(',')} add ${v.state.walls.filter((e) => !puzzle.walls.includes(e)).join(',')} turn ${v.state.turn} seq ${v.state.seq})`);
   await clickCell(cell('E1'));
   await clickCell(cell('E1'));
   v = await view();
   ok(v.slots.map((s) => s.e).includes(4), 'Red can stay on E1 and build on its east side');
   await clickSlot(4);
   v = await view();
-  ok(v.overlay && v.title === 'You win.' && v.rstats.join('|') === 'Red=25 sq · 3 reg · max 17|Blue=24 sq · 4 reg · max 11', `against Medium, Red seals the board and wins 25-24 (${v.rstats.join(' | ')})`);
-  ok(v.text === 'Red sealed 25 squares; Blue 24.' && (await read()).stats.duel.w === 1, 'overlay text and Duel record after the win');
+  ok(v.overlay && v.title === 'You win.' && v.rstats.join('|') === 'You=25 sq · 3 reg · max 17|Computer=24 sq · 4 reg · max 11', `against Medium, You seal the board and win 25-24 (${v.rstats.join(' | ')})`);
+  ok(v.text === 'You sealed 25 squares; Computer 24.' && (await read()).stats.duel.w === 1, 'overlay text and Duel record after the win');
   await snap('win');
-  await page.click(sel('.result .btn--secondary')); // New game from overlay
+  await page.click(sel('.result .btn--primary')); // New round
   await page.waitForTimeout(80);
   v = await view();
-  ok(!v.overlay && v.state.phase === 'place' && v.mode === '2', 'New game on the overlay starts a fresh game');
+  ok(!v.overlay && v.state.phase === 'place' && v.mode === '2', 'New round on the overlay starts a fresh game');
 
   await craft(Object.assign({}, puzzle, { diff: 'hard' }));
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.turn === 0 && s.seq === 38; }, [KEY], { timeout: 2500 });
   v = await view();
-  ok(v.state.pc[4] === cell('G3') && v.state.walls.includes(17) && v.state.pc[7] === cell('A4') && v.walls.includes(17) && v.turn === 'Red', `Hard (Blue) instead moves F4 to G3 with wall 17, covering the threat (pc ${v.state.pc.join(',')} add ${v.state.walls.filter((e) => !puzzle.walls.includes(e)).join(',')} turn ${v.state.turn} seq ${v.state.seq})`);
+  ok(v.state.pc[4] === cell('G3') && v.state.walls.includes(17) && v.state.pc[7] === cell('A4') && v.walls.includes(17) && v.turn === 'You', `Hard (Computer) instead moves F4 to G3 with wall 17, covering the threat (pc ${v.state.pc.join(',')} add ${v.state.walls.filter((e) => !puzzle.walls.includes(e)).join(',')} turn ${v.state.turn} seq ${v.state.seq})`);
   await trace();
   await clickCell(cell('E1'));
   await clickCell(cell('E1'));
@@ -378,13 +378,13 @@ export default async function ({ page, ok, shot }) {
   ];
   await craft(mk({ rival: 'local', turn: 0, pieces: ['D4', 'F3', null, null, 'F2', 'G7', 'A7', 'G1'], walls: skipWalls }));
   v = await view();
-  ok(!v.overlay && v.turn === 'Red' && v.pieces.length === 6, 'crafted state with walled-in Blue pieces restores with Red to move');
+  ok(!v.overlay && v.turn === 'Player 1' && v.pieces.length === 6, 'crafted state with walled-in Player 2 pieces restores with Player 1 to move');
   await clickCell(cell('D4'));
   await clickCell(cell('D4'));
   await clickSlot(E('D4', 'E4'));
   v = await view();
-  ok(!v.overlay && v.state.turn === 0 && v.turn === 'Red' && v.state.pc[0] === cell('D4') && v.state.walls.includes(E('D4', 'E4')), 'Blue has no legal move and is passed over: Red moves, builds and moves again');
-  ok(/Blue skipped/.test(v.status), `status announces the skipped turn (${v.status})`);
+  ok(!v.overlay && v.state.turn === 0 && v.turn === 'Player 1' && v.state.pc[0] === cell('D4') && v.state.walls.includes(E('D4', 'E4')), 'Player 2 has no legal move and is passed over: Player 1 moves, builds and moves again');
+  ok(/Player 2 skipped/.test(v.status), `status announces the skipped turn (${v.status})`);
 
   /* ---------- 7. keyboard play (cursor, select, stay, side pick, cancel) ---------- */
   await craft(mk({ rival: 'local', pieces: ['D4', 'A1', null, null, 'G7', 'G6', null, null], walls: [] }));
@@ -419,7 +419,7 @@ export default async function ({ page, ok, shot }) {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   v = await view();
-  ok(v.state.pc[0] === cell('D5') && v.state.walls.includes(E('D5', 'E5')) && v.state.turn === 1 && v.walls.includes(E('D5', 'E5')) && v.pieces.some((p) => p.c === cell('D5')) && v.turn === 'Blue', 'keyboard move D4 to D5 with a wall on its east side commits, shows on the board and passes the turn');
+  ok(v.state.pc[0] === cell('D5') && v.state.walls.includes(E('D5', 'E5')) && v.state.turn === 1 && v.walls.includes(E('D5', 'E5')) && v.pieces.some((p) => p.c === cell('D5')) && v.turn === 'Player 2', 'keyboard move D4 to D5 with a wall on its east side commits, shows on the board and passes the turn');
   await snap('keyboard');
 
   /* ---------- 8. three-player and pass-and-play placement via controls ---------- */
@@ -427,35 +427,35 @@ export default async function ({ page, ok, shot }) {
   await page.click(sel('.go-seg--mode [data-mode="3"]'));
   await page.waitForTimeout(80);
   v = await view();
-  ok(v.mode === '3' && v.state.phase === 'place' && v.targets.length === 49 && v.turn === 'Red' && v.chips[2].name === 'Green' && v.chips[2].tag === 'Break ×1', '3 players: empty board, Red places first, Green chip shows its wall break');
+  ok(v.mode === '3' && v.state.phase === 'place' && v.targets.length === 49 && v.turn === 'Player 1' && v.chips[2].name === 'Player 3' && v.chips[2].tag === 'Break ×1', '3 players: empty board, Player 1 places first, Player 3 chip shows its wall break');
   await clickCell(cell('D4'));
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.phase === 'place' && s.place === 5 && s.turn === 0; }, [KEY], { timeout: 2500 });
   v = await view();
-  ok(v.pieces.length === 5 && v.pieces.filter((p) => p.p === 1).length === 2 && v.pieces.filter((p) => p.p === 2).length === 2 && v.turn === 'Red', 'Blue, Green, Green, Blue place automatically in between (order R, B, G, G, B)');
+  ok(v.pieces.length === 5 && v.pieces.filter((p) => p.p === 1).length === 2 && v.pieces.filter((p) => p.p === 2).length === 2 && v.turn === 'Player 1', 'Players 2 and 3 place automatically in between');
   ok(v.targets.length === 44 && new Set(v.pieces.map((p) => p.c)).size === 5, 'five pieces on distinct squares, 44 squares left');
   await clickCell(freeCell(v.state));
   await page.waitForFunction(([key]) => { const s = JSON.parse(localStorage.getItem(key + 'state')); return s.phase === 'move' && s.turn === 0; }, [KEY], { timeout: 1500 });
   v = await view();
-  ok(v.pieces.length === 6 && v.state.phase === 'move' && v.turn === 'Red' && v.pieces.filter((p) => p.p === 0).length === 2 && v.targets.length === 0, 'last Red placement completes the 3-player setup: 2 pieces each, Red to move');
+  ok(v.pieces.length === 6 && v.state.phase === 'move' && v.turn === 'Player 1' && v.pieces.filter((p) => p.p === 0).length === 2 && v.targets.length === 0, 'last Player 1 placement completes the 3-player setup: 2 pieces each, Player 1 to move');
   await snap('three-player-setup');
 
   // Pass and play Duel.
   await page.click(sel('.go-seg--mode [data-mode="2"]'));
   await page.click(sel('.go-seg--rival [data-rival="local"]'));
   v = await view();
-  ok(v.mode === '2' && v.rival === 'local' && v.state.phase === 'place' && v.targets.length === 45 && v.turn === 'Red', 'Pass & play Duel starts with Red placing');
+  ok(v.mode === '2' && v.rival === 'local' && v.state.phase === 'place' && v.targets.length === 45 && v.turn === 'Player 1', 'Pass & play Duel starts with Player 1 placing');
   await clickCell(cell('D4'));
   v = await view();
-  ok(v.state.turn === 1 && v.turn === 'Blue' && v.hintK === 'Place' && v.targets.length === 44, 'no computer move: the device passes straight to Blue');
+  ok(v.state.turn === 1 && v.turn === 'Player 2' && v.hintK === 'Place' && v.targets.length === 44, 'no computer move: the device passes straight to Player 2');
   await clickCell(cell('D5'));
   v = await view();
-  ok(v.state.turn === 1 && v.turn === 'Blue' && v.targets.length === 43, 'Blue places twice in a row');
+  ok(v.state.turn === 1 && v.turn === 'Player 2' && v.targets.length === 43, 'Player 2 places twice in a row');
   await clickCell(cell('D3'));
   v = await view();
-  ok(v.state.turn === 0 && v.turn === 'Red' && v.targets.length === 42, 'Red places last (order R, B, B, R)');
+  ok(v.state.turn === 0 && v.turn === 'Player 1' && v.targets.length === 42, 'Player 1 places last (order 1, 2, 2, 1)');
   await clickCell(cell('C4'));
   v = await view();
-  ok(v.state.phase === 'move' && v.turn === 'Red' && v.pieces.length === 8 && v.state.turn === 0, 'local Duel enters the move phase with Red');
+  ok(v.state.phase === 'move' && v.turn === 'Player 1' && v.pieces.length === 8 && v.state.turn === 0, 'local Duel enters the move phase with Player 1');
 
   /* ---------- 9. persistence of an unfinished game ---------- */
   await page.click(sel('.go-seg--lvl [data-level="hard"]'));
@@ -467,7 +467,7 @@ export default async function ({ page, ok, shot }) {
   const before = JSON.stringify(v.state);
   await reload();
   v = await view();
-  ok(JSON.stringify(v.state) === before && v.walls.includes(E('D4', 'E4')) && v.turn === 'Blue' && v.level === 'hard' && v.rival === 'local' && /select a blue piece/i.test(v.hint), 'reload restores the exact position, turn, mode, level and rival');
+  ok(JSON.stringify(v.state) === before && v.walls.includes(E('D4', 'E4')) && v.turn === 'Player 2' && v.level === 'hard' && v.rival === 'local' && /select your piece/i.test(v.hint), 'reload restores the exact position, turn, mode, level and rival');
 
   /* ---------- 10. dark mode, mobile fit, screenshots ---------- */
   // Three-player mid-game with two sealed regions, Red to move and Red's D4 piece next to two walls it could break.

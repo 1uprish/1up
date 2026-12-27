@@ -200,7 +200,6 @@
     card.appendChild(el('p', 'lb-sheet__sub', 'Shown on the global boards next to your best scores. No login or verification.'));
 
     var pick = el('fieldset', 'lb-pick');
-    pick.appendChild(el('legend', 't-label', 'Show scores as'));
     var pickRow = el('div', 'lb-pick__opts');
     var pickBtns = {};
     ['x', 'ig'].forEach(function (p) {
@@ -212,7 +211,6 @@
         if (busy) return;
         platform = p;
         paintPick();
-        updatePreview();
         input.focus();
       });
       pickBtns[p] = b;
@@ -241,9 +239,6 @@
     field.appendChild(box);
     card.appendChild(field);
 
-    var preview = el('p', 'lb-preview');
-    preview.setAttribute('data-lb-preview', '');
-    card.appendChild(preview);
     var errBox = el('p', 'lb-error');
     errBox.setAttribute('data-lb-error', '');
     errBox.setAttribute('role', 'alert');
@@ -268,10 +263,6 @@
         pickBtns[p].setAttribute('aria-pressed', String(on));
       });
     }
-    function updatePreview() {
-      var h = normalizeInput(input.value);
-      preview.textContent = '@' + (h || 'yourhandle') + ' · ' + platformLabel(platform);
-    }
     function showError(msg) {
       errBox.textContent = msg;
       errBox.hidden = false;
@@ -282,7 +273,7 @@
       errBox.textContent = '';
       input.removeAttribute('aria-invalid');
     }
-    input.addEventListener('input', function () { hideError(); updatePreview(); });
+    input.addEventListener('input', function () { hideError(); });
 
     function onSubmit(e) {
       if (e) e.preventDefault();
@@ -331,7 +322,6 @@
     doc.addEventListener('keydown', state.onKey, true);
     activeSheet = state;
     paintPick();
-    updatePreview();
     wrap.appendChild(sheet);
     setTimeout(function () {
       if (activeSheet !== state) return;
@@ -457,7 +447,12 @@
     else { ctx.panel.appendChild(host); ctx.panel.classList.add('has-leaderboard'); }
     var last = null;
     function joined(profile, res) {
-      if (res) last = res;
+      if (res) {
+        last = res;
+        if (typeof UP.resultMarkPosted === 'function') {
+          try { UP.resultMarkPosted(meta.slug); } catch (e) {}
+        }
+      }
       paintJoined(host, profile, meta, last, wrap, joined);
     }
     var saved = readProfile();

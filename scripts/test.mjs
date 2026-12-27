@@ -445,12 +445,15 @@ ok(await home.locator('.result__title').isVisible(), 'win overlay appears at 204
 ok((await home.locator('.result__title').textContent()).includes('2048'), 'win overlay title mentions 2048');
 await home.screenshot({ path: join(shots, 'game-2048-win.png') });
 await home.keyboard.press('ArrowRight'); // blocked while overlay is open
-await home.click('.result .btn--primary'); // Keep going
+{
+  const panelBox = await home.locator('.game__panel').boundingBox();
+  await home.mouse.click(panelBox.x + 8, panelBox.y + 8);
+}
 await home.waitForTimeout(200);
-ok((await home.locator('.result').count()) === 0, 'Keep going closes overlay');
+ok((await home.locator('.result').count()) === 0, 'tapping the game closes the result and shows the board');
 await home.keyboard.press('ArrowRight');
 await home.waitForTimeout(150);
-ok((await home.locator('.tile', { hasText: '2048' }).count()) >= 1, 'board still plays after Keep going');
+ok((await home.locator('.tile', { hasText: '2048' }).count()) >= 1, 'board still plays after closing the result');
 
 // Lose overlay via crafted full board (move into a dead board opens it)
 await home.evaluate(() => {
@@ -644,7 +647,7 @@ ok((await home.locator('[data-continue] a.resume-card').count()) === 1 && (await
   ok(await lp.locator('.lb-error').isVisible() && (await lp.locator('.lb-error').textContent()).includes('Use letters'), 'invalid username shows an inline error');
   await lp.click('.lb-pick__b[data-lb-platform="ig"]');
   await lp.fill('[data-lb-handle]', '@leader_e2e');
-  ok((await lp.locator('.lb-preview').textContent()) === '@leader_e2e · Instagram', 'handle preview updates with platform and @username');
+  ok((await lp.locator('.lb-preview').count()) === 0 && (await lp.locator('.lb-sheet legend').count()) === 0, 'handle sheet omits the platform legend and live preview');
   await lp.click('.lb-sheet button[type="submit"]');
   await lp.waitForSelector('.lb-sheet', { state: 'detached' });
   await lp.waitForSelector('.result__lb.is-joined .result__lb-rank');

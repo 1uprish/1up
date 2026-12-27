@@ -1051,24 +1051,28 @@ export function page404() {
 
 export function pageLeaderboard() {
   const options = LIVE_GAMES.slice().sort((a, b) => a.name.localeCompare(b.name))
-    .map((g) => `<option value="${g.slug}">${esc(g.name)}</option>`).join('');
-  const content = `<section class="page-head lb-head">
+    .map((g) => `<option value="${g.slug}" data-cat="${g.category}">${esc(g.name)}</option>`).join('');
+  const shelfOptions = [
+    `<option value="all">All shelves</option>`,
+    ...CATEGORIES.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`),
+  ].join('');
+  const content = `<section class="page-head">
   <div class="container">
-    <h1 class="t-display page-head__title">Global leaderboards<span class="hero__dot">.</span></h1>
+    <h1 class="t-display page-head__title">Global<br>leaderboards<span class="hero__dot">.</span></h1>
     <p class="page-head__lede t-body">Best scores for every game. Finish a game, add your X or Instagram handle, and your best lands here.</p>
   </div>
 </section>
 <section class="sec sec--flush">
   <div class="container lb-page" data-lb-page>
-    <div class="lb-bar">
-      <label class="lb-fieldsel"><span class="t-label">Game</span><select class="lb-select" data-lb-game aria-label="Choose a game">${options}</select></label>
-      <a class="btn btn--primary btn--sm lb-play" data-lb-play href="/games/2048/">Play 2048</a>
+    <div class="filters lb-bar">
+      <label class="filter-sort lb-fieldsel"><span class="t-label">Shelf</span><select class="lb-select" data-lb-shelf aria-label="Choose a shelf">${shelfOptions}</select></label>
+      <label class="filter-sort lb-fieldsel"><span class="t-label">Game</span><select class="lb-select" data-lb-game aria-label="Choose a game">${options}</select></label>
       <div class="lb-variants" data-lb-variants role="group" aria-label="Board variant" hidden></div>
     </div>
     <div class="lb-me" data-lb-me hidden></div>
     <section class="lb-board" aria-labelledby="lb-board-title">
       <div class="lb-board__head">
-        <div><p class="t-label">Global board</p><h2 class="t-title" id="lb-board-title">Top players</h2></div>
+        <h2 class="t-title" id="lb-board-title">Top players</h2>
         <span class="t-label lb-board__meta" data-lb-count></span>
       </div>
       <p class="lb-note" data-lb-note hidden></p>

@@ -4,8 +4,8 @@ export default function view() {
   const cx = [...'ABCDEFG'].map((ch, i) => `<span style="left:${((i + 0.5) * 100 / 7).toFixed(3)}%">${ch}</span>`).join('');
   const cy = Array.from({ length: 7 }, (_, i) => `<span style="top:${((i + 0.5) * 100 / 7).toFixed(3)}%">${i + 1}</span>`).join('');
   const pieces = '<span class="go-piece" hidden></span>'.repeat(8);
-  const chips = [['R', 'Red'], ['B', 'Blue'], ['G', 'Green']].map(([g, n], p) =>
-    `<div class="go-chip go-p${p}"><span class="go-tok" aria-hidden="true">${g}</span><span class="go-chip__id"><b>${n}</b><i class="go-chip__tag"></i></span><span class="go-chip__n t-num">0</span></div>`
+  const chips = [0, 1, 2].map((p) =>
+    `<div class="go-chip go-p${p}"><span class="go-tok go-p${p}" aria-hidden="true"></span><span class="go-chip__id"><b></b><i class="go-chip__tag"></i></span><span class="go-chip__n t-num">0</span></div>`
   ).join('');
   return `<div class="game g-go" data-game="wall-go" data-turn="0">
   <div class="go-bar">
@@ -22,6 +22,7 @@ export default function view() {
       <button class="go-seg__b" type="button" data-level="medium" aria-pressed="true">Medium</button>
       <button class="go-seg__b" type="button" data-level="hard" aria-pressed="false">Hard</button>
     </div>
+    <button class="btn btn--ghost btn--sm go-rename" type="button" data-rename>Rename</button>
     <button class="btn btn--secondary btn--sm go-new" type="button" data-new>New game</button>
   </div>
   <div class="go-main">
@@ -38,7 +39,7 @@ export default function view() {
     </div>
     <div class="go-turn">
       <span class="t-label" data-turn-k>Place</span>
-      <span class="go-turn__who"><span class="go-tok go-p0" data-turn-tok aria-hidden="true">R</span><strong data-turn-v>Red</strong></span>
+      <span class="go-turn__who"><span class="go-tok go-p0" data-turn-tok aria-hidden="true"></span><strong data-turn-v></strong></span>
     </div>
     <p class="t-label go-rec" data-rec></p>
     <div class="go-scores" data-scores aria-label="Sealed squares so far">${chips}</div>
