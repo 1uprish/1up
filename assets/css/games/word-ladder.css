@@ -37,3 +37,11 @@
   .wl-overlay .result__actions { gap: 5px; }
   .wl-overlay .result__actions .btn { height: 34px; font-size: 0.75rem; }
 }
+
+/* Undo sits at the top-right of the game like the Letter Box reference */
+.g-ladder [data-wl-undo] { position: absolute; top: 0; right: 0; z-index: 3; }
+
+@media (min-width: 900px) {
+  .g-ladder { padding-top: 42px; }
+  .g-ladder [data-wl-undo] { top: -42px; right: 0; z-index: 8; }
+}

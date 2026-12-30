@@ -37,7 +37,7 @@ export default {
       a: 'Nine tiles sit at crossings. One of those is green only when it is correct for both words, yellow when either word through it still needs that letter in another spot, and grey only when neither word needs it. Repeated letters are counted separately for each word.',
     },
     {
-      q: 'Do Practice waffles affect my stats and streak?',
+      q: 'Do extra waffles affect my stats and streak?',
       a: 'Played, wins, streak, star distribution and best swap count cover every waffle you play, and fresh scrambled boards are available whenever you like.',
     },
     {

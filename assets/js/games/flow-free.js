@@ -5,7 +5,7 @@
   var UP = window.UP, store = UP.store('flow-free');
   var COLORS = ['#e3b64a', '#8fae5f', '#7f9dca', '#a988c0', '#e0855a', '#6fb8ae', '#e9a3b0', '#c9c4b6'];
   var GLYPHS = ['◆', '●', '▲', '■', '★', '✦', '✚', '✿'];
-  var el = { filled: root.querySelector('[data-ff-filled]'), pairs: root.querySelector('[data-ff-pairs]'), time: root.querySelector('[data-ff-time]'), best: root.querySelector('[data-ff-best]'), board: root.querySelector('[data-ff-board]'), overlay: root.querySelector('[data-ff-overlay]'), status: root.querySelector('[data-ff-status]'), segs: Array.prototype.slice.call(root.querySelectorAll('[data-ff-size]')), restart: root.querySelector('[data-ff-restart]'), newBtn: root.querySelector('[data-ff-new]') };
+  var el = { filled: root.querySelector('[data-ff-filled]'), pairs: root.querySelector('[data-ff-pairs]'), time: root.querySelector('[data-ff-time]'), best: root.querySelector('[data-ff-best]'), board: root.querySelector('[data-ff-board]'), overlay: root.querySelector('[data-ff-overlay]'), status: root.querySelector('[data-ff-status]'), segs: Array.prototype.slice.call(root.querySelectorAll('[data-ff-size]')), restart: root.querySelector('[data-ff-restart]'), newBtn: root.querySelector('[data-ff-new]'), sel: root.querySelector('[data-ff-level]') };
   var S = null, selColor = -1, drawing = false, runSince = 0, tick = 0;
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
   function adj(a, b, n) { var r1 = Math.floor(a / n), c1 = a % n, r2 = Math.floor(b / n), c2 = b % n; return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1; }
@@ -57,6 +57,7 @@
     var b = getBest(S.n); el.best.textContent = b === null ? '\u2013' : fmt(b);
     el.restart.disabled = !!S.done;
     el.segs.forEach(function (btn) { var on = Number(btn.getAttribute('data-ff-size')) === S.n; btn.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', String(on)); });
+    if (el.sel) el.sel.value = String(S.n);
   }
   function paintBoard() {
     el.board.style.gridTemplateColumns = 'repeat(' + S.n + ', minmax(0, 1fr))';
@@ -140,6 +141,7 @@
   function newPuzzle(n) { S = fresh(n); selColor = -1; drawing = false; runSince = 0; el.overlay.replaceChildren(); save(); paint(); setStatus('Tap a dot and trace a path to its twin.'); }
   function restart() { if (!S || S.done) return; S.paths = S.ends.map(function () { return []; }); S.moves = 0; selColor = -1; drawing = false; save(); paint(); setStatus('Board cleared. Tap a dot to start.'); }
   el.segs.forEach(function (b) { b.addEventListener('click', function () { var n = Number(b.getAttribute('data-ff-size')); if (n !== S.n) { UP.sfx('tap'); newPuzzle(n); } }); });
+  if (el.sel) el.sel.addEventListener('change', function () { var n = Number(el.sel.value); if (n && n !== S.n) { UP.sfx('tap'); newPuzzle(n); } });
   el.restart.addEventListener('click', function () { UP.sfx('tap'); restart(); });
   el.newBtn.addEventListener('click', function () { UP.sfx('tap'); newPuzzle(S.n); });
   document.addEventListener('pointerup', function () { drawing = false; });

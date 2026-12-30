@@ -13,7 +13,7 @@ export default function view() {
     </div>
   </div>
   <div class="st-bar">
-    <span class="st-meta"><span data-puzzle>Practice</span> · <strong data-theme></strong></span>
+    <span class="st-meta"><span data-puzzle hidden></span><strong data-theme></strong></span>
   </div>
   <div class="st-now" data-nowwrap data-state="idle">
     <span class="t-label">Current word</span>

@@ -11,10 +11,10 @@ export default function view() {
         <button class="btn btn--ghost btn--sm" type="button" data-share hidden>Share</button>
         <button class="btn btn--ghost btn--sm" type="button" data-reveal hidden>Solution</button>
         <button class="btn btn--ghost btn--sm" type="button" data-new hidden>New</button>
-        <button class="btn btn--ghost btn--sm" type="button" data-reset>Reset</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-reset hidden>Reset</button>
       </div>
     </div>
-    <div class="waffle-cap"><span class="t-label" data-cap>Practice</span><span class="t-label" data-best>Best · –</span></div>
+    <div class="waffle-cap"><span class="t-label" data-cap></span><span class="t-label" data-best>Best · –</span></div>
     <div class="waffle-body">
       <div class="waffle-main">
         <div class="waffle-board" data-board role="group" aria-label="Waffle board. Swap tiles until three words across and three words down read correctly."></div>

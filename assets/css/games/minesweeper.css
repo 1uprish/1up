@@ -346,7 +346,7 @@
 }
 
 /* Keep Flag/action buttons in the top-right corner so the mode tabs sit at the same 20px gap from the board as 15-Puzzle */
-body[data-page=game] .game__panel > .g-minesweeper > .hud {
+body[data-page=game] .game__panel > .g-minesweeper:not(.panel-metrics) > .hud {
   position: absolute;
   top: 16px;
   right: 16px;
@@ -355,4 +355,63 @@ body[data-page=game] .game__panel > .g-minesweeper > .hud {
 }
 @media (min-width: 900px) {
   .g-minesweeper .ms-top { margin-bottom: 20px; }
+}
+
+/* Difficulty sits with the top-left metrics and uses the same label/value stat style */
+.g-minesweeper .hud__stats .ms-modes {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.g-minesweeper .hud__stats .ms-mode {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 3px;
+  height: auto;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ui-text-4);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.g-minesweeper .hud__stats .ms-mode:first-child { padding-left: 0; }
+.g-minesweeper .hud__stats .ms-mode:last-child { padding-right: 12px; }
+.g-minesweeper .hud__stats .ms-mode__n {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-transform: none;
+  color: var(--ui-text-4);
+}
+.g-minesweeper .hud__stats .ms-mode[aria-pressed='true'] {
+  color: var(--ui-text-4);
+  background: transparent;
+  border-color: transparent;
+}
+.g-minesweeper .hud__stats .ms-mode[aria-pressed='true'] .ms-mode__n { color: var(--ui-text); }
+@media (hover: hover) and (pointer: fine) {
+  .g-minesweeper .hud__stats .ms-mode:hover { color: var(--ui-text-3); background: transparent; }
+  .g-minesweeper .hud__stats .ms-mode:hover .ms-mode__n { color: var(--ui-text); }
 }

@@ -484,12 +484,6 @@
       effects = effects.filter(function (e) { return ts - e.t0 < e.life; });
     }
 
-    // walls + floor
-    ctx.fillStyle = pal.wall;
-    ctx.fillRect(0, 0, 2.5, H);
-    ctx.fillRect(W - 2.5, 0, 2.5, H);
-    ctx.fillRect(0, H - 2.5, W, 2.5);
-
     // danger line
     ctx.save();
     ctx.strokeStyle = frac > 0 ? pal.danger : pal.line;

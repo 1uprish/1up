@@ -342,8 +342,8 @@
     });
     el.streak.textContent = String(st.streak);
     el.best.textContent = st.best ? st.best + '/9' : '\u2013';
-    el.newBtn.textContent = m === 'daily' ? 'Practice' : 'New';
-    el.newBtn.setAttribute('aria-label', m === 'daily' ? 'Play a practice round' : 'Start a new practice round');
+    el.newBtn.textContent = 'New';
+    el.newBtn.setAttribute('aria-label', 'Start a new round');
   }
   function renderAll() {
     updateHud();
@@ -355,7 +355,7 @@
 
   /* ---------- captions ---------- */
   function defaultCaption() {
-    return state.mode === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : 'Practice';
+    return state.mode === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : '';
   }
   function paintCaption() {
     el.caption.textContent = msg || defaultCaption();
@@ -489,7 +489,7 @@
 
   /* ---------- share ---------- */
   function shareText(board, m) {
-    var title = m === 'daily' ? '1UP Quordle #' + puzzleNo(board.d) : '1UP Quordle \u00B7 Practice';
+    var title = m === 'daily' ? '1UP Quordle #' + puzzleNo(board.d) : '1UP Quordle';
     var head = title + ' ' + (board.done === 'win' ? board.g.length + '/9' : 'X/9');
     var blocks = [];
     for (var b = 0; b < BOARDS; b++) {
@@ -558,12 +558,12 @@
     var board = activeBoard(), m = state.mode, won = board.done === 'win', st = stats[m];
     var tok = ++resultToken;
     var isDaily = m === 'daily', n = board.g.length;
-    var kicker = (isDaily ? 'Daily #' + puzzleNo(board.d) : 'Practice') + ' \u00B7 ' + (won ? 'solved in ' + n : 'out of guesses');
+    var kicker = (isDaily ? 'Daily #' + puzzleNo(board.d) : 'Quordle') + ' \u00B7 ' + (won ? 'solved in ' + n : 'out of guesses');
     var title = won ? (n <= 4 ? 'Sharp.' : n <= 6 ? 'Well played.' : 'Down to the wire.') : 'Out of guesses.';
     var text = won
       ? 'All four words cleared. Streak ' + st.streak + ', best ' + st.best + '.'
       : 'The ninth guess is spent. All four words are below.';
-    var next = { id: 'next', label: isDaily ? 'Try practice' : 'Play again', kind: won ? 'secondary' : 'primary' };
+    var next = { id: 'next', label: isDaily ? 'New puzzle' : 'Play again', kind: won ? 'secondary' : 'primary' };
     var share = { id: 'share', label: 'Share result', kind: won ? 'primary' : 'secondary' };
     var rows = [];
     for (var b = 0; b < BOARDS; b++) rows.push(['Word ' + (b + 1), board.a[b].toUpperCase()]);

@@ -29,10 +29,11 @@
   function q(sel) { return root.querySelector(sel); }
   var el = {
     prev: q('[data-prev]'), next: q('[data-next]'), picker: q('[data-picker]'), menu: q('[data-menu]'),
+    select: q('[data-ng-level]'),
     title: q('[data-title]'), sizeLabel: q('[data-size-label]'),
     undo: q('[data-undo]'), reset: q('[data-reset]'),
     time: q('[data-time]'), best: q('[data-best]'),
-    modeBtns: Array.prototype.slice.call(root.querySelectorAll('[data-mode-btn]')),
+    modeBtns: Array.prototype.slice.call(root.querySelectorAll('[data-mode-btn]')), modeSel: q('[data-mode-select]'),
     wrap: q('[data-wrap]'), board: q('[data-board]'), cols: q('[data-cols]'), rows: q('[data-rows]'), grid: q('[data-grid]'),
     play: q('[data-play]'), overlay: q('[data-overlay]'), status: q('[data-status]'),
     fail: q('[data-fail]'), retry: q('[data-retry]')
@@ -314,9 +315,13 @@
     undoStack = [];
     undosLeft = UNDO_MAX;
     root.setAttribute('data-size', String(n));
+    fitBoard();
+    requestAnimationFrame(fitBoard);
+    setTimeout(fitBoard, 60);
     root.setAttribute('data-mode', mode);
     el.title.textContent = p.title;
     el.sizeLabel.textContent = n + '×' + n;
+    if (el.select) el.select.value = String(idx);
     el.wrap.scrollLeft = 0;
     buildBoard();
     setCursor(curR, curC);
@@ -327,6 +332,18 @@
     if (started && !done) runTimer();
     el.status.textContent = p.title + '. ' + n + ' by ' + n + (done ? ', solved.' : '.') + (started && !done ? ' Timer running.' : started ? '' : ' Timer starts on your first stroke.');
     save();
+  }
+  var FIT_BASE = { 5: 64, 10: 42, 15: 32 }, FIT_CH = { 5: 66, 10: 68, 15: 70 };
+  function fitBoard() {
+    if (!window.matchMedia || !matchMedia('(min-width: 900px)').matches || !el.play || !n) {
+      root.style.removeProperty('--ng-cell');
+      return;
+    }
+    var base = FIT_BASE[n] || 32, ch = FIT_CH[n] || 68, cw = 58;
+    var availH = el.play.clientHeight - 2, availW = el.play.clientWidth - 2;
+    var fit = Math.floor(Math.min((availH - 2 * ch - 4) / n, (availW - 2 * cw - 4) / n));
+    if (!isFinite(fit) || fit < 8) fit = 8;
+    root.style.setProperty('--ng-cell', Math.min(base, fit) + 'px');
   }
   function selectPuzzle(i, fromOverlay) {
     if (!puzzles.length) return;
@@ -506,6 +523,7 @@
   function applyMode() {
     root.setAttribute('data-mode', mode);
     el.modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode-btn') === mode)); });
+    if (el.modeSel) el.modeSel.value = mode;
     store.set('mode', mode);
   }
   function setMode(m) {
@@ -522,6 +540,7 @@
     el.picker.setAttribute('aria-expanded', 'false');
   }
   function refreshMenu() {
+    if (el.select) el.select.value = String(idx);
     var items = el.menu.querySelectorAll('[data-pick]');
     for (var i = 0; i < items.length; i++) {
       var k = Number(items[i].getAttribute('data-pick')), p = puzzles[k];
@@ -535,6 +554,15 @@
   }
   function buildMenu() {
     el.menu.replaceChildren();
+    if (el.select) {
+      el.select.replaceChildren();
+      puzzles.forEach(function (p, k) {
+        var o = document.createElement('option');
+        o.value = String(k);
+        o.textContent = p.n + '×' + p.n + ' · ' + p.title;
+        el.select.appendChild(o);
+      });
+    }
     var sizes = [], i;
     for (i = 0; i < puzzles.length; i++) if (sizes.indexOf(puzzles[i].n) === -1) sizes.push(puzzles[i].n);
     sizes.sort(function (a, b) { return a - b; });
@@ -576,11 +604,17 @@
   el.prev.addEventListener('click', function () { selectPuzzle(idx - 1, false); });
   el.next.addEventListener('click', function () { selectPuzzle(idx + 1, false); });
   el.picker.addEventListener('click', toggleMenu);
+  if (el.select) el.select.addEventListener('change', function () {
+    var k = Number(el.select.value);
+    if (isFinite(k) && puzzles[k] && (k !== idx || done)) { UP.sfx('tap'); selectPuzzle(k, false); }
+    else focusGrid();
+  });
   el.undo.addEventListener('click', undo);
   el.reset.addEventListener('click', startFresh);
   el.modeBtns.forEach(function (b) {
     b.addEventListener('click', function () { setMode(b.getAttribute('data-mode-btn')); });
   });
+  if (el.modeSel) el.modeSel.addEventListener('change', function () { setMode(el.modeSel.value); });
   el.retry.addEventListener('click', function () { el.fail.hidden = true; loadData(); });
 
   window.addEventListener('pagehide', function () {
@@ -615,6 +649,9 @@
   });
 
   /* ---------- boot ---------- */
+  window.addEventListener('resize', fitBoard);
+  window.addEventListener('load', fitBoard);
+  document.addEventListener('fullscreenchange', fitBoard);
   function boot() {
     var b = store.get('best', null), k;
     best = {};

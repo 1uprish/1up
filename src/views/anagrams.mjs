@@ -11,7 +11,7 @@ export default function view() {
     </div>
   </div>
   <div class="an-stage">
-    <p class="an-label t-label" data-an-label>Practice rack</p>
+    <p class="an-label t-label" data-an-label>Word rack</p>
     <div class="an-rack" data-an-rack aria-label="Letter rack"></div>
     <form class="an-form" data-an-form autocomplete="off">
       <input class="an-input" data-an-input type="text" placeholder="Type a word…" aria-label="Type a word from the rack" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" />

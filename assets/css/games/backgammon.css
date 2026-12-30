@@ -1,5 +1,6 @@
 /* Backgammon — game styles (tokens from site.css; raw hex only in the scoped content palette) */
 .g-bg {
+  position: relative;
   --stage-max: 700px;
   --bg-field: #e8e3d6;
   --bg-tri-a: #d8d1c0;
@@ -419,3 +420,12 @@
 /* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
 .g-bg{--bg-field:#e8e6df; --bg-frame:#bbb6a7; --bg-bar-line:#bbb6a7; --bg-tray:#e8e6df; --bg-die-bg:#f7f5ee; --bg-die-line:#bbb6a7;}
 .dark .g-bg{--bg-field:#1f1f1c; --bg-frame:#46443b; --bg-bar-line:#46443b; --bg-tray:#1f1f1c; --bg-die-bg:#272620; --bg-die-line:#46443b;}
+
+/* Undo sits at the top-right of the game like the Letter Box reference */
+.g-bg [data-undo] { position: absolute; top: 0; right: 0; z-index: 3; }
+.g-bg .bg-hud__act { margin-right: 96px; }
+
+@media (min-width: 900px) {
+  .g-bg { padding-top: 42px; }
+  .g-bg [data-undo] { top: 0; right: 0; z-index: 8; }
+}

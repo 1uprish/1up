@@ -487,7 +487,7 @@
       el.capLabel.textContent = 'Daily' + (dailyNo() >= 1 ? ' \u00B7 No. ' + dailyNo() : '');
       el.capDate.textContent = dateLabel(today(), false);
     } else {
-      el.capLabel.textContent = 'Practice';
+      el.capLabel.textContent = 'Puzzle';
       el.capDate.textContent = 'No. ' + (cur.idx + 1);
     }
     for (var i = 0; i < el.modes.length; i++) {
@@ -541,14 +541,14 @@
     if (!cur || cur.status === 'playing' || overlayOpen()) return;
     var daily = mode === 'daily', clean = cur.status === 'solved';
     var no = dailyNo(), secs = Math.max(0, Math.round(cur.elapsed / 1000));
-    var numTxt = daily ? 'Daily No. ' + no + ' \u00B7 ' + dateLabel(today(), true) : 'Practice \u00B7 No. ' + (cur.idx + 1);
+    var numTxt = daily ? 'Daily No. ' + no + ' \u00B7 ' + dateLabel(today(), true) : 'Puzzle \u00B7 No. ' + (cur.idx + 1);
     var text = clean
       ? (daily ? 'No reveal was used. A new Daily arrives tomorrow.' : 'No reveal was used. Ready for another?')
       : (daily ? 'A reveal was used, so this is not a clean solve. Your streak resets.' : 'A reveal was used, so this is not a clean solve. It adds nothing to your stats.');
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
-      kicker: (daily ? 'Daily No. ' + no : 'Practice No. ' + (cur.idx + 1)) + ' \u00B7 ' + (clean ? 'Clean solve' : 'Revealed'),
+      kicker: (daily ? 'Daily No. ' + no : 'Puzzle No. ' + (cur.idx + 1)) + ' \u00B7 ' + (clean ? 'Clean solve' : 'Revealed'),
       title: clean ? 'Solved.' : 'Revealed.',
       text: text,
       stats: [

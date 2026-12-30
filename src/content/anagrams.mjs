@@ -12,6 +12,6 @@ export default {
   ],
   tips: ['Look for common endings first: -ED, -ER, -ING and -S often give you several words at once.', 'Seven-letter words are worth five points each, so hunt for one big word before working down to the short ones.', 'Plurals and past tenses count, so if you find one word try adding S, D or ED to it.'],
   faq: [{ q: 'Which words are accepted?', a: 'Any word of four to eight letters on the rack\'s common-word list that can be spelled from the rack. The dictionary is a hand-picked ENABLE-based English word list of about 80,000 words, narrowed to everyday words so clearing a rack is achievable in ninety seconds.' }, { q: 'How is each rack chosen?', a: 'Each round draws one of 1,000 seven-letter racks from a shuffled pool, so racks do not follow list order.' }, { q: 'Is my best score saved?', a: 'Yes. Your best score and a round in progress are saved in this browser.' }],
-  controls: [['Submit a word', ['Enter'], 'type a word and press Enter'], ['New practice rack', ['Practice'], 'or Play again after a round']],
+  controls: [['Submit a word', ['Enter'], 'type a word and press Enter'], ['New word rack', ['New'], 'or Play again after a round']],
   meta: { players: '1 player', time: '2 min', offline: true }, stageMax: '480px', js: 'games/anagrams.js', css: 'games/anagrams.css',
 };

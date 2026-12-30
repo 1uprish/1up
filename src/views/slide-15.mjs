@@ -1,12 +1,9 @@
 // View fragment: the HTML that goes inside `.game__panel` on /games/slide-15/.
 export default function view() {
   return `<div class="game g-slide-15" data-game="slide-15">
-  <div class="s15-modes" data-modes role="group" aria-label="Board size">
-    <button class="s15-mode" type="button" data-size="3" aria-pressed="false">3×3 <span class="s15-mode__n">8 tiles</span></button>
-    <button class="s15-mode" type="button" data-size="4" aria-pressed="true">4×4 <span class="s15-mode__n">15 tiles</span></button>
-  </div>
   <div class="hud">
     <div class="hud__stats">
+      <div class="stat"><label class="t-label" for="s15-level">Puzzle</label><select class="s15-sel" id="s15-level" data-size-select aria-label="Choose board size"><option value="3">3×3</option><option value="4" selected>4×4</option></select></div>
       <div class="stat"><span class="t-label">Moves</span><output class="stat__v t-num" data-moves aria-live="off">0</output></div>
       <div class="stat"><span class="t-label">Time</span><span class="stat__v t-num" data-time>0:00</span></div>
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>

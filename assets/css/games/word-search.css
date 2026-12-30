@@ -57,11 +57,11 @@
   grid-template-rows: repeat(12, minmax(0, 1fr));
   aspect-ratio: 1 / 1;
   width: 100%;
-  gap: 1px;
-  padding: 1px;
-  background: var(--ui-line);
+  gap: 2px;
+  padding: 4px;
+  background: var(--ui-inset);
   border: 1px solid var(--ui-line-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -81,8 +81,8 @@
   line-height: 1;
   color: var(--ui-text);
   background: var(--ui-surface);
-  border: 0;
-  border-radius: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
   cursor: pointer;
   transition: background var(--dur-1) linear, color var(--dur-1) linear, scale var(--dur-1) var(--ease-out);
   -webkit-tap-highlight-color: transparent;

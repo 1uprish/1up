@@ -109,3 +109,10 @@
 /* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
 .g-go{--plate:#e8e6df; --pline:#bbb6a7; --cell:#f7f5ee;}
 .dark .g-go{--plate:#1f1f1c; --pline:#46443b; --cell:#272620;}
+
+/* Top-left Wall Go stats match the shared label/value metric style */
+body[data-page=game] .panel-metrics .go-meta { gap: 0 !important; align-items: flex-end !important; }
+body[data-page=game] .panel-metrics .go-stat { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 3px; padding: 0 12px; }
+body[data-page=game] .panel-metrics .go-stat:first-child { padding-left: 0; }
+body[data-page=game] .panel-metrics .go-stat .t-label { font-size: 0.625rem; line-height: 1.2; letter-spacing: 0.06em; color: var(--ui-text-4); }
+body[data-page=game] .panel-metrics .go-stat .t-num { font-size: 1.125rem; font-weight: 600; line-height: 1.1; color: var(--ui-text); }

@@ -32,13 +32,13 @@ export default function view() {
     </div>
   </div>
   <div class="ad-bar">
-    <div class="ad-seg" role="group" aria-label="Practice mode">
+    <div class="ad-seg" role="group" aria-label="Drill mode">
       <button class="ad-seg__b" type="button" data-mode="speed" aria-pressed="true">Speed drill</button>
       <button class="ad-seg__b" type="button" data-mode="home" aria-pressed="false">Home row</button>
     </div>
     <p class="ad-note"><span class="t-label" data-note-label>Best any</span><span class="ad-note__v t-num" data-note>–</span></p>
   </div>
-  <div class="ad-stage" data-stage tabindex="-1" aria-label="Alphabet Drill practice area">
+  <div class="ad-stage" data-stage tabindex="-1" aria-label="Alphabet Drill area">
     <div class="ad-panel" data-panel="speed">
       <div class="ad-prompt">
         <span class="t-label ad-prompt__step" data-step>Letter 1 of 26</span>

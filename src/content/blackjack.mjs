@@ -8,7 +8,7 @@ export default {
   tagline: 'Beat the dealer to 21 without going bust.',
   blurb: 'Six-deck blackjack with a 3:2 natural, double after split and a dealer who stands on all 17s.',
   intro:
-    'Blackjack is the card game of getting closer to 21 than the dealer without going over. You start with 1,000 practice credits, bet with chips, then hit, stand, double or split against a dealer who stands on every 17. Blackjacks pay 3:2, and the shoe is six decks shuffled by a seeded random-number generator.',
+    'Blackjack is the card game of getting closer to 21 than the dealer without going over. You start with 1,000 credits, bet with chips, then hit, stand, double or split against a dealer who stands on every 17. Blackjacks pay 3:2, and the shoe is six decks shuffled by a seeded random-number generator.',
   howTo: [
     'Pick chips (10, 25, 50 or 100) to build a bet, then press Deal. Chips stop at your bankroll, and Clear empties the bet.',
     'Hit to take another card, Stand to keep your total, Double to double your bet for exactly one more card, or Split a pair into two hands.',

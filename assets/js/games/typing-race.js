@@ -44,7 +44,7 @@
     'Write the first draft quickly, then edit it with a colder eye.',
     'A clear label on a jar saves ten minutes of guessing.',
     'The old clock in the hall runs four minutes fast, and nobody minds.',
-    'Practice is not repetition; it is repetition with attention.',
+    'Skill grows through deliberate, focused repetition.',
     'Two sharp knives in the kitchen are worth more than twenty dull ones.',
     'The market opens at six, and the good bread is gone by seven.',
     'Keep the instructions simple enough to read while your hands are busy.',

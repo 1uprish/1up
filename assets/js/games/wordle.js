@@ -213,7 +213,7 @@
 
   /* ---------- captions + board ---------- */
   function defaultCaption() {
-    return state.mode === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : 'Practice';
+    return state.mode === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : '';
   }
   function paintCaption() {
     el.caption.textContent = msg || defaultCaption();
@@ -394,7 +394,7 @@
 
   /* ---------- share ---------- */
   function shareText(b, m) {
-    var title = m === 'daily' ? '1UP Daily Word #' + puzzleNo(b.d) : '1UP Daily Word \u00B7 Practice';
+    var title = m === 'daily' ? '1UP Daily Word #' + puzzleNo(b.d) : '1UP Daily Word';
     var head = title + ' ' + (b.done === 'win' ? b.g.length + '/6' : 'X/6');
     var rows = b.g.map(function (g) {
       return g.r.map(function (v) { return EMOJI[v]; }).join('');
@@ -446,11 +446,11 @@
     var b = activeBoard(), m = state.mode, won = b.done === 'win', st = stats[m];
     var tok = ++resultToken;
     var isDaily = m === 'daily';
-    var kicker = (isDaily ? 'Daily #' + puzzleNo(b.d) : 'Practice') + ' \u00B7 ' + (won ? 'solved' : 'out of guesses');
+    var kicker = (isDaily ? 'Daily #' + puzzleNo(b.d) : 'Word') + ' \u00B7 ' + (won ? 'solved' : 'out of guesses');
     var title = won ? (b.g.length <= 2 ? 'Unbelievable.' : b.g.length <= 4 ? 'Nicely done.' : 'Phew.') : 'Out of guesses.';
     var text = won
       ? 'The word was ' + b.a.toUpperCase() + '. Solved in ' + b.g.length + (b.g.length === 1 ? ' guess.' : ' guesses.')
-      : 'The word was ' + b.a.toUpperCase() + '. ' + (isDaily ? 'A new daily puzzle arrives tomorrow.' : 'Line up another practice word.');
+      : 'The word was ' + b.a.toUpperCase() + '. ' + (isDaily ? 'A new daily puzzle arrives tomorrow.' : 'Line up another word.');
     var next = { id: 'next', label: isDaily ? 'Try practice' : 'Play again', kind: won ? 'secondary' : 'primary' };
     var share = { id: 'share', label: 'Share result', kind: won ? 'primary' : 'secondary' };
     void silent;
@@ -532,7 +532,7 @@
     statsOpen = true;
     statsTab = state.mode;
     paintStats('[data-stats-close]');
-    el.status.textContent = 'Statistics opened. Showing ' + (statsTab === 'daily' ? 'Daily' : 'Practice') + ' totals.';
+    el.status.textContent = 'Statistics opened. Showing ' + (statsTab === 'daily' ? 'Daily' : 'Free play') + ' totals.';
   }
   function closeStats() {
     if (!statsOpen) return;
@@ -555,7 +555,7 @@
 
     var head = mk('div', 'wdl__statshead');
     var titles = mk('div');
-    titles.appendChild(mk('p', 't-label wdl__eyebrow', m === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : 'Practice'));
+    titles.appendChild(mk('p', 't-label wdl__eyebrow', m === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : 'Free play'));
     titles.appendChild(mk('h2', 't-title', 'Statistics'));
     head.appendChild(titles);
     var close = mk('button', 'wdl__close', 'Close');
@@ -569,14 +569,14 @@
     seg.setAttribute('role', 'group');
     seg.setAttribute('aria-label', 'Statistics mode');
     ['daily', 'practice'].forEach(function (mode) {
-      var b = mk('button', 'wdl__mode' + (m === mode ? ' is-on' : ''), mode === 'daily' ? 'Daily' : 'Practice');
+      var b = mk('button', 'wdl__mode' + (m === mode ? ' is-on' : ''), mode === 'daily' ? 'Daily' : 'Free play');
       b.type = 'button';
       b.setAttribute('data-stats-tab', mode);
       b.setAttribute('aria-pressed', String(m === mode));
       b.addEventListener('click', function () {
         statsTab = mode;
         paintStats('[data-stats-tab="' + mode + '"]');
-        el.status.textContent = 'Showing ' + (mode === 'daily' ? 'Daily' : 'Practice') + ' statistics.';
+        el.status.textContent = 'Showing ' + (mode === 'daily' ? 'Daily' : 'Free play') + ' statistics.';
       });
       seg.appendChild(b);
     });

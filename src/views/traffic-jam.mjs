@@ -2,7 +2,7 @@ export default function view() {
   return `<div class="game g-traffic-jam" data-game="traffic-jam">
   <div class="hud">
     <div class="hud__stats">
-      <div class="stat"><label class="t-label" for="tj-level">Level</label><select class="tj-sel" id="tj-level" data-level aria-label="Choose level"></select></div>
+      <div class="stat"><label class="t-label" for="tj-level">Puzzle</label><select class="tj-sel" id="tj-level" data-level aria-label="Choose level"></select></div>
       <div class="stat"><span class="t-label">Moves</span><output class="stat__v t-num" data-tj-moves aria-live="off">0</output></div>
       <div class="stat"><span class="t-label">Solved</span><span class="stat__v t-num" data-tj-solved>0/30</span></div>
     </div>

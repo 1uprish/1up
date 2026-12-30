@@ -8,8 +8,8 @@ export default function view() {
       <div class="stat conn-hud__streak"><span class="t-label">Streak</span><span class="stat__v t-num" data-streak>0</span></div>
     </div>
     <div class="hud__act">
-      <button class="btn btn--ghost btn--sm" type="button" data-stats>Stats</button>
-      <button class="btn btn--secondary btn--sm" type="button" data-archive>Archive</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-stats hidden>Stats</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-archive hidden>Archive</button>
     </div>
   </div>
   <div class="conn-stage" data-stage>

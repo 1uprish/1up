@@ -223,7 +223,7 @@
     var d = new Date();
     el.label.textContent = mode === 'daily'
       ? 'Daily · ' + d.getDate() + ' ' + MONTHS[d.getMonth()]
-      : 'Practice #' + (cur().idx + 1);
+      : 'Puzzle #' + (cur().idx + 1);
   }
 
   function renderStats() {
@@ -325,7 +325,7 @@
     activate();
     save();
     if (sfx) UP.sfx('tap');
-    el.status.textContent = 'Practice puzzle ' + (idx + 1) + '. The centre letter is ' + curCentre + '. Find words of four or more letters.';
+    el.status.textContent = 'Puzzle ' + (idx + 1) + '. The centre letter is ' + curCentre + '. Find words of four or more letters.';
   }
 
   function setMode(m) {
@@ -335,7 +335,7 @@
     activate();
     save();
     UP.sfx('tap');
-    el.status.textContent = (mode === 'daily' ? 'Daily puzzle. ' : 'Practice puzzle ' + (cur().idx + 1) + '. ') + 'The centre letter is ' + curCentre + '. Find words of four or more letters.';
+    el.status.textContent = (mode === 'daily' ? 'Daily puzzle. ' : 'Puzzle ' + (cur().idx + 1) + '. ') + 'The centre letter is ' + curCentre + '. Find words of four or more letters.';
   }
 
   /* ---------- input ---------- */
@@ -427,7 +427,7 @@
       if (tok !== resultToken) return;
       UP.result({
         mount: el.overlay,
-        result: { variant: mode === 'daily' ? 'Daily' : 'Practice' },
+        result: { variant: mode === 'daily' ? 'Daily' : 'Puzzle' },
         kicker: 'Queen Bee',
         title: 'Every word found.',
         text: 'You found all ' + p.w.length + ' words' + (pangs > 1 ? ', ' + pangs + ' of them pangrams,' : '') + ' for ' + score + ' points' + (score > puzzleStartBest ? ', a new best score.' : '.'),
@@ -438,7 +438,7 @@
           ['Rank', 'Queen Bee']
         ],
         actions: [
-          { id: 'practice', label: 'Practice puzzle', kind: 'primary' },
+          { id: 'practice', label: 'New puzzle', kind: 'primary' },
           { id: 'stay', label: 'Admire the hive', kind: 'secondary' }
         ]
       }).then(function (id) {
@@ -508,7 +508,7 @@
     var st = cur();
     if (st.found.length === curWords.length && !st.seen) complete(true);
     else if (st.found.length === curWords.length) el.status.textContent = 'Queen Bee. Every word found. Score ' + score + '.';
-    else el.status.textContent = (mode === 'daily' ? 'Daily puzzle. ' : 'Practice puzzle ' + (st.idx + 1) + '. ') + 'The centre letter is ' + curCentre + '. ' + (st.found.length ? st.found.length + ' words found. ' : '') + 'Find words of four or more letters.';
+    else el.status.textContent = (mode === 'daily' ? 'Daily puzzle. ' : 'Puzzle ' + (st.idx + 1) + '. ') + 'The centre letter is ' + curCentre + '. ' + (st.found.length ? st.found.length + ' words found. ' : '') + 'Find words of four or more letters.';
   }
 
   function fail() {

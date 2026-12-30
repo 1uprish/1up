@@ -149,19 +149,22 @@
 
 /* 2048 desktop layout: board centred, score/best bottom-left, undo/new bottom-right */
 @media (min-width: 900px) {
-  .game__panel > .g2048 {
+  .game__panel > .g2048:not(.panel-metrics) {
     position: absolute;
-    inset: 16px;
-    width: auto;
-    max-width: none;
-    height: auto;
+    top: 50%;
+    bottom: auto;
+    left: 50%;
+    width: 380px;
+    max-width: 100%;
+    height: 380px;
     margin: 0;
+    transform: translate(-50%, -50%);
   }
   .game__panel > .g2048:not(.panel-metrics) > .hud {
     position: absolute;
     left: auto;
     right: 0;
-    top: 0;
+    top: -42px;
     bottom: auto;
     display: flex;
     align-items: center;
@@ -179,4 +182,9 @@
     max-width: 100%;
     margin: 0;
   }
+}
+
+@media (min-width: 761px) {
+  body[data-page=game] .game__panel:fullscreen > .g2048:not(.panel-metrics) { position: relative !important; inset: auto !important; width: 380px !important; max-width: 100% !important; height: 560px !important; margin: 0 !important; transform: none !important; }
+  .game__panel:fullscreen .g2048 .b2048 { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(100%, 380px); margin: 0; }
 }

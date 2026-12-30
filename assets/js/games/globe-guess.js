@@ -50,7 +50,7 @@
     var s = cur();
     el.left.textContent = String(Math.max(0, MAX - s.guesses.length)); el.solved.textContent = String(stats.solved); el.streak.textContent = String(stats.streak); el.best.textContent = stats.best === null ? '\u2013' : stats.best + ' guess' + (stats.best === 1 ? '' : 'es');
     el.modes.forEach(function (b) { var on = b.getAttribute('data-gg-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · find the country' : 'Practice · find the country';
+    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · find the country' : 'Find the country';
     el.input.disabled = s.done || !ready; el.guess.disabled = s.done || !ready;
   }
   function paintGuesses() {
@@ -115,7 +115,7 @@
     if (won) { recordWin(s); UP.sfx('win'); setMsg('You found ' + t.n + ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.'); }
     else { if (S.mode === 'daily') { var dd = todayDay(); if (statsDay !== dd) { statsDay = dd; store.set('statsDay', dd); stats.streak = 0; stats.last = 0; store.set('stats', stats); } } UP.sfx('lose'); setMsg('Out of guesses. It was ' + t.n + '.'); }
     paintHud();
-    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: won ? 'Found it!' : 'Out of guesses', text: (won ? 'You found ' : 'The country was ') + t.n + (won ? ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.' : '.'), stats: [['Country', t.n], ['Guesses', s.guesses.length + ' / ' + MAX], ['Solved', String(stats.solved)], ['Streak', String(stats.streak)]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New target', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Globe Guess', title: won ? 'Found it!' : 'Out of guesses', text: (won ? 'You found ' : 'The country was ') + t.n + (won ? ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.' : '.'), stats: [['Country', t.n], ['Guesses', s.guesses.length + ' / ' + MAX], ['Solved', String(stats.solved)], ['Streak', String(stats.streak)]], actions: [{ id: 'again', label: 'New target', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
   }
   function submitGuess() {
     if (!ready) return;

@@ -32,7 +32,7 @@ export default {
       a: 'If your guess uses the same numbers, the same operators and the same answer as the hidden equation, and only reorders terms joined by +, −, × or ÷, it wins. For example, 20+10=30 solves an answer of 10+20=30, and the row is rewritten in the hidden order. A different arrangement such as 6-30/5=0 versus 5-30/6=0 does not count.',
     },
     {
-      q: 'Do Practice games count towards my stats?',
+      q: 'Do extra games count towards my stats?',
       a: 'Played, win percentage, streak and the 1–6 guess distribution track your equations, and new equations never repeat the previous one.',
     },
     {

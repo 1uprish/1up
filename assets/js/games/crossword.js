@@ -232,11 +232,13 @@
   function curEntry() { var pz = pzNow(); return pz.entries[entryIndex()]; }
   function paintBoard() {
     var pz = pzNow(), e = curEntry(), inWord = {}, k;
+    var er = Math.floor(e.cells[0] / N), ec = e.cells[0] % N;
     for (k = 0; k < e.cells.length; k++) inWord[e.cells[k]] = true;
     for (k = 0; k < pz.cells.length; k++) {
       var i = pz.cells[k], c = cellsEl[i]; if (!c) continue;
       var ch = cur.letters.charAt(i), rev = isRev(i), wrong = cur.marks.indexOf(i) !== -1, curCell = i === cur.cursor;
-      c.el.className = 'cw-cell' + (inWord[i] ? ' is-word' : '') + (rev ? ' is-rev' : '') + (wrong ? ' is-wrong' : '') + (curCell ? ' is-cur' : '');
+      var onLine = e.dir === 'a' ? Math.floor(i / N) === er : i % N === ec;
+      c.el.className = 'cw-cell' + (onLine ? ' is-line' : '') + (inWord[i] ? ' is-word' : '') + (rev ? ' is-rev' : '') + (wrong ? ' is-wrong' : '') + (curCell ? ' is-cur' : '');
       c.l.textContent = ch === '.' ? '' : ch.toUpperCase();
       c.m.textContent = wrong ? '\u2715' : rev ? '\u25C6' : '';
       if (curCell) c.el.setAttribute('aria-selected', 'true'); else c.el.removeAttribute('aria-selected');
@@ -279,8 +281,8 @@
   function paintHud() {
     el.solved.textContent = String(stats.solved); el.streak.textContent = String(shownStreak()); el.best.textContent = stats.best === null ? '\u2013' : UP.fmt.time(stats.best);
     var isDaily = mode === 'daily';
-    el.puzzleLabel.textContent = isDaily ? 'Daily No. ' + dailyNo() : 'Archive';
-    el.puzzle.textContent = isDaily ? '#' + (dailyIdx(todayDay()) + 1) + '/' + puzzles.length + ' · ' + dateLabel(todayDay()) : '#' + (cur.idx + 1) + '/' + puzzles.length;
+    if (el.puzzleLabel) el.puzzleLabel.textContent = isDaily ? 'Daily No. ' + dailyNo() : 'Archive';
+    if (el.puzzle) el.puzzle.textContent = isDaily ? '#' + (dailyIdx(todayDay()) + 1) + '/' + puzzles.length + ' · ' + dateLabel(todayDay()) : '#' + (cur.idx + 1) + '/' + puzzles.length;
   }
   function paintAll() {
     paintModes(); paintHud(); paintBoard(); paintClue(); paintClues(); paintTime();
@@ -470,18 +472,18 @@
       ? (daily ? 'No reveal was used. A new Daily arrives tomorrow.' : 'No reveal was used. Pick another grid from the archive whenever you like.')
       : (daily ? 'A reveal was used, so this is not a clean solve. Your streak resets.' : 'A reveal was used, so this is not a clean solve. It adds nothing to your clean-solve total.');
     var tok = ++resultToken;
+    var acts = [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'grid', label: 'Show grid', kind: 'ghost' }];
     UP.result({
       mount: el.overlay,
       kicker: label + ' · ' + (clean ? 'Clean solve' : 'Revealed'),
       title: clean ? 'Solved.' : 'Revealed.',
       text: text,
       stats: [['Time', UP.fmt.time(secs)], ['Puzzle', label], ['Solved', String(stats.solved)], ['Streak', String(shownStreak())], ['Best time', stats.best === null ? '\u2013' : UP.fmt.time(stats.best)]],
-      actions: [{ id: 'next', label: 'Next puzzle', kind: 'primary' }, { id: 'again', label: 'Play again', kind: 'secondary' }, { id: 'grid', label: 'Show grid', kind: 'ghost' }]
+      actions: acts
     }).then(function (id) {
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
-      if (id === 'next') pickArchive(nextArchiveIdx());
-      else if (id === 'again') resetPuzzle('Fresh grid');
+      if (id === 'again') resetPuzzle('Fresh grid');
       else { paintAll(); focusInput(); }
     });
   }
@@ -608,9 +610,8 @@
     stats = cleanStats(store.get('stats', null));
     statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     results = store.get('results', {}); if (!results || typeof results !== 'object') results = {};
-    mode = 'archive';
-    var idx = store.get('archiveIdx', -1); if (typeof idx !== 'number' || idx < 0 || idx >= puzzles.length || Math.floor(idx) !== idx) idx = dailyIdx(todayDay());
-    cur = loadArchive(idx);
+    mode = 'daily';
+    cur = loadDaily();
     persist(); enterPuzzle();
   }
   function loadData() {

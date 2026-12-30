@@ -128,9 +128,9 @@ return pool[Math.floor(Math.random() * pool.length)];
 }
 function loadState() {
 var s = store.get('state', null), today = todayKey(), todayP = UP.daily.pick(puzzles.length, 'connections', puzzleNo(today) - 1);
-var clean = { mode: 'practice', daily: null, practice: null, used: [], results: {} }, pi;
+var clean = { mode: 'daily', daily: null, practice: null, used: [], results: {} }, pi;
 if (s && typeof s === 'object') {
-clean.mode = 'practice';
+clean.mode = 'daily';
 if (s.daily && s.daily.d === today) {
 clean.daily = cleanBoard(s.daily, todayP);
 if (clean.daily) clean.daily.d = today;
@@ -147,6 +147,7 @@ if (isInt(i, 0, puzzles.length - 1) && (s.results[k] === 'win' || s.results[k] =
 }
 }
 state = clean;
+state.mode = 'daily';
 if (!state.daily) {
 state.daily = newBoard(todayP, UP.daily.seedInt('connections:order:' + (puzzleNo(today) - 1)));
 state.daily.d = today;
@@ -275,7 +276,7 @@ root.setAttribute('data-done', b.done === 'play' ? '0' : '1');
 el.solved.textContent = b.solved.length + '/4';
 paintLives(MAX_MISTAKES - b.mistakes);
 el.streak.textContent = String(stats[state.mode].streak);
-el.puzzle.textContent = state.mode === 'daily' ? 'Daily #' + puzzleNo(b.d) : 'Practice #' + (b.p + 1);
+el.puzzle.textContent = state.mode === 'daily' ? 'Daily #' + puzzleNo(b.d) : 'Puzzle #' + (b.p + 1);
 el.statsBtn.disabled = overlayOpen() || !!modal;
 el.archiveBtn.disabled = overlayOpen() || !!modal;
 }
@@ -402,7 +403,7 @@ setMsg(oneAway ? 'One away\u2026' : 'Not quite.', 'alert', 2000);
 }
 function shareText(b) {
 var P = puzzles[b.p];
-var head = '1UP Connections ' + (state.mode === 'daily' ? '#' + puzzleNo(b.d) : '\u00B7 Practice #' + (b.p + 1)) +
+var head = '1UP Connections ' + (state.mode === 'daily' ? '#' + puzzleNo(b.d) : '\u00B7 Puzzle #' + (b.p + 1)) +
 ' ' + (b.done === 'win' ? b.mistakes + '/4' : 'X');
 var rows = b.guesses.map(function (g) {
 return g.ids.map(function (id) { return META[P.groupOf[id]].emoji; }).join('');
@@ -424,8 +425,7 @@ setMsg(ok ? 'Result copied to clipboard.' : 'Could not copy the result.', ok ? '
 function showResult() {
 if (!ready) return;
 var b = active(), won = b.done === 'win', st = stats[state.mode], isDaily = state.mode === 'daily', tok = ++resultToken;
-var label = isDaily ? 'Daily #' + puzzleNo(b.d) : 'Practice #' + (b.p + 1);
-var next = { id: 'next', label: isDaily ? 'Play a practice puzzle' : 'New practice puzzle', kind: won ? 'secondary' : 'ghost' };
+var label = isDaily ? 'Daily #' + puzzleNo(b.d) : 'Puzzle #' + (b.p + 1);
 var share = { id: 'share', label: 'Share result', kind: won ? 'primary' : 'secondary' };
 var look = { id: 'close', label: won ? 'View board' : 'View revealed board', kind: won ? 'ghost' : 'primary' };
 modal = null;
@@ -439,7 +439,7 @@ text: won
 ? (b.mistakes === 0 ? 'All four groups, no wrong sets.' : 'Solved with ' + b.mistakes + ' wrong ' + (b.mistakes === 1 ? 'set' : 'sets') + '. ' + (MAX_MISTAKES - b.mistakes) + ' ' + (MAX_MISTAKES - b.mistakes === 1 ? 'life' : 'lives') + ' to spare.')
 : 'Four mistakes used. Every group is revealed on the board.',
 stats: [['Puzzle', label], ['Mistakes', b.mistakes + ' / ' + MAX_MISTAKES], ['Streak', String(st.streak)], ['Win rate', pct(st) + '%']],
-actions: won ? [share, next, look] : [look, share, next]
+actions: won ? [share, look] : [look, share]
 }).then(function (id) {
 if (tok !== resultToken) return;
 el.overlay.replaceChildren();
@@ -468,7 +468,7 @@ state.practice = newBoard(idx, idx + 1);
 saveState();
 paint();
 UP.sfx('tap');
-setMsg('Practice #' + (idx + 1) + '. Four sets of four to find.', '', 2400);
+setMsg('Puzzle #' + (idx + 1) + '. Four sets of four to find.', '', 2400);
 focusEl(cells.filter(function (c) { return !c.disabled; })[0] || el.submit);
 }
 function goDaily() {
@@ -520,7 +520,7 @@ var panel = modalShell('stats', 'Statistics');
 var seg = mk('div', 'conn-seg');
 seg.setAttribute('role', 'group');
 seg.setAttribute('aria-label', 'Statistics mode');
-[['daily', 'Daily'], ['practice', 'Practice']].forEach(function (pair) {
+[['daily', 'Daily'], ['practice', 'Free play']].forEach(function (pair) {
 var b = btn('conn-seg__btn' + (statsTab === pair[0] ? ' is-on' : ''), pair[1], function () {
 paintStats(pair[0]);
 focusEl(el.overlay.querySelector('[data-stats-tab="' + pair[0] + '"]'));
@@ -554,7 +554,7 @@ panel.appendChild(bars);
 }
 function statusText(st) { return st === 'win' ? '\u2713 solved' : st === 'lose' ? '\u2715 missed' : '\u00B7 new'; }
 function paintArchive() {
-var panel = modalShell('archive', 'Archive & practice');
+var panel = modalShell('archive', 'Archive');
 var act = mk('div', 'conn-panel__actions');
 act.appendChild(btn('btn btn--primary', 'Random unused', function () { startPractice(pickUnused()); }, 'data-arch-random', ''));
 if (state.mode !== 'daily') act.appendChild(btn('btn btn--secondary', 'Today\u2019s daily', goDaily, 'data-arch-daily', ''));
@@ -565,7 +565,7 @@ puzzles.forEach(function (P, idx) {
 var st = state.results[idx] || 'new';
 var b = btn('conn-arch__btn' + (idx === curP ? ' is-current' : ''), '', function () { startPractice(idx); }, 'data-arch-p', String(idx));
 b.setAttribute('data-status', st);
-b.setAttribute('aria-label', 'Practice puzzle ' + (idx + 1) + ', ' + (st === 'win' ? 'solved' : st === 'lose' ? 'missed' : 'not played yet'));
+b.setAttribute('aria-label', 'Puzzle ' + (idx + 1) + ', ' + (st === 'win' ? 'solved' : st === 'lose' ? 'missed' : 'not played yet'));
 b.appendChild(mk('span', 'conn-arch__n', '#' + (idx + 1)));
 b.appendChild(mk('span', 'conn-arch__st', statusText(st)));
 grid.appendChild(b);

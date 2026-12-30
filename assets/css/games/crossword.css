@@ -210,3 +210,53 @@
 }
 @media (max-width: 360px) { .cw-board { width: min(100%, 312px); } }
 @media (prefers-reduced-motion: reduce) { .cw-cell { transition: none; } }
+
+/* Clue boxes + row/column highlight */
+.cw-clues { gap: 8px 10px; margin-top: 8px; padding-top: 0; border-top: 0; }
+.cw-clues__col {
+  min-width: 0;
+  padding: 8px 10px 9px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-lg);
+}
+.cw-clues__col::-webkit-scrollbar { width: 6px; }
+.cw-clueitem.is-cur {
+  background: color-mix(in srgb, var(--ui-accent) 14%, transparent);
+  box-shadow: inset 2px 0 0 var(--ui-accent);
+}
+.cw-cell.is-line:not(.is-word):not(.is-cur) { background: color-mix(in srgb, var(--ui-accent) 5%, var(--ui-surface)); }
+
+/* Desktop: board left, numbered Across/Down clue boxes right with actions below */
+@media (min-width: 900px) {
+  .g-crossword { --stage-max: 820px; max-width: 820px; }
+  .cw-wrap { max-width: 820px; margin-inline: auto; }
+  .cw-hud { display: none; }
+  .cw-main {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) 340px;
+    gap: 28px;
+    justify-content: center;
+    align-items: start;
+  }
+  .cw-stage { min-width: 0; }
+  .cw-board { width: min(100%, 380px); }
+  .cw-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .cw-clues { grid-template-columns: 1fr; gap: 8px; margin-top: 0; }
+  .cw-clues__col { max-height: 184px; overflow-y: auto; scrollbar-width: thin; }
+  .cw-clues__h {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 0 5px;
+    padding-bottom: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ui-text-2);
+    background: var(--ui-surface);
+  }
+  .cw-actions { margin-top: 0; }
+  .cw-actions__main .btn { height: 38px; padding: 0 6px; font-size: 0.75rem; }
+  .cw-reveal { width: 100%; }
+}

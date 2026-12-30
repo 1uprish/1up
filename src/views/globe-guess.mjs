@@ -11,7 +11,7 @@ export default function view() {
     </div>
   </div>
   <div class="gg-stage">
-    <p class="gg-label t-label" data-gg-label>Practice · find the country</p>
+    <p class="gg-label t-label" data-gg-label>Find the country</p>
     <form class="gg-form" data-gg-form autocomplete="off">
       <input class="gg-input" data-gg-input type="text" list="gg-list" placeholder="Type a country…" aria-label="Guess a country" autocomplete="off" spellcheck="false" />
       <datalist id="gg-list" data-gg-list></datalist>

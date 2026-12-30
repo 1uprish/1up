@@ -7,7 +7,7 @@ export default {
     'Type a four-letter word that differs from the last word in the ladder by exactly one letter, then press Enter.',
     'Each word you add becomes the next rung. You can only move to a word in the word list, and you cannot repeat a word.',
     'Keep going until you reach the target word. Aim for the fewest steps; a hint fills in the next rung for you, up to 3 hints per ladder.',
-    'Undo removes the last rung (up to 3 times per ladder), Restart clears the ladder and resets the undo count, and New ladder in Practice gives you another pair.',
+    'Undo removes the last rung (up to 3 times per ladder), Restart clears the ladder and resets the undo count, and New ladder gives you another pair.',
     'Example: to get from COLD to CORD, change the L to an R: CORD. Then CORD to CARD changes the O to an A.',
   ],
   tips: ['Work from both ends: think about what the target can become as well as what the current word can become.', 'Vowel changes are often the fastest way to move a word sideways before changing a consonant.', 'If you reach a dead end, Undo one step rather than restarting. A different middle letter usually opens a route.'],

@@ -80,8 +80,14 @@
   function letterAt(idx) { return state.grid[idx]; }
   function gridLetter(idx) { return state.grid[idx]; }
   function nowElapsed() { return state.elapsed + (startedAt ? Math.max(0, Date.now() - startedAt) : 0); }
-  function pctCol(i) { return (((i % N) + 0.5) * 100 / N).toFixed(4) + '%'; }
-  function pctRow(i) { return ((Math.floor(i / N) + 0.5) * 100 / N).toFixed(4) + '%'; }
+  function cellPct(i) {
+    var cell = cells[i], box = el.lines.getBoundingClientRect(), r;
+    if (!box.width || !box.height) return { x: (((i % N) + 0.5) * 100 / N), y: ((Math.floor(i / N) + 0.5) * 100 / N) };
+    r = cell.getBoundingClientRect();
+    return { x: (r.left + r.width / 2 - box.left) / box.width * 100, y: (r.top + r.height / 2 - box.top) / box.height * 100 };
+  }
+  function pctCol(i) { return cellPct(i).x.toFixed(4) + '%'; }
+  function pctRow(i) { return cellPct(i).y.toFixed(4) + '%'; }
   function setLine(line, a, b) {
     line.setAttribute('x1', pctCol(a)); line.setAttribute('y1', pctRow(a));
     line.setAttribute('x2', pctCol(b)); line.setAttribute('y2', pctRow(b));
@@ -353,9 +359,12 @@
 
   function cellAtPoint(x, y) {
     var rect = el.grid.getBoundingClientRect();
-    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return -1;
-    var c = Math.floor((x - rect.left) / (rect.width / N));
-    var r = Math.floor((y - rect.top) / (rect.height / N));
+    if (!cells.length || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return -1;
+    var r0 = cells[0].getBoundingClientRect(), rc = cells[1].getBoundingClientRect(), rd = cells[N].getBoundingClientRect();
+    var stepX = rc.left - r0.left, stepY = rd.top - r0.top;
+    if (!stepX || !stepY) return -1;
+    var c = Math.round((x - (r0.left + r0.width / 2)) / stepX);
+    var r = Math.round((y - (r0.top + r0.height / 2)) / stepY);
     if (r < 0) r = 0; else if (r >= N) r = N - 1;
     if (c < 0) c = 0; else if (c >= N) c = N - 1;
     return r * N + c;

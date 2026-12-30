@@ -9,8 +9,9 @@
 .g-loop-logic .btn--sm { padding-inline: 9px; }
 .ll-sel {
   height: 22px;
-  width: 74px;
-  max-width: none;
+  width: auto;
+  field-sizing: content;
+  max-width: 190px;
   padding: 0 12px 0 0;
   font-family: var(--font-mono);
   font-size: 0.8125rem;

@@ -4,7 +4,7 @@ export default function view() {
   <div class="mc-wrap">
     <div class="hud mc-hud">
       <div class="hud__stats">
-        <div class="stat"><span class="t-label" data-caplabel>Practice</span><span class="stat__v mc-cap" data-capdate>–</span></div>
+        <div class="stat"><span class="t-label" data-caplabel>Puzzle</span><span class="stat__v mc-cap" data-capdate>–</span></div>
         <div class="stat"><span class="t-label">Time</span><output class="stat__v t-num" data-time aria-live="off">0:00</output></div>
         <div class="stat"><span class="t-label">Solved</span><span class="stat__v t-num" data-solved>0</span></div>
         <div class="stat"><span class="t-label">Streak</span><span class="stat__v t-num" data-streak>0</span></div>

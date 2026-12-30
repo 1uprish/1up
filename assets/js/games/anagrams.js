@@ -219,7 +219,7 @@
     var s = cur();
     el.score.textContent = String(s.score); el.time.textContent = UP.fmt.time(Math.ceil(remaining() / 1000)); el.count.textContent = String(s.found.length); el.best.textContent = stats.best === null ? '\u2013' : String(stats.best);
     el.modes.forEach(function (b) { var on = b.getAttribute('data-an-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · make words from these letters' : 'Practice · make words from these letters';
+    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · make words from these letters' : 'Word rack · make words from these letters';
     el.input.disabled = s.done || !ready; el.add.disabled = s.done || !ready;
   }
   function paintRack() {
@@ -238,7 +238,7 @@
     var total = s.total || 0, missed = Math.max(0, total - s.found.length), cleared = total > 0 && missed === 0;
     if (cleared) { UP.sfx('win'); setMsg('Rack cleared! You scored ' + s.score + ' from all ' + total + ' words.'); }
     else { UP.sfx('lose'); setMsg('Time! You scored ' + s.score + ' from ' + s.found.length + ' word' + (s.found.length === 1 ? '' : 's') + '.'); }
-    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: cleared ? 'Rack cleared! ' + s.score + ' points' : 'Time! ' + s.score + ' points', text: cleared ? 'You found all ' + total + ' words on the rack. Best ' + stats.best + '.' : 'You found ' + s.found.length + ' of ' + total + ' words on the rack.' + (missed ? ' ' + missed + ' slipped past.' : '') + ' Best ' + stats.best + '.', stats: [['Score', String(s.score)], ['Words found', s.found.length + ' / ' + total], ['Best', String(stats.best)], ['Rack', s.rack]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New rack', kind: 'primary' }, { id: 'close', label: 'View words', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
+    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Word rack', title: cleared ? 'Rack cleared! ' + s.score + ' points' : 'Time! ' + s.score + ' points', text: cleared ? 'You found all ' + total + ' words on the rack. Best ' + stats.best + '.' : 'You found ' + s.found.length + ' of ' + total + ' words on the rack.' + (missed ? ' ' + missed + ' slipped past.' : '') + ' Best ' + stats.best + '.', stats: [['Score', String(s.score)], ['Words found', s.found.length + ' / ' + total], ['Best', String(stats.best)], ['Rack', s.rack]], actions: [{ id: 'again', label: 'New rack', kind: 'primary' }, { id: 'close', label: 'View words', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
   }
   function tickFn() {
     var s = cur(); if (!s) return;
@@ -275,7 +275,7 @@
   }
   function showEndAgain() {
     var s = cur(), total = s.total || 0, missed = Math.max(0, total - s.found.length);
-    UP.result({ mount: el.overlay, kicker: 'Daily No. ' + dayNo(), title: 'Time! ' + s.score + ' points', text: 'You found ' + s.found.length + ' of ' + total + ' words. Best ' + stats.best + '.', stats: [['Score', String(s.score)], ['Words found', s.found.length + ' / ' + total], ['Best', String(stats.best)], ['Rack', s.rack]], actions: [{ id: 'again', label: 'Play practice', kind: 'primary' }, { id: 'close', label: 'View words', kind: 'ghost' }] }).then(function (id) { if (id === 'again') startPractice(); else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
+    UP.result({ mount: el.overlay, kicker: 'Daily No. ' + dayNo(), title: 'Time! ' + s.score + ' points', text: 'You found ' + s.found.length + ' of ' + total + ' words. Best ' + stats.best + '.', stats: [['Score', String(s.score)], ['Words found', s.found.length + ' / ' + total], ['Best', String(stats.best)], ['Rack', s.rack]], actions: [{ id: 'again', label: 'New rack', kind: 'primary' }, { id: 'close', label: 'View words', kind: 'ghost' }] }).then(function (id) { if (id === 'again') startPractice(); else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
   }
   el.form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
   el.modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-an-mode')); }); });

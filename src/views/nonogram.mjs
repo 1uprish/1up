@@ -19,12 +19,14 @@ export default function view() {
   </div>
   <div class="ng-bar">
     <div class="hud__stats">
+      <div class="stat"><label class="t-label" for="ng-level">Puzzle</label><select class="ng-sel" id="ng-level" data-ng-level aria-label="Choose puzzle"></select></div>
       <div class="stat"><span class="t-label">Time</span><output class="stat__v t-num" data-time aria-live="off">0:00</output></div>
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>
     </div>
     <div class="ng-modes" role="group" aria-label="Paint tool">
-      <button class="ng-mode" type="button" data-mode-btn="fill" aria-pressed="true"><svg class="ico" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="currentColor"/></svg>Fill</button>
-      <button class="ng-mode" type="button" data-mode-btn="mark" aria-pressed="false"><svg class="ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>Mark</button>
+      <button class="ng-mode" type="button" data-mode-btn="fill" aria-pressed="true">Fill</button>
+      <span class="ng-mode__sep" aria-hidden="true">|</span>
+      <button class="ng-mode" type="button" data-mode-btn="mark" aria-pressed="false">Mark</button>
     </div>
   </div>
   <div class="ng-play" data-play>

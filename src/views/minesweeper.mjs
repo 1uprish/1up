@@ -1,15 +1,13 @@
 // View fragment: the HTML that goes inside `.game__panel` on /games/minesweeper/.
 export default function view() {
   return `<div class="game g-minesweeper" data-game="minesweeper" data-diff="easy">
-  <div class="ms-top">
-    <div class="ms-modes" data-modes role="group" aria-label="Difficulty">
-      <button class="ms-mode" type="button" data-diff="easy" aria-pressed="true">Easy <span class="ms-mode__n">9×9</span></button>
-      <button class="ms-mode" type="button" data-diff="medium" aria-pressed="false">Medium <span class="ms-mode__n">16×16</span></button>
-      <button class="ms-mode" type="button" data-diff="hard" aria-pressed="false">Hard <span class="ms-mode__n">16×30</span></button>
-    </div>
-  </div>
   <div class="hud">
     <div class="hud__stats">
+      <div class="ms-modes" data-modes role="group" aria-label="Difficulty">
+        <button class="ms-mode" type="button" data-diff="easy" aria-pressed="true">Easy <span class="ms-mode__n">9×9</span></button>
+        <button class="ms-mode" type="button" data-diff="medium" aria-pressed="false">Medium <span class="ms-mode__n">16×16</span></button>
+        <button class="ms-mode" type="button" data-diff="hard" aria-pressed="false">Hard <span class="ms-mode__n">16×30</span></button>
+      </div>
       <div class="stat"><span class="t-label">Mines</span><output class="stat__v t-num" data-mines aria-live="off">10</output></div>
       <div class="stat"><span class="t-label">Time</span><span class="stat__v t-num" data-time>0:00</span></div>
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>

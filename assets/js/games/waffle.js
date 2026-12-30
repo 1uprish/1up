@@ -310,7 +310,7 @@
     var daily = mode === 'daily';
     el.left.textContent = String(cur.left);
     el.streak.textContent = String(stats.streak);
-    el.cap.textContent = daily ? 'Daily #' + puzzleNo() : 'Practice';
+    el.cap.textContent = daily ? 'Daily #' + puzzleNo() : '';
     el.best.textContent = 'Best · ' + (stats.best === null ? '–' : stats.best + ' swaps');
     el.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
     el.fresh.hidden = daily;
@@ -354,7 +354,7 @@
     el.overlay.replaceChildren();
   }
   function shareText() {
-    var head = mode === 'daily' ? 'Waffle #' + puzzleNo() : 'Waffle Practice';
+    var head = mode === 'daily' ? 'Waffle #' + puzzleNo() : 'Waffle';
     var stars = starsOf(cur);
     var result;
     if (cur.status === 'won') result = 'solved in ' + cur.used + ' swaps · ' + (stars > 0 ? stars + '/5 ★' : 'no stars');
@@ -405,7 +405,7 @@
   function showEnd() {
     if (!cur || cur.status === 'playing' || overlayOpen()) return;
     var daily = mode === 'daily', st = cur.status, stars = starsOf(cur);
-    var kicker = daily ? 'Daily #' + puzzleNo() : 'Practice', opts;
+    var kicker = daily ? 'Daily #' + puzzleNo() : 'Waffle', opts;
     if (st === 'out') {
       var c = counts();
       opts = {
@@ -421,9 +421,9 @@
         text: wordsText(),
         stats: daily
           ? [['Swaps used', String(cur.used)], ['Stars', starsText(stars)], ['Streak', String(stats.streak)]]
-          : [['Swaps used', String(cur.used)], ['Stars', starsText(stars)], ['Practice solved', String(stats.practice)]],
+          : [['Swaps used', String(cur.used)], ['Stars', starsText(stars)], ['Solved', String(stats.practice)]],
         actions: daily
-          ? [{ id: 'share', label: 'Share result', kind: 'primary' }, { id: 'practice', label: 'Play practice', kind: 'secondary' }]
+          ? [{ id: 'share', label: 'Share result', kind: 'primary' }, { id: 'practice', label: 'New puzzle', kind: 'secondary' }]
           : [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
       };
     } else {
@@ -434,7 +434,7 @@
         text: wordsText(),
         stats: [['Swaps used', String(cur.used)], ['In place when revealed', done + ' / 21'], ['Stars', starsText(0)]],
         actions: daily
-          ? [{ id: 'practice', label: 'Play practice', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
+          ? [{ id: 'practice', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
           : [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
       };
     }
@@ -576,7 +576,7 @@
     updateHud();
     render(null);
     UP.sfx('tap');
-    el.status.textContent = 'New practice waffle. 15 swaps left.';
+    el.status.textContent = 'New waffle. 15 swaps left.';
   }
   function start() {
     mode = 'practice';

@@ -28,8 +28,8 @@ export default function view() {
       <div class="stat"><span class="t-label">Win %</span><span class="stat__v t-num" data-winpct>0%</span></div>
     </div>
     <div class="hud__act wdl__act">
-      <button class="btn btn--ghost btn--sm" type="button" data-stats disabled>Stats</button>
-      <button class="btn btn--secondary btn--sm" type="button" data-share disabled>Share</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-stats disabled hidden>Stats</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-share disabled hidden>Share</button>
     </div>
   </div>
   <p class="wdl__caption" data-caption aria-hidden="true">Loading…</p>

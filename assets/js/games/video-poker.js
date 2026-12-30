@@ -347,7 +347,7 @@
       mount: el.overlay,
       kicker: 'Out of credits',
       title: 'Credits spent.',
-      text: 'You are out of practice credits. Reset to 200 and deal again.',
+      text: 'You are out of credits. Reset to 200 and deal again.',
       stats: [['Hands played', fn(st.stats.played)], ['Best win', fn(st.stats.best)]],
       actions: [{ id: 'reset', label: 'Reset credits', kind: 'primary' }]
     }).then(function (id) {

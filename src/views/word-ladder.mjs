@@ -11,7 +11,7 @@ export default function view() {
     </div>
   </div>
   <div class="wl-stage">
-    <p class="wl-label t-label" data-wl-label>Practice ladder</p>
+    <p class="wl-label t-label" data-wl-label>Word ladder</p>
     <div class="wl-ends"><span class="wl-end"><b data-wl-start>–</b><i>start</i></span><span class="wl-arrow" aria-hidden="true">→</span><span class="wl-end"><b data-wl-target>–</b><i>target</i></span></div>
     <ol class="wl-chain" data-wl-chain aria-label="Your ladder"></ol>
     <form class="wl-form" data-wl-form autocomplete="off">

@@ -6,9 +6,9 @@ export default {
   order: 11,
   name: 'Mini Crossword',
   tagline: 'Five by five. Ten clues. One coffee break.',
-  blurb: 'Fill a 5×5 crossword of ten interlocking answers. A fresh original puzzle every day, plus free practice grids.',
+  blurb: 'Fill a 5×5 crossword of ten interlocking answers. A fresh original puzzle every day, plus free extra grids.',
   intro:
-    'Mini Crossword is a compact five-by-five crossword: five answers across, five down, and every letter shared at a crossing. A new original puzzle goes live each day, with a practice grid whenever you want another. Type across or down, switch direction when a crossing needs it, and finish before the kettle boils.',
+    'Mini Crossword is a compact five-by-five crossword: five answers across, five down, and every letter shared at a crossing. A new original puzzle goes live each day, with a fresh grid whenever you want another. Type across or down, switch direction when a crossing needs it, and finish before the kettle boils.',
   howTo: [
     'Tap or click a square to start there. Type a letter to fill it and move along the current answer; the clue bar shows whether you are working across or down.',
     'Press Space, click the clue bar or tap the same square again to switch between the across and down answers at that square. Tab and Shift+Tab jump to the next or previous clue.',

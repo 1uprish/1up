@@ -13,7 +13,7 @@ export default function view() {
   </div>
   <div class="gbb-stage" data-stage>
     <div class="gbb-bar">
-      <span class="gbb-label t-label" data-puzzle>Practice</span>
+      <span class="gbb-label t-label" data-puzzle></span>
     </div>
     <div class="gbb-word is-empty" data-word role="img" aria-label="Current word: empty"><span class="gbb-word__ph">Tap or type letters</span></div>
     <div class="gbb-hive" data-hive role="group" aria-label="Honeycomb of seven letters"></div>

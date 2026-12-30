@@ -639,10 +639,10 @@
       var w = game.offsetWidth, h = game.offsetHeight;
       if (!w || !h) return;
       var vw = window.innerWidth, vh = window.innerHeight;
-      var side = vw >= 761 ? 300 : 0;
-      var room = Math.min((vw - side - 48) / w, (vh - 48) / h);
+      var side = vw >= 761 ? 616 : 0;
+      var room = Math.min((vw - side) / w, (vh - 48) / h);
       var cap = Math.max(1.2, Math.min(1.8, Math.min(vw / 1280, vh / 800)));
-      var scale = Math.max(1, Math.min(room, cap));
+      var scale = vw >= 761 ? Math.max(0.45, Math.min(room, cap)) : 1;
       panel.style.setProperty('--fs-scale', scale.toFixed(3));
     }
     doc.addEventListener('fullscreenchange', function () {
@@ -779,16 +779,13 @@
       var game = panel.querySelector(':scope > .game, :scope > [data-game]');
       if (!game) return;
       var slug = game.getAttribute('data-game');
-      if (slug === 'sudoku' || slug === 'killer-sudoku') return;
       var hud = game.querySelector('.hud');
       var stats = game.querySelector('.hud__stats') || game.querySelector('.go-meta');
       if (!stats) return;
-      var extra = slug === 'nonogram' ? game.querySelector('.ng-pick') : slug === 'flow-free' ? game.querySelector('.ff-seg') : null;
       var wrap = doc.createElement('div');
       wrap.className = 'panel-metrics ' + game.className;
       var inner = doc.createElement('div');
       inner.className = 'panel-metrics__hud' + (hud ? ' ' + hud.className : '');
-      if (extra) inner.appendChild(extra);
       inner.appendChild(stats);
       wrap.appendChild(inner);
       panel.appendChild(wrap);
@@ -797,20 +794,7 @@
     else window.addEventListener('load', function () { setTimeout(pinMetrics, 0); });
   })();
 
-  (function () {
-    var sel = '.status,[class*="status"],[class*="msg"],[class*="-hint"],[class*="__hint"],.waffle-note,.ad-ptip,.wsr-note,.td-info__txt,.go-foot,.an-label,.wl-label,.gg-label,.sp-target__note';
-    function clean() {
-      var p = $('[data-game-panel]');
-      if (p) $$(sel, p).forEach(function (e) { e.style.display = 'none'; });
-    }
-    clean();
-    window.addEventListener('load', clean);
-  })();
+  (function(){var s='.status,[class*="status"],[class*="msg"],[class*="-hint"],[class*="__hint"],.waffle-note,.ad-ptip,.wsr-note,.td-info__txt,.go-foot,.an-label,.wl-label,.gg-label,.sp-target__note';function c(){var p=$('[data-game-panel]');if(p)$$(s,p).forEach(function(e){e.style.display='none'})}c();addEventListener('load',c)})();
 
-  /* ---------- game page: fit the play area to the rest of the first screen ---------- */
-  (function () {
-    var p = $('.play'); if (!p) return;
-    function fit() { p.style.minHeight = Math.max(0, Math.round(innerHeight - p.getBoundingClientRect().top - (scrollY || 0))) + 'px'; }
-    fit(); addEventListener('resize', fit); addEventListener('load', fit);
-  })();
+  (function(){var p=$('.play'),g=$('[data-game-panel]');if(!p)return;function f(){p.style.minHeight=Math.max(0,Math.round(innerHeight-p.getBoundingClientRect().top-(scrollY||0)))+'px';if(!g)return;if(!doc.fullscreenElement&&matchMedia('(min-width:900px)').matches){var t=g.getBoundingClientRect().top+(scrollY||0);g.style.height=Math.max(360,Math.round(innerHeight-t))+'px'}else g.style.removeProperty('height')}f();addEventListener('resize',f);addEventListener('load',f);doc.addEventListener('fullscreenchange',f)})();
 })();

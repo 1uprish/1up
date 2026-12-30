@@ -227,7 +227,7 @@
       ],
       actions: [
         { id: 'again', label: 'Try again', kind: 'primary' },
-        { id: 'home', label: 'Home row practice', kind: 'secondary' }
+        { id: 'home', label: 'Home row drill', kind: 'secondary' }
       ]
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -379,7 +379,7 @@
     if (mode === 'speed') resetSpeed(false);
     else { streak = 0; newPhrase(); }
     if (focus) focusStage();
-    el.status.textContent = mode === 'speed' ? 'Speed drill. Press A to start.' : 'Home row practice. Type the phrase.';
+    el.status.textContent = mode === 'speed' ? 'Speed drill. Press A to start.' : 'Home row drill. Type the phrase.';
   }
   function renderMode() {
     var i, on;

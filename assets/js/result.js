@@ -726,3 +726,138 @@
     }, 500);
   });
 })();
+
+/* Game pages: replace difficulty button groups with a bottom-left dropdown */
+(function () {
+  'use strict';
+  var DIFF = {
+    'sudoku': '.gsu__tabs',
+    'killer-sudoku': '.gki__tabs',
+    'checkers': '[data-levels]',
+    'chess': '[data-levels]',
+    'connect-four': '[data-levels]',
+    'dots-and-boxes': '[data-levels]',
+    'othello': '[data-levels]',
+    'tic-tac-toe': '[data-levels]',
+    'backgammon': '.bg-seg',
+    'battleship': '.bs-seg',
+    'gomoku': '.gk-levels',
+    'wall-go': '.go-seg--lvl',
+    'air-hockey': '.ah-seg',
+    'table-tennis': '.tt-seg',
+    'lights-out': '.lo-modes',
+    'minesweeper': '.ms-modes',
+    'word-tiles': '.timed-modes',
+    'typing-race': '.tr-seg'
+  };
+  function injectStyle() {
+    if (document.getElementById('panel-difficulty-style')) return;
+    var st = document.createElement('style');
+    st.id = 'panel-difficulty-style';
+    st.textContent =
+      '.panel-difficulty{position:absolute;left:16px;bottom:10px;z-index:7;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none}' +
+      '.panel-difficulty>label{font-size:.625rem;line-height:1.2;letter-spacing:.06em;color:var(--ui-text-4);text-transform:uppercase;pointer-events:none}' +
+      '.panel-difficulty select{pointer-events:auto;height:22px;width:auto;min-width:0;max-width:220px;padding:0 14px 0 0;font-family:var(--font-mono);font-size:.8125rem;font-weight:600;line-height:1.1;color:var(--ui-text);background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'10\' height=\'10\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23888888\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E");background-position:right 2px center;background-size:9px 9px;background-repeat:no-repeat;border:0;border-radius:4px;cursor:pointer;-webkit-appearance:none;appearance:none;field-sizing:content}' +
+      '.panel-difficulty select:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}' +
+      '@media (max-width:899px){.panel-difficulty{position:relative;left:auto;bottom:auto;margin:8px 16px 0;pointer-events:auto}}';
+    document.head.appendChild(st);
+  }
+  function enhance() {
+    var panel = document.querySelector('[data-game-panel]');
+    if (!panel || panel.querySelector('.panel-difficulty')) return;
+    var root = panel.querySelector(':scope > .game, :scope > [data-game]');
+    if (!root) return;
+    var slug = root.getAttribute('data-game');
+    var selector = DIFF[slug];
+    if (!selector) return;
+    var group = panel.querySelector(selector);
+    if (!group) return;
+    var btns = Array.prototype.slice.call(group.querySelectorAll('button'));
+    if (!btns.length) return;
+    injectStyle();
+    var wrap = document.createElement('div');
+    wrap.className = 'panel-difficulty';
+    var lab = document.createElement('label');
+    lab.className = 't-label';
+    lab.setAttribute('for', 'panel-difficulty-select');
+    lab.textContent = 'Difficulty';
+    var sel = document.createElement('select');
+    sel.id = 'panel-difficulty-select';
+    sel.className = 'panel-difficulty__sel';
+    sel.setAttribute('aria-label', 'Difficulty');
+    btns.forEach(function (b, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      sel.appendChild(o);
+    });
+    function activeIndex() {
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i].getAttribute('aria-pressed') === 'true' || btns[i].classList.contains('is-on')) return i;
+      }
+      return 0;
+    }
+    function sync() { sel.value = String(activeIndex()); }
+    sync();
+    group.style.setProperty('display', 'none', 'important');
+    wrap.appendChild(lab);
+    wrap.appendChild(sel);
+    panel.appendChild(wrap);
+    sel.addEventListener('change', function () {
+      var b = btns[Number(sel.value)];
+      if (!b || b.disabled) { sync(); return; }
+      b.click();
+      sync();
+    });
+    try {
+      new MutationObserver(sync).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'class'] });
+    } catch (e) {}
+    setTimeout(sync, 120);
+  }
+  window.addEventListener('load', function () {
+    setTimeout(enhance, 20);
+    requestAnimationFrame(enhance);
+  });
+})();
+
+/* Sudoku / Killer Sudoku: keep the board square inside the desktop panel and clear of the tabs + keypad */
+(function () {
+  function fitGrid() {
+    var panel = document.querySelector('[data-game-panel]');
+    if (!panel) return;
+    var root = panel.querySelector(':scope > .game, :scope > [data-game]');
+    if (!root) return;
+    var slug = root.getAttribute('data-game');
+    if (slug !== 'sudoku' && slug !== 'killer-sudoku') return;
+    if (!window.matchMedia || !matchMedia('(min-width:900px)').matches) {
+      root.style.removeProperty('--board-fit');
+      return;
+    }
+    var w = root.clientWidth, h = root.clientHeight;
+    if (!w || !h) return;
+    var size = Math.floor(Math.min(514, h - 92, w - 220 - 24 - 32));
+    size = Math.max(200, size);
+    root.style.setProperty('--board-fit', size + 'px');
+  }
+  window.addEventListener('load', function () { requestAnimationFrame(fitGrid); setTimeout(fitGrid, 80); });
+  window.addEventListener('resize', fitGrid);
+  document.addEventListener('fullscreenchange', fitGrid);
+})();
+
+/* Game pages: one consistent UI font family and size for all game-box chrome and controls */
+(function () {
+  'use strict';
+  function inject() {
+    if (document.getElementById('game-ui-typography')) return;
+    if (document.body.getAttribute('data-page') !== 'game' && !document.querySelector('[data-game-panel]')) return;
+    var st = document.createElement('style');
+    st.id = 'game-ui-typography';
+    st.textContent =
+      'body[data-page=game] .game__panel,body[data-page=game] .game__panel *{font-family:var(--font-mono)!important}' +
+      'body[data-page=game] .game__panel .panel-metrics *,body[data-page=game] .game__panel .panel-metrics .stat>.t-label,body[data-page=game] .game__panel .panel-difficulty *,body[data-page=game] .game__panel .panel-difficulty>label,body[data-page=game] .game__panel .hud *,body[data-page=game] .game__panel .hud__stats *,body[data-page=game] .game__panel .hud__act *,body[data-page=game] .game__panel .btn,body[data-page=game] .game__panel select,body[data-page=game] .game__panel .t-label{font-size:.8125rem!important;line-height:1.2!important;letter-spacing:0!important;font-weight:600!important}' +
+      'body[data-page=game] .game__panel .t-label{letter-spacing:.02em!important;text-transform:uppercase}';
+    document.head.appendChild(st);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
+})();

@@ -122,7 +122,7 @@
     var s = cur();
     el.steps.textContent = String(s.chain.length - 1); el.hints.textContent = String(s.hints); el.time.textContent = fmt(elapsed()); el.best.textContent = stats.best === null ? '\u2013' : stats.best + ' step' + (stats.best === 1 ? '' : 's');
     el.modes.forEach(function (b) { var on = b.getAttribute('data-wl-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · change one letter per step' : 'Practice · change one letter per step';
+    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · change one letter per step' : 'Change one letter per step';
     el.start.textContent = s.start; el.target.textContent = s.target;
     var hintsLeft = Math.max(0, HINT_MAX - (s.hints || 0));
     el.input.disabled = s.done || !ready; el.add.disabled = s.done || !ready; el.hint.disabled = s.done || !ready || hintsLeft <= 0; el.restart.disabled = !s.started && s.chain.length === 1 && !s.done;
@@ -165,7 +165,7 @@
     if (S.mode === 'daily' && statsDay !== todayDay()) { statsDay = todayDay(); store.set('statsDay', statsDay); }
     save(); paint(); UP.sfx('win'); setMsg('Ladder complete in ' + steps + ' step' + (steps === 1 ? '' : 's') + '.');
     var secs = fmt(s.elapsed), path = bfs(s.start, s.target);
-    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Practice', title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '. Shortest possible: ' + (path ? path.length - 1 : '?') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', secs]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New ladder', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
+    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Word ladder', title: 'Ladder complete.', text: s.start + ' to ' + s.target + ' in ' + steps + ' steps with ' + s.hints + ' hint' + (s.hints === 1 ? '' : 's') + '. Shortest possible: ' + (path ? path.length - 1 : '?') + '.', stats: [['Steps', String(steps)], ['Shortest', path ? String(path.length - 1) : '?'], ['Hints', String(s.hints)], ['Time', secs]], actions: [{ id: 'again', label: S.mode === 'daily' ? 'Play practice' : 'New ladder', kind: 'primary' }, { id: 'close', label: 'View ladder', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else { s.dismissed = true; save(); el.overlay.replaceChildren(); } });
   }
   function hint() {
     if (!ready) return; var s = cur(); if (s.done) return;

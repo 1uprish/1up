@@ -29,8 +29,8 @@ export default function view() {
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>
     </div>
     <div class="hud__act qdl__act">
-      <button class="btn btn--ghost btn--sm" type="button" data-new aria-label="Play a practice round" disabled>Practice</button>
-      <button class="btn btn--secondary btn--sm" type="button" data-share disabled>Share</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-new aria-label="Start a new round" disabled>New</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-share disabled hidden>Share</button>
     </div>
   </div>
   <p class="qdl__caption" data-caption aria-hidden="true">Loading…</p>

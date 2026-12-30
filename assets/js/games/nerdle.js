@@ -306,7 +306,7 @@
     el.streak.textContent = String(stats.streak);
     el.winpct.textContent = pct() + '%';
     var daily = mode === 'daily';
-    el.cap.textContent = daily ? 'Daily #' + puzzleNo() : 'Practice';
+    el.cap.textContent = daily ? 'Daily #' + puzzleNo() : 'Equation';
     el.capR.textContent = daily ? '6 guesses' : 'Free play';
     el.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
     el.fresh.hidden = daily;
@@ -369,7 +369,7 @@
     else if (st.over) el.status.textContent = 'Out of guesses. The equation was ' + eq + '.';
     else {
       var left = MAX - cur.guesses.length;
-      el.status.textContent = (mode === 'daily' ? 'Daily puzzle ' + puzzleNo() + '. ' : 'Practice equation. ') + left + (left === 1 ? ' guess' : ' guesses') + ' left.';
+      el.status.textContent = (mode === 'daily' ? 'Daily puzzle ' + puzzleNo() + '. ' : 'Equation. ') + left + (left === 1 ? ' guess' : ' guesses') + ' left.';
     }
   }
 
@@ -381,7 +381,7 @@
   }
   function shareText() {
     var st = statusOf(cur);
-    var head = mode === 'daily' ? 'Nerdle #' + puzzleNo() : 'Nerdle Practice';
+    var head = mode === 'daily' ? 'Nerdle #' + puzzleNo() : 'Nerdle';
     var lines = cur.guesses.map(function (g) {
       return scoreGuess(g, cur.answer).map(function (x) { return EMO[x]; }).join('');
     });
@@ -435,17 +435,17 @@
         ],
         actions: [
           { id: 'share', label: 'Share result', kind: 'primary' },
-          { id: 'practice', label: 'Play practice', kind: 'secondary' }
+          { id: 'practice', label: 'New equation', kind: 'secondary' }
         ]
       };
     } else {
       opts = {
-        kicker: 'Practice',
+        kicker: 'Nerdle',
         title: st.won ? (n === 1 ? 'One and done.' : 'Solved in ' + n + '.') : 'Out of guesses.',
         text: 'The equation was ' + eq + '.',
         stats: [
           ['Guesses used', n + ' of 6'],
-          ['Practice solved', String(stats.practice)]
+          ['Puzzles solved', String(stats.practice)]
         ],
         actions: [
           { id: 'new', label: 'New equation', kind: 'primary' },
@@ -568,7 +568,7 @@
     render(false);
     UP.sfx('tap');
     el.msg.textContent = '';
-    el.status.textContent = 'New practice equation. 6 guesses left.';
+    el.status.textContent = 'New equation. 6 guesses left.';
   }
   function start() {
     mode = 'practice';

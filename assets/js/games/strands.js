@@ -269,7 +269,7 @@
     el.best.textContent = stats.best ? UP.fmt.time(stats.best) : '–';
     el.streak.textContent = String(stats.streak);
     el.time.textContent = UP.fmt.time(Math.floor(elapsedMs() / 1000));
-    el.puzzle.textContent = 'Practice';
+    el.puzzle.textContent = '';
     el.theme.textContent = p.theme;
     el.modes.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); });
     root.setAttribute('data-mode', state.mode);
@@ -400,7 +400,7 @@
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
-      kicker: (isDaily ? 'Daily · ' + dateLabel(new Date()) : 'Practice · ' + (s.idx + 1) + ' of ' + puzzles.length) + ' · ' + p.theme,
+      kicker: (isDaily ? 'Daily · ' + dateLabel(new Date()) : 'Puzzle · ' + (s.idx + 1) + ' of ' + puzzles.length) + ' · ' + p.theme,
       title: 'All ' + total + ' theme words found.',
       text: 'The spangram was ' + p.spangram + '. ' + (newBest ? 'New best time.' : 'Best time: ' + UP.fmt.time(stats.best) + '.'),
       stats: [

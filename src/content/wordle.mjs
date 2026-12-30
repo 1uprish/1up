@@ -6,7 +6,7 @@ export default {
   order: 3,
   name: 'Wordle',
   tagline: 'Five letters, six guesses, one shared puzzle a day.',
-  blurb: 'Guess the five-letter word in six tries. Fresh words every round and unlimited practice.',
+  blurb: 'Guess the five-letter word in six tries. Fresh words every round and unlimited play.',
   intro:
     'Wordle is the five-letter deduction game: every guess is scored letter by letter against a hidden word. Green marks the right letter in the right place, amber marks a letter that belongs somewhere else, and grey rules a letter out. You have six guesses, and each new round serves a fresh word.',
   howTo: [

@@ -465,3 +465,57 @@
 /* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
 .gsu{--gsu-cell:#f7f5ee; --gsu-rule:#bbb6a7; --gsu-key:#f7f5ee; --gsu-key-edge:#bbb6a7;}
 .dark .gsu{--gsu-cell:#272620; --gsu-rule:#46443b; --gsu-key:#272620; --gsu-key-edge:#46443b;}
+
+@media (min-width: 761px) {
+  body[data-page=game] .game__panel:fullscreen > .gsu:not(.panel-metrics) { position: relative !important; inset: auto !important; width: 1000px !important; max-width: none !important; height: 640px !important; margin: 0 !important; }
+}
+
+/* Responsive desktop layout: tabs top-centre, board + 3x3 keypad centered as one group, never overlapping */
+@media (min-width: 900px) {
+  .game__panel > .gsu:not(.panel-difficulty) {
+    position: absolute;
+    inset: 16px;
+    display: grid;
+    grid-template-columns: auto 220px;
+    grid-template-rows: 1fr;
+    column-gap: 24px;
+    justify-content: center;
+    align-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    padding: 40px 0 52px;
+  }
+  .game__panel > .gsu:not(.panel-difficulty) .gsu__hud { display: none; }
+  .game__panel > .gsu:not(.panel-difficulty) .gsu__board {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    width: var(--board-fit, 514px);
+    max-width: 100%;
+    margin: 0;
+    transform: none;
+  }
+  .game__panel > .gsu:not(.panel-difficulty) .gsu__ctrl {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    width: 220px;
+    min-width: 0;
+    margin: 0;
+    transform: none;
+  }
+  .game__panel > .gsu:not(.panel-difficulty) .gsu__pad {
+    width: 220px;
+    max-width: 220px;
+    margin: 0;
+  }
+}

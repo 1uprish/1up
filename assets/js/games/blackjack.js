@@ -413,7 +413,7 @@
       mount: el.overlay,
       kicker: 'Out of credits',
       title: 'Bankroll empty.',
-      text: 'You are out of practice credits. Reset to 1,000 and deal again.',
+      text: 'You are out of credits. Reset to 1,000 and deal again.',
       stats: [['Hands played', fn(st.stats.played)], ['Hands won', fn(st.stats.won)]],
       actions: [{ id: 'reset', label: 'Reset bankroll', kind: 'primary' }]
     }).then(function (id) {

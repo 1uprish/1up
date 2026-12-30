@@ -21,7 +21,7 @@
     slots: root.querySelector('[data-slots]'),
     tiles: root.querySelector('[data-tiles]'),
     overlay: root.querySelector('[data-overlay]'),
-    modes: root.querySelector('[data-modes]'),
+    modes: root.querySelector('[data-size-select]'),
     moves: root.querySelector('[data-moves]'),
     time: root.querySelector('[data-time]'),
     best: root.querySelector('[data-best]'),
@@ -150,10 +150,7 @@
     el.moves.textContent = UP.fmt.num(moves);
     paintTime();
     el.best.textContent = b ? UP.fmt.num(b) : '–';
-    for (var k = 0; k < SIZES.length; k++) {
-      var btn = el.modes.querySelector('[data-size="' + SIZES[k] + '"]');
-      if (btn) btn.setAttribute('aria-pressed', SIZES[k] === size ? 'true' : 'false');
-    }
+    if (el.modes) el.modes.value = String(size);
     if (bump) {
       el.moves.classList.remove('is-bump');
       void el.moves.offsetWidth;
@@ -301,11 +298,9 @@
     moveTile(Number(t.dataset.v));
   });
 
-  el.modes.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-size]') : null;
-    if (!b) return;
-    var n = Number(b.dataset.size);
-    if (n === size) return;
+  el.modes.addEventListener('change', function () {
+    var n = Number(el.modes.value);
+    if (n === size || SIZES.indexOf(n) < 0) return;
     shuffle(n, true);
   });
   el.shuffle.addEventListener('click', function () { shuffle(size, true); });
