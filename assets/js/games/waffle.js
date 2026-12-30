@@ -15,10 +15,8 @@
      the remaining needs; extras stay grey.
    - Out of swaps: after the 15th swap without a solve, the player may keep swapping to finish with
      no stars or reveal the six words (official "no stars this time, but you can continue").
-   - Daily: deterministic from the local date (#1 = 1 Jan 2026) over 40 curated interlocking waffles
-     (assets/data/waffle.json). Practice: random waffle with a fresh scramble, never repeating the
-     previous or daily one. Daily stats (played, wins, streak, 0-5 star distribution, best swaps)
-     count once per day; Practice keeps its own solved tally. Progress survives reloads. */
+   - A random curated interlocking waffle with a fresh scramble, never repeating the previous one.
+     Solved waffles are counted; progress survives reloads. */
 (function () {
   'use strict';
 
@@ -28,7 +26,7 @@
   var store = UP.store('waffle');
 
   var DATA_URL = '/assets/data/waffle.json';
-  var MAX_SWAPS = 15, MAX_STARS = 5, DAY0 = Date.UTC(2026, 0, 1) / 86400000;
+  var MAX_SWAPS = 15, MAX_STARS = 5;
   var MARK = ['✕', '↔', '✓'];
   var CLS = ['is-no', 'is-near', 'is-ok'];
   var STATE_TXT = ['not needed here', 'needed elsewhere in a word here', 'in place'];
@@ -80,26 +78,9 @@
   var tiles = [];
   var resultToken = 0, endTimer = 0;
   var stats = cleanStats(store.get('stats', null));
-  var statsDay = Number(store.get('statsDay', -1));
-  if (!isFinite(statsDay)) statsDay = -1;
 
   /* ---------- pure helpers ---------- */
-  function today() {
-    var d = new Date();
-    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  }
-  function puzzleNo() { return today() - DAY0 + 1; }
   function sortStr(s) { return s.split('').sort().join(''); }
-  function hash32(n) {
-    n = n | 0;
-    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-    n ^= n >>> 16;
-    return n >>> 0;
-  }
-  function dailyIndexFor(day) {
-    return UP.daily.pick(puzzles.length, 'waffle', day - DAY0);
-  }
   /* 2 = green (in place), 1 = yellow (needed elsewhere in a word through this tile), 0 = grey. */
   function computeMarks(arr, sol) {
     var out = new Array(21), yellow = new Array(21), k, i;
@@ -204,7 +185,7 @@
   function clone(s) {
     return { day: s.day, idx: s.idx, board: s.board, start: s.start, left: s.left, used: s.used, status: s.status, share: s.share };
   }
-  function validState(s, daily) {
+  function validState(s) {
     if (!s || typeof s !== 'object') return false;
     if (typeof s.idx !== 'number' || s.idx % 1 !== 0 || s.idx < 0 || s.idx >= puzzles.length) return false;
     if (typeof s.board !== 'string' || !/^[a-z]{21}$/.test(s.board)) return false;
@@ -214,7 +195,6 @@
     if (['playing', 'won', 'out', 'revealed'].indexOf(s.status) === -1) return false;
     var sol = puzzles[s.idx].sol;
     if (sortStr(s.board) !== sortStr(sol) || sortStr(s.start) !== sortStr(sol)) return false;
-    if (daily && s.day !== today()) return false;
     return true;
   }
   function normalize(s) {
@@ -230,20 +210,11 @@
   function save() {
     if (!cur) return;
     var rec = { idx: cur.idx, board: cur.board, start: cur.start, left: cur.left, used: cur.used, status: cur.status, share: cur.share };
-    if (mode === 'daily') { rec.day = cur.day; store.set('daily', rec); }
-    else { store.set('practice', rec); store.set('last', cur.idx); }
-  }
-  function loadDaily() {
-    var saved = store.get('daily', null);
-    if (validState(saved, true)) return normalize(saved);
-    var idx = dailyIndexFor(today()), pz = puzzles[idx];
-    var st = { day: today(), idx: idx, board: pz.scr, start: pz.scr, left: MAX_SWAPS, used: 0, status: 'playing', share: '' };
-    store.set('daily', st);
-    return clone(st);
+    store.set('practice', rec); store.set('last', cur.idx);
   }
   function freshPractice() {
-    var dIdx = dailyIndexFor(today()), last = store.get('last', -1), n = puzzles.length, pool = [], i;
-    for (i = 0; i < n; i++) if (i !== last && i !== dIdx) pool.push(i);
+    var last = store.get('last', -1), n = puzzles.length, pool = [], i;
+    for (i = 0; i < n; i++) if (i !== last) pool.push(i);
     if (!pool.length) for (i = 0; i < n; i++) pool.push(i);
     var idx = pool[Math.floor(Math.random() * pool.length)];
     var sol = puzzles[idx].sol, scr = makeScramble(sol);
@@ -254,42 +225,9 @@
   }
   function loadPractice() {
     var saved = store.get('practice', null);
-    if (validState(saved, false)) return normalize(saved);
+    if (validState(saved)) return normalize(saved);
     return freshPractice();
   }
-  function recordDaily(won, stars, used) {
-    var day = today();
-    if (statsDay === day) {
-      if (!won || stats.dayWon !== false) return;
-      // Upgrade an out-of-swaps loss to a zero-star win if the player keeps trying and solves.
-      stats.wins++;
-      stats.streak = (stats.prevStreak || 0) + 1;
-      if (stats.streak > stats.max) stats.max = stats.streak;
-      if (stats.stars[0] > 0) stats.stars[0]--;
-      stats.stars[stars]++;
-      stats.dayWon = true;
-      store.set('stats', stats);
-      return;
-    }
-    statsDay = day;
-    store.set('statsDay', statsDay);
-    stats.played++;
-    if (won) {
-      stats.wins++;
-      stats.streak++;
-      if (stats.streak > stats.max) stats.max = stats.streak;
-      stats.stars[stars]++;
-      if (stars > 0 && (stats.best === null || used < stats.best)) stats.best = used;
-      stats.dayWon = true;
-    } else {
-      stats.prevStreak = stats.streak;
-      stats.streak = 0;
-      stats.stars[0]++;
-      stats.dayWon = false;
-    }
-    store.set('stats', stats);
-  }
-
   /* ---------- rendering ---------- */
   function overlayOpen() { return el.overlay.childElementCount > 0; }
   function locked() { return !!cur && (cur.status === 'won' || cur.status === 'revealed'); }
@@ -307,13 +245,11 @@
   }
   function updateHud() {
     if (!cur) return;
-    var daily = mode === 'daily';
     el.left.textContent = String(cur.left);
     el.streak.textContent = String(stats.streak);
-    el.cap.textContent = daily ? 'Daily #' + puzzleNo() : '';
-    el.best.textContent = 'Best · ' + (stats.best === null ? '–' : stats.best + ' swaps');
-    el.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
-    el.fresh.hidden = daily;
+    el.cap.textContent = '';
+    el.best.textContent = stats.best === null ? '–' : stats.best + ' swaps';
+    el.fresh.hidden = false;
     el.share.hidden = !(cur.status === 'won' || cur.status === 'revealed');
     el.reveal.hidden = cur.status !== 'out';
     el.reset.disabled = cur.status === 'playing' && cur.used === 0 && sel < 0 && cur.board === cur.start;
@@ -354,7 +290,7 @@
     el.overlay.replaceChildren();
   }
   function shareText() {
-    var head = mode === 'daily' ? 'Waffle #' + puzzleNo() : 'Waffle';
+    var head = 'Waffle';
     var stars = starsOf(cur);
     var result;
     if (cur.status === 'won') result = 'solved in ' + cur.used + ' swaps · ' + (stars > 0 ? stars + '/5 ★' : 'no stars');
@@ -404,38 +340,32 @@
   }
   function showEnd() {
     if (!cur || cur.status === 'playing' || overlayOpen()) return;
-    var daily = mode === 'daily', st = cur.status, stars = starsOf(cur);
-    var kicker = daily ? 'Daily #' + puzzleNo() : 'Waffle', opts;
+    var st = cur.status, stars = starsOf(cur);
+    var opts;
     if (st === 'out') {
       var c = counts();
       opts = {
-        kicker: kicker, title: 'Out of swaps.',
+        kicker: 'Waffle', title: 'Out of swaps.',
         text: 'No stars this time. Keep swapping to finish the waffle without stars, or reveal the six words.',
         stats: [['Swaps used', String(cur.used)], ['Tiles in place', c.ok + ' / 21']],
         actions: [{ id: 'keep', label: 'Keep trying', kind: 'primary' }, { id: 'reveal', label: 'Show solution', kind: 'secondary' }]
       };
     } else if (st === 'won') {
       opts = {
-        kicker: kicker,
+        kicker: 'Waffle',
         title: stars === MAX_STARS ? 'Five stars.' : stars > 0 ? stars + (stars === 1 ? ' star' : ' stars') + ' for solving.' : 'Solved, no stars.',
         text: wordsText(),
-        stats: daily
-          ? [['Swaps used', String(cur.used)], ['Stars', starsText(stars)], ['Streak', String(stats.streak)]]
-          : [['Swaps used', String(cur.used)], ['Stars', starsText(stars)], ['Solved', String(stats.practice)]],
-        actions: daily
-          ? [{ id: 'share', label: 'Share result', kind: 'primary' }, { id: 'practice', label: 'New puzzle', kind: 'secondary' }]
-          : [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
+        stats: [['Swaps used', String(cur.used)], ['Stars', starsText(stars)], ['Solved', String(stats.practice)]],
+        actions: [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
       };
     } else {
       var sm = (cur.share || '').split(''), done = 0;
       for (var i = 0; i < sm.length; i++) if (sm[i] === '2') done++;
       opts = {
-        kicker: kicker, title: 'The finished waffle.',
+        kicker: 'Waffle', title: 'The finished waffle.',
         text: wordsText(),
         stats: [['Swaps used', String(cur.used)], ['In place when revealed', done + ' / 21'], ['Stars', starsText(0)]],
-        actions: daily
-          ? [{ id: 'practice', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
-          : [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
+        actions: [{ id: 'new', label: 'New puzzle', kind: 'primary' }, { id: 'share', label: 'Share result', kind: 'secondary' }]
       };
     }
     var tok = ++resultToken;
@@ -445,7 +375,6 @@
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
       if (id === 'share') { doShare(); updateHud(); render(null); }
-      else if (id === 'practice') setMode('practice');
       else if (id === 'new') newPractice();
       else if (id === 'reveal') revealSolution();
       else if (id === 'keep') {
@@ -489,8 +418,7 @@
       cur.status = 'won';
       cur.share = computeMarks(pz.sol, pz.sol).join('');
       save();
-      if (mode === 'daily') recordDaily(true, starsOf(cur), cur.used);
-      else { stats.practice++; store.set('stats', stats); }
+      stats.practice++; store.set('stats', stats);
       updateHud();
       render([a, b]);
       UP.sfx('win');
@@ -502,7 +430,6 @@
       cur.status = 'out';
       cur.share = computeMarks(cur.board, pz.sol).join('');
       save();
-      if (mode === 'daily') recordDaily(false, 0, cur.used);
       updateHud();
       render([a, b]);
       UP.sfx('lose');
@@ -533,24 +460,6 @@
       el.status.textContent = 'Selection cleared.';
     } else swap(sel, k);
   }
-  function refreshDaily() {
-    if (!ready || mode !== 'daily' || !cur || cur.day === today()) return;
-    clearResult(); sel = -1; cur = loadDaily(); updateHud(); render(null); announce(); if (cur.status !== 'playing') showEnd();
-  }
-  function setMode(m) {
-    if (!ready || (m !== 'daily' && m !== 'practice')) return;
-    if (m === mode && cur) { if (m === 'daily') refreshDaily(); return; }
-    clearResult();
-    sel = -1;
-    mode = m;
-    store.set('mode', mode);
-    cur = mode === 'daily' ? loadDaily() : loadPractice();
-    updateHud();
-    render(null);
-    UP.sfx('tap');
-    announce();
-    if (cur.status !== 'playing') showEnd();
-  }
   function resetPuzzle() {
     if (!ready || !cur) return;
     clearResult();
@@ -569,7 +478,6 @@
   }
   function newPractice() {
     if (!ready) return;
-    if (mode !== 'practice') { setMode('practice'); return; }
     clearResult();
     sel = -1;
     cur = freshPractice();
@@ -579,7 +487,6 @@
     el.status.textContent = 'New waffle. 15 swaps left.';
   }
   function start() {
-    mode = 'practice';
     cur = loadPractice();
     updateHud();
     render(null);
@@ -668,11 +575,6 @@
   window.addEventListener('pointerup', function (e) { endDrag(e, false); });
   window.addEventListener('pointercancel', function (e) { endDrag(e, true); });
 
-  el.modes.forEach(function (b) {
-    bindPress(b, function () { setMode(b.getAttribute('data-mode')); });
-  });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDaily(); });
-  window.addEventListener('focus', refreshDaily);
   bindPress(el.reset, function () { resetPuzzle(); });
   bindPress(el.fresh, function () { newPractice(); });
   bindPress(el.share, function () { if (cur && (cur.status === 'won' || cur.status === 'revealed') && !overlayOpen()) showEnd(); });

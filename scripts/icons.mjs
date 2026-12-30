@@ -100,7 +100,7 @@ const ogHtml = `<!doctype html><html><head><style>${fontFaces()}
   </div>
   <div class="tag">Shelf N · Live</div>
   <h1>Play anything.<br>Install nothing<span>.</span></h1>
-  <p class="sub">2048, Daily Word, Wall Go, Solitaire and the rest of the classics, rebuilt to open in a blink and keep working with no Wi-Fi.</p>
+  <p class="sub">2048, Wordle, Wall Go, Solitaire and the rest of the classics, rebuilt to open in a blink and keep working with no Wi-Fi.</p>
   <div class="panel"><div class="board">${board}</div></div>
   <div class="foot"><span><i></i>No accounts</span><span><i></i>No trackers</span><span><i></i>Works offline</span></div>
   <div class="strip"></div>

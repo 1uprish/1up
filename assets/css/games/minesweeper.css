@@ -346,14 +346,14 @@
 }
 
 /* Keep Flag/action buttons in the top-right corner so the mode tabs sit at the same 20px gap from the board as 15-Puzzle */
-body[data-page=game] .game__panel > .g-minesweeper:not(.panel-metrics) > .hud {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  margin: 0;
-  z-index: 5;
-}
 @media (min-width: 900px) {
+  body[data-page=game] .game__panel > .g-minesweeper:not(.panel-metrics) > .hud {
+    position: absolute;
+    top: 8px;
+    right: 16px;
+    margin: 0;
+    z-index: 5;
+  }
   .g-minesweeper .ms-top { margin-bottom: 20px; }
 }
 
@@ -414,4 +414,13 @@ body[data-page=game] .game__panel > .g-minesweeper:not(.panel-metrics) > .hud {
 @media (hover: hover) and (pointer: fine) {
   .g-minesweeper .hud__stats .ms-mode:hover { color: var(--ui-text-3); background: transparent; }
   .g-minesweeper .hud__stats .ms-mode:hover .ms-mode__n { color: var(--ui-text); }
+}
+
+/* Desktop: difficulty sits before Mines in the top-left metrics row */
+@media (min-width: 900px) {
+  body[data-page=game] .game__panel > .panel-difficulty--minesweeper {
+    top: 8px;
+    bottom: auto;
+    left: 16px;
+  }
 }

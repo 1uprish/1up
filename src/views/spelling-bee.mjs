@@ -18,9 +18,9 @@ export default function view() {
     <div class="gbb-word is-empty" data-word role="img" aria-label="Current word: empty"><span class="gbb-word__ph">Tap or type letters</span></div>
     <div class="gbb-hive" data-hive role="group" aria-label="Honeycomb of seven letters"></div>
     <div class="gbb-ctrl">
-      <button class="gbb-ibtn" type="button" data-del aria-label="Delete last letter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6H9.5L4 12l5.5 6H20Z"/><path d="m12 10 4 4"/><path d="m16 10-4 4"/></svg></button>
-      <button class="gbb-sbtn" type="button" data-shuffle aria-label="Shuffle outer letters"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 3.8c1.1 1.6 2.3 2.6 4.3 2.6H21"/><path d="m18 13 3 3-3 3"/><path d="M3 17h3.5c1.3 0 2.2-.4 3-1.2"/><path d="M14 8.2c.8-.8 1.7-1.2 2.5-1.2H21"/><path d="m18 4 3 3-3 3"/></svg><span>Shuffle</span></button>
-      <button class="btn btn--ghost btn--sm gbb-clearbtn" type="button" data-clear aria-label="Clear word">Clear</button>
+      <button class="gbb-sbtn" type="button" data-del aria-label="Erase last letter">Erase</button>
+      <button class="gbb-sbtn" type="button" data-shuffle aria-label="Shuffle outer letters">Shuffle</button>
+      <button class="gbb-sbtn gbb-clearbtn" type="button" data-clear aria-label="Clear word">Clear</button>
       <button class="btn btn--primary gbb-enter" type="button" data-enter aria-label="Submit word">Enter</button>
     </div>
     <p class="gbb-msg" data-msg aria-hidden="true"></p>

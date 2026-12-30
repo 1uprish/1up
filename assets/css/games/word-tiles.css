@@ -212,3 +212,56 @@
   .wt-tile.is-used { scale: 1; }
   .wt-build.is-shake { animation: none; }
 }
+
+/* Four equal text buttons: black outline, orange fill on hover */
+.g-word-tiles .wt-keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.g-word-tiles .wt-keys .wt-key,
+.g-word-tiles .wt-keys .wt-key--go {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-text) !important;
+  background: transparent !important;
+  border: 1px solid var(--ui-text) !important;
+  border-radius: var(--radius-md);
+  box-shadow: none !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), scale var(--dur-1) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-word-tiles .wt-keys .wt-key:hover:not(:disabled),
+  .g-word-tiles .wt-keys .wt-key--go:hover:not(:disabled) {
+    color: var(--ui-on-accent) !important;
+    background: var(--ui-accent) !important;
+    border-color: var(--ui-text) !important;
+  }
+}
+.g-word-tiles .wt-keys .wt-key:active:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-accent) 86%, #000) !important;
+  color: var(--ui-on-accent) !important;
+  scale: 0.97;
+}
+.g-word-tiles .wt-keys .wt-key:disabled {
+  opacity: 0.38;
+  background: transparent !important;
+}
+@media (max-width: 420px) {
+  .g-word-tiles .wt-keys { gap: 6px; }
+  body[data-page=game] .g-word-tiles .wt-keys .wt-key,
+  body[data-page=game] .g-word-tiles .wt-keys .wt-key--go {
+    font-size: 0.75rem !important;
+    padding: 0 2px;
+  }
+}

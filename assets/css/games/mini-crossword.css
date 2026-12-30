@@ -147,26 +147,45 @@
   justify-content: space-between;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ui-accent-text);
+  color: var(--ui-text-2);
 }
 .mc-swap {
   display: inline-grid;
   place-items: center;
   color: var(--ui-text-3);
 }
+.mc-clue__line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.mc-clue__n {
+  flex: none;
+  min-width: 15px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ui-accent-text);
+  font-variant-numeric: tabular-nums;
+}
 .mc-clue__txt {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
   overflow: hidden;
   font-size: 0.8125rem;
+  font-weight: 600;
   line-height: 1.3;
   color: var(--ui-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* grid */
@@ -355,18 +374,29 @@
 .mc-clues {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px 18px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ui-line);
+  gap: 8px 10px;
+  margin-top: 8px;
 }
 .mc-clues[hidden] {
   display: none;
 }
+.mc-clues__col {
+  min-width: 0;
+  max-height: 132px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 7px 9px 8px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-lg);
+}
 .mc-clues__h {
-  margin: 0 0 4px 4px;
-  font-size: 0.5625rem;
-  color: var(--ui-text-3);
+  margin: 0 0 5px;
+  padding-bottom: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ui-text-2);
 }
 .mc-clues__list {
   display: flex;
@@ -403,7 +433,7 @@
   color: var(--ui-text-4);
 }
 .mc-clueitem.is-on {
-  background: var(--ui-active);
+  background: color-mix(in srgb, var(--ui-accent) 14%, transparent);
   color: var(--ui-text);
   box-shadow: inset 2px 0 0 var(--ui-accent);
 }

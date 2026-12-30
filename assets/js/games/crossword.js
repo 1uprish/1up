@@ -2,17 +2,16 @@
    Original 11x11 crosswords (assets/data/crossword.json). Every grid has 180-degree rotational
    symmetry, every answer square is checked across and down, answers are 3 or 5 letters and no
    answer repeats within a puzzle.
-   - Daily No. 1 = 1 Jan 2026 (local date); the pool cycles one puzzle per day. Archive lets you
-     open any puzzle; each archive puzzle keeps its own saved progress.
+   - Each puzzle in the pool keeps its own saved progress.
    - Click/tap a square or clue; type letters; Space/click the square again/clue bar toggles
      across/down; arrows move skipping blocks; Tab / Shift+Tab cycle entries; Backspace deletes
      and steps back; Delete clears the square; Enter on a control activates it.
    - Check marks wrong letters with a cross and wavy underline (clean solve still counts).
      Reveal fills the square, word or whole grid, locks those squares with a diamond and marks
      the puzzle assisted (never a clean solve or best time). Clear resets the grid.
-   - Clean solve stops the timer, records solved + best + daily streak once per date; assisted
-     solve increments assisted and resets the daily streak. Result overlay via UP.result.
-   Saved keys under 1up:v1:crossword:*: daily, arch<idx>, archiveIdx, mode, stats, statsDay, results. */
+   - Clean solve stops the timer, records solved + best; assisted solve increments assisted.
+     Result overlay via UP.result.
+   Saved keys under 1up:v1:crossword:*: arch<idx>, archiveIdx, stats, results. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-game="crossword"]');
@@ -20,8 +19,6 @@
   var UP = window.UP, store = UP.store('crossword');
   var DATA_URL = '/assets/data/crossword.json';
   var N = 11, CELLS = 121;
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var DAY0 = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
   var ARROW = { ArrowLeft: [0, -1, 'a'], ArrowRight: [0, 1, 'a'], ArrowUp: [-1, 0, 'd'], ArrowDown: [1, 0, 'd'] };
   var DIRNAME = { a: 'across', d: 'down' };
   var HTML = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>1UP: Crossword</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.5 system-ui,sans-serif;margin:2rem;max-width:40rem}p{margin:.5rem 0}</style></head><body><p><b>1UP: Crossword</b></p><p>The puzzles could not be loaded. Check your connection, then try again.</p><p><button onclick="location.reload()">Try again</button></p></body></html>';
@@ -43,15 +40,11 @@
     overlay: sel('[data-cw-overlay]'), status: sel('[data-cw-status]')
   };
 
-  var puzzles = [], ready = false, mode = 'daily', cur = null, cellsEl = [], clueItems = [];
-  var stats = { solved: 0, assisted: 0, streak: 0, last: 0, best: null }, statsDay = -1, results = {};
+  var puzzles = [], ready = false, mode = 'archive', cur = null, cellsEl = [], clueItems = [];
+  var stats = { solved: 0, assisted: 0, streak: 0, best: null }, results = {};
   var revealOpen = false, archiveOpen = false, runSince = 0, tick = 0, endTimer = 0, resultToken = 0;
 
-  /* ---------- dates & helpers ---------- */
-  function todayDay() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
-  function dailyNo() { return todayDay() - DAY0 + 1; }
-  function dailyIdx(day) { return UP.daily.pick(puzzles.length, 'crossword', day - DAY0); }
-  function dateLabel(day) { var d = new Date(day * 86400000); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; }
+  /* ---------- helpers ---------- */
   function setChar(s, i, ch) { return s.slice(0, i) + ch + s.slice(i + 1); }
   function nowMs() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function secText(ms) { return UP.fmt.time(Math.floor(Math.max(0, ms) / 1000)); }
@@ -59,12 +52,11 @@
   function canPlay() { return ready && !!cur && cur.status === 'playing' && !overlayOpen(); }
   function pzNow() { return puzzles[cur.idx]; }
   function isRev(i) { return cur.rev.indexOf(i) !== -1; }
-  function shownStreak() { var d = todayDay(); return (stats.last === d || stats.last === d - 1) && stats.streak > 0 ? stats.streak : 0; }
+  function shownStreak() { return stats.streak; }
   function setStatus(t) { el.status.textContent = t || ''; }
   function persist() {
     if (!cur) return;
-    if (mode === 'daily') store.set('daily', cur);
-    else { store.set('arch' + cur.idx, cur); store.set('archiveIdx', cur.idx); }
+    store.set('arch' + cur.idx, cur); store.set('archiveIdx', cur.idx);
   }
 
   /* ---------- parsing ---------- */
@@ -133,11 +125,10 @@
     out.sort(function (a, b) { return a - b; });
     return out;
   }
-  function sanitize(raw, isDaily) {
+  function sanitize(raw) {
     if (!raw || typeof raw !== 'object') return null;
     var pz = puzzles[raw.idx];
     if (!pz) return null;
-    if (isDaily && (raw.day !== todayDay() || raw.idx !== dailyIdx(raw.day))) return null;
     if (typeof raw.letters !== 'string' || raw.letters.length !== CELLS) return null;
     var s = '', i, ch;
     for (i = 0; i < CELLS; i++) { if (pz.blocks[i]) { s += '.'; continue; } ch = raw.letters.charAt(i); if (ch === '.' || (ch >= 'a' && ch <= 'z')) s += ch; else return null; }
@@ -157,7 +148,6 @@
     if (full && matchesSol(pz, s)) status = rev.length ? 'revealed' : 'solved';
     else if (raw.status === 'solved' || raw.status === 'revealed') return null;
     var st = { idx: raw.idx, letters: s, cursor: cursor, dir: dir, rev: rev, marks: marks, elapsed: elapsed, started: !!raw.started || elapsed > 0 || rev.length > 0, status: status };
-    if (isDaily) st.day = raw.day;
     return st;
   }
   function cleanStats(s) {
@@ -167,21 +157,14 @@
     if (best !== null && (!isFinite(best) || best < 0)) best = null; else if (best !== null) best = Math.floor(best);
     return { solved: n(s.solved), assisted: n(s.assisted), streak: n(s.streak), last: n(s.last), best: best };
   }
-  function loadDaily() {
-    var saved = sanitize(store.get('daily', null), true);
-    if (saved) return saved;
-    var st = blankState(dailyIdx(todayDay()));
-    st.day = todayDay();
-    return st;
-  }
   function loadArchive(idx) {
-    var saved = sanitize(store.get('arch' + idx, null), false);
+    var saved = sanitize(store.get('arch' + idx, null));
     if (saved && saved.idx === idx) return saved;
     return blankState(idx);
   }
   function nextArchiveIdx() {
     var n = puzzles.length, start = cur ? cur.idx : 0, i, j;
-    for (i = 1; i <= n; i++) { j = (start + i) % n; if (results[j] !== 'win' || mode === 'archive') return j; }
+    for (i = 1; i <= n; i++) { j = (start + i) % n; if (results[j] !== 'win') return j; }
     return (start + 1) % n;
   }
 
@@ -248,8 +231,9 @@
   }
   function paintClue() {
     var e = curEntry(), dw = DIRNAME[e.dir];
-    el.clueNum.textContent = e.num + ' ' + dw; el.clueText.textContent = e.clue;
-    el.clueBtn.setAttribute('aria-label', 'Current clue, ' + e.num + ' ' + dw + ': ' + e.clue + ' Activate to switch direction.');
+    if (el.clueNum) el.clueNum.textContent = e.num + ' ' + dw;
+    if (el.clueText) el.clueText.textContent = e.clue;
+    if (el.clueBtn) el.clueBtn.setAttribute('aria-label', 'Current clue, ' + e.num + ' ' + dw + ': ' + e.clue + ' Activate to switch direction.');
   }
   function paintClues() {
     var pz = pzNow();
@@ -263,7 +247,7 @@
     el.archiveGrid.replaceChildren();
     for (var i = 0; i < puzzles.length; i++) {
       (function (idx) {
-        var b = mk('button', 'cw-arch__btn'), st = results[idx], curP = mode === 'archive' && cur && cur.idx === idx;
+        var b = mk('button', 'cw-arch__btn'), st = results[idx], curP = cur && cur.idx === idx;
         b.type = 'button'; b.setAttribute('data-cw-pick', String(idx));
         if (curP) b.classList.add('is-current');
         b.setAttribute('aria-pressed', String(!!curP));
@@ -275,14 +259,13 @@
     }
   }
   function paintModes() {
-    el.modes.forEach(function (b) { var on = b.getAttribute('data-cw-mode') === mode; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-on', on); });
-    el.archBtn.hidden = mode !== 'archive';
+    el.modes.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-on'); });
+    el.archBtn.hidden = true;
   }
   function paintHud() {
-    el.solved.textContent = String(stats.solved); el.streak.textContent = String(shownStreak()); el.best.textContent = stats.best === null ? '\u2013' : UP.fmt.time(stats.best);
-    var isDaily = mode === 'daily';
-    if (el.puzzleLabel) el.puzzleLabel.textContent = isDaily ? 'Daily No. ' + dailyNo() : 'Archive';
-    if (el.puzzle) el.puzzle.textContent = isDaily ? '#' + (dailyIdx(todayDay()) + 1) + '/' + puzzles.length + ' · ' + dateLabel(todayDay()) : '#' + (cur.idx + 1) + '/' + puzzles.length;
+    el.solved.textContent = String(stats.solved); el.streak.textContent = String(shownStreak()); el.best.textContent = stats.best === null ? '–' : UP.fmt.time(stats.best);
+    if (el.puzzleLabel) el.puzzleLabel.textContent = 'Puzzle';
+    if (el.puzzle) el.puzzle.textContent = '#' + (cur.idx + 1) + '/' + puzzles.length;
   }
   function paintAll() {
     paintModes(); paintHud(); paintBoard(); paintClue(); paintClues(); paintTime();
@@ -446,31 +429,24 @@
     if (!cur) return;
     resultToken++; if (endTimer) { clearTimeout(endTimer); endTimer = 0; }
     stopTimer(); runSince = 0; el.overlay.replaceChildren();
-    var idx = cur.idx, keepDay = mode === 'daily' ? cur.day : null;
-    cur = blankState(idx); if (keepDay !== null) cur.day = keepDay;
+    var idx = cur.idx;
+    cur = blankState(idx);
     revealOpen = false; el.revealMenu.hidden = true; el.revealBtn.setAttribute('aria-expanded', 'false');
     persist(); paintAll(); announce(why || 'Grid cleared');
   }
   function recordResult(kind) {
-    var clean = kind === 'solved', secs = Math.max(0, Math.round(cur.elapsed / 1000)), d = todayDay();
-    if (mode === 'daily') {
-      if (statsDay === d) return;
-      statsDay = d; store.set('statsDay', d);
-      if (clean) { stats.solved++; if (stats.best === null || secs < stats.best) stats.best = secs; stats.streak = stats.last === d - 1 ? stats.streak + 1 : 1; stats.last = d; }
-      else { stats.assisted++; stats.streak = 0; stats.last = 0; }
-    } else if (clean) { stats.solved++; if (stats.best === null || secs < stats.best) stats.best = secs; }
-    else stats.assisted++;
+    var clean = kind === 'solved', secs = Math.max(0, Math.round(cur.elapsed / 1000));
+    if (clean) { stats.solved++; if (stats.best === null || secs < stats.best) stats.best = secs; stats.streak++; }
+    else { stats.assisted++; stats.streak = 0; }
     store.set('stats', stats);
-    if (mode === 'archive') { results[cur.idx] = clean ? 'win' : 'assisted'; store.set('results', results); }
+    results[cur.idx] = clean ? 'win' : 'assisted'; store.set('results', results);
   }
   function clearResult() { resultToken++; if (endTimer) { clearTimeout(endTimer); endTimer = 0; } el.overlay.replaceChildren(); }
   function showEnd() {
     if (!cur || cur.status === 'playing' || overlayOpen()) return;
-    var daily = mode === 'daily', clean = cur.status === 'solved', no = dailyNo(), secs = Math.max(0, Math.round(cur.elapsed / 1000));
-    var label = daily ? 'Daily No. ' + no + ' · ' + dateLabel(todayDay()) : 'Archive No. ' + (cur.idx + 1);
-    var text = clean
-      ? (daily ? 'No reveal was used. A new Daily arrives tomorrow.' : 'No reveal was used. Pick another grid from the archive whenever you like.')
-      : (daily ? 'A reveal was used, so this is not a clean solve. Your streak resets.' : 'A reveal was used, so this is not a clean solve. It adds nothing to your clean-solve total.');
+    var clean = cur.status === 'solved', secs = Math.max(0, Math.round(cur.elapsed / 1000));
+    var label = 'Puzzle No. ' + (cur.idx + 1);
+    var text = clean ? 'No reveal was used.' : 'A reveal was used, so this is not a clean solve. It adds nothing to your clean-solve total.';
     var tok = ++resultToken;
     var acts = [{ id: 'again', label: 'Play again', kind: 'primary' }, { id: 'grid', label: 'Show grid', kind: 'ghost' }];
     UP.result({
@@ -478,7 +454,7 @@
       kicker: label + ' · ' + (clean ? 'Clean solve' : 'Revealed'),
       title: clean ? 'Solved.' : 'Revealed.',
       text: text,
-      stats: [['Time', UP.fmt.time(secs)], ['Puzzle', label], ['Solved', String(stats.solved)], ['Streak', String(shownStreak())], ['Best time', stats.best === null ? '\u2013' : UP.fmt.time(stats.best)]],
+      stats: [['Time', UP.fmt.time(secs)], ['Puzzle', label], ['Solved', String(stats.solved)], ['Streak', String(shownStreak())], ['Best time', stats.best === null ? '–' : UP.fmt.time(stats.best)]],
       actions: acts
     }).then(function (id) {
       if (tok !== resultToken) return;
@@ -503,28 +479,11 @@
     scheduleEnd();
   }
 
-  /* ---------- mode / archive ---------- */
-  function setMode(next, silent) {
-    if (!ready || !cur) return;
-    if (next === mode && !silent) { return; }
-    pauseTimer();
-    if (next === 'daily') { mode = 'daily'; store.set('mode', 'daily'); cur = loadDaily(); }
-    else {
-      mode = 'archive'; store.set('mode', 'archive');
-      var idx = store.get('archiveIdx', -1); if (typeof idx !== 'number' || idx < 0 || idx >= puzzles.length || Math.floor(idx) !== idx) idx = dailyIdx(todayDay());
-      cur = loadArchive(idx);
-    }
-    clearResult(); closeReveal(false); revealOpen = false; el.revealMenu.hidden = true; el.revealBtn.setAttribute('aria-expanded', 'false');
-    buildBoard(); buildClues(); paintAll();
-    var s = cur;
-    if (s.status !== 'playing') { paintAll(); scheduleEnd(); }
-    else { paintAll(); if (s.started) resumeTimer(); focusInput(); }
-    if (!silent) UP.sfx('tap');
-  }
+  /* ---------- archive ---------- */
   function pickArchive(idx) {
     if (!ready || typeof idx !== 'number' || idx < 0 || idx >= puzzles.length) return;
-    if (mode !== 'archive' || !cur) pauseTimer(); else pauseTimer();
-    mode = 'archive'; store.set('mode', 'archive');
+    pauseTimer();
+    mode = 'archive';
     archiveOpen = false;
     cur = loadArchive(idx); store.set('archiveIdx', idx);
     clearResult(); closeReveal(false); revealOpen = false; el.revealMenu.hidden = true; el.revealBtn.setAttribute('aria-expanded', 'false');
@@ -556,16 +515,15 @@
     v = v.toLowerCase().replace(/[^a-z]/g, '');
     for (var i = 0; i < v.length; i++) typeLetter(v.charAt(i));
   });
-  el.clueBtn.addEventListener('click', function () { toggleDir(); focusInput(); });
-  el.prev.addEventListener('click', function () { if (canPlay()) { cycleEntry(-1); focusInput(); } });
-  el.next.addEventListener('click', function () { if (canPlay()) { cycleEntry(1); focusInput(); } });
+  if (el.clueBtn) el.clueBtn.addEventListener('click', function () { toggleDir(); focusInput(); });
+  if (el.prev) el.prev.addEventListener('click', function () { if (canPlay()) { cycleEntry(-1); focusInput(); } });
+  if (el.next) el.next.addEventListener('click', function () { if (canPlay()) { cycleEntry(1); focusInput(); } });
   el.check.addEventListener('click', function () { doCheck(); focusInput(); });
   el.clear.addEventListener('click', function () { if (cur && (cur.status !== 'playing' || cur.started || cur.letters.indexOf('.') !== -1 || cur.marks.length)) resetPuzzle('Grid cleared'); focusInput(); });
   el.cluesToggle.addEventListener('click', function () { openClues(); });
   el.clues.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.cw-clueitem') : null; if (!b || !canPlay()) return; selectEntry(Number(b.getAttribute('data-entry'))); UP.sfx('tap'); focusInput(); });
   el.revealBtn.addEventListener('click', function () { if (revealOpen) closeReveal(false); else openReveal(); });
   el.revBtns.forEach(function (b) { b.addEventListener('click', function () { doReveal(b.getAttribute('data-cw-rev')); }); });
-  el.modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-cw-mode'), false); }); });
   el.archBtn.addEventListener('click', function () { toggleArchive(); });
   el.archiveClose.addEventListener('click', function () { toggleArchive(false); focusEl(el.archBtn); });
   el.archiveGrid.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-cw-pick]') : null; if (b) pickArchive(Number(b.getAttribute('data-cw-pick'))); });
@@ -584,7 +542,7 @@
     var k = e.key;
     if (k === 'Escape') {
       if (revealOpen) { e.preventDefault(); closeReveal(true); return; }
-      if (isInput) { e.preventDefault(); setStatus('Left the grid. Focus is on the clue bar.'); focusEl(el.clueBtn); }
+      if (isInput) { e.preventDefault(); setStatus('Left the grid. Focus is on the clue list.'); focusEl(el.clues.querySelector('.cw-clueitem')); }
       return;
     }
     if (overlayOpen()) return;
@@ -602,16 +560,18 @@
   /* ---------- boot ---------- */
   function showLoadError() {
     root.setAttribute('aria-busy', 'false');
-    el.clueNum.textContent = 'Unavailable'; el.clueText.textContent = 'Could not load the puzzle pool.';
+    if (el.clueNum) el.clueNum.textContent = 'Unavailable';
+    if (el.clueText) el.clueText.textContent = 'Could not load the puzzle pool.';
     el.board.replaceChildren(mk('div', 'cw-loaderr', 'The puzzles could not be loaded. Check your connection, then try again.'));
     var b = mk('button', 'btn btn--secondary btn--sm', 'Try again'); b.type = 'button'; b.addEventListener('click', loadData); el.board.firstChild.appendChild(b);
   }
   function boot() {
     stats = cleanStats(store.get('stats', null));
-    statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     results = store.get('results', {}); if (!results || typeof results !== 'object') results = {};
-    mode = 'daily';
-    cur = loadDaily();
+    mode = 'archive';
+    var idx = store.get('archiveIdx', -1);
+    if (typeof idx !== 'number' || idx < 0 || idx >= puzzles.length || Math.floor(idx) !== idx) idx = Math.floor(Math.random() * puzzles.length);
+    cur = loadArchive(idx); store.set('archiveIdx', idx);
     persist(); enterPuzzle();
   }
   function loadData() {

@@ -1,4 +1,4 @@
-/* Daily Word (wordle) — game-scoped styles. Content palette lives on the game root. */
+/* Wordle (wordle) — game-scoped styles. Content palette lives on the game root. */
 .wdl {
   --w-correct-bg: #3f7a35;
   --w-correct-fg: #fbfaf6;

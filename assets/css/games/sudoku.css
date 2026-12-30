@@ -323,7 +323,7 @@
   }
   .gsu__tabs { margin-top: 0; }
   .gsu__pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
-  .gsu__key { height: 50px; font-size: 1.25rem; }
+  .gsu__key { height: 50px; font-size: 1.75rem; }
   .gsu__tools { gap: 5px; margin-top: 8px; }
   .gsu__tool { height: 40px; font-size: 0.8125rem; }
   .gsu__hint { display: flex; margin-top: auto; }
@@ -350,9 +350,11 @@
 }
 .gsu__key {
   height: 46px;
-  font-family: var(--font-sans);
-  font-size: 1.125rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1;
   color: var(--gsu-pad-fg);
   background: var(--gsu-pad-bg);
   border: 1px solid var(--gsu-pad-edge);
@@ -439,7 +441,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
-  .gsu__key { height: 46px; font-size: 1.125rem; }
+  .gsu__key { height: 46px; font-size: 1.75rem; }
   .gsu__tools {
     order: initial;
     width: 100%;
@@ -454,14 +456,14 @@
     font-size: 0.5625rem;
     white-space: nowrap;
   }
-  .gsu__tool .ico { width: 10px; height: 10px; flex: none; }
+  .gsu__tool .ico { width: 15px; height: 15px; flex: none; }
   .gsu__hint { display: none; }
 }
 
 /* Icon-only tool buttons */
 .gsu__tool span { display: none; }
 .gsu__tool { padding: 0; }
-.gsu__tool .ico { width: 14px; height: 14px; }
+.gsu__tool .ico { width: 15px; height: 15px; }
 /* Unified warm palette (matches 15-Puzzle): tile #f7f5ee, border #bbb6a7, board #e8e6df */
 .gsu{--gsu-cell:#f7f5ee; --gsu-rule:#bbb6a7; --gsu-key:#f7f5ee; --gsu-key-edge:#bbb6a7;}
 .dark .gsu{--gsu-cell:#272620; --gsu-rule:#46443b; --gsu-key:#272620; --gsu-key-edge:#46443b;}
@@ -470,15 +472,14 @@
   body[data-page=game] .game__panel:fullscreen > .gsu:not(.panel-metrics) { position: relative !important; inset: auto !important; width: 1000px !important; max-width: none !important; height: 640px !important; margin: 0 !important; }
 }
 
-/* Responsive desktop layout: tabs top-centre, board + 3x3 keypad centered as one group, never overlapping */
+/* Desktop: board stays centred in the game box; 3x3 keypad sits to its right. */
 @media (min-width: 900px) {
-  .game__panel > .gsu:not(.panel-difficulty) {
+  .game__panel > .gsu:not(.panel-difficulty):not(.panel-metrics) {
     position: absolute;
     inset: 16px;
     display: grid;
-    grid-template-columns: auto 220px;
+    grid-template-columns: minmax(0, auto);
     grid-template-rows: 1fr;
-    column-gap: 24px;
     justify-content: center;
     align-content: center;
     align-items: center;
@@ -487,10 +488,10 @@
     max-width: none;
     height: auto;
     margin: 0;
-    padding: 40px 0 52px;
+    padding: 40px 0 12px;
   }
-  .game__panel > .gsu:not(.panel-difficulty) .gsu__hud { display: none; }
-  .game__panel > .gsu:not(.panel-difficulty) .gsu__board {
+  .game__panel > .gsu:not(.panel-difficulty):not(.panel-metrics) .gsu__hud { display: none; }
+  .game__panel > .gsu:not(.panel-difficulty):not(.panel-metrics) .gsu__board {
     position: static;
     grid-column: 1;
     grid-row: 1;
@@ -499,10 +500,14 @@
     margin: 0;
     transform: none;
   }
-  .game__panel > .gsu:not(.panel-difficulty) .gsu__ctrl {
-    position: static;
-    grid-column: 2;
-    grid-row: 1;
+  .game__panel > .gsu:not(.panel-difficulty):not(.panel-metrics) .gsu__ctrl {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    bottom: 12px;
+    left: auto;
+    grid-column: auto;
+    grid-row: auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -513,9 +518,23 @@
     margin: 0;
     transform: none;
   }
-  .game__panel > .gsu:not(.panel-difficulty) .gsu__pad {
+  .game__panel > .gsu:not(.panel-difficulty):not(.panel-metrics) .gsu__pad {
     width: 220px;
     max-width: 220px;
     margin: 0;
   }
+  .game__panel > .gsu:not(.panel-difficulty):not(.panel-metrics) .gsu__tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+  }
+  .game__panel > .gsu:not(.panel-difficulty):not(.panel-metrics) .gsu__tools [data-hint] {
+    grid-column: 1 / -1;
+  }
 }
+
+/* Tools: three buttons below the 3x3 number grid, Hints on the bottom line */
+.gsu__tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gsu__tools [data-hint] { grid-column: 1 / -1; }
+.gsu__tool[data-hint] { gap: 6px; }
+.gsu__tool[data-hint] span { display: inline; }

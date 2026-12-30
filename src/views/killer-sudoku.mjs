@@ -1,10 +1,4 @@
-// View fragment: the HTML that goes inside `.game__panel` on /games/killer-sudoku/.
-const ICON = {
-  undo: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
-  notes: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>',
-  check: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
-  erase: '<svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6H9l-5 6 5 6h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/><path d="m11.5 10 4 4m0-4-4 4"/></svg>'
-};
+import { icon } from '../icons.mjs';
 
 export default function view() {
   const tabs = [
@@ -36,10 +30,10 @@ export default function view() {
   <div class="gki__ctrl">
     <div class="gki__pad" data-pad role="group" aria-label="Number pad">${keys}</div>
     <div class="gki__tools" role="group" aria-label="Tools">
-      <button class="btn btn--sm gki__tool" type="button" data-action="erase" aria-label="Erase cell">${ICON.erase}<span>Erase</span></button>
-      <button class="btn btn--sm gki__tool" type="button" data-undo aria-label="Undo" disabled>${ICON.undo}<span>Undo</span></button>
-      <button class="btn btn--sm gki__tool" type="button" data-notes aria-label="Notes" aria-pressed="false">${ICON.notes}<span>Notes</span></button>
-      <button class="btn btn--sm gki__tool" type="button" data-check aria-label="Check">${ICON.check}<span>Check</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-action="erase" aria-label="Erase cell">${icon('erase', 15)}<span>Erase</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-undo aria-label="Undo" disabled>${icon('undo', 15)}<span>Undo</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-notes aria-label="Notes" aria-pressed="false">${icon('notes', 15)}<span>Notes</span></button>
+      <button class="btn btn--sm gki__tool" type="button" data-check aria-label="Check">${icon('check', 15)}<span>Check</span></button>
     </div>
   </div>
   <p class="gki__sr" data-status aria-live="polite"></p>

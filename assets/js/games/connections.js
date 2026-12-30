@@ -5,13 +5,12 @@
      Tricky ■. A wrong set costs 1 of 4 lives: "One away…" when exactly 3 of 4 share a group, else
      "Not quite."; the selection stays. An exact repeated wrong set → "Already guessed!" (free).
      The 4th mistake reveals every remaining group.
-   - Shuffle permutes only unsolved words; Deselect all clears. Daily index = (local-date puzzle number
-     − 1) mod bank (#1 = 1 Jan 2026); order seeded by puzzle number; locks when done. Archive: pick any
-     puzzle or Random unused (skips finished practice puzzles + today's daily; resets when pool is empty).
-   - Stats per mode: played, wins, win %, streak, max streak, mistake bars (0–3 + Lost). Share copies
-     "1UP Connections #N <mistakes>/4" (or X) + one row per guess; 🟨🟩🟦🟪 = true tier of each word.
-   - UP.store('connections'): state {v,mode,daily{d,p,order[16],solved[],mistakes,guesses[{ids,g}],done},
-     practice|null,used[],results{}}; stats per mode {played,wins,streak,max,dist[5]}.
+   - Shuffle permutes only unsolved words; Deselect all clears. Puzzles are picked from the bank
+     without repeats until the bank cycles; order is seeded per puzzle; locks when done.
+   - Stats: played, wins, win %, streak, max streak, mistake bars (0–3 + Lost). Share copies
+     "1UP Connections · Puzzle #N <mistakes>/4" (or X) + one row per guess; 🟨🟩🟦🟪 = true tier of each word.
+   - UP.store('connections'): state {v,mode,practice{idx,order[16],solved[],mistakes,guesses[{ids,g}],done},
+     used[],results{}}; stats {played,wins,streak,max,dist[5]}.
    Sources: help.nytimes.com Connections help · puzzlenudge.com/connections/how-to-play */
 (function () {
 'use strict';
@@ -19,7 +18,7 @@ var root = document.querySelector('[data-game="connections"]');
 if (!root || !window.UP) return;
 var UP = window.UP, store = UP.store('connections');
 var DATA_URL = '/assets/data/connections.json';
-var GRID = 16, MAX_MISTAKES = 4, EPOCH = Date.UTC(2026, 0, 1); // 1 January 2026 = Daily #1
+var GRID = 16, MAX_MISTAKES = 4;
 var TIERS = ['yellow', 'green', 'blue', 'purple'];
 var META = [
 { tier: 'yellow', sym: '\u25CF', label: 'Yellow \u00B7 Straightforward', emoji: '\uD83D\uDFE8' },
@@ -36,7 +35,7 @@ solvedList: sel('[data-solved-list]'), grid: sel('[data-grid]'), submit: sel('[d
 deselect: sel('[data-deselect]'), shuffle: sel('[data-shuffle]'), overlay: sel('[data-overlay]')
 };
 var puzzles = [], ready = false, state = null, stats = null;
-var selected = [], cells = [], modal = null, statsTab = 'daily';
+var selected = [], cells = [], modal = null;
 var msgText = '', msgKind = '', msgTimer = 0, shakeTimer = 0, resultToken = 0, modalReturn = null;
 function mk(tag, cls, text) {
 var n = document.createElement(tag);
@@ -55,22 +54,13 @@ function focusEl(node) {
 if (!node) return;
 try { node.focus({ preventScroll: true }); } catch (e) { try { node.focus(); } catch (e2) {} }
 }
-function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-function todayKey() {
-var d = new Date();
-return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-}
-function puzzleNo(key) {
-var p = String(key).split('-');
-return Math.max(1, Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - EPOCH) / 86400000) + 1);
-}
 function pct(s) { return s.played ? Math.round(s.wins / s.played * 100) : 0; }
 function num(v) { v = Number(v); return isFinite(v) && v > 0 ? Math.floor(v) : 0; }
 function isInt(v, lo, hi) { return typeof v === 'number' && Math.floor(v) === v && v >= lo && v <= hi; }
 function overlayOpen() { return el.overlay.childElementCount > 0; }
-function active() { return state.mode === 'daily' ? state.daily : state.practice; }
+function active() { return state.practice; }
 function seededOrder(seed) {
-return UP.daily.shuffleIndices(GRID, 'connections:board:' + (seed >>> 0));
+return UP.seed.shuffleIndices(GRID, 'connections:board:' + (seed >>> 0));
 }
 function cleanStats(o) {
 o = o && typeof o === 'object' ? o : {};
@@ -80,11 +70,11 @@ return { played: played, wins: Math.min(num(o.wins), played), streak: streak, ma
 }
 function loadStats() {
 var s = store.get('stats', null) || {};
-stats = { daily: cleanStats(s.daily), practice: cleanStats(s.practice) };
+stats = { practice: cleanStats(s.practice) };
 }
 function saveStats() { store.set('stats', stats); }
 function saveState() {
-store.set('state', { v: 1, mode: state.mode, daily: state.daily, practice: state.practice, used: state.used, results: state.results });
+store.set('state', { v: 1, mode: 'practice', practice: state.practice, used: state.used, results: state.results });
 }
 function newBoard(p, seed) {
 return { p: p, order: seededOrder(seed), solved: [], mistakes: 0, guesses: [], done: 'play' };
@@ -112,12 +102,12 @@ var done = solved.length === 4 ? 'win' : mistakes >= MAX_MISTAKES ? 'lose' : 'pl
 return { p: b.p, order: b.order.slice(), solved: solved, mistakes: mistakes, guesses: guesses.slice(-24), done: done };
 }
 function pickUnused() {
-var dailyP = state.daily ? state.daily.p : -1, cur = state.practice ? state.practice.p : -1;
+var cur = state.practice ? state.practice.p : -1;
 var i, pool = [];
-for (i = 0; i < puzzles.length; i++) if (i !== dailyP && state.used.indexOf(i) === -1) pool.push(i);
+for (i = 0; i < puzzles.length; i++) if (state.used.indexOf(i) === -1) pool.push(i);
 if (!pool.length) {
-state.used = []; // all other puzzles have been finished in practice: start a new cycle
-for (i = 0; i < puzzles.length; i++) if (i !== dailyP) pool.push(i);
+state.used = []; // all puzzles have been finished: start a new cycle
+for (i = 0; i < puzzles.length; i++) pool.push(i);
 }
 if (pool.length > 1 && cur !== -1) {
 var rest = pool.filter(function (x) { return x !== cur; });
@@ -127,14 +117,9 @@ if (!pool.length) pool = [0];
 return pool[Math.floor(Math.random() * pool.length)];
 }
 function loadState() {
-var s = store.get('state', null), today = todayKey(), todayP = UP.daily.pick(puzzles.length, 'connections', puzzleNo(today) - 1);
-var clean = { mode: 'daily', daily: null, practice: null, used: [], results: {} }, pi;
+var s = store.get('state', null);
+var clean = { v: 1, mode: 'practice', practice: null, used: [], results: {} }, pi;
 if (s && typeof s === 'object') {
-clean.mode = 'daily';
-if (s.daily && s.daily.d === today) {
-clean.daily = cleanBoard(s.daily, todayP);
-if (clean.daily) clean.daily.d = today;
-}
 if (s.practice) clean.practice = cleanBoard(s.practice);
 (Array.isArray(s.used) ? s.used : []).forEach(function (i) {
 if (isInt(i, 0, puzzles.length - 1) && clean.used.indexOf(i) === -1) clean.used.push(i);
@@ -147,16 +132,12 @@ if (isInt(i, 0, puzzles.length - 1) && (s.results[k] === 'win' || s.results[k] =
 }
 }
 state = clean;
-state.mode = 'daily';
-if (!state.daily) {
-state.daily = newBoard(todayP, UP.daily.seedInt('connections:order:' + (puzzleNo(today) - 1)));
-state.daily.d = today;
-}
-if (state.mode === 'practice' && !state.practice) { pi = pickUnused(); state.practice = newBoard(pi, pi + 1); }
+state.mode = 'practice';
+if (!state.practice) { pi = pickUnused(); state.practice = newBoard(pi, pi + 1); }
 saveState();
 }
 function record(done, b) {
-var s = stats[state.mode];
+var s = stats.practice;
 s.played++;
 if (done === 'win') {
 s.wins++;
@@ -179,7 +160,7 @@ var b = active();
 if (b.done === 'win') return 'Solved with ' + b.mistakes + ' mistake' + (b.mistakes === 1 ? '' : 's') + '.';
 if (b.done === 'lose') return 'Out of lives. All four groups are revealed.';
 if (selected.length) return selected.length + ' of 4 selected.';
-return state.mode === 'daily' ? 'Group the 16 words into four sets of four.' : 'Pick four words that share a theme.';
+return 'Pick four words that share a theme.';
 }
 function paintMsg() {
 el.msg.textContent = msgText || defaultMsg();
@@ -276,7 +257,7 @@ root.setAttribute('data-done', b.done === 'play' ? '0' : '1');
 el.solved.textContent = b.solved.length + '/4';
 paintLives(MAX_MISTAKES - b.mistakes);
 el.streak.textContent = String(stats[state.mode].streak);
-el.puzzle.textContent = state.mode === 'daily' ? 'Daily #' + puzzleNo(b.d) : 'Puzzle #' + (b.p + 1);
+el.puzzle.textContent = 'Puzzle #' + (b.p + 1);
 el.statsBtn.disabled = overlayOpen() || !!modal;
 el.archiveBtn.disabled = overlayOpen() || !!modal;
 }
@@ -403,7 +384,7 @@ setMsg(oneAway ? 'One away\u2026' : 'Not quite.', 'alert', 2000);
 }
 function shareText(b) {
 var P = puzzles[b.p];
-var head = '1UP Connections ' + (state.mode === 'daily' ? '#' + puzzleNo(b.d) : '\u00B7 Puzzle #' + (b.p + 1)) +
+var head = '1UP Connections \u00B7 Puzzle #' + (b.p + 1) +
 ' ' + (b.done === 'win' ? b.mistakes + '/4' : 'X');
 var rows = b.guesses.map(function (g) {
 return g.ids.map(function (id) { return META[P.groupOf[id]].emoji; }).join('');
@@ -424,8 +405,8 @@ setMsg(ok ? 'Result copied to clipboard.' : 'Could not copy the result.', ok ? '
 }
 function showResult() {
 if (!ready) return;
-var b = active(), won = b.done === 'win', st = stats[state.mode], isDaily = state.mode === 'daily', tok = ++resultToken;
-var label = isDaily ? 'Daily #' + puzzleNo(b.d) : 'Puzzle #' + (b.p + 1);
+var b = active(), won = b.done === 'win', st = stats.practice, tok = ++resultToken;
+var label = 'Puzzle #' + (b.p + 1);
 var share = { id: 'share', label: 'Share result', kind: won ? 'primary' : 'secondary' };
 var look = { id: 'close', label: won ? 'View board' : 'View revealed board', kind: won ? 'ghost' : 'primary' };
 modal = null;
@@ -471,19 +452,6 @@ UP.sfx('tap');
 setMsg('Puzzle #' + (idx + 1) + '. Four sets of four to find.', '', 2400);
 focusEl(cells.filter(function (c) { return !c.disabled; })[0] || el.submit);
 }
-function goDaily() {
-if (!ready) return;
-resultToken++;
-resetTransient();
-el.overlay.replaceChildren();
-modal = null;
-state.mode = 'daily';
-saveState();
-paint();
-UP.sfx('tap');
-focusEl(cells.filter(function (c) { return !c.disabled; })[0] || el.archiveBtn);
-maybeShowResult();
-}
 function closeModal(back) {
 if (!modal) return;
 modal = null;
@@ -511,24 +479,11 @@ return panel;
 function openModal(which) {
 modal = which;
 modalReturn = which === 'archive' ? el.archiveBtn : el.statsBtn;
-if (which === 'archive') paintArchive(); else paintStats(statsTab);
+if (which === 'archive') paintArchive(); else paintStats();
 }
-function paintStats(tab) {
-statsTab = tab === 'practice' ? 'practice' : 'daily';
-var s = stats[statsTab];
+function paintStats() {
+var s = stats.practice;
 var panel = modalShell('stats', 'Statistics');
-var seg = mk('div', 'conn-seg');
-seg.setAttribute('role', 'group');
-seg.setAttribute('aria-label', 'Statistics mode');
-[['daily', 'Daily'], ['practice', 'Free play']].forEach(function (pair) {
-var b = btn('conn-seg__btn' + (statsTab === pair[0] ? ' is-on' : ''), pair[1], function () {
-paintStats(pair[0]);
-focusEl(el.overlay.querySelector('[data-stats-tab="' + pair[0] + '"]'));
-}, 'data-stats-tab', pair[0]);
-b.setAttribute('aria-pressed', String(statsTab === pair[0]));
-seg.appendChild(b);
-});
-panel.appendChild(seg);
 var max = Math.max.apply(null, s.dist);
 var grid = mk('dl', 'conn-stats');
 [['Played', s.played], ['Wins', s.wins], ['Win %', pct(s) + '%'], ['Streak', s.streak], ['Max streak', s.max], ['Losses', s.dist[4]]].forEach(function (row) {
@@ -557,10 +512,9 @@ function paintArchive() {
 var panel = modalShell('archive', 'Archive');
 var act = mk('div', 'conn-panel__actions');
 act.appendChild(btn('btn btn--primary', 'Random unused', function () { startPractice(pickUnused()); }, 'data-arch-random', ''));
-if (state.mode !== 'daily') act.appendChild(btn('btn btn--secondary', 'Today\u2019s daily', goDaily, 'data-arch-daily', ''));
 panel.appendChild(act);
 var grid = mk('div', 'conn-arch');
-var curP = state.mode === 'practice' && state.practice ? state.practice.p : -1;
+var curP = state.practice ? state.practice.p : -1;
 puzzles.forEach(function (P, idx) {
 var st = state.results[idx] || 'new';
 var b = btn('conn-arch__btn' + (idx === curP ? ' is-current' : ''), '', function () { startPractice(idx); }, 'data-arch-p', String(idx));

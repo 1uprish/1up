@@ -333,6 +333,13 @@
   border-radius: var(--radius-sm);
 }
 .gbb-word__p { font-size: 0.625rem; font-weight: 500; color: var(--ui-text-3); }
+.gbb-word[data-word] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gbb-word[data-word] .gbb-word__ph { line-height: 1; }
+
 .gbb-word.is-pangram {
   background: color-mix(in srgb, var(--pig-word) 10%, var(--ui-surface));
   border-color: color-mix(in srgb, var(--pig-word) 55%, var(--ui-line));
@@ -477,14 +484,14 @@
     grid-template-areas: none;
   }
   .gbb .gbb-bar { display: none; }
-  .gbb .gbb-word {
+  .gbb .gbb-word[data-word] {
     order: 1;
     width: min(480px, 100%);
     height: 60px;
     padding: 0 14px;
   }
-  .gbb .gbb-word__ch { font-size: 1.9rem; }
-  .gbb .gbb-word__ph { font-size: 0.875rem; }
+  .gbb .gbb-word[data-word] .gbb-word__ch { font-size: 1.9rem; }
+  .gbb .gbb-word[data-word] .gbb-word__ph { font-size: 0.875rem; }
   .gbb .gbb-hive { order: 2; margin: 4px auto; }
   .gbb .gbb-ctrl { order: 3; width: min(480px, 100%); height: 46px; gap: 8px; }
   .gbb .gbb-enter { min-width: 96px; }
@@ -520,3 +527,61 @@
   }
   .gbb .gbb-found { max-height: none; overflow: visible; }
 }
+
+/* Four equal text buttons, centred in the same row with equal gaps */
+.gbb .gbb-ctrl {
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
+.gbb .gbb-ctrl > * {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0 4px;
+  height: 100%;
+  justify-content: center;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+}
+.gbb .gbb-ctrl .gbb-clearbtn { padding: 0 4px; }
+
+/* Desktop: found words sit under the rank label and progress line on the right */
+@media (min-width: 900px) {
+  .gbb .gbb-stage .gbb-word[data-word],
+  .gbb .gbb-stage .gbb-ctrl,
+  .gbb .gbb-stage .gbb-msg { width: min(430px, 100%); }
+  .gbb .gbb-rank,
+  .gbb .gbb-foundwrap { width: 180px; }
+  .gbb .gbb-foundwrap {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    left: auto;
+    order: 0;
+    max-height: calc(100% - 56px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+  .gbb .gbb-found { max-height: none; overflow: visible; }
+}
+@media (min-width: 1100px) {
+  .gbb .gbb-stage .gbb-word[data-word],
+  .gbb .gbb-stage .gbb-ctrl,
+  .gbb .gbb-stage .gbb-msg { width: min(480px, 100%); }
+  .gbb .gbb-rank,
+  .gbb .gbb-foundwrap { width: 240px; }
+  .gbb .gbb-foundwrap { top: 46px; }
+}
+
+/* Found words stack one per line, descending */
+.gbb .gbb-found { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+
+/* Found word chips are compact rows, stacked vertically */
+.gbb .gbb-found .gbb-word { height: auto !important; min-height: 0 !important; width: auto !important; max-width: 100%; justify-content: flex-start; overflow: visible; }

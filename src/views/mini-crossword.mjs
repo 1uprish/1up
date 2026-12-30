@@ -17,8 +17,8 @@ export default function view() {
       <div class="mc-cluebar" role="group" aria-label="Current clue">
         <button class="mc-arrow" type="button" data-prev aria-label="Previous clue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
         <button class="mc-clue" type="button" data-cluebtn aria-label="Current clue. Activate to switch direction">
-          <span class="mc-clue__meta"><span data-cluenum>Loading</span><span class="mc-swap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h12l-3-3M17 16H5l3 3"/></svg></span></span>
-          <span class="mc-clue__txt" data-clue>Loading the puzzle pool.</span>
+          <span class="mc-clue__meta"><span data-cluedir>Across</span><span class="mc-swap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h12l-3-3M17 16H5l3 3"/></svg></span></span>
+          <span class="mc-clue__line"><span class="mc-sr" data-cluenum>Loading</span><span class="mc-clue__n" data-cluenum-show>1</span><span class="mc-clue__txt" data-clue>Loading the puzzle pool.</span></span>
         </button>
         <button class="mc-arrow" type="button" data-next aria-label="Next clue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
       </div>

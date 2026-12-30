@@ -270,3 +270,56 @@
 @media (min-width: 761px) {
   body[data-page=game] .game__panel:fullscreen > .g-falling-blocks:not(.panel-metrics) { position: relative !important; inset: auto !important; width: 940px !important; max-width: none !important; height: 620px !important; margin: 0 !important; }
 }
+
+/* Desktop: board and preview boxes centred together like Sudoku's board + number pad */
+@media (min-width: 900px) {
+  .game__panel > .g-falling-blocks:not(.panel-metrics) {
+    position: absolute;
+    inset: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  .fblk-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .fblk-stage {
+    position: relative;
+    top: auto;
+    left: auto;
+    flex: none;
+    width: auto;
+    height: min(600px, calc(100% - 80px));
+    aspect-ratio: 4 / 5;
+    max-width: none;
+    transform: none;
+    margin: 0;
+  }
+  .fblk-side {
+    position: static;
+    flex: none;
+    width: 220px;
+    gap: 6px;
+    align-self: center;
+    transform: none;
+  }
+  .fblk-box {
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 8px 12px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-line-strong);
+    border-radius: 9px;
+  }
+  .fblk-hold { width: min(100%, 140px); }
+  .fblk-next { width: min(100%, 200px); }
+}

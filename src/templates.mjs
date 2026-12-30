@@ -27,7 +27,7 @@ if (existsSync(viewsDir)) {
   }
 }
 
-const DAILY_GAMES = new Set([
+const SEED_GAMES = new Set([
   'globe-guess', 'wordle', 'quordle', 'connections', 'crossword', 'mini-crossword',
   'spelling-bee', 'nerdle', 'waffle', 'strands', 'anagrams', 'word-ladder',
 ]);
@@ -788,7 +788,7 @@ export function pageGame(g) {
   ];
 
   const extraHead = `<link rel="stylesheet" href="/assets/css/result.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/leaderboard.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/timed-run.css?v=${SITE.version}"><link rel="stylesheet" href="/assets/css/${g.css}?v=${SITE.version}">`;
-  const extraScripts = `<script defer src="/assets/js/result.js?v=${SITE.version}"></script><script defer src="/assets/js/leaderboard.js?v=${SITE.version}"></script><script defer src="/assets/js/timed-run.js?v=${SITE.version}"></script>${DAILY_GAMES.has(g.slug) ? `<script defer src="/assets/js/daily.js?v=${SITE.version}"></script>` : ''}<script defer src="/assets/js/challenge.js?v=${SITE.version}"></script><script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
+  const extraScripts = `<script defer src="/assets/js/result.js?v=${SITE.version}"></script><script defer src="/assets/js/leaderboard.js?v=${SITE.version}"></script><script defer src="/assets/js/timed-run.js?v=${SITE.version}"></script>${SEED_GAMES.has(g.slug) ? `<script defer src="/assets/js/seed.js?v=${SITE.version}"></script>` : ''}<script defer src="/assets/js/challenge.js?v=${SITE.version}"></script><script defer src="/assets/js/${g.js}?v=${SITE.version}"></script>`;
 
   return layout({
     title: `${g.name} · play free online, no download`,

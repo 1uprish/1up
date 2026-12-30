@@ -352,3 +352,64 @@
   .gwh-found { max-height: 56px; }
   .gwh-keys { display: none; }
 }
+
+/* Found words stack one per line, descending */
+.gwh .gwh-found {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  max-height: 120px;
+}
+
+/* Desktop: centered game box with the controls below it; found words top-right */
+@media (min-width: 900px) {
+  body[data-page=game] .game__panel > .gwh:not(.panel-metrics) {
+    position: absolute;
+    inset: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  .gwh .gwh-stage,
+  .gwh .gwh-stage.is-wide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 360px;
+    max-width: 100%;
+    margin: 0;
+    padding: 14px 16px;
+    grid-template-columns: none;
+    grid-template-rows: none;
+    grid-template-areas: none;
+  }
+  .gwh .gwh-boardwrap { width: min(100%, 320px); margin: 0 auto; }
+  .gwh .gwh-boardwrap { grid-area: auto; }
+  .gwh .gwh-selrow { width: min(100%, 320px); height: 44px; margin: 0 auto; grid-area: auto; }
+  .gwh .gwh-msg { width: 100%; margin: 0; min-height: 1.3em; text-align: center; grid-area: auto; }
+  .gwh .gwh-foundwrap {
+    position: absolute;
+    top: 38px;
+    right: 0;
+    width: 200px;
+    max-height: calc(100% - 50px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+  .gwh .gwh-foundhead { width: 100%; }
+  .gwh .gwh-found { max-height: none; overflow: visible; }
+}
+@media (min-width: 1100px) {
+  .gwh .gwh-stage,
+  .gwh .gwh-stage.is-wide { width: 380px; }
+  .gwh .gwh-boardwrap,
+  .gwh .gwh-selrow { width: min(100%, 330px); }
+  .gwh .gwh-foundwrap { width: 240px; }
+}

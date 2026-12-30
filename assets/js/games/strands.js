@@ -11,16 +11,15 @@
      tracing it locks it in. One hint at a time.
    - Finding every theme word, spangram included, completes the puzzle, stops the timer and opens
      the result overlay with time, hints used and Next puzzle.
-   - Daily puzzle = local date mapped onto the curated pool (cycles through every puzzle; old dates
-     are replaced by the new day's puzzle). Practice serves the next unused puzzle; New puzzle moves
+   - New puzzle serves the next unused puzzle from the curated pool; New puzzle moves
      on. Progress, clock and stats persist under localStorage 1up:v1:strands:state and :stats.
    - Input: pointer/touch drag with live trail and current word, tap-to-add with tap-last-to-submit,
-     Clear, Hint, New puzzle, Daily/Practice; keyboard: Tab into the grid, arrows move, Enter/Space
+     Clear, Hint, New puzzle; keyboard: Tab into the grid, arrows move, Enter/Space
      act as a tap, Backspace deletes the last letter, Esc clears.
-   Saved state 1up:v1:strands:state -> { v:1, mode:'daily'|'practice', used:[idx],
-     daily:{ idx, date:'YYYY-MM-DD', found:[WORD], paths:{WORD:[cell]}, bonus:[word], elapsed:ms,
-             hints, meter, hintWord, done, started }, practice:{ same without date } }
-   Saved stats 1up:v1:strands:stats -> { v:1, solved, dailySolved, streak, maxStreak, best, lastDaily }
+   Saved state 1up:v1:strands:state -> { v:1, mode:'practice', used:[idx],
+     practice:{ idx, found:[WORD], paths:{WORD:[cell]}, bonus:[word], elapsed:ms,
+             hints, meter, hintWord, done, started } }
+   Saved stats 1up:v1:strands:stats -> { v:1, solved, streak, maxStreak, best }
    Word list: 80,008-word ENABLE-style dictionary (4–8 letters, slurs removed), front-coded and
    tokenised inside assets/data/strands.json.
    References: https://en.wikipedia.org/wiki/Strands , https://www.nytimes.com/games/strands (rules) */
@@ -152,18 +151,13 @@
     return out;
   }
   function loadState() {
-    var today = new Date(), tk = dateKey(today);
-    var dIdx = UP.daily.pick(puzzles.length, 'strands', dayNumber(today));
     var raw = store.get('state', null);
     if (!raw || typeof raw !== 'object' || raw.v !== 1) raw = {};
-    var st = { v: 1, mode: raw.mode === 'practice' ? 'practice' : 'daily', used: [], daily: null, practice: null };
+    var st = { v: 1, mode: 'practice', used: [], practice: null };
     if (Array.isArray(raw.used)) {
       raw.used.forEach(function (v) { v = Number(v); if (Math.floor(v) === v && v >= 0 && v < puzzles.length && st.used.indexOf(v) === -1) st.used.push(v); });
     }
-    var d = raw.daily && raw.daily.date === tk ? cleanSub(raw.daily, tk) : null;
-    st.daily = d && d.idx === dIdx ? d : freshSub(dIdx, tk);
     st.practice = cleanSub(raw.practice, '');
-    st.mode = 'practice';
     if (!st.practice) {
       var pIdx = Math.floor(Math.random() * puzzles.length);
       while (st.used.indexOf(pIdx) !== -1 && st.used.length < puzzles.length) pIdx = (pIdx + 1) % puzzles.length;
@@ -176,8 +170,8 @@
     if (!raw || typeof raw !== 'object') raw = {};
     function num(v) { v = Math.floor(Number(v)); return v > 0 ? v : 0; }
     return {
-      v: 1, solved: num(raw.solved), dailySolved: num(raw.dailySolved), streak: num(raw.streak),
-      maxStreak: num(raw.maxStreak), best: num(raw.best), lastDaily: typeof raw.lastDaily === 'string' ? raw.lastDaily : ''
+      v: 1, solved: num(raw.solved), streak: num(raw.streak),
+      maxStreak: num(raw.maxStreak), best: num(raw.best)
     };
   }
   function saveState() { if (state) store.set('state', state); }
@@ -239,7 +233,7 @@
   function startPractice() {
     if (!ready) return;
     pauseTimer();
-    var from = state.practice ? state.practice.idx : state.daily.idx;
+    var from = state.practice ? state.practice.idx : 0;
     var idx = nextUnused(from);
     state.used.push(idx);
     state.practice = freshSub(idx, '');
@@ -249,18 +243,7 @@
     render();
     if (el.newBtn) { try { el.newBtn.focus({ preventScroll: true }); } catch (e) {} }
   }
-  function setMode(mode) {
-    if (!ready || state.mode === mode) return;
-    if (mode === 'practice' && !state.practice) { startPractice(); return; }
-    pauseTimer();
-    state.mode = mode;
-    resetUi();
-    saveState();
-    render();
-    var s = sub();
-    if (s.done) showResult(false);
-    else if (s.started) startTimer();
-  }
+
 
   /* ---------- rendering ---------- */
   function renderHud() {
@@ -271,8 +254,7 @@
     el.time.textContent = UP.fmt.time(Math.floor(elapsedMs() / 1000));
     el.puzzle.textContent = '';
     el.theme.textContent = p.theme;
-    el.modes.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); });
-    root.setAttribute('data-mode', state.mode);
+    root.setAttribute('data-mode', 'practice');
     root.setAttribute('data-done', s.done ? 'true' : 'false');
   }
   function renderGrid() {
@@ -396,11 +378,11 @@
   function showResult(newBest) {
     if (!ready || el.overlay.childElementCount) return;
     var s = sub(), p = puz(), secs = Math.max(1, Math.floor(s.elapsed / 1000));
-    var isDaily = state.mode === 'daily', total = p.words.length + 1;
+    var total = p.words.length + 1;
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
-      kicker: (isDaily ? 'Daily · ' + dateLabel(new Date()) : 'Puzzle · ' + (s.idx + 1) + ' of ' + puzzles.length) + ' · ' + p.theme,
+      kicker: 'Puzzle · ' + (s.idx + 1) + ' of ' + puzzles.length + ' · ' + p.theme,
       title: 'All ' + total + ' theme words found.',
       text: 'The spangram was ' + p.spangram + '. ' + (newBest ? 'New best time.' : 'Best time: ' + UP.fmt.time(stats.best) + '.'),
       stats: [
@@ -427,15 +409,8 @@
     secs = Math.max(1, Math.floor(s.elapsed / 1000));
     stats.solved++;
     if (!stats.best || secs < stats.best) { stats.best = secs; newBest = true; }
-    if (state.mode === 'daily') {
-      var tk = dateKey(now);
-      stats.dailySolved++;
-      if (stats.lastDaily === tk) { /* already counted today */ }
-      else if (stats.lastDaily === prevDateKey(now)) stats.streak = Math.max(1, stats.streak + 1);
-      else stats.streak = 1;
-      stats.lastDaily = tk;
-      if (stats.streak > stats.maxStreak) stats.maxStreak = stats.streak;
-    }
+    stats.streak++;
+    if (stats.streak > stats.maxStreak) stats.maxStreak = stats.streak;
     store.set('stats', stats);
     saveState();
     render();
@@ -708,9 +683,6 @@
     });
     el.hintBtn.addEventListener('click', function () { useHint(); });
     el.newBtn.addEventListener('click', function () { UP.sfx('tap'); startPractice(); });
-    el.modes.forEach(function (b) {
-      b.addEventListener('click', function () { UP.sfx('tap'); setMode(b.getAttribute('data-mode')); });
-    });
     document.addEventListener('keydown', onKey);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {

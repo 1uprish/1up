@@ -17,14 +17,10 @@
      Check never reveals anything and does not stop a clean solve.
    - Reveal fills the selected square, current entry or whole grid with correct letters and locks
      those squares (◆ mark). A grid finished with any revealed square is "revealed" (assisted):
-     it is recorded as assisted, not solved, never sets a best time, and a revealed Daily resets
-     the streak. A clean solve needs every letter entered by the player.
+     it is recorded as assisted, not solved, and never sets a best time. A clean solve needs every letter entered by the player.
    - Timer counts up from the first typed letter or reveal, pauses while the tab is hidden, and
-     stops on completion. Daily is derived from the local calendar date (#1 = 1 Jan 2026) and
-     cycles through a fixed pool of 17 original puzzles; each date's Daily result is recorded once.
-     Practice resumes its own saved random puzzle (never today's Daily) and counts each clean solve.
-   - Stats: solved (clean solves), assisted, current Daily streak (consecutive days with a clean
-     Daily solve), best time (seconds, clean solves). Progress (grid, cursor, direction, elapsed,
+     stops on completion. Each clean solve is counted.
+   - Stats: solved (clean solves), assisted, streak, best time (seconds, clean solves). Progress (grid, cursor, direction, elapsed,
      revealed squares, check marks) is saved under 1up:v1:mini-crossword:* and restored on reload.
    References: https://en.wikipedia.org/wiki/Crossword (grid numbering, checked squares, symmetry);
    https://www.nytimes.com/games/mini-crossword (5x5 format). Puzzles and clues are original. */
@@ -36,7 +32,6 @@
   var UP = window.UP;
   var store = UP.store('mini-crossword');
   var DATA_URL = '/assets/data/mini-crossword.json';
-  var DAY0 = Date.UTC(2026, 0, 1) / 86400000; // Daily No. 1
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var ARROW = { ArrowLeft: [0, -1, 'a'], ArrowRight: [0, 1, 'a'], ArrowUp: [-1, 0, 'd'], ArrowDown: [1, 0, 'd'] };
   var DIRNAME = { a: 'across', d: 'down' };
@@ -64,7 +59,7 @@
     modes: all('[data-mode]'),
     clueBar: sel('.mc-cluebar'),
     clueBtn: sel('[data-cluebtn]'),
-    clueNum: sel('[data-cluenum]'),
+    clueNum: sel('[data-cluenum]'), clueDir: sel('[data-cluedir]'), clueN: sel('[data-cluenum-show]'),
     clueText: sel('[data-clue]'),
     prev: sel('[data-prev]'),
     next: sel('[data-next]'),
@@ -86,10 +81,9 @@
 
   var puzzles = [];
   var ready = false;
-  var mode = 'daily';
+  var mode = 'practice';
   var cur = null;
-  var stats = { solved: 0, assisted: 0, streak: 0, last: 0, best: null };
-  var statsDay = -1;
+  var stats = { solved: 0, assisted: 0, streak: 0, best: null };
   var cellsEl = [];
   var clueItems = [];
   var revealOpen = false;
@@ -97,18 +91,6 @@
   var runSince = 0, tick = 0, endTimer = 0, resultToken = 0;
 
   /* ---------- pure helpers ---------- */
-  function today() {
-    var d = new Date();
-    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  }
-  function dailyNo() { return today() - DAY0 + 1; }
-  function dailyIdx(day) {
-    return UP.daily.pick(puzzles.length, 'mini-crossword', Math.floor(day - DAY0));
-  }
-  function dateLabel(day, full) {
-    var d = new Date(day * 86400000);
-    return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + (full ? ' ' + d.getUTCFullYear() : '');
-  }
   function setChar(s, i, ch) { return s.slice(0, i) + ch + s.slice(i + 1); }
   function nowMs() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function secText(ms) { return UP.fmt.time(Math.floor(Math.max(0, ms) / 1000)); }
@@ -117,14 +99,11 @@
   function canPlay() { return ready && !!cur && cur.status === 'playing' && !overlayOpen(); }
   function pzNow() { return puzzles[cur.idx]; }
   function isRev(i) { return cur.rev.indexOf(i) !== -1; }
-  function shownStreak() {
-    var d = today();
-    return (stats.last === d || stats.last === d - 1) && stats.streak > 0 ? stats.streak : 0;
-  }
+  function shownStreak() { return stats.streak; }
   function setStatus(text) { el.status.textContent = text || ''; }
   function persist() {
     if (!cur) return;
-    store.set(mode === 'daily' ? 'daily' : 'practice', cur);
+    store.set('practice', cur);
   }
 
   /* ---------- puzzle parsing ---------- */
@@ -232,11 +211,10 @@
     out.sort(function (a, b) { return a - b; });
     return out;
   }
-  function sanitize(raw, isDaily) {
+  function sanitize(raw) {
     if (!raw || typeof raw !== 'object') return null;
     var pz = puzzles[raw.idx];
     if (!pz) return null;
-    if (isDaily && (raw.day !== today() || raw.idx !== dailyIdx(raw.day))) return null;
     if (typeof raw.letters !== 'string' || raw.letters.length !== 25) return null;
     var s = '', i, ch;
     for (i = 0; i < 25; i++) {
@@ -269,7 +247,6 @@
       idx: raw.idx, letters: s, cursor: cursor, dir: dir, rev: rev, marks: marks,
       elapsed: elapsed, started: !!raw.started || elapsed > 0 || rev.length > 0, status: status
     };
-    if (isDaily) st.day = raw.day;
     return st;
   }
   function cleanStats(s) {
@@ -280,23 +257,16 @@
     else if (best !== null) best = Math.floor(best);
     return { solved: n(s.solved), assisted: n(s.assisted), streak: n(s.streak), last: n(s.last), best: best };
   }
-  function loadDaily() {
-    var saved = sanitize(store.get('daily', null), true);
-    if (saved) return saved;
-    var st = blankState(dailyIdx(today()));
-    st.day = today();
-    return st;
-  }
   function freshPractice(prevIdx) {
-    var n = puzzles.length, dIdx = dailyIdx(today()), pool = [], i;
-    for (i = 0; i < n; i++) if (i !== dIdx && i !== prevIdx) pool.push(i);
+    var n = puzzles.length, pool = [], i;
+    for (i = 0; i < n; i++) if (i !== prevIdx) pool.push(i);
     if (!pool.length) for (i = 0; i < n; i++) pool.push(i);
     var idx = pool[Math.floor(Math.random() * pool.length)];
     store.set('last', idx);
     return blankState(idx);
   }
   function loadPractice(forceNew) {
-    var saved = sanitize(store.get('practice', null), false);
+    var saved = sanitize(store.get('practice', null));
     if (saved && !(forceNew && saved.status !== 'playing')) return saved;
     if (saved && forceNew) return freshPractice(saved.idx);
     var last = Number(store.get('last', -1));
@@ -306,26 +276,13 @@
   function recordResult(kind) {
     var clean = kind === 'solved';
     var secs = Math.max(0, Math.round(cur.elapsed / 1000));
-    var d = today();
-    if (mode === 'daily') {
-      if (statsDay === d) return;          // one recorded Daily result per date
-      statsDay = d;
-      store.set('statsDay', d);
-      if (clean) {
-        stats.solved++;
-        if (stats.best === null || secs < stats.best) stats.best = secs;
-        stats.streak = stats.last === d - 1 ? stats.streak + 1 : 1;
-        stats.last = d;
-      } else {
-        stats.assisted++;
-        stats.streak = 0;
-        stats.last = 0;
-      }
-    } else if (clean) {
+    if (clean) {
       stats.solved++;
       if (stats.best === null || secs < stats.best) stats.best = secs;
+      stats.streak++;
     } else {
       stats.assisted++;
+      stats.streak = 0;
     }
     store.set('stats', stats);
   }
@@ -470,6 +427,8 @@
   function paintClue() {
     var e = curEntry(), ei = entryIndex(), dw = DIRNAME[e.dir];
     el.clueNum.textContent = e.num + ' ' + dw;
+    if (el.clueDir) el.clueDir.textContent = dw;
+    if (el.clueN) el.clueN.textContent = String(e.num);
     el.clueText.textContent = e.clue;
     el.clueBtn.setAttribute('aria-label', 'Current clue, ' + e.num + ' ' + dw + ': ' + e.clue + ' Activate to switch direction.');
     for (var i = 0; i < clueItems.length; i++) {
@@ -481,20 +440,10 @@
   function paintHud() {
     el.solved.textContent = String(stats.solved);
     el.streak.textContent = String(shownStreak());
-    el.best.textContent = stats.best === null ? '\u2013' : UP.fmt.time(stats.best);
+    el.best.textContent = stats.best === null ? '–' : UP.fmt.time(stats.best);
     paintTime();
-    if (mode === 'daily') {
-      el.capLabel.textContent = 'Daily' + (dailyNo() >= 1 ? ' \u00B7 No. ' + dailyNo() : '');
-      el.capDate.textContent = dateLabel(today(), false);
-    } else {
-      el.capLabel.textContent = 'Puzzle';
-      el.capDate.textContent = 'No. ' + (cur.idx + 1);
-    }
-    for (var i = 0; i < el.modes.length; i++) {
-      var on = el.modes[i].getAttribute('data-mode') === mode;
-      el.modes[i].classList.toggle('is-on', on);
-      el.modes[i].setAttribute('aria-pressed', String(on));
-    }
+    el.capLabel.textContent = 'Puzzle';
+    el.capDate.textContent = 'No. ' + (cur.idx + 1);
   }
   function paintActions() {
     var lock = cur.status !== 'playing', empty = true;
@@ -502,7 +451,7 @@
     el.check.disabled = lock;
     el.revealBtn.disabled = lock;
     if (lock && revealOpen) closeReveal(false);
-    el.newBtn.hidden = mode !== 'practice';
+    el.newBtn.hidden = false;
     el.clear.disabled = !lock && empty;
     el.cluesToggle.setAttribute('aria-expanded', String(!el.clues.hidden));
   }
@@ -539,16 +488,16 @@
   }
   function showEnd() {
     if (!cur || cur.status === 'playing' || overlayOpen()) return;
-    var daily = mode === 'daily', clean = cur.status === 'solved';
-    var no = dailyNo(), secs = Math.max(0, Math.round(cur.elapsed / 1000));
-    var numTxt = daily ? 'Daily No. ' + no + ' \u00B7 ' + dateLabel(today(), true) : 'Puzzle \u00B7 No. ' + (cur.idx + 1);
+    var clean = cur.status === 'solved';
+    var secs = Math.max(0, Math.round(cur.elapsed / 1000));
+    var numTxt = 'Puzzle No. ' + (cur.idx + 1);
     var text = clean
-      ? (daily ? 'No reveal was used. A new Daily arrives tomorrow.' : 'No reveal was used. Ready for another?')
-      : (daily ? 'A reveal was used, so this is not a clean solve. Your streak resets.' : 'A reveal was used, so this is not a clean solve. It adds nothing to your stats.');
+      ? 'No reveal was used. Ready for another?'
+      : 'A reveal was used, so this is not a clean solve. It adds nothing to your stats.';
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay,
-      kicker: (daily ? 'Daily No. ' + no : 'Puzzle No. ' + (cur.idx + 1)) + ' \u00B7 ' + (clean ? 'Clean solve' : 'Revealed'),
+      kicker: 'Puzzle No. ' + (cur.idx + 1) + ' · ' + (clean ? 'Clean solve' : 'Revealed'),
       title: clean ? 'Solved.' : 'Revealed.',
       text: text,
       stats: [
@@ -556,7 +505,7 @@
         ['Puzzle', numTxt],
         ['Solved', String(stats.solved)],
         ['Streak', String(shownStreak())],
-        ['Best time', stats.best === null ? '\u2013' : UP.fmt.time(stats.best)]
+        ['Best time', stats.best === null ? '–' : UP.fmt.time(stats.best)]
       ],
       actions: [
         { id: 'next', label: 'Next puzzle', kind: 'primary' },
@@ -566,10 +515,8 @@
     }).then(function (id) {
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
-      if (id === 'next') {
-        if (mode === 'daily') setMode('practice', true);
-        else newPractice();
-      } else if (id === 'again') resetPuzzle('Fresh grid');
+      if (id === 'next') newPractice();
+      else if (id === 'again') resetPuzzle('Fresh grid');
       else { paintAll(); focusInput(); }
     });
   }
@@ -784,9 +731,8 @@
     closeReveal(false);
     stopTimer();
     runSince = 0;
-    var idx = cur.idx, day = cur.day;
+    var idx = cur.idx;
     cur = blankState(idx);
-    if (mode === 'daily') cur.day = day;
     persist();
     paintAll();
     UP.sfx('tap');
@@ -794,7 +740,7 @@
     focusInput();
   }
   function newPractice() {
-    if (!ready || mode !== 'practice') return;
+    if (!ready) return;
     var prev = cur.idx;
     clearResult();
     closeReveal(false);
@@ -821,21 +767,6 @@
       announce(cur.status === 'solved' ? 'Solved in ' + secText(cur.elapsed) + '.' : 'Grid revealed.');
       scheduleEnd();
     }
-  }
-  function setMode(m, forceNew) {
-    if (!ready || (m !== 'daily' && m !== 'practice')) return;
-    if (m === mode && !forceNew) return;
-    clearResult();
-    closeReveal(false);
-    stopTimer();
-    persist();
-    mode = m;
-    store.set('mode', mode);
-    cur = m === 'daily' ? loadDaily() : loadPractice(!!forceNew);
-    persist();
-    UP.sfx('tap');
-    enterPuzzle();
-    focusInput();
   }
   function focusInput(force) {
     if (!ready) return;
@@ -879,9 +810,6 @@
   });
   el.revBtns.forEach(function (b) {
     b.addEventListener('click', function () { doReveal(b.getAttribute('data-rev')); });
-  });
-  el.modes.forEach(function (b) {
-    b.addEventListener('click', function () { setMode(b.getAttribute('data-mode'), false); });
   });
   document.addEventListener('click', function (e) {
     if (!revealOpen) return;
@@ -959,6 +887,8 @@
     ready = false;
     root.setAttribute('aria-busy', 'false');
     el.clueNum.textContent = 'Unavailable';
+    if (el.clueDir) el.clueDir.textContent = 'Clue';
+    if (el.clueN) el.clueN.textContent = '';
     el.clueText.textContent = 'Could not load the puzzle pool.';
     var box = mk('div', 'mc-loaderr');
     box.setAttribute('role', 'alert');
@@ -971,8 +901,6 @@
   }
   function boot() {
     stats = cleanStats(store.get('stats', null));
-    statsDay = Number(store.get('statsDay', -1));
-    if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     mode = 'practice';
     cur = loadPractice(false);
     persist();

@@ -15,14 +15,6 @@ export default function view() {
     </div>
     <div class="cw-main">
       <div class="cw-stage">
-        <div class="cw-bar" role="group" aria-label="Current clue">
-          <button class="cw-arrow" type="button" data-cw-prev aria-label="Previous clue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
-          <button class="cw-clue" type="button" data-cw-cluebtn aria-label="Current clue. Activate to switch direction">
-            <span class="cw-clue__meta"><span data-cw-cluenum>Loading</span><span class="cw-swap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h12l-3-3M17 16H5l3 3"/></svg></span></span>
-            <span class="cw-clue__txt" data-cw-clue>Loading the puzzle pool.</span>
-          </button>
-          <button class="cw-arrow" type="button" data-cw-next aria-label="Next clue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
-        </div>
         <div class="cw-boardwrap">
           <div class="cw-board" data-cw-board role="grid" aria-label="Crossword grid, 11 rows by 11 columns"></div>
           <input class="cw-input" data-cw-input type="text" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Type letters into the crossword grid" />

@@ -6,6 +6,7 @@ export default function view() {
       <div class="hud__stats">
         <div class="stat"><span class="t-label">Swaps left</span><output class="stat__v t-num" data-left aria-live="off">15</output></div>
         <div class="stat"><span class="t-label">Streak</span><span class="stat__v t-num" data-streak>0</span></div>
+        <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>
       </div>
       <div class="hud__act">
         <button class="btn btn--ghost btn--sm" type="button" data-share hidden>Share</button>
@@ -14,7 +15,7 @@ export default function view() {
         <button class="btn btn--ghost btn--sm" type="button" data-reset hidden>Reset</button>
       </div>
     </div>
-    <div class="waffle-cap"><span class="t-label" data-cap></span><span class="t-label" data-best>Best · –</span></div>
+    <div class="waffle-cap"><span class="t-label" data-cap></span></div>
     <div class="waffle-body">
       <div class="waffle-main">
         <div class="waffle-board" data-board role="group" aria-label="Waffle board. Swap tiles until three words across and three words down read correctly."></div>
@@ -22,9 +23,9 @@ export default function view() {
       </div>
       <div class="waffle-side">
         <ul class="waffle-legend" aria-label="Tile key">
-          <li><span class="waffle-sw waffle-sw--ok" aria-hidden="true">✓</span><span><span class="waffle-legend__t">In place</span><span class="waffle-legend__d">: the letter belongs in this spot.</span></span></li>
-          <li><span class="waffle-sw waffle-sw--near" aria-hidden="true">↔</span><span><span class="waffle-legend__t">Needed elsewhere</span><span class="waffle-legend__d">: a word through this tile needs this letter in a different spot.</span></span></li>
-          <li><span class="waffle-sw waffle-sw--no" aria-hidden="true">✕</span><span><span class="waffle-legend__t">Not needed</span><span class="waffle-legend__d">: no word through this tile needs this letter.</span></span></li>
+          <li><span class="waffle-sw waffle-sw--ok" aria-hidden="true">✓</span><span class="waffle-legend__t">In place</span></li>
+          <li><span class="waffle-sw waffle-sw--near" aria-hidden="true">↔</span><span class="waffle-legend__t">Needed elsewhere</span></li>
+          <li><span class="waffle-sw waffle-sw--no" aria-hidden="true">✕</span><span class="waffle-legend__t">Not needed</span></li>
         </ul>
         <p class="waffle-note"><span class="t-label">Stars</span> Each swap still unused when you finish is one star, up to five. Ten swaps is enough for any waffle.</p>
       </div>

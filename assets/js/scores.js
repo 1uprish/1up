@@ -252,14 +252,9 @@
   }
   function nested(st) {
     if (!isObj(st)) return null;
-    var out = { played: 0, wins: 0, streak: 0, best: null };
-    ['daily', 'practice'].forEach(function (k) {
-      var o = st[k]; if (!isObj(o)) return;
-      out.played += Number(o.played) || 0;
-      out.wins += Number(o.wins != null ? o.wins : o.won) || 0;
-      if (k === 'daily') out.streak = Number(o.streak) || 0;
-      var b = o.best; if (isNum(b) && (out.best === null || b > out.best)) out.best = b;
-    });
+    var o = isObj(st.practice) ? st.practice : st;
+    var out = { played: Number(o.played) || 0, wins: Number(o.wins != null ? o.wins : o.won) || 0, streak: Number(o.streak) || 0, best: null };
+    var b = o.best; if (isNum(b)) out.best = b;
     return out;
   }
   function scoreRecord(slug, rows) {
@@ -294,7 +289,7 @@
     }
     if (slug === 'wordle' || slug === 'quordle' || slug === 'connections' || slug === 'nerdle' || slug === 'waffle') {
       var st = get(slug, 'stats'), n = nested(st);
-      if (n && n.played > 0) { push(rows, 'Wins', n.wins + ' / ' + n.played); if (n.streak > 0) push(rows, 'Daily streak', String(n.streak)); if (n.best !== null) push(rows, slug === 'waffle' ? 'Best swaps' : 'Best', fmtN(n.best)); res.has = true; res.wins += n.wins; res.streak = Math.max(res.streak, n.streak); }
+      if (n && n.played > 0) { push(rows, 'Wins', n.wins + ' / ' + n.played); if (n.streak > 0) push(rows, 'Streak', String(n.streak)); if (n.best !== null) push(rows, slug === 'waffle' ? 'Best swaps' : 'Best', fmtN(n.best)); res.has = true; res.wins += n.wins; res.streak = Math.max(res.streak, n.streak); }
       return res;
     }
     if (slug === 'spelling-bee') {
@@ -306,7 +301,7 @@
       var cs = get(slug, 'stats');
       if (isObj(cs)) {
         var solved = Number(cs.solved) || 0; if (solved > 0) { push(rows, 'Solved', String(solved)); res.has = true; res.wins += solved; }
-        var streak = Number(cs.streak) || 0; if (streak > 0) { push(rows, slug === 'strands' ? 'Daily streak' : 'Streak', String(streak)); res.has = true; res.streak = Math.max(res.streak, streak); }
+        var streak = Number(cs.streak) || 0; if (streak > 0) { push(rows, 'Streak', String(streak)); res.has = true; res.streak = Math.max(res.streak, streak); }
         if (isNum(cs.best) && cs.best > 0) { push(rows, 'Best time', fmtT(cs.best)); res.has = true; }
         if (cs.assisted > 0) push(rows, 'Assisted', String(cs.assisted));
       }

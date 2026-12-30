@@ -1,14 +1,13 @@
-/* Daily Word (wordle): five-letter deduction game in the Wordle format.
+/* Wordle: five-letter deduction game in the Wordle format.
    Rules implemented: one five-letter secret, six guesses; exact two-pass scoring
    (greens first, then amber from the answer's leftover letter counts); only
    five-letter words from the cleaned ENABLE1 dictionary are accepted and a rejected guess never uses a row;
-   Daily is deterministic from the local calendar date against a fixed epoch and
-   indexes the answers list; Practice draws random answers without repeating
-   until the whole list has been used. Keyboard states keep the best result
+   Answers are drawn randomly without repeating until the whole list has been used.
+   Keyboard states keep the best result
    (correct > present > absent); tiles and keys carry shape cues too.
    Sources: https://en.wikipedia.org/wiki/Wordle , https://www.nytimes.com/games/wordle
-   Saved state 1up:v1:wordle:state -> { v, mode, used[], daily: { d, a, g: [{ w, r }], done, cur }, practice: { i, a, g, done, cur } }
-   Saved stats 1up:v1:wordle:stats -> { v, daily: { played, wins, streak, max, dist[6] }, practice: { ... } }
+   Saved state 1up:v1:wordle:state -> { v, mode, used[], practice: { i, a, g, done, cur } }
+   Saved stats 1up:v1:wordle:stats -> { v, practice: { played, wins, streak, max, dist[6] } }
    done is "play" | "win" | "lose"; r entries are 0 absent, 1 present, 2 correct. */
 (function () {
   'use strict';
@@ -19,7 +18,6 @@
   var store = UP.store('wordle');
   var MAX = 6, LEN = 5;
   var DATA_URL = '/assets/data/wordle.json';
-  var EPOCH = Date.UTC(2021, 5, 19); // 19 June 2021 = Daily #1
   var STAGGER = 120, FLIP = 260, REVEAL_MS = (LEN - 1) * STAGGER + FLIP;
   var CODE = ['a', 'p', 'c']; // 0 absent, 1 present, 2 correct
   var WORD = { a: 'absent', p: 'present', c: 'correct' };
@@ -46,7 +44,7 @@
   var answers = [];
   var validSet = new Set();
   var answerSet = new Set();
-  var ready = false, busy = false, statsOpen = false, statsTab = 'daily';
+  var ready = false, busy = false, statsOpen = false;
   var state = null, stats = null;
   var resultToken = 0, revealToken = 0, revealTimer = 0, msgTimer = 0, shakeTimer = 0;
   var msg = '';
@@ -66,16 +64,6 @@
       if (left[ch] > 0) { out[i] = 1; left[ch]--; }
     }
     return out;
-  }
-  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-  function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-  }
-  function puzzleNo(dateKey) {
-    var p = String(dateKey).split('-');
-    var ms = Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-    return Math.max(1, Math.round((ms - EPOCH) / 86400000) + 1);
   }
   function pct(s) { return s.played ? Math.round(s.wins / s.played * 100) : 0; }
   function still() { return UP.reducedMotion(); }
@@ -126,7 +114,7 @@
     }
     return out;
   }
-  function sanitizeBoard(b, isDaily) {
+  function sanitizeBoard(b) {
     if (!b || typeof b !== 'object') return null;
     var a = typeof b.a === 'string' ? b.a.toLowerCase() : '';
     if (!answerSet.has(a)) return null;
@@ -142,8 +130,7 @@
     var done = (g.length && g[g.length - 1].w === a) ? 'win' : (g.length >= MAX ? 'lose' : 'play');
     var cur = done === 'play' && typeof b.cur === 'string' ? b.cur.toLowerCase().replace(/[^a-z]/g, '').slice(0, LEN) : '';
     var out = { a: a, g: g, done: done, cur: cur };
-    if (isDaily) out.d = b.d;
-    else out.i = answers.indexOf(a);
+    out.i = answers.indexOf(a);
     return out;
   }
   function cleanStats(o) {
@@ -157,18 +144,11 @@
   }
   function loadStats() {
     var s = store.get('stats', null) || {};
-    stats = { daily: cleanStats(s.daily), practice: cleanStats(s.practice) };
+    stats = { practice: cleanStats(s.practice) };
   }
   function saveStats() { store.set('stats', stats); }
   function saveState() { store.set('state', state); }
 
-  function newDaily() {
-    var d = todayKey();
-    state.daily = { d: d, a: answers[UP.daily.pick(answers.length, 'wordle', puzzleNo(d) - 1)], g: [], done: 'play', cur: '' };
-  }
-  function ensureDaily() {
-    if (!state.daily || state.daily.d !== todayKey()) newDaily();
-  }
   function newPractice() {
     var n = answers.length;
     var used = sanitizeUsed(state.used), pool = [], i;
@@ -188,11 +168,10 @@
   }
   function loadState() {
     var s = store.get('state', null);
-    var today = todayKey();
-    var clean = { v: 1, mode: 'practice', used: [], daily: null, practice: null };
+    var clean = { v: 1, mode: 'practice', used: [], practice: null };
     if (s && typeof s === 'object') {
       clean.used = sanitizeUsed(s.used);
-      if (s.practice) clean.practice = sanitizeBoard(s.practice, false);
+      if (s.practice) clean.practice = sanitizeBoard(s.practice);
     }
     state = clean;
     if (!state.practice) newPractice();
@@ -212,9 +191,7 @@
   }
 
   /* ---------- captions + board ---------- */
-  function defaultCaption() {
-    return state.mode === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : '';
-  }
+  function defaultCaption() { return ''; }
   function paintCaption() {
     el.caption.textContent = msg || defaultCaption();
     el.caption.classList.toggle('is-msg', !!msg);
@@ -303,7 +280,6 @@
     el.winpct.textContent = pct(st) + '%';
   }
   function renderAll() {
-    statsTab = state.mode;
     updateHud();
     paintCaption();
     renderBoard();
@@ -393,8 +369,8 @@
   }
 
   /* ---------- share ---------- */
-  function shareText(b, m) {
-    var title = m === 'daily' ? '1UP Daily Word #' + puzzleNo(b.d) : '1UP Daily Word';
+  function shareText(b) {
+    var title = '1UP Word';
     var head = title + ' ' + (b.done === 'win' ? b.g.length + '/6' : 'X/6');
     var rows = b.g.map(function (g) {
       return g.r.map(function (v) { return EMOJI[v]; }).join('');
@@ -434,7 +410,7 @@
   function copyShare() {
     var b = activeBoard();
     if (!ready || !b || b.done === 'play') return;
-    copyText(shareText(b, state.mode)).then(function (ok) {
+    copyText(shareText(b)).then(function (ok) {
       UP.toast(ok ? 'Copied' : 'Copy failed');
       el.status.textContent = ok ? 'Share grid copied to clipboard.' : 'Could not copy the share grid.';
     });
@@ -443,15 +419,14 @@
   /* ---------- result overlay ---------- */
   function showResult(silent) {
     if (!ready || statsOpen) return;
-    var b = activeBoard(), m = state.mode, won = b.done === 'win', st = stats[m];
+    var b = activeBoard(), st = stats.practice, won = b.done === 'win';
     var tok = ++resultToken;
-    var isDaily = m === 'daily';
-    var kicker = (isDaily ? 'Daily #' + puzzleNo(b.d) : 'Word') + ' \u00B7 ' + (won ? 'solved' : 'out of guesses');
+    var kicker = 'Word \u00B7 ' + (won ? 'solved' : 'out of guesses');
     var title = won ? (b.g.length <= 2 ? 'Unbelievable.' : b.g.length <= 4 ? 'Nicely done.' : 'Phew.') : 'Out of guesses.';
     var text = won
       ? 'The word was ' + b.a.toUpperCase() + '. Solved in ' + b.g.length + (b.g.length === 1 ? ' guess.' : ' guesses.')
-      : 'The word was ' + b.a.toUpperCase() + '. ' + (isDaily ? 'A new daily puzzle arrives tomorrow.' : 'Line up another word.');
-    var next = { id: 'next', label: isDaily ? 'Try practice' : 'Play again', kind: won ? 'secondary' : 'primary' };
+      : 'The word was ' + b.a.toUpperCase() + '. Line up another word.';
+    var next = { id: 'next', label: 'Play again', kind: won ? 'secondary' : 'primary' };
     var share = { id: 'share', label: 'Share result', kind: won ? 'primary' : 'secondary' };
     void silent;
     UP.result({
@@ -499,40 +474,23 @@
     pending = [];
     msg = '';
   }
-  function switchTo(m) {
-    if (!ready || (m !== 'daily' && m !== 'practice')) return;
-    closeOverlays();
-    state.mode = m;
-    if (m === 'daily') ensureDaily();
-    else ensurePractice(true);
-    saveState();
-    renderAll();
-    maybeShowResult();
-    UP.sfx('tap');
-  }
   function onModeClick(m) {
-    if (!ready) return;
-    if (m === state.mode) {
-      if (m === 'daily') refreshDaily();
-      if (statsOpen) { closeStats(); return; }
-      if (overlayOpen()) {
-        closeOverlays();
-        if (m === 'practice' && state.practice.done !== 'play') newPractice();
-        saveState();
-        renderAll();
-      }
-      return;
+    if (!ready || m !== 'practice') return;
+    if (statsOpen) { closeStats(); return; }
+    if (overlayOpen()) {
+      closeOverlays();
+      if (state.practice.done !== 'play') newPractice();
+      saveState();
+      renderAll();
     }
-    switchTo(m);
   }
 
   /* ---------- statistics panel ---------- */
   function openStats() {
     if (!ready || statsOpen || overlayOpen() || busy) return;
     statsOpen = true;
-    statsTab = state.mode;
     paintStats('[data-stats-close]');
-    el.status.textContent = 'Statistics opened. Showing ' + (statsTab === 'daily' ? 'Daily' : 'Free play') + ' totals.';
+    el.status.textContent = 'Statistics opened.';
   }
   function closeStats() {
     if (!statsOpen) return;
@@ -541,12 +499,8 @@
     focusEl(el.statsBtn);
     maybeShowResult();
   }
-  function refreshDaily() {
-    if (!ready || state.mode !== 'daily') return;
-    if (!state.daily || state.daily.d !== todayKey()) { ensureDaily(); saveState(); renderAll(); maybeShowResult(); }
-  }
   function paintStats(focusSel) {
-    var m = statsTab, s = stats[m];
+    var s = stats.practice;
     var max = Math.max.apply(null, s.dist);
     var wrap = mk('div', 'wdl__modal');
     var panel = mk('div', 'wdl__statspanel');
@@ -555,7 +509,7 @@
 
     var head = mk('div', 'wdl__statshead');
     var titles = mk('div');
-    titles.appendChild(mk('p', 't-label wdl__eyebrow', m === 'daily' ? 'Daily #' + puzzleNo(state.daily.d) : 'Free play'));
+    titles.appendChild(mk('p', 't-label wdl__eyebrow', 'Free play'));
     titles.appendChild(mk('h2', 't-title', 'Statistics'));
     head.appendChild(titles);
     var close = mk('button', 'wdl__close', 'Close');
@@ -564,23 +518,6 @@
     close.addEventListener('click', closeStats);
     head.appendChild(close);
     panel.appendChild(head);
-
-    var seg = mk('div', 'wdl__seg');
-    seg.setAttribute('role', 'group');
-    seg.setAttribute('aria-label', 'Statistics mode');
-    ['daily', 'practice'].forEach(function (mode) {
-      var b = mk('button', 'wdl__mode' + (m === mode ? ' is-on' : ''), mode === 'daily' ? 'Daily' : 'Free play');
-      b.type = 'button';
-      b.setAttribute('data-stats-tab', mode);
-      b.setAttribute('aria-pressed', String(m === mode));
-      b.addEventListener('click', function () {
-        statsTab = mode;
-        paintStats('[data-stats-tab="' + mode + '"]');
-        el.status.textContent = 'Showing ' + (mode === 'daily' ? 'Daily' : 'Free play') + ' statistics.';
-      });
-      seg.appendChild(b);
-    });
-    panel.appendChild(seg);
 
     var best = 0;
     s.dist.forEach(function (n, i) { if (n > 0 && !best) best = i + 1; });
@@ -751,7 +688,5 @@
     }
   });
 
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDaily(); });
-  window.addEventListener('focus', refreshDaily);
   loadData();
 })();

@@ -1,16 +1,11 @@
-/* Shared deterministic daily-puzzle selector for 1UP.
- * Replaces the old per-game sequential/hash formulas with one engine:
- *   - cyrb128 string hash + sfc32 PRNG (not Math.random, not legacy mulberry32)
- *   - Fisher-Yates shuffle
- *   - daily index picked from a fresh shuffled permutation for each full cycle of
- *     the bank, so every item appears once per cycle in random order and only
- *     repeats after the whole bank has been used.
- * Same local calendar date => same result for every player. No network needed.
+/* Shared deterministic seeding + shuffle helpers for 1UP games.
+ * cyrb128 string hash + sfc32 PRNG + Fisher-Yates shuffle.
+ * Same seed string => same result. No network needed.
  */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  if (root) { root.UP = root.UP || {}; root.UP.daily = api; }
+  if (root) { root.UP = root.UP || {}; root.UP.seed = api; }
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
   var DAY = 86400000;
@@ -94,13 +89,11 @@
   var permCache = {};
   function perm(n, key, cycle) {
     var k = key + '|' + n + '|' + cycle;
-    if (!permCache[k]) permCache[k] = shuffleIndices(n, '1up:daily:' + key + ':cycle:' + cycle);
+    if (!permCache[k]) permCache[k] = shuffleIndices(n, '1up:seed:' + key + ':cycle:' + cycle);
     return permCache[k];
   }
 
-  /* Daily index for a bank of n items. Each cycle of n days uses a newly shuffled
-   * permutation, so all items appear once per cycle and only repeat after the
-   * full bank. `day` is any integer day index (e.g. puzzleNo - 1). */
+  /* Deterministic index for a bank of n items from a key and integer slot. */
   function pick(n, key, day) {
     n = n | 0;
     if (n <= 0) return 0;
@@ -110,11 +103,11 @@
     return perm(n, key, cycle)[pos];
   }
 
-  /* k distinct random indices from 0..n-1 for a single day (partial Fisher-Yates). */
+  /* k distinct deterministic indices from 0..n-1. */
   function sample(n, k, key, day) {
     n = n | 0; k = Math.min(Math.max(0, k | 0), n);
     day = Math.floor(Number(day) || 0);
-    var rnd = rng('1up:daily:sample:' + key + ':' + day);
+    var rnd = rng('1up:seed:sample:' + key + ':' + day);
     var a = new Array(n), i, j, t;
     for (i = 0; i < n; i++) a[i] = i;
     for (i = 0; i < k; i++) {

@@ -71,9 +71,6 @@
       v = cleanVariant(v);
       if (v && v.length <= 24 && !seen[v]) { seen[v] = 1; parts.push(v); }
     }
-    var kicker = String((opts && opts.kicker) || '').trim();
-    if (/^Daily\b/i.test(kicker)) add('Daily');
-    else if (/^Practice\b/i.test(kicker)) add('Practice');
     var fields = ['grid', 'difficulty', 'board', 'seats', 'mode', 'players', 'track', 'course'];
     for (i = 0; i < fields.length; i++) if (map[fields[i]]) add(map[fields[i]]);
     return parts.join(' · ').slice(0, 48);

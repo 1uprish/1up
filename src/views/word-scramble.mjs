@@ -14,8 +14,8 @@ export default function view() {
   </div>
   <div class="wsc-stage" data-stage tabindex="-1">
     <div class="wsc-meta">
-      <div class="wsc-steps" data-steps role="img" aria-label="Round progress"></div>
       <span class="tag tag--pig pig-word" data-cat>Animals</span>
+      <div class="wsc-steps" data-steps role="img" aria-label="Round progress"></div>
     </div>
     <p class="wsc-clue"><span class="t-label">Clue</span><span data-clue>Loading a word…</span></p>
     <div class="wsc-tiles" data-tiles role="img" aria-label="Shuffled letters"></div>
@@ -23,13 +23,13 @@ export default function view() {
       <span class="t-label">Hint</span>
       <span class="wsc-hintrow__cells" data-hint-cells aria-hidden="true"></span>
     </div>
-    <form class="wsc-form" data-form novalidate autocomplete="off">
+    <form class="wsc-form" id="wsc-form" data-form novalidate autocomplete="off">
       <input class="wsc-input t-num" data-input type="text" name="answer" aria-label="Spell the word" placeholder="Type the word" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="16" />
-      <button class="btn btn--primary wsc-check" type="submit" data-check>Check</button>
     </form>
     <div class="wsc-actions">
       <button class="btn btn--secondary btn--sm" type="button" data-hint-btn><span>Hint −25</span><span class="wsc-left" data-hints-left>3 left</span></button>
-      <button class="btn btn--ghost btn--sm" type="button" data-skip>Skip</button>
+      <button class="btn btn--secondary btn--sm" type="button" data-skip>Skip</button>
+      <button class="btn btn--primary btn--sm wsc-check" type="submit" form="wsc-form" data-check>Check</button>
     </div>
     <p class="wsc-msg" data-msg aria-hidden="true"></p>
   </div>

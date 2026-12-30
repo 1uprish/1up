@@ -4,12 +4,8 @@
   if (!root || !window.UP) return;
   var UP = window.UP, store = UP.store('globe-guess');
   var DATA_URL = '/assets/data/globe-guess.json', MAX = 6;
-  var DAY0 = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
   var el = { left: root.querySelector('[data-gg-left]'), solved: root.querySelector('[data-gg-solved]'), streak: root.querySelector('[data-gg-streak]'), best: root.querySelector('[data-gg-best]'), label: root.querySelector('[data-gg-label]'), form: root.querySelector('[data-gg-form]'), input: root.querySelector('[data-gg-input]'), list: root.querySelector('[data-gg-list]'), guess: root.querySelector('[data-gg-guess]'), msg: root.querySelector('[data-gg-msg]'), rows: root.querySelector('[data-gg-guesses]'), overlay: root.querySelector('[data-gg-overlay]'), land: root.querySelector('[data-gg-land]'), marks: root.querySelector('[data-gg-marks]'), modes: Array.prototype.slice.call(root.querySelectorAll('[data-gg-mode]')) };
-  var C = [], byName = {}, S = null, ready = false, stats = { solved: 0, streak: 0, last: 0, best: null }, statsDay = -1;
-  function todayDay() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
-  function dailyIdx() { return UP.daily.pick(C.length, 'globe-guess', todayDay() - DAY0); }
-  function dayNo() { return todayDay() - DAY0 + 1; }
+  var C = [], byName = {}, S = null, ready = false, stats = { solved: 0, streak: 0, last: 0, best: null };
   function setMsg(t) { el.msg.textContent = t || ''; }
   function distKm(a, b) {
     var R = 6371, toRad = Math.PI / 180, dLat = (b.lat - a.lat) * toRad, dLng = (b.lng - a.lng) * toRad;
@@ -23,26 +19,19 @@
     var i = Math.round(brg / 45) % 8; return { sym: names[i], word: words[i], brg: Math.round(brg) };
   }
   function pctFor(km) { return Math.max(3, Math.round(100 * Math.pow(Math.max(0, 1 - km / 12000), 1.6))); }
-  function modeKey() { return S.mode; }
-  function cur() { return S[S.mode]; }
+  function cur() { return S.practice; }
   function save() { if (S) store.set('state', S); }
-  function freshSub(mode, idx, day) { return { idx: idx, day: day || 0, guesses: [], done: false, won: false, elapsed: 0, started: false }; }
-  function validSub(s, mode) {
+  function freshSub(idx) { return { idx: idx, guesses: [], done: false, won: false, elapsed: 0, started: false }; }
+  function validSub(s) {
     if (!s || typeof s.idx !== 'number' || s.idx < 0 || s.idx >= C.length || Math.floor(s.idx) !== s.idx || !Array.isArray(s.guesses)) return false;
-    if (mode === 'daily' && s.day !== todayDay()) return false;
     return true;
   }
   function load() {
-    var raw = store.get('state', null), st = { v: 1, mode: raw && raw.mode === 'practice' ? 'practice' : 'daily', daily: null, practice: null };
-    if (raw && raw.daily && validSub(raw.daily, 'daily')) st.daily = raw.daily;
-    if (raw && raw.practice && validSub(raw.practice, 'practice')) st.practice = raw.practice;
-    if (!st.daily) st.daily = freshSub('daily', dailyIdx(), todayDay());
-    st.mode = 'practice';
-    if (!st.practice) st.practice = freshSub('practice', Math.floor(Math.random() * C.length), 0);
+    var raw = store.get('state', null), st = { v: 1, mode: 'practice', practice: null };
+    if (raw && raw.practice && validSub(raw.practice)) st.practice = raw.practice;
+    if (!st.practice) st.practice = freshSub(Math.floor(Math.random() * C.length));
     S = st;
     stats = store.get('stats', { solved: 0, streak: 0, last: 0, best: null }); if (!stats || typeof stats !== 'object') stats = { solved: 0, streak: 0, last: 0, best: null };
-    if (stats.streak > 0 && stats.last && stats.last < todayDay() - 1) { stats.streak = 0; store.set('stats', stats); }
-    statsDay = Number(store.get('statsDay', -1)); if (!isFinite(statsDay) || statsDay % 1 !== 0) statsDay = -1;
     save();
   }
   function target() { return C[cur().idx]; }
@@ -50,7 +39,7 @@
     var s = cur();
     el.left.textContent = String(Math.max(0, MAX - s.guesses.length)); el.solved.textContent = String(stats.solved); el.streak.textContent = String(stats.streak); el.best.textContent = stats.best === null ? '\u2013' : stats.best + ' guess' + (stats.best === 1 ? '' : 'es');
     el.modes.forEach(function (b) { var on = b.getAttribute('data-gg-mode') === S.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
-    el.label.textContent = S.mode === 'daily' ? 'Daily No. ' + dayNo() + ' · find the country' : 'Find the country';
+    el.label.textContent = 'Find the country';
     el.input.disabled = s.done || !ready; el.guess.disabled = s.done || !ready;
   }
   function paintGuesses() {
@@ -104,18 +93,16 @@
   }
   function paint() { paintHud(); paintGuesses(); paintMap(); }
   function recordWin(s) {
-    if (S.mode !== 'daily') return;
-    var d = todayDay();
-    if (statsDay === d) return;
-    statsDay = d; store.set('statsDay', d); stats.solved++; stats.streak = stats.last === d - 1 ? stats.streak + 1 : 1; stats.last = d; if (stats.best === null || s.guesses.length < stats.best) stats.best = s.guesses.length;
+    stats.solved++; stats.streak++;
+    if (stats.best === null || s.guesses.length < stats.best) stats.best = s.guesses.length;
     store.set('stats', stats);
   }
   function finish(won) {
     var s = cur(), t = target(); s.done = true; s.won = won; save(); paint();
     if (won) { recordWin(s); UP.sfx('win'); setMsg('You found ' + t.n + ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.'); }
-    else { if (S.mode === 'daily') { var dd = todayDay(); if (statsDay !== dd) { statsDay = dd; store.set('statsDay', dd); stats.streak = 0; stats.last = 0; store.set('stats', stats); } } UP.sfx('lose'); setMsg('Out of guesses. It was ' + t.n + '.'); }
+    else { stats.streak = 0; store.set('stats', stats); UP.sfx('lose'); setMsg('Out of guesses. It was ' + t.n + '.'); }
     paintHud();
-    UP.result({ mount: el.overlay, kicker: S.mode === 'daily' ? 'Daily No. ' + dayNo() : 'Globe Guess', title: won ? 'Found it!' : 'Out of guesses', text: (won ? 'You found ' : 'The country was ') + t.n + (won ? ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.' : '.'), stats: [['Country', t.n], ['Guesses', s.guesses.length + ' / ' + MAX], ['Solved', String(stats.solved)], ['Streak', String(stats.streak)]], actions: [{ id: 'again', label: 'New target', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') { if (S.mode === 'daily') startPractice(); else newPractice(); } else el.overlay.replaceChildren(); });
+    UP.result({ mount: el.overlay, kicker: 'Globe Guess', title: won ? 'Found it!' : 'Out of guesses', text: (won ? 'You found ' : 'The country was ') + t.n + (won ? ' in ' + s.guesses.length + ' guess' + (s.guesses.length === 1 ? '' : 'es') + '.' : '.'), stats: [['Country', t.n], ['Guesses', s.guesses.length + ' / ' + MAX], ['Solved', String(stats.solved)], ['Streak', String(stats.streak)]], actions: [{ id: 'again', label: 'New target', kind: 'primary' }, { id: 'close', label: 'View board', kind: 'ghost' }] }).then(function (id) { if (id === 'again') newPractice(); else el.overlay.replaceChildren(); });
   }
   function submitGuess() {
     if (!ready) return;
@@ -133,23 +120,18 @@
     setMsg(c.n + ' is ' + km.toLocaleString('en-US') + ' km ' + d.word + ' of the target. ' + left + ' guess' + (left === 1 ? '' : 'es') + ' left.');
     save(); paint();
   }
-  function startPractice() { S.mode = 'practice'; if (!S.practice || S.practice.done) newPractice(); else { save(); paint(); setMsg('Pick up where you left off.'); el.overlay.replaceChildren(); } }
+  function startPractice() { if (!S.practice || S.practice.done) newPractice(); else { save(); paint(); setMsg('Pick up where you left off.'); el.overlay.replaceChildren(); } }
   function newPractice() {
     el.overlay.replaceChildren(); var n = C.length, idx = Math.floor(Math.random() * n);
-    S.mode = 'practice'; S.practice = freshSub('practice', idx, 0); save(); paint(); setMsg('A new country is waiting. Make your first guess.'); UP.sfx('tap');
-  }
-  function setMode(m) {
-    if (m === 'practice') startPractice();
-    else { S.mode = 'daily'; save(); el.overlay.replaceChildren(); paint(); setMsg(cur().done ? '' : 'Daily No. ' + dayNo() + ': find the country.'); if (cur().done) finish(cur().won); }
+    S.practice = freshSub(idx); save(); paint(); setMsg('A new country is waiting. Make your first guess.'); UP.sfx('tap');
   }
   el.form.addEventListener('submit', function (e) { e.preventDefault(); submitGuess(); });
-  el.modes.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-gg-mode')); }); });
-  window.__gg = { get state() { return S; }, countries: function () { return C; }, target: function () { return target(); }, submit: submitGuess, setMode: setMode };
+  window.__gg = { get state() { return S; }, countries: function () { return C; }, target: function () { return target(); }, submit: submitGuess, setMode: startPractice };
   function boot(data) {
     C = data.countries; C.forEach(function (c) { byName[c.n.toLowerCase()] = c; });
     if (el.land && data.land) el.land.setAttribute('d', data.land);
     var dl = document.createDocumentFragment(); C.forEach(function (c) { var o = document.createElement('option'); o.value = c.n; dl.appendChild(o); }); el.list.replaceChildren(dl);
-    ready = true; load(); paint(); setMsg(S.mode === 'daily' ? 'Daily No. ' + dayNo() + ': guess a country to begin.' : 'Guess a country to begin.');
+    ready = true; load(); paint(); setMsg('Guess a country to begin.');
     if (cur().done) finish(cur().won);
   }
   fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(boot).catch(function () { setMsg('Could not load the country list.'); el.guess.disabled = true; });

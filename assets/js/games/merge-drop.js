@@ -42,6 +42,9 @@
     overlay: root.querySelector('[data-overlay]'),
     score: root.querySelector('[data-score]'),
     best: root.querySelector('[data-best]'),
+    overflow: root.querySelector('[data-md-overflow]'),
+    overflowFill: root.querySelector('[data-md-overflow-fill]'),
+    timeStat: root.querySelector('.md-time-stat'),
     status: root.querySelector('[data-status]'),
     fresh: root.querySelector('[data-new]')
   };
@@ -427,6 +430,7 @@
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
+    paintOverflow();
     var frac = clamp(overTimer / OVER_MS, 0, 1);
     if (frac > 0) {
       ctx.globalAlpha = 0.05 + 0.1 * frac;
@@ -520,9 +524,20 @@
     ctx.clearRect(0, 0, 34, 34);
     drawToken(ctx, 17, 17, RADII[next - 1] * (15 / 21), next);
   }
+  var overflowShown = '';
+  function paintOverflow() {
+    if (!el.overflow) return;
+    var remain = Math.max(0, OVER_MS - overTimer);
+    var frac = remain / OVER_MS;
+    var txt = (remain / 1000).toFixed(1) + 's';
+    if (txt !== overflowShown) { overflowShown = txt; el.overflow.textContent = txt; }
+    if (el.overflowFill) el.overflowFill.style.setProperty('--left', frac.toFixed(4));
+    if (el.timeStat) el.timeStat.classList.toggle('is-danger', remain <= 650);
+  }
   function paintHud() {
     el.score.textContent = UP.fmt.num(score);
     el.best.textContent = UP.fmt.num(best);
+    paintOverflow();
     if (pal) paintNext();
   }
 

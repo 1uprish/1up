@@ -1,10 +1,4 @@
-// View fragment: the HTML that goes inside `.game__panel` on /games/sudoku/.
-const ICON = {
-  undo: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
-  notes: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>',
-  hint: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>',
-  erase: '<svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6H9l-5 6 5 6h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/><path d="m11.5 10 4 4m0-4-4 4"/></svg>'
-};
+import { icon } from '../icons.mjs';
 
 export default function view() {
   const tabs = [
@@ -22,8 +16,8 @@ export default function view() {
   <div class="hud gsu__hud">
     <div class="hud__stats">
       <div class="stat"><span class="t-label">Time</span><output class="stat__v t-num" data-time aria-live="off">0:00</output></div>
-      <div class="stat"><span class="t-label">Mistakes</span><output class="stat__v t-num" data-mistakes>0</output></div>
       <div class="stat"><span class="t-label">Hints</span><output class="stat__v t-num" data-hints>0</output></div>
+      <div class="stat"><span class="t-label">Mistakes</span><output class="stat__v t-num" data-mistakes>0</output></div>
       <div class="stat"><span class="t-label">Best</span><output class="stat__v t-num" data-best>–</output></div>
     </div>
     <div class="hud__act">
@@ -37,10 +31,10 @@ export default function view() {
   <div class="gsu__ctrl">
     <div class="gsu__pad" data-pad role="group" aria-label="Number pad">${keys}</div>
     <div class="gsu__tools" role="group" aria-label="Tools">
-      <button class="btn btn--sm gsu__tool" type="button" data-action="erase" aria-label="Erase cell">${ICON.erase}<span>Erase</span></button>
-      <button class="btn btn--sm gsu__tool" type="button" data-undo aria-label="Undo" disabled>${ICON.undo}<span>Undo</span></button>
-      <button class="btn btn--sm gsu__tool" type="button" data-notes aria-label="Notes" aria-pressed="false">${ICON.notes}<span>Notes</span></button>
-      <button class="btn btn--sm gsu__tool" type="button" data-hint aria-label="Hint">${ICON.hint}<span>Hint</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-action="erase" aria-label="Erase cell">${icon('erase', 15)}<span>Erase</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-undo aria-label="Undo" disabled>${icon('undo', 15)}<span>Undo</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-notes aria-label="Notes" aria-pressed="false">${icon('notes', 15)}<span>Notes</span></button>
+      <button class="btn btn--sm gsu__tool" type="button" data-hint aria-label="Hint">${icon('hint', 15)}<span>Hint</span></button>
     </div>
   </div>
   <p class="gsu__sr" data-status aria-live="polite"></p>

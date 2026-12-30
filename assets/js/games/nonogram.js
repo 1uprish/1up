@@ -35,7 +35,7 @@
     time: q('[data-time]'), best: q('[data-best]'),
     modeBtns: Array.prototype.slice.call(root.querySelectorAll('[data-mode-btn]')), modeSel: q('[data-mode-select]'),
     wrap: q('[data-wrap]'), board: q('[data-board]'), cols: q('[data-cols]'), rows: q('[data-rows]'), grid: q('[data-grid]'),
-    play: q('[data-play]'), overlay: q('[data-overlay]'), status: q('[data-status]'),
+    play: q('[data-play]'), overlay: q('[data-overlay]'), status: q('[data-status]'), modes: q('.ng-modes'),
     fail: q('[data-fail]'), retry: q('[data-retry]')
   };
 
@@ -334,9 +334,20 @@
     save();
   }
   var FIT_BASE = { 5: 64, 10: 42, 15: 32 }, FIT_CH = { 5: 66, 10: 68, 15: 70 };
+  function placeModes() {
+    if (!el.modes || !el.grid) return;
+    var gr = el.grid.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    if (!gr.height || !rr.height) return;
+    var top = Math.round(gr.bottom - rr.top + 16);
+    var maxTop = Math.round(rr.height - 52);
+    if (top > maxTop) top = maxTop;
+    el.modes.style.top = top + 'px';
+    el.modes.style.bottom = 'auto';
+  }
   function fitBoard() {
     if (!window.matchMedia || !matchMedia('(min-width: 900px)').matches || !el.play || !n) {
       root.style.removeProperty('--ng-cell');
+      if (el.modes) { el.modes.style.removeProperty('top'); el.modes.style.removeProperty('bottom'); }
       return;
     }
     var base = FIT_BASE[n] || 32, ch = FIT_CH[n] || 68, cw = 58;
@@ -344,6 +355,7 @@
     var fit = Math.floor(Math.min((availH - 2 * ch - 4) / n, (availW - 2 * cw - 4) / n));
     if (!isFinite(fit) || fit < 8) fit = 8;
     root.style.setProperty('--ng-cell', Math.min(base, fit) + 'px');
+    placeModes();
   }
   function selectPuzzle(i, fromOverlay) {
     if (!puzzles.length) return;

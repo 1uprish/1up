@@ -770,31 +770,7 @@
     try { new MutationObserver(sync).observe(p, { subtree: true, childList: true, characterData: true }); } catch (e) { setInterval(sync, 400); }
   })();
 
-  /* ---------- game page: pin score/best/win/loss metrics to the bottom-left corner ---------- */
-  (function () {
-    function pinMetrics() {
-      if (!window.matchMedia || !matchMedia('(min-width: 900px)').matches) return;
-      var panel = $('[data-game-panel]');
-      if (!panel || $('.panel-metrics', panel)) return;
-      var game = panel.querySelector(':scope > .game, :scope > [data-game]');
-      if (!game) return;
-      var slug = game.getAttribute('data-game');
-      var hud = game.querySelector('.hud');
-      var stats = game.querySelector('.hud__stats') || game.querySelector('.go-meta');
-      if (!stats) return;
-      var wrap = doc.createElement('div');
-      wrap.className = 'panel-metrics ' + game.className;
-      var inner = doc.createElement('div');
-      inner.className = 'panel-metrics__hud' + (hud ? ' ' + hud.className : '');
-      inner.appendChild(stats);
-      wrap.appendChild(inner);
-      panel.appendChild(wrap);
-    }
-    if (doc.readyState === 'complete') setTimeout(pinMetrics, 0);
-    else window.addEventListener('load', function () { setTimeout(pinMetrics, 0); });
-  })();
-
   (function(){var s='.status,[class*="status"],[class*="msg"],[class*="-hint"],[class*="__hint"],.waffle-note,.ad-ptip,.wsr-note,.td-info__txt,.go-foot,.an-label,.wl-label,.gg-label,.sp-target__note';function c(){var p=$('[data-game-panel]');if(p)$$(s,p).forEach(function(e){e.style.display='none'})}c();addEventListener('load',c)})();
 
-  (function(){var p=$('.play'),g=$('[data-game-panel]');if(!p)return;function f(){p.style.minHeight=Math.max(0,Math.round(innerHeight-p.getBoundingClientRect().top-(scrollY||0)))+'px';if(!g)return;if(!doc.fullscreenElement&&matchMedia('(min-width:900px)').matches){var t=g.getBoundingClientRect().top+(scrollY||0);g.style.height=Math.max(360,Math.round(innerHeight-t))+'px'}else g.style.removeProperty('height')}f();addEventListener('resize',f);addEventListener('load',f);doc.addEventListener('fullscreenchange',f)})();
+  (function(){var p=$('.play'),g=$('[data-game-panel]');if(!p)return;function f(){var h=doc.documentElement.clientHeight||innerHeight;var pt=p.getBoundingClientRect().top;p.style.minHeight=Math.max(0,Math.floor(h-pt))+'px';if(!g)return;if(!doc.fullscreenElement&&matchMedia('(min-width:900px)').matches){var t=g.getBoundingClientRect().top;g.style.height=Math.max(0,Math.floor(h-t))+'px'}else g.style.removeProperty('height')}f();addEventListener('resize',f);addEventListener('orientationchange',f);addEventListener('load',function(){f();requestAnimationFrame(f);setTimeout(f,80)});doc.addEventListener('fullscreenchange',f);if(doc.fonts&&doc.fonts.ready)doc.fonts.ready.then(f);if(window.ResizeObserver){var r=new ResizeObserver(f);r.observe(p);var hd=$('.play-head');if(hd)r.observe(hd)}})();
 })();

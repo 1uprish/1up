@@ -6,6 +6,7 @@ export default function view() {
       <div class="stat"><span class="t-label">Score</span><output class="stat__v t-num" data-score aria-live="off">0</output></div>
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>0</span></div>
       <div class="stat"><span class="t-label">Next</span><canvas class="mdrop-next" data-next width="34" height="34" aria-hidden="true"></canvas></div>
+      <div class="stat md-time-stat"><span class="t-label">Time</span><span class="md-time-row"><span class="stat__v t-num" data-md-overflow aria-label="Overflow time remaining">2.0s</span><span class="md-time-track" aria-hidden="true"><i data-md-overflow-fill></i></span></span></div>
     </div>
     <div class="hud__act">
       <button class="btn btn--secondary btn--sm" type="button" data-new>New game</button>

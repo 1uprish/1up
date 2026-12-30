@@ -10,10 +10,9 @@
    Beginner 0, Good Start 2, Moving Up 5, Good 10, Great 15, Amazing 25, Genius 40, Brilliant
    50, Prodigy 60, Queen Bee 100 (all words found). Only the current rank, the next rank and a
    progress bar are shown. The total number of words stays hidden until Queen Bee, when the
-   result overlay appears. Two modes: Daily (puzzle index hashed from the local date, so the
-   same day gives the same hive) and Practice (random hive, New puzzle draws another).
+   result overlay appears. Each puzzle is a random hive; New puzzle draws another.
    Shuffle permutes the six outer letters. Input: tap the hex buttons, or type A–Z; Enter
-   submits, Backspace deletes, Esc clears. Progress in both modes and stats (puzzles started,
+   submits, Backspace deletes, Esc clears. Progress and stats (puzzles started,
    Genius+ reached, Queen Bee completions, best single-puzzle score) persist in UP.store.
    Data: assets/data/spelling-bee.json: 43 puzzles built from the cleaned ENABLE1 dictionary
    (4–10 letters, only the hive's letters, centre included, profanity and slurs removed, at least
@@ -34,7 +33,6 @@
   var GENIUS = 6, TOP = RANKS.length - 1, MAXLEN = 15;
   var POS = ['c', 'nw', 'ne', 'w', 'e', 'sw', 'se'];
   var OUTER = ['nw', 'ne', 'w', 'e', 'sw', 'se'];
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var el = {
     score: root.querySelector('[data-score]'),
@@ -68,10 +66,6 @@
   var data = null;
   var ready = false;
   var busy = false;
-  var mode = 'daily';
-  var todayKey = '';
-  var dailyIdx = 0;
-  var daily = null;
   var practice = null;
   var stats = { started: 0, genius: 0, queen: 0, best: 0 };
   var curP = null, curWords = null, curWordSet = null, curCentre = '', curHive = '', curMax = 0, curTh = [];
@@ -87,16 +81,9 @@
   var shakeTimer = 0;
 
   /* ---------- helpers ---------- */
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function dailyIndex(key, n) {
-    var h = 5381;
-    for (var i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0;
-    return h % n;
-  }
   function overlayOpen() { return el.overlay.childElementCount > 0; }
   function canPlay() { return ready && !busy && !overlayOpen() && !!curP; }
-  function cur() { return mode === 'daily' ? daily : practice; }
+  function cur() { return practice; }
   function setMsg(text, kind) {
     el.msg.textContent = text || '';
     el.msg.className = 'gbb-msg' + (kind ? ' is-' + kind : '');
@@ -215,15 +202,7 @@
   }
 
   function renderMode() {
-    for (var i = 0; i < el.modeBtns.length; i++) {
-      var b = el.modeBtns[i], on = b.getAttribute('data-mode') === mode;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    var d = new Date();
-    el.label.textContent = mode === 'daily'
-      ? 'Daily · ' + d.getDate() + ' ' + MONTHS[d.getMonth()]
-      : 'Puzzle #' + (cur().idx + 1);
+    el.label.textContent = 'Puzzle #' + (cur().idx + 1);
   }
 
   function renderStats() {
@@ -244,16 +223,12 @@
 
   /* ---------- persistence ---------- */
   function save() {
-    store.set('mode', mode);
-    store.set('daily', daily);
     store.set('practice', practice);
     store.set('stats', stats);
   }
 
-  function normalize(s, withDate) {
-    var o = { idx: s.idx, found: s.found.slice(), g: !!s.g, q: !!s.q, seen: !!s.seen, c: !!s.c };
-    if (withDate) o.date = s.date;
-    return o;
+  function normalize(s) {
+    return { idx: s.idx, found: s.found.slice(), g: !!s.g, q: !!s.q, seen: !!s.seen, c: !!s.c };
   }
 
   function validPuzzleState(s, withDate) {
@@ -314,28 +289,16 @@
 
   function newPractice(sfx) {
     if (!ready) return;
-    var avoid = [daily.idx], i;
-    if (practice) avoid.push(practice.idx);
+    var avoid = practice ? [practice.idx] : [], i;
     var pool = [];
     for (i = 0; i < data.length; i++) if (avoid.indexOf(i) === -1) pool.push(i);
     if (!pool.length) for (i = 0; i < data.length; i++) pool.push(i);
     var idx = pool[Math.floor(Math.random() * pool.length)];
     practice = { idx: idx, found: [], g: false, q: false, seen: false, c: false };
-    mode = 'practice';
     activate();
     save();
     if (sfx) UP.sfx('tap');
     el.status.textContent = 'Puzzle ' + (idx + 1) + '. The centre letter is ' + curCentre + '. Find words of four or more letters.';
-  }
-
-  function setMode(m) {
-    if (!ready || m === mode || (m !== 'daily' && m !== 'practice')) return;
-    if (m === 'practice' && !practice) { newPractice(true); return; }
-    mode = m;
-    activate();
-    save();
-    UP.sfx('tap');
-    el.status.textContent = (mode === 'daily' ? 'Daily puzzle. ' : 'Puzzle ' + (cur().idx + 1) + '. ') + 'The centre letter is ' + curCentre + '. Find words of four or more letters.';
   }
 
   /* ---------- input ---------- */
@@ -427,7 +390,7 @@
       if (tok !== resultToken) return;
       UP.result({
         mount: el.overlay,
-        result: { variant: mode === 'daily' ? 'Daily' : 'Puzzle' },
+        result: { variant: 'Puzzle' },
         kicker: 'Queen Bee',
         title: 'Every word found.',
         text: 'You found all ' + p.w.length + ' words' + (pangs > 1 ? ', ' + pangs + ' of them pangrams,' : '') + ' for ' + score + ' points' + (score > puzzleStartBest ? ', a new best score.' : '.'),
@@ -487,20 +450,12 @@
     ready = true;
     root.setAttribute('data-ready', '1');
     layoutStage();
-    var d = new Date();
-    todayKey = dateKey(d);
-    dailyIdx = UP.daily.pick(data.length, 'spelling-bee', UP.daily.dayNumber(d) - UP.daily.EPOCH_DAY);
     var savedStats = store.get('stats', null);
     stats = validStats(savedStats) ? { started: savedStats.started, genius: savedStats.genius, queen: savedStats.queen, best: savedStats.best } : { started: 0, genius: 0, queen: 0, best: 0 };
-    var sd = store.get('daily', null);
-    if (validPuzzleState(sd, true) && sd.date === todayKey && sd.idx === dailyIdx) daily = normalize(sd, true);
-    else daily = { date: todayKey, idx: dailyIdx, found: [], g: false, q: false, seen: false, c: false };
     var sp = store.get('practice', null);
-    practice = validPuzzleState(sp, false) ? normalize(sp, false) : null;
-    mode = 'practice';
+    practice = validPuzzleState(sp, false) ? normalize(sp) : null;
     if (!practice) {
-      var pIdx = dailyIdx;
-      if (data.length > 1) { pIdx = Math.floor(Math.random() * (data.length - 1)); if (pIdx >= dailyIdx) pIdx += 1; }
+      var pIdx = Math.floor(Math.random() * data.length);
       practice = { idx: pIdx, found: [], g: false, q: false, seen: false, c: false };
     }
     activate();
@@ -508,7 +463,7 @@
     var st = cur();
     if (st.found.length === curWords.length && !st.seen) complete(true);
     else if (st.found.length === curWords.length) el.status.textContent = 'Queen Bee. Every word found. Score ' + score + '.';
-    else el.status.textContent = (mode === 'daily' ? 'Daily puzzle. ' : 'Puzzle ' + (st.idx + 1) + '. ') + 'The centre letter is ' + curCentre + '. ' + (st.found.length ? st.found.length + ' words found. ' : '') + 'Find words of four or more letters.';
+    else el.status.textContent = 'Puzzle ' + (st.idx + 1) + '. The centre letter is ' + curCentre + '. ' + (st.found.length ? st.found.length + ' words found. ' : '') + 'Find words of four or more letters.';
   }
 
   function fail() {
@@ -556,12 +511,6 @@
     newPractice(true);
     if (e.detail) el.fresh.blur();
   });
-  for (var mi = 0; mi < el.modeBtns.length; mi++) {
-    el.modeBtns[mi].addEventListener('click', function (e) {
-      setMode(this.getAttribute('data-mode'));
-      if (e.detail) this.blur();
-    });
-  }
 
   window.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;

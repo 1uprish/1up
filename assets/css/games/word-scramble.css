@@ -272,3 +272,78 @@
   .wsc-msg { margin-top: -2px; font-size: 0.75rem; }
   .wsc-keys { margin-top: 8px; font-size: 0.6875rem; }
 }
+
+/* Remove the grey wrapper box; centre the clue and controls */
+.wsc .wsc-stage {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.wsc .wsc-clue { align-items: center; text-align: center; }
+.wsc .wsc-clue [data-clue] { text-align: center; }
+.wsc .wsc-form { width: 100%; }
+.wsc .wsc-input { width: 100%; }
+.wsc .wsc-actions {
+  width: 100%;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.wsc .wsc-actions .btn {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.wsc .wsc-actions .wsc-check { min-width: 0; }
+.wsc .wsc-actions .wsc-left { margin-left: 0; }
+.wsc .wsc-msg { text-align: center; }
+
+/* Desktop: category + round boxes pinned top-right; clue, tiles and controls centred */
+@media (min-width: 900px) {
+  body[data-page=game] .game__panel > .wsc:not(.panel-metrics) {
+    position: absolute;
+    inset: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+  .wsc .wsc-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 520px);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  .wsc .wsc-meta {
+    position: absolute;
+    top: 0;
+    right: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .wsc .wsc-steps { gap: 4px; }
+  .wsc .wsc-clue { width: 100%; }
+  .wsc .wsc-tiles,
+  .wsc .wsc-hintrow { width: 100%; }
+  .wsc .wsc-form,
+  .wsc .wsc-actions { max-width: 480px; }
+  .wsc .wsc-msg { width: 100%; max-width: 480px; }
+  .wsc .wsc-actions .btn { height: 44px; }
+}
+@media (max-width: 560px) {
+  .wsc .wsc-actions .btn { height: 42px; padding: 0 9px; }
+}
+
+/* Category pinned above round boxes at the top-right at every width */
+.wsc .wsc-meta { flex-direction: column; flex-wrap: nowrap; align-items: flex-end; justify-content: flex-start; gap: 8px; }

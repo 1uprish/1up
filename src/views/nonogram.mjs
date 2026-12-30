@@ -23,11 +23,6 @@ export default function view() {
       <div class="stat"><span class="t-label">Time</span><output class="stat__v t-num" data-time aria-live="off">0:00</output></div>
       <div class="stat"><span class="t-label">Best</span><span class="stat__v t-num" data-best>–</span></div>
     </div>
-    <div class="ng-modes" role="group" aria-label="Paint tool">
-      <button class="ng-mode" type="button" data-mode-btn="fill" aria-pressed="true">Fill</button>
-      <span class="ng-mode__sep" aria-hidden="true">|</span>
-      <button class="ng-mode" type="button" data-mode-btn="mark" aria-pressed="false">Mark</button>
-    </div>
   </div>
   <div class="ng-play" data-play>
     <div class="ng-wrap" data-wrap>
@@ -39,6 +34,10 @@ export default function view() {
       </div>
     </div>
     <div class="ng-overlay" data-overlay></div>
+  </div>
+  <div class="ng-modes" role="group" aria-label="Paint tool">
+    <button class="ng-mode" type="button" data-mode-btn="fill" aria-pressed="true">Fill</button>
+    <button class="ng-mode" type="button" data-mode-btn="mark" aria-pressed="false">Mark</button>
   </div>
   <div class="ng-fail" data-fail hidden><p>The puzzle bank could not be loaded.</p><button class="btn btn--secondary btn--sm" type="button" data-retry>Try again</button></div>
   <p class="ng-sr" data-status aria-live="polite"></p>

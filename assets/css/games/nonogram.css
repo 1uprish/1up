@@ -547,3 +547,56 @@
   .game__panel > .g-nonogram .ng-bar { top: -10px; height: 44px; align-items: center; }
   .game__panel > .g-nonogram .ng-play { top: 52px; bottom: 0; }
 }
+
+/* Fill / Mark as two buttons below the board */
+.g-nonogram .ng-modes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  height: auto;
+  margin: 10px auto 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.g-nonogram .ng-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  height: 38px;
+  padding: 0 18px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), scale var(--dur-1) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.g-nonogram .ng-mode:hover { background: var(--ui-hover); color: var(--ui-text); }
+.g-nonogram .ng-mode:active { scale: 0.97; }
+.g-nonogram .ng-mode[aria-pressed='true'] {
+  color: var(--ui-bg);
+  background: var(--ui-text);
+  border-color: var(--ui-text);
+}
+@media (min-width: 900px) {
+  .game__panel > .g-nonogram .ng-modes {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 5;
+  }
+  .game__panel > .g-nonogram .ng-play { top: 44px; bottom: 48px; }
+  .game__panel > .g-nonogram .ng-top { top: -8px; }
+}

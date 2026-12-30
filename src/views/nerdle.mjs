@@ -13,7 +13,7 @@ export default function view() {
       </div>
     </div>
     <div class="nerdle-stage">
-      <div class="nerdle-cap"><span class="t-label" data-cap>Equation</span><span class="t-label nerdle-cap__r" data-cap-r>6 guesses</span></div>
+      <div class="nerdle-cap"><span class="t-label" data-cap>Equation</span><span class="t-label nerdle-cap__r" data-cap-r></span></div>
       <div class="nerdle-body">
         <div class="nerdle-main">
           <div class="nerdle-board" data-board role="group" aria-label="Six rows of eight tiles. Committed guesses appear here."></div>

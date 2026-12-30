@@ -16,9 +16,8 @@
      (no leading zeros, no lone zero or negative numbers) and are a little stricter: no zero
      operand on the left and every intermediate step a non-negative whole number (Nerdle's own
      answer list has included fraction-step equations such as 9/6*8=12, which stay valid guesses).
-   - Daily derives from the local date (#1 = 1 Jan 2026); Practice is random and never repeats the
-     previous or daily equation. Daily stats: played, wins, win %, streak, 1-6 distribution.
-     Practice solved is counted separately. Progress and stats survive reloads. */
+   - Practice is random and never repeats the previous equation.
+     Solved puzzles are counted; progress and stats survive reloads. */
 (function () {
   'use strict';
 
@@ -28,7 +27,6 @@
   var store = UP.store('nerdle');
 
   var LEN = 8, MAX = 6, DATA_URL = '/assets/data/nerdle.json';
-  var DAY0 = Date.UTC(2026, 0, 1) / 86400000;
   var DISP = { '*': '×', '/': '÷', '-': '−' };
   var MARK = ['✕', '↔', '✓'];
   var CLS = ['is-no', 'is-near', 'is-ok'];
@@ -66,27 +64,11 @@
   var resultToken = 0, endTimer = 0, shakeTimer = 0;
   var stats = cleanStats(store.get('stats', null));
 
-  /* ---------- pure helpers (deterministic) ---------- */
-  function today() {
-    var d = new Date();
-    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  }
-  function puzzleNo() { return today() - DAY0 + 1; }
+  /* ---------- pure helpers ---------- */
   function disp(s) {
     var out = '';
     for (var i = 0; i < s.length; i++) out += (DISP[s[i]] || s[i]);
     return out;
-  }
-  function hash32(n) {
-    n = n | 0;
-    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-    n ^= n >>> 16;
-    return n >>> 0;
-  }
-  /* Deterministic shuffled daily pick from the shared 1UP daily engine. */
-  function dailyIndexFor(day) {
-    return UP.daily.pick(answers.length, 'nerdle', day - DAY0);
   }
   function gcd(a, b) {
     a = Math.abs(a); b = Math.abs(b);
@@ -209,33 +191,25 @@
       practice: Math.max(0, Math.floor(Number(s.practice) || 0))
     };
   }
-  function validState(s, daily) {
+  function validState(s) {
     if (!s || typeof s !== 'object') return false;
     if (typeof s.answer !== 'string' || answers.indexOf(s.answer) === -1) return false;
     if (!Array.isArray(s.guesses) || s.guesses.length > MAX) return false;
     for (var i = 0; i < s.guesses.length; i++) if (typeof s.guesses[i] !== 'string' || s.guesses[i].length !== LEN) return false;
-    if (daily && s.day !== today()) return false;
     return true;
   }
   function save() {
     if (!cur) return;
-    if (mode === 'daily') store.set('daily', { day: cur.day, answer: cur.answer, guesses: cur.guesses.slice() });
-    else { store.set('practice', { answer: cur.answer, guesses: cur.guesses.slice() }); store.set('last', cur.answer); }
-  }
-  function loadDaily() {
-    var saved = store.get('daily', null);
-    if (validState(saved, true)) return { day: saved.day, answer: saved.answer, guesses: saved.guesses.slice() };
-    var s = { day: today(), answer: answers[dailyIndexFor(today())], guesses: [] };
-    store.set('daily', s);
-    return { day: s.day, answer: s.answer, guesses: [] };
+    store.set('practice', { answer: cur.answer, guesses: cur.guesses.slice() });
+    store.set('last', cur.answer);
   }
   function loadPractice() {
     var saved = store.get('practice', null);
-    if (validState(saved, false)) return { answer: saved.answer, guesses: saved.guesses.slice() };
+    if (validState(saved)) return { answer: saved.answer, guesses: saved.guesses.slice() };
     return freshPractice();
   }
   function freshPractice() {
-    var avoid = [store.get('last', null), answers[dailyIndexFor(today())]];
+    var avoid = [store.get('last', null)];
     var pool = answers.filter(function (a) { return avoid.indexOf(a) === -1; });
     if (!pool.length) pool = answers;
     var s = { answer: pool[Math.floor(Math.random() * pool.length)], guesses: [] };
@@ -305,11 +279,9 @@
   function updateHud() {
     el.streak.textContent = String(stats.streak);
     el.winpct.textContent = pct() + '%';
-    var daily = mode === 'daily';
-    el.cap.textContent = daily ? 'Daily #' + puzzleNo() : 'Equation';
-    el.capR.textContent = daily ? '6 guesses' : 'Free play';
-    el.modes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
-    el.fresh.hidden = daily;
+    el.cap.textContent = 'Equation';
+    el.capR.textContent = '';
+    el.fresh.hidden = false;
     el.share.hidden = !(cur && statusOf(cur).over);
   }
   function render(stagger) {
@@ -369,7 +341,7 @@
     else if (st.over) el.status.textContent = 'Out of guesses. The equation was ' + eq + '.';
     else {
       var left = MAX - cur.guesses.length;
-      el.status.textContent = (mode === 'daily' ? 'Daily puzzle ' + puzzleNo() + '. ' : 'Equation. ') + left + (left === 1 ? ' guess' : ' guesses') + ' left.';
+      el.status.textContent = 'Equation. ' + left + (left === 1 ? ' guess' : ' guesses') + ' left.';
     }
   }
 
@@ -381,7 +353,7 @@
   }
   function shareText() {
     var st = statusOf(cur);
-    var head = mode === 'daily' ? 'Nerdle #' + puzzleNo() : 'Nerdle';
+    var head = 'Nerdle';
     var lines = cur.guesses.map(function (g) {
       return scoreGuess(g, cur.answer).map(function (x) { return EMO[x]; }).join('');
     });
@@ -420,39 +392,20 @@
   }
   function showEnd() {
     if (!cur || !isOverNow() || overlayOpen()) return;
-    var st = statusOf(cur), daily = mode === 'daily', n = cur.guesses.length, eq = disp(cur.answer);
-    var opts;
-    if (daily) {
-      opts = {
-        kicker: 'Daily #' + puzzleNo(),
-        title: st.won ? (n === 1 ? 'One and done.' : 'Solved in ' + n + '.') : 'Out of guesses.',
-        text: 'The equation was ' + eq + '.',
-        stats: [
-          ['Played', String(stats.played)],
-          ['Win %', pct() + '%'],
-          ['Streak', String(stats.streak)],
-          ['Solved in 1–6', stats.dist.join(' ')]
-        ],
-        actions: [
-          { id: 'share', label: 'Share result', kind: 'primary' },
-          { id: 'practice', label: 'New equation', kind: 'secondary' }
-        ]
-      };
-    } else {
-      opts = {
-        kicker: 'Nerdle',
-        title: st.won ? (n === 1 ? 'One and done.' : 'Solved in ' + n + '.') : 'Out of guesses.',
-        text: 'The equation was ' + eq + '.',
-        stats: [
-          ['Guesses used', n + ' of 6'],
-          ['Puzzles solved', String(stats.practice)]
-        ],
-        actions: [
-          { id: 'new', label: 'New equation', kind: 'primary' },
-          { id: 'share', label: 'Share result', kind: 'secondary' }
-        ]
-      };
-    }
+    var st = statusOf(cur), n = cur.guesses.length, eq = disp(cur.answer);
+    var opts = {
+      kicker: 'Nerdle',
+      title: st.won ? (n === 1 ? 'One and done.' : 'Solved in ' + n + '.') : 'Out of guesses.',
+      text: 'The equation was ' + eq + '.',
+      stats: [
+        ['Guesses used', n + ' of 6'],
+        ['Puzzles solved', String(stats.practice)]
+      ],
+      actions: [
+        { id: 'new', label: 'New equation', kind: 'primary' },
+        { id: 'share', label: 'Share result', kind: 'secondary' }
+      ]
+    };
     var tok = ++resultToken;
     UP.result({
       mount: el.overlay, kicker: opts.kicker, title: opts.title, text: opts.text, stats: opts.stats, actions: opts.actions
@@ -460,8 +413,6 @@
       if (tok !== resultToken) return;
       el.overlay.replaceChildren();
       if (id === 'share') { doShare(); updateHud(); render(false); }
-      else if (id === 'practice') setMode('practice');
-      else if (id === 'daily') setMode('daily');
       else if (id === 'new') newPractice();
     });
   }
@@ -517,8 +468,7 @@
     render(true);
     if (st.over) {
       var tries = cur.guesses.length;
-      if (mode === 'daily') record(st.won, tries);
-      else if (st.won) { stats.practice++; store.set('stats', stats); }
+      if (st.won) { stats.practice++; store.set('stats', stats); }
       updateHud();
       UP.sfx(st.won ? 'win' : 'lose');
       announceState();
@@ -536,33 +486,12 @@
     else if (k === 'back') backspace();
     else addChar(k);
   }
-  function refreshDaily() {
-    if (!ready || mode !== 'daily' || !cur || cur.day === today()) return;
-    cur = loadDaily(); clearResult(); clearShake(); clearMsg(); updateHud(); render(false); announceState(); if (isOverNow()) showEnd();
-  }
-  function setMode(m) {
-    if (!ready || (m !== 'daily' && m !== 'practice')) return;
-    if (m === mode && cur) { if (m === 'daily') refreshDaily(); return; }
-    clearResult();
-    clearShake();
-    input = '';
-    clearMsg();
-    mode = m;
-    store.set('mode', mode);
-    cur = mode === 'daily' ? loadDaily() : loadPractice();
-    updateHud();
-    render(false);
-    UP.sfx('tap');
-    announceState();
-    if (isOverNow()) showEnd();
-  }
   function newPractice() {
     if (!ready) return;
     clearResult();
     clearShake();
     input = '';
     clearMsg();
-    if (mode !== 'practice') { setMode('practice'); return; }
     cur = freshPractice();
     updateHud();
     render(false);
@@ -571,7 +500,6 @@
     el.status.textContent = 'New equation. 6 guesses left.';
   }
   function start() {
-    mode = 'practice';
     cur = loadPractice();
     updateHud();
     render(false);
@@ -602,9 +530,6 @@
   }
 
   /* ---------- events ---------- */
-  el.modes.forEach(function (b) {
-    bindPress(b, function () { setMode(b.getAttribute('data-mode')); });
-  });
   bindPress(el.fresh, function () { newPractice(); });
   bindPress(el.share, function () { if (cur && isOverNow() && !overlayOpen()) showEnd(); });
 
